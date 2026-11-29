@@ -104,38 +104,42 @@ def parse_to_xray_outbound(link):
             raw_b64 = link[8:].split("#")[0]
             raw_b64 += "=" * ((4 - len(raw_b64) % 4) % 4)
             data = json.loads(base64.b64decode(raw_b64).decode("utf-8", errors="ignore"))
+            if not data.get("add") or not data.get("port") or not data.get("id"):
+                return None
             net = data.get("net", "tcp")
             tls = data.get("tls", "")
             sni = data.get("sni") or data.get("host") or data.get("add")
             stream = {"network": net, "security": "tls" if tls == "tls" else "none"}
             if net == "ws":
                 stream["wsSettings"] = {
-                    "path": data.get("path", "/"),
-                    "headers": {"Host": data.get("host", sni)},
+                    "path": data.get("path") or "/",
+                    "headers": {"Host": data.get("host") or sni},
                 }
             elif net == "grpc":
-                stream["grpcSettings"] = {"serviceName": data.get("path", "")}
+                stream["grpcSettings"] = {"serviceName": data.get("path") or ""}
             if tls == "tls":
                 stream["tlsSettings"] = {"serverName": sni, "allowInsecure": True}
             return {
                 "protocol": "vmess",
                 "settings": {
                     "vnext": [{
-                        "address": data["add"],
+                        "address": str(data["add"]),
                         "port": int(data["port"]),
-                        "users": [{"id": data["id"], "alterId": int(data.get("aid", 0)), "security": "auto"}],
+                        "users": [{"id": str(data["id"]), "alterId": int(data.get("aid") or 0), "security": "auto"}],
                     }]
                 },
                 "streamSettings": stream,
             }
 
         parsed = urllib.parse.urlparse(link)
+        if not parsed.hostname or not parsed.username:
+            return None
         query = urllib.parse.parse_qs(parsed.query)
-        net = query.get("type", ["tcp"])[0]
-        security = query.get("security", ["none"])[0]
+        net = query.get("type", ["tcp"])[0] or "tcp"
+        security = query.get("security", ["none"])[0] or "none"
         host_hdr = urllib.parse.unquote(query.get("host", [parsed.hostname])[0])
         sni = urllib.parse.unquote(query.get("sni", [host_hdr])[0])
-        path = urllib.parse.unquote(query.get("path", ["/"])[0])
+        path = urllib.parse.unquote(query.get("path", ["/"])[0]) or "/"
 
         stream = {"network": net, "security": security}
         if net == "ws":
@@ -148,10 +152,13 @@ def parse_to_xray_outbound(link):
         if security == "tls":
             stream["tlsSettings"] = {"serverName": sni, "allowInsecure": True}
         elif security == "reality":
+            pbk = query.get("pbk", [""])[0]
+            if not pbk:
+                return None
             stream["realitySettings"] = {
                 "serverName": sni,
                 "fingerprint": query.get("fp", ["chrome"])[0],
-                "publicKey": query.get("pbk", [""])[0],
+                "publicKey": pbk,
                 "shortId": query.get("sid", [""])[0],
             }
 
@@ -179,7 +186,7 @@ def parse_to_xray_outbound(link):
                     "servers": [{
                         "address": parsed.hostname,
                         "port": parsed.port or 443,
-                        "password": urllib.parse.unquote(parsed.username or ""),
+                        "password": urllib.parse.unquote(parsed.username),
                     }]
                 },
                 "streamSettings": stream,
@@ -197,7 +204,7 @@ async def test_real_connection(link, local_port, semaphore):
 
         config_path = f"/tmp/xray_{local_port}.json"
         xray_cfg = {
-            "log": {"loglevel": "error"},
+            "log": {"loglevel": "warning"},
             "inbounds": [{"port": local_port, "listen": "127.0.0.1", "protocol": "socks"}],
             "outbounds": [outbound],
         }
@@ -213,9 +220,10 @@ async def test_real_connection(link, local_port, semaphore):
         try:
             await asyncio.sleep(1.2)
             if proc.returncode is not None:
-                _, err = await proc.communicate()
+                out, err = await proc.communicate()
+                msg = (out + err).decode(errors="ignore").strip()
                 if len(DEBUG_ERRORS) < 2:
-                    DEBUG_ERRORS.append(f"Xray exited: {err.decode(errors='ignore')[:120]}")
+                    DEBUG_ERRORS.append(f"Xray: {msg[:140]}")
                 return None
 
             start = time.perf_counter()
@@ -312,7 +320,7 @@ async def send_telegram_arabic(text):
 
 async def main():
     if not os.path.exists("./xray"):
-        await send_telegram_arabic("❌ ملف <code>./xray</code> غير موجود في بيئة التشغيل!")
+        await send_telegram_arabic("❌ ملف <code>./xray</code> غير موجود!")
         return
 
     raw_links = await fetch_all_sources()
