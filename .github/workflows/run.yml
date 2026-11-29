@@ -6,9 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Scan mode (normal or clean_ip)'
+        description: 'Scan mode (normal, clean_ip, reality, custom_ip)'
         required: false
         default: 'normal'
+      custom_ip:
+        description: 'Custom IP address to inject'
+        required: false
+        default: ''
 
 jobs:
   scan:
@@ -36,4 +40,5 @@ jobs:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           ADMIN_ID: ${{ secrets.ADMIN_ID }}
           SCAN_MODE: ${{ github.event.inputs.mode || 'normal' }}
+          CUSTOM_IP: ${{ github.event.inputs.custom_ip || '' }}
         run: python scanner.py
