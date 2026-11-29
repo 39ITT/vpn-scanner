@@ -46,6 +46,8 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt",
 ]
 
+DEBUG_ERRORS = []
+
 
 def generate_random_cf_ips(count=50):
     ips = ["104.26.1.111", "104.26.0.111", "172.67.106.26", "104.18.32.47"]
@@ -195,7 +197,7 @@ async def test_real_connection(link, local_port, semaphore):
 
         config_path = f"/tmp/xray_{local_port}.json"
         xray_cfg = {
-            "log": {"loglevel": "none"},
+            "log": {"loglevel": "error"},
             "inbounds": [{"port": local_port, "listen": "127.0.0.1", "protocol": "socks"}],
             "outbounds": [outbound],
         }
@@ -205,27 +207,36 @@ async def test_real_connection(link, local_port, semaphore):
 
         proc = await asyncio.create_subprocess_exec(
             "./xray", "run", "-c", config_path,
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE
         )
 
         try:
-            await asyncio.sleep(1.5)
+            await asyncio.sleep(1.2)
+            if proc.returncode is not None:
+                _, err = await proc.communicate()
+                if len(DEBUG_ERRORS) < 2:
+                    DEBUG_ERRORS.append(f"Xray exited: {err.decode(errors='ignore')[:120]}")
+                return None
+
             start = time.perf_counter()
             curl_proc = await asyncio.create_subprocess_exec(
                 "curl", "-s", "-k", "-o", "/dev/null", "-w", "%{http_code}",
-                "--socks5-hostname", f"127.0.0.1:{local_port}",
+                "--socks5", f"127.0.0.1:{local_port}",
                 "--max-time", "6",
-                "https://www.gstatic.com/generate_204",
-                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+                "http://cp.cloudflare.com/generate_204",
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE
             )
-            stdout, _ = await curl_proc.communicate()
+            stdout, curl_err = await curl_proc.communicate()
             code = stdout.decode().strip()
 
             if code in ("200", "204"):
                 ping = int((time.perf_counter() - start) * 1000)
                 return {"config": link, "ping": ping}
-        except Exception:
-            pass
+            elif len(DEBUG_ERRORS) < 2:
+                DEBUG_ERRORS.append(f"Curl code={code} err={curl_err.decode(errors='ignore')[:80]}")
+        except Exception as e:
+            if len(DEBUG_ERRORS) < 2:
+                DEBUG_ERRORS.append(str(e)[:100])
         finally:
             try:
                 proc.terminate()
@@ -300,6 +311,10 @@ async def send_telegram_arabic(text):
 
 
 async def main():
+    if not os.path.exists("./xray"):
+        await send_telegram_arabic("❌ ملف <code>./xray</code> غير موجود في بيئة التشغيل!")
+        return
+
     raw_links = await fetch_all_sources()
     if not raw_links:
         await send_telegram_arabic("⚠️ تعذر جلب الروابط من المصادر حالياً.")
@@ -326,7 +341,7 @@ async def main():
             if modified and modified != link:
                 candidates.append(modified)
 
-    semaphore = asyncio.Semaphore(12)
+    semaphore = asyncio.Semaphore(10)
     tasks = [
         test_real_connection(cfg, 21000 + i, semaphore)
         for i, cfg in enumerate(candidates[:150])
@@ -337,8 +352,9 @@ async def main():
     valid.sort(key=lambda x: x["ping"])
 
     if not valid:
+        err_info = "\n".join(DEBUG_ERRORS) if DEBUG_ERRORS else "لا توجد تفاصيل خطأ."
         await send_telegram_arabic(
-            f"⚠️ تم جمع <b>{len(raw_links)}</b> رابط وفحص <b>{len(candidates[:150])}</b> منها في وضع (<b>{SCAN_MODE}</b>) دون نجاح أي اتصال."
+            f"⚠️ تم جمع <b>{len(raw_links)}</b> رابط وفحص <b>{len(candidates[:150])}</b> منها في وضع (<b>{SCAN_MODE}</b>) دون نجاح أي اتصال.\n\n<b>التشخيص الفني:</b>\n<code>{err_info}</code>"
         )
         return
 
