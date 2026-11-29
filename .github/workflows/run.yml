@@ -29,7 +29,7 @@ jobs:
       - name: Install Xray-core for real connection testing
         run: |
           wget -q https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
-          unzip -q Xray-linux-64.zip xray
+          unzip -q -o Xray-linux-64.zip
           chmod +x xray
 
       - name: Install Python dependencies
