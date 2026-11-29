@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Scan mode (normal, clean_ip, reality, custom_ip)'
+        description: 'Scan mode (normal, clean_ip, reality, tg_exploit, custom_ip)'
         required: false
         default: 'normal'
       custom_ip:
