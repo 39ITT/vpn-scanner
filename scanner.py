@@ -23,8 +23,20 @@ OODI_CLEAN_IPS = [
     "104.18.27.180",
 ]
 
-# الرابط الأساسي لثغرة تيليجرام أودي
-TG_BASE_EXPLOIT = "vless://1b9b157b-0e8d-4694-a247-d66fdcd5e0e2@45.137.43.95:443?allowInsecure=1&encryption=none&fp=chrome&host=web.telegram.org&path=%2Ft.me%2FHMH_75&security=tls&sni=web.telegram.org&type=ws#Oodi_Telegram_Main"
+# الروابط الأساسية لثغرات أودي (تيليجرام، تويتر، ويز، سناب شات)
+OODI_EXPLOIT_SEEDS = [
+    "vless://1b9b157b-0e8d-4694-a247-d66fdcd5e0e2@45.137.43.95:443?allowInsecure=1&encryption=none&fp=chrome&host=web.telegram.org&path=%2Ft.me%2FHMH_75&security=tls&sni=web.telegram.org&type=ws#Oodi_TG_Main",
+    "trojan://0ab6c98dae3b48e8b9c4a776b6c9c19a@208.69.78.19:443?allowInsecure=1&security=tls&sni=help.twitter.com&type=tcp#Oodi_X_Main",
+    "vless://7d74eae4-8a06-4306-a923-ad686f30bf26@57.129.41.216:80?encryption=none&host=cres.waze.com&path=%2Fvless%2F&security=none&type=ws#Oodi_Waze_Main",
+    "vless://1b9b157b-0e8d-4694-a247-d66fdcd5e0e2@45.137.43.95:443?allowInsecure=1&encryption=none&fp=chrome&host=www.snapchat.com&path=%2Ft.me%2FHMH_75&security=tls&sni=www.snapchat.com&type=ws#Oodi_Snap_Main",
+]
+
+EXPLOIT_DOMAINS = [
+    ("TG", "web.telegram.org"),
+    ("X", "help.twitter.com"),
+    ("Waze", "cres.waze.com"),
+    ("Snap", "www.snapchat.com"),
+]
 
 CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/v2ray-base64.txt",
@@ -127,35 +139,44 @@ def extract_cf_candidate(link, new_ip):
         return None
 
 
-def inject_tg_exploit(link):
-    """حقن ثغرة تيليجرام (web.telegram.org) في روابط VLESS + WS + TLS العاملة على IP مباشر"""
+def inject_oodi_exploit(link, tag_label, target_domain):
+    """حقن ثغرات باقات أودي (تيليجرام، تويتر، ويز، سناب شات) في روابط VLESS أو Trojan"""
     try:
         parsed = urllib.parse.urlparse(link)
-        if parsed.scheme != "vless" or not parsed.hostname or not parsed.username:
+        if parsed.scheme not in ("vless", "trojan") or not parsed.hostname or not parsed.username:
             return None
 
-        # تجاهل عناوين Cloudflare لأنها ترفض SNI غير مسجل لديها
         if parsed.hostname.startswith(("104.", "172.64.", "172.67.", "188.114.", "162.159.")):
             return None
 
         query = urllib.parse.parse_qs(parsed.query)
-        net_type = (query.get("type", [""])[0]).lower()
-        security = (query.get("security", [""])[0]).lower()
+        net_type = (query.get("type", ["tcp"])[0] or "tcp").lower()
+        security = (query.get("security", ["none"])[0] or "none").lower()
 
-        if net_type == "ws" and security == "tls":
-            query["sni"] = ["web.telegram.org"]
-            query["host"] = ["web.telegram.org"]
+        # حالة منفذ 80 بدون TLS (مثل ثغرة ويز)
+        if int(parsed.port or 443) == 80 and net_type == "ws" and security == "none":
+            query["host"] = [target_domain]
+            new_query = urllib.parse.urlencode(query, doseq=True)
+            mod = urllib.parse.urlunparse(parsed._replace(query=new_query))
+            return f"{mod.split('#')[0]}#Oodi_{tag_label}"
+
+        # حالة TLS (مثل ثغرات تيليجرام وتويتر وسناب شات)
+        if security == "tls":
+            query["sni"] = [target_domain]
             query["allowInsecure"] = ["1"]
-            if "fp" not in query:
+            if net_type == "ws":
+                query["host"] = [target_domain]
+            if parsed.scheme == "vless" and "fp" not in query:
                 query["fp"] = ["chrome"]
             new_query = urllib.parse.urlencode(query, doseq=True)
-            return urllib.parse.urlunparse(parsed._replace(query=new_query))
+            mod = urllib.parse.urlunparse(parsed._replace(query=new_query))
+            return f"{mod.split('#')[0]}#Oodi_{tag_label}"
     except Exception:
         pass
     return None
 
 
-def build_stream_settings(net, security, host_hdr, sni, path, service_name="", fp="chrome", pbk="", sid="", alpn=None):
+def build_stream_settings(net, security, host_hdr, sni, path, service_name="", fp="chrome", pbk="", sid="", alpn=None, allow_insecure=False):
     if net not in ("tcp", "raw", "ws", "grpc", "httpupgrade"):
         return None
     if net == "raw":
@@ -176,7 +197,10 @@ def build_stream_settings(net, security, host_hdr, sni, path, service_name="", f
         stream["httpupgradeSettings"] = hu_cfg
 
     if security == "tls":
-        tls_cfg = {"serverName": sni or host_hdr}
+        tls_cfg = {
+            "serverName": sni or host_hdr,
+            "allowInsecure": bool(allow_insecure),
+        }
         if alpn:
             tls_cfg["alpn"] = alpn
         stream["security"] = "tls"
@@ -194,15 +218,17 @@ def build_stream_settings(net, security, host_hdr, sni, path, service_name="", f
     return stream
 
 
-def parse_vless_to_outbound(link):
+def parse_proxy_to_outbound(link):
     try:
         parsed = urllib.parse.urlparse(link)
-        if parsed.scheme != "vless" or not parsed.hostname or not parsed.username:
+        scheme = parsed.scheme.lower()
+        if scheme not in ("vless", "trojan") or not parsed.hostname or not parsed.username:
             return None
 
         query = urllib.parse.parse_qs(parsed.query)
         net = (query.get("type", ["tcp"])[0] or "tcp").lower()
-        security = (query.get("security", ["none"])[0] or "none").lower()
+        default_sec = "tls" if scheme == "trojan" else "none"
+        security = (query.get("security", [default_sec])[0] or default_sec).lower()
         host_hdr = urllib.parse.unquote(query.get("host", [parsed.hostname])[0])
         sni = urllib.parse.unquote(query.get("sni", [host_hdr])[0])
         path = urllib.parse.unquote(query.get("path", ["/"])[0]) or "/"
@@ -210,37 +236,54 @@ def parse_vless_to_outbound(link):
         fp = query.get("fp", ["chrome"])[0]
         pbk = query.get("pbk", [""])[0]
         sid = query.get("sid", [""])[0]
+        allow_insecure = query.get("allowInsecure", ["0"])[0] in ("1", "true", "True")
         alpn_raw = query.get("alpn", [""])[0]
         alpn = [a.strip() for a in urllib.parse.unquote(alpn_raw).split(",") if a.strip()] if alpn_raw else None
 
-        stream = build_stream_settings(net, security, host_hdr, sni, path, service_name, fp, pbk, sid, alpn)
+        stream = build_stream_settings(
+            net, security, host_hdr, sni, path, service_name, fp, pbk, sid, alpn, allow_insecure
+        )
         if not stream:
             return None
 
-        user_obj = {"id": parsed.username, "encryption": "none"}
-        flow = query.get("flow", [""])[0]
-        if flow:
-            user_obj["flow"] = flow
-
-        return {
-            "tag": "proxy",
-            "protocol": "vless",
-            "settings": {
-                "vnext": [{
-                    "address": parsed.hostname,
-                    "port": int(parsed.port or 443),
-                    "users": [user_obj],
-                }]
-            },
-            "streamSettings": stream,
-        }
+        port = int(parsed.port or 443)
+        if scheme == "vless":
+            user_obj = {"id": parsed.username, "encryption": "none"}
+            flow = query.get("flow", [""])[0]
+            if flow:
+                user_obj["flow"] = flow
+            return {
+                "tag": "proxy",
+                "protocol": "vless",
+                "settings": {
+                    "vnext": [{
+                        "address": parsed.hostname,
+                        "port": port,
+                        "users": [user_obj],
+                    }]
+                },
+                "streamSettings": stream,
+            }
+        else:
+            return {
+                "tag": "proxy",
+                "protocol": "trojan",
+                "settings": {
+                    "servers": [{
+                        "address": parsed.hostname,
+                        "port": port,
+                        "password": parsed.username,
+                    }]
+                },
+                "streamSettings": stream,
+            }
     except Exception:
         return None
 
 
 async def test_ping_only(link, local_port, semaphore):
     async with semaphore:
-        outbound = parse_vless_to_outbound(link)
+        outbound = parse_proxy_to_outbound(link)
         if not outbound:
             return None
 
@@ -301,7 +344,7 @@ async def test_ping_only(link, local_port, semaphore):
 async def test_download_speed(item, local_port, semaphore):
     async with semaphore:
         link = item["config"]
-        outbound = parse_vless_to_outbound(link)
+        outbound = parse_proxy_to_outbound(link)
         if not outbound:
             return None
 
@@ -364,7 +407,7 @@ async def test_download_speed(item, local_port, semaphore):
         return item
 
 
-def decode_vless_only(text):
+def decode_links_only(text):
     lines = []
     stripped = text.strip()
     if "://" not in stripped[:60]:
@@ -378,7 +421,7 @@ def decode_vless_only(text):
 
     for line in text.splitlines():
         line = line.strip()
-        if line.startswith("vless://"):
+        if line.startswith(("vless://", "trojan://")):
             lines.append(line)
     return lines
 
@@ -393,7 +436,7 @@ async def fetch_all_sources():
             if isinstance(resp, aiohttp.ClientResponse) and resp.status == 200:
                 try:
                     text = await resp.text()
-                    for link in decode_vless_only(text):
+                    for link in decode_links_only(text):
                         links.add(link)
                 except Exception:
                     pass
@@ -409,7 +452,7 @@ async def send_telegram_arabic(text):
                 {"text": "🎯 فحص IPs أودي (4 فقط)", "callback_data": "run_scan_ip"},
             ],
             [
-                {"text": "✈️ ثغرة تيليجرام (Oodi TG)", "callback_data": "run_tg"},
+                {"text": "✈️ ثغرات أودي (TG/X/Waze/Snap)", "callback_data": "run_tg"},
                 {"text": "⚡ فحص Reality فقط", "callback_data": "run_reality"},
             ],
             [
@@ -443,16 +486,16 @@ async def main():
     candidates = []
 
     if SCAN_MODE == "tg_exploit":
-        # وضع ثغرة تيليجرام: فحص السيرفر الأساسي + صيد وتعديل روابط WS لحقن web.telegram.org
-        candidates.append(TG_BASE_EXPLOIT)
-        for link in raw_links:
-            mod = inject_tg_exploit(link)
+        candidates.extend(OODI_EXPLOIT_SEEDS)
+        for idx, link in enumerate(raw_links):
+            tag_label, dom = EXPLOIT_DOMAINS[idx % len(EXPLOIT_DOMAINS)]
+            mod = inject_oodi_exploit(link, tag_label, dom)
             if mod:
                 candidates.append(mod)
-            if len(candidates) >= 350:
+            if len(candidates) >= 360:
                 break
     elif SCAN_MODE == "reality":
-        candidates = [l for l in raw_links if "security=reality" in l][:350]
+        candidates = [l for l in raw_links if l.startswith("vless://") and "security=reality" in l][:350]
     elif SCAN_MODE in ("clean_ip", "custom_ip"):
         seen_domains = {}
         grpc_list = []
@@ -500,7 +543,7 @@ async def main():
 
     if not alive_links:
         await send_telegram_arabic(
-            f"⚠️ تم جمع <b>{len(raw_links)}</b> رابط VLESS وفحص <b>{len(candidates)}</b> منها في وضع (<b>{SCAN_MODE}</b>) دون نجاح أي اتصال."
+            f"⚠️ تم جمع <b>{len(raw_links)}</b> رابط وفحص <b>{len(candidates)}</b> منها في وضع (<b>{SCAN_MODE}</b>) دون نجاح أي اتصال."
         )
         return
 
@@ -518,8 +561,8 @@ async def main():
 
     top = tested_links[:5]
     if SCAN_MODE == "tg_exploit":
-        mode_label = "ثغرة تيليجرام (web.telegram.org)"
-        prefix = "OodiTG"
+        mode_label = "ثغرات أودي (TG / X / Waze / Snap)"
+        prefix = "OodiEx"
     elif CUSTOM_IP:
         mode_label = f"IP مخصص ({CUSTOM_IP})"
         prefix = "Oodi"
