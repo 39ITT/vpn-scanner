@@ -1,0 +1,27 @@
+name: Auto VPN Scanner
+
+on:
+  schedule:
+    - cron: '0 * * * *'  # يعمل تلقائياً عند بداية كل ساعة
+  workflow_dispatch:     # يسمح لك بتشغيله يدوياً في أي لحظة
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Scanner
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          ADMIN_ID: ${{ secrets.ADMIN_ID }}
+        run: python scanner.py
