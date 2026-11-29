@@ -73,7 +73,6 @@ def get_target_ips():
 
 
 def extract_cf_candidate(link, new_ip):
-    """إرجاع (الرابط_المعدل, الدومين, نوع_الشبكة) للروابط المؤهلة للعمل خلف Cloudflare"""
     try:
         parsed = urllib.parse.urlparse(link)
         if parsed.scheme != "vless":
@@ -195,13 +194,14 @@ def parse_vless_to_outbound(link):
         return None
 
 
-async def test_real_connection(link, local_port, semaphore):
+async def test_ping_only(link, local_port, semaphore):
+    """المرحلة 1: فحص الاتصال والبينغ بسرعة عالية لتصفية الروابط الشغالة"""
     async with semaphore:
         outbound = parse_vless_to_outbound(link)
         if not outbound:
             return None
 
-        config_path = f"/tmp/xray_{local_port}.json"
+        config_path = f"/tmp/xray_p_{local_port}.json"
         xray_cfg = {
             "log": {"loglevel": "none"},
             "inbounds": [{
@@ -253,6 +253,76 @@ async def test_real_connection(link, local_port, semaphore):
                 os.remove(config_path)
 
         return None
+
+
+async def test_download_speed(item, local_port, semaphore):
+    """المرحلة 2: قياس سرعة التحميل الحقيقية (2MB) بالميجابت/ثانية (Mbps)"""
+    async with semaphore:
+        link = item["config"]
+        outbound = parse_vless_to_outbound(link)
+        if not outbound:
+            return None
+
+        config_path = f"/tmp/xray_dl_{local_port}.json"
+        xray_cfg = {
+            "log": {"loglevel": "none"},
+            "inbounds": [{
+                "tag": "socks-in",
+                "port": local_port,
+                "listen": "127.0.0.1",
+                "protocol": "socks",
+                "settings": {"udp": False}
+            }],
+            "outbounds": [outbound],
+        }
+
+        with open(config_path, "w") as f:
+            json.dump(xray_cfg, f)
+
+        proc = await asyncio.create_subprocess_exec(
+            "./xray", "run", "-config", config_path,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        )
+
+        try:
+            await asyncio.sleep(1.0)
+            if proc.returncode is not None:
+                return None
+
+            # تحميل 2 ميجابايت من خادم سرعة Cloudflare وقياس سرعة التحميل بالبايت/ثانية
+            curl_proc = await asyncio.create_subprocess_exec(
+                "curl", "-s", "-k", "-o", "/dev/null",
+                "-w", "%{http_code}:%{speed_download}",
+                "--socks5", f"127.0.0.1:{local_port}",
+                "--max-time", "8",
+                "https://speed.cloudflare.com/__down?bytes=2000000",
+                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+            )
+            stdout, _ = await curl_proc.communicate()
+            output = stdout.decode().strip()
+
+            if ":" in output:
+                code, speed_str = output.split(":", 1)
+                speed_bps = float(speed_str)
+                # التحويل من Bytes/sec إلى Mbps (Megabits per second)
+                speed_mbps = round((speed_bps * 8) / 1_000_000, 2)
+                if code == "200" and speed_mbps > 0.1:
+                    item["speed_mbps"] = speed_mbps
+                    return item
+        except Exception:
+            pass
+        finally:
+            try:
+                proc.terminate()
+                await proc.wait()
+            except Exception:
+                pass
+            if os.path.exists(config_path):
+                os.remove(config_path)
+
+        # في حال تعذر قياس التحميل لبطء السيرفر نبقيه بسرعة 0.0 كاحتياطي أخير
+        item["speed_mbps"] = 0.0
+        return item
 
 
 def decode_vless_only(text):
@@ -369,29 +439,47 @@ async def main():
                 candidates.append(res[0])
         candidates = candidates[:400]
 
-    semaphore = asyncio.Semaphore(20)
-    tasks = [
-        test_real_connection(cfg, 21000 + i, semaphore)
+    # المرحلة 1: فحص البينغ والاتصال المبدئي
+    ping_sem = asyncio.Semaphore(20)
+    ping_tasks = [
+        test_ping_only(cfg, 21000 + i, ping_sem)
         for i, cfg in enumerate(candidates)
     ]
+    ping_results = await asyncio.gather(*ping_tasks)
+    alive_links = [r for r in ping_results if r is not None]
 
-    results = await asyncio.gather(*tasks)
-    valid = [r for r in results if r is not None]
-    valid.sort(key=lambda x: x["ping"])
-
-    if not valid:
+    if not alive_links:
         await send_telegram_arabic(
             f"⚠️ تم جمع <b>{len(raw_links)}</b> رابط VLESS وفحص <b>{len(candidates)}</b> منها في وضع (<b>{SCAN_MODE}</b>) دون نجاح أي اتصال."
         )
         return
 
-    top = valid[:10]
+    # ترتيب مبدئي حسب البينغ لأخذ أفضل 20 رابط لاختبار التحميل الفعلي
+    alive_links.sort(key=lambda x: x["ping"])
+    shortlist = alive_links[:20]
+
+    # المرحلة 2: فحص سرعة التحميل الحقيقية (بتوازي 4 فقط حتى لا تتأثر قراءة السرعة ببعضها)
+    dl_sem = asyncio.Semaphore(4)
+    dl_tasks = [
+        test_download_speed(item, 23000 + i, dl_sem)
+        for i, item in enumerate(shortlist)
+    ]
+    tested_links = [r for r in await asyncio.gather(*dl_tasks) if r is not None]
+
+    # الأولوية القصوى لأعلى سرعة تحميل (speed_mbps)، ثم أقل بينغ (ping)
+    tested_links.sort(key=lambda x: (-x.get("speed_mbps", 0.0), x["ping"]))
+
+    top = tested_links[:10]
     mode_label = f"IP مخصص ({CUSTOM_IP})" if CUSTOM_IP else ("IPs أودي الأربعة" if SCAN_MODE == "clean_ip" else SCAN_MODE)
-    msg = [f"✅ <b>أسرع {len(top)} روابط VLESS شغالة من أصل {len(candidates)} مفحوص (الوضع: {mode_label}):</b>\n"]
+    msg = [f"✅ <b>أسرع {len(top)} روابط VLESS حسب التحميل (الوضع: {mode_label}):</b>\n"]
     for i, item in enumerate(top, 1):
         base_link = item["config"].split("#")[0]
-        labeled_link = f"{base_link}#Oodi_{i}_{item['ping']}ms"
-        msg.append(f"{i}. السرعة: <b>{item['ping']} ms</b>\n<code>{labeled_link}</code>\n")
+        dl_speed = item.get("speed_mbps", 0.0)
+        labeled_link = f"{base_link}#Oodi_{i}_{dl_speed}Mbps_{item['ping']}ms"
+        msg.append(
+            f"{i}. التحميل: <b>{dl_speed} Mbps</b> | البينغ: <b>{item['ping']} ms</b>\n"
+            f"<code>{labeled_link}</code>\n"
+        )
 
     await send_telegram_arabic("\n".join(msg))
 
