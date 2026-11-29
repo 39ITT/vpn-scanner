@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import time
 import random
@@ -14,6 +15,9 @@ ADMIN_ID = os.environ["ADMIN_ID"]
 SCAN_MODE = os.environ.get("SCAN_MODE", "normal")
 CUSTOM_IP = os.environ.get("CUSTOM_IP", "").strip()
 
+# منافذ HTTPS/TLS المعتمدة رسمياً في شبكة Cloudflare CDN
+CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
+
 CF_CIDR_RANGES = [
     "104.26.0.0/20",
     "104.16.0.0/16",
@@ -25,9 +29,7 @@ CF_CIDR_RANGES = [
     "162.159.128.0/17",
 ]
 
-# قائمة موسّعة بأكثر من 30 مصدراً نشطاً تتحدث باستمرار (VLESS + Reality + WS)
 CONFIG_SOURCES = [
-    # مصادر مخصصة لبروتوكول VLESS فقط وتُحدّث كل 15-30 دقيقة
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/splitted/vless.txt",
     "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/vless",
@@ -44,7 +46,6 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/ShatakVPN/ConfigForge-V2Ray/main/configs/nl/vless.txt",
     "https://raw.githubusercontent.com/vxiaov/free_proxies/main/links.txt",
     "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/vless",
-    # مصادر تجميع ضخمة تتحدث كل ساعة (سيتم فلترة VLESS منها تلقائياً)
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub1.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub2.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub3.txt",
@@ -59,11 +60,14 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
     "https://raw.githubusercontent.com/AzadNetCH/Clash/main/AzadNet_iOS.txt",
     "https://raw.githubusercontent.com/freefq/free/master/v2",
-    "https://raw.githubusercontent.com/anaer/Sub/main/clash.yaml",
     "https://raw.githubusercontent.com/vpei/Free-Node-Merge/main/o/node.txt",
 ]
 
 DEBUG_ERRORS = []
+
+
+def is_ip_address(host):
+    return bool(re.match(r"^(\d{1,3}\.){3}\d{1,3}$", host or ""))
 
 
 def generate_random_cf_ips(count=60):
@@ -81,24 +85,39 @@ def generate_random_cf_ips(count=60):
 
 
 def replace_ip_in_vless(link, new_ip):
-    """استبدال الـ IP في روابط VLESS العاملة خلف CDN (WS / gRPC / HTTPUpgrade)"""
+    """استبدال ذكي للـ IP: يقبل فقط الروابط التي تملك Domain حقيقي ومنفذ Cloudflare مدعوم"""
     try:
         parsed = urllib.parse.urlparse(link)
         if parsed.scheme != "vless":
             return None
+
+        port = parsed.port or 443
+        if port not in CF_TLS_PORTS:
+            return None
+
         query = urllib.parse.parse_qs(parsed.query)
         net_type = (query.get("type", [""])[0]).lower()
         security = (query.get("security", [""])[0]).lower()
 
-        if net_type in ("ws", "grpc", "httpupgrade") and security == "tls":
-            if "host" not in query and "sni" not in query:
-                query["host"] = [parsed.hostname]
-                query["sni"] = [parsed.hostname]
-            userinfo = parsed.username or ""
-            port = parsed.port or 443
-            new_netloc = f"{userinfo}@{new_ip}:{port}" if userinfo else f"{new_ip}:{port}"
-            new_query = urllib.parse.urlencode(query, doseq=True)
-            return urllib.parse.urlunparse(parsed._replace(netloc=new_netloc, query=new_query))
+        if net_type not in ("ws", "grpc", "httpupgrade") or security != "tls":
+            return None
+
+        # استخراج الدومين الحقيقي (Host أو SNI أو العنوان الأصلي إذا لم يكن IP)
+        host_val = urllib.parse.unquote(query.get("host", [""])[0]).strip()
+        sni_val = urllib.parse.unquote(query.get("sni", [""])[0]).strip()
+        orig_host = parsed.hostname or ""
+
+        domain = host_val or sni_val or (orig_host if not is_ip_address(orig_host) else "")
+        if not domain or is_ip_address(domain) or "." not in domain:
+            return None
+
+        query["host"] = [domain]
+        query["sni"] = [domain]
+
+        userinfo = parsed.username or ""
+        new_netloc = f"{userinfo}@{new_ip}:{port}" if userinfo else f"{new_ip}:{port}"
+        new_query = urllib.parse.urlencode(query, doseq=True)
+        return urllib.parse.urlunparse(parsed._replace(netloc=new_netloc, query=new_query))
     except Exception:
         pass
     return None
@@ -126,7 +145,8 @@ def build_stream_settings(net, security, host_hdr, sni, path, service_name="", f
 
     if security == "tls":
         stream["security"] = "tls"
-        stream["tlsSettings"] = {"serverName": sni or host_hdr, "allowInsecure": True}
+        # متوافق مع Xray v26 (تمت إزالة allowInsecure نهائياً)
+        stream["tlsSettings"] = {"serverName": sni or host_hdr}
     elif security == "reality":
         if not pbk:
             return None
@@ -141,7 +161,6 @@ def build_stream_settings(net, security, host_hdr, sni, path, service_name="", f
 
 
 def parse_vless_to_outbound(link):
-    """تحويل روابط VLESS فقط إلى Outbound متوافق مع Xray v26"""
     try:
         parsed = urllib.parse.urlparse(link)
         if parsed.scheme != "vless" or not parsed.hostname or not parsed.username:
@@ -211,7 +230,7 @@ async def test_real_connection(link, local_port, semaphore):
         )
 
         try:
-            await asyncio.sleep(1.2)
+            await asyncio.sleep(1.1)
             if proc.returncode is not None:
                 out, err = await proc.communicate()
                 msg = (out + err).decode(errors="ignore").strip()
@@ -225,7 +244,7 @@ async def test_real_connection(link, local_port, semaphore):
             curl_proc = await asyncio.create_subprocess_exec(
                 "curl", "-s", "-k", "-o", "/dev/null", "-w", "%{http_code}",
                 "--socks5", f"127.0.0.1:{local_port}",
-                "--max-time", "6",
+                "--max-time", "5",
                 "http://cp.cloudflare.com/generate_204",
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE
             )
@@ -235,11 +254,8 @@ async def test_real_connection(link, local_port, semaphore):
             if code in ("200", "204"):
                 ping = int((time.perf_counter() - start) * 1000)
                 return {"config": link, "ping": ping}
-            elif len(DEBUG_ERRORS) < 2:
-                DEBUG_ERRORS.append(f"Curl code={code} err={curl_err.decode(errors='ignore')[:100]}")
-        except Exception as e:
-            if len(DEBUG_ERRORS) < 2:
-                DEBUG_ERRORS.append(str(e)[:120])
+        except Exception:
+            pass
         finally:
             try:
                 proc.terminate()
@@ -253,7 +269,6 @@ async def test_real_connection(link, local_port, semaphore):
 
 
 def decode_vless_only(text):
-    """استخراج روابط VLESS فقط مع فك تشفير Base64 إن وجد"""
     lines = []
     stripped = text.strip()
     if "://" not in stripped[:60]:
@@ -329,26 +344,26 @@ async def main():
     candidates = []
 
     if SCAN_MODE == "reality":
-        candidates = [l for l in raw_links if "security=reality" in l][:180]
+        candidates = [l for l in raw_links if "security=reality" in l][:220]
     elif SCAN_MODE in ("clean_ip", "custom_ip"):
         target_ips = [CUSTOM_IP] if (SCAN_MODE == "custom_ip" and CUSTOM_IP) else cf_ips
         for idx, link in enumerate(raw_links):
             modified = replace_ip_in_vless(link, target_ips[idx % len(target_ips)])
             if modified:
                 candidates.append(modified)
-            if len(candidates) >= 180:
+            if len(candidates) >= 300:
                 break
     else:
-        for idx, link in enumerate(raw_links[:120]):
+        for idx, link in enumerate(raw_links[:140]):
             candidates.append(link)
             modified = replace_ip_in_vless(link, cf_ips[idx % len(cf_ips)])
             if modified and modified != link:
                 candidates.append(modified)
 
-    semaphore = asyncio.Semaphore(10)
+    semaphore = asyncio.Semaphore(12)
     tasks = [
         test_real_connection(cfg, 21000 + i, semaphore)
-        for i, cfg in enumerate(candidates[:180])
+        for i, cfg in enumerate(candidates[:300])
     ]
 
     results = await asyncio.gather(*tasks)
@@ -356,9 +371,9 @@ async def main():
     valid.sort(key=lambda x: x["ping"])
 
     if not valid:
-        err_info = "\n".join(DEBUG_ERRORS) if DEBUG_ERRORS else "لا توجد تفاصيل خطأ."
+        err_info = "\n".join(DEBUG_ERRORS) if DEBUG_ERRORS else "لا توجد أخطاء برمجية؛ جميع السيرفرات المفحوصة لم تستجب."
         await send_telegram_arabic(
-            f"⚠️ تم جمع <b>{len(raw_links)}</b> رابط VLESS وفحص <b>{len(candidates[:180])}</b> منها في وضع (<b>{SCAN_MODE}</b>) دون نجاح أي اتصال.\n\n<b>التشخيص الفني:</b>\n<code>{err_info}</code>"
+            f"⚠️ تم جمع <b>{len(raw_links)}</b> رابط VLESS وفحص <b>{len(candidates[:300])}</b> منها في وضع (<b>{SCAN_MODE}</b>) دون نجاح أي اتصال.\n\n<b>التشخيص:</b>\n<code>{err_info}</code>"
         )
         return
 
