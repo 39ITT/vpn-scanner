@@ -5,7 +5,6 @@ import time
 import random
 import base64
 import asyncio
-import ipaddress
 import subprocess
 import urllib.parse
 import aiohttp
@@ -15,18 +14,14 @@ ADMIN_ID = os.environ["ADMIN_ID"]
 SCAN_MODE = os.environ.get("SCAN_MODE", "normal")
 CUSTOM_IP = os.environ.get("CUSTOM_IP", "").strip()
 
-# منافذ HTTPS/TLS المعتمدة رسمياً في شبكة Cloudflare CDN
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
 
-CF_CIDR_RANGES = [
-    "104.26.0.0/20",
-    "104.16.0.0/16",
-    "104.17.0.0/16",
-    "104.18.0.0/16",
-    "104.21.0.0/16",
-    "172.64.0.0/16",
-    "172.67.0.0/16",
-    "162.159.128.0/17",
+# عناوين الـ IP الخاصة بك التي تعمل على باقة أودي (Oodi) حصراً
+OODI_CLEAN_IPS = [
+    "188.114.98.0",
+    "104.21.91.49",
+    "104.26.1.111",
+    "104.18.27.180",
 ]
 
 CONFIG_SOURCES = [
@@ -63,29 +58,22 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/vpei/Free-Node-Merge/main/o/node.txt",
 ]
 
-DEBUG_ERRORS = []
-
 
 def is_ip_address(host):
     return bool(re.match(r"^(\d{1,3}\.){3}\d{1,3}$", host or ""))
 
 
-def generate_random_cf_ips(count=60):
-    ips = ["104.26.1.111", "104.26.0.111", "172.67.106.26", "104.18.32.47"]
+def get_target_ips():
+    if SCAN_MODE == "custom_ip" and CUSTOM_IP:
+        return [CUSTOM_IP]
+    ips = list(OODI_CLEAN_IPS)
     if CUSTOM_IP and CUSTOM_IP not in ips:
         ips.insert(0, CUSTOM_IP)
-    while len(ips) < count:
-        cidr = random.choice(CF_CIDR_RANGES)
-        net = ipaddress.ip_network(cidr)
-        rand_int = random.randint(1, net.num_addresses - 2)
-        candidate = str(net.network_address + rand_int)
-        if candidate not in ips:
-            ips.append(candidate)
     return ips
 
 
-def replace_ip_in_vless(link, new_ip):
-    """استبدال ذكي للـ IP: يقبل فقط الروابط التي تملك Domain حقيقي ومنفذ Cloudflare مدعوم"""
+def extract_cf_candidate(link, new_ip):
+    """إرجاع (الرابط_المعدل, الدومين, نوع_الشبكة) للروابط المؤهلة للعمل خلف Cloudflare"""
     try:
         parsed = urllib.parse.urlparse(link)
         if parsed.scheme != "vless":
@@ -102,7 +90,6 @@ def replace_ip_in_vless(link, new_ip):
         if net_type not in ("ws", "grpc", "httpupgrade") or security != "tls":
             return None
 
-        # استخراج الدومين الحقيقي (Host أو SNI أو العنوان الأصلي إذا لم يكن IP)
         host_val = urllib.parse.unquote(query.get("host", [""])[0]).strip()
         sni_val = urllib.parse.unquote(query.get("sni", [""])[0]).strip()
         orig_host = parsed.hostname or ""
@@ -113,17 +100,19 @@ def replace_ip_in_vless(link, new_ip):
 
         query["host"] = [domain]
         query["sni"] = [domain]
+        if net_type == "grpc" and "alpn" not in query:
+            query["alpn"] = ["h2"]
 
         userinfo = parsed.username or ""
         new_netloc = f"{userinfo}@{new_ip}:{port}" if userinfo else f"{new_ip}:{port}"
         new_query = urllib.parse.urlencode(query, doseq=True)
-        return urllib.parse.urlunparse(parsed._replace(netloc=new_netloc, query=new_query))
+        modified_link = urllib.parse.urlunparse(parsed._replace(netloc=new_netloc, query=new_query))
+        return (modified_link, domain.lower(), net_type)
     except Exception:
-        pass
-    return None
+        return None
 
 
-def build_stream_settings(net, security, host_hdr, sni, path, service_name="", fp="chrome", pbk="", sid=""):
+def build_stream_settings(net, security, host_hdr, sni, path, service_name="", fp="chrome", pbk="", sid="", alpn=None):
     if net not in ("tcp", "raw", "ws", "grpc", "httpupgrade"):
         return None
     if net == "raw":
@@ -144,9 +133,11 @@ def build_stream_settings(net, security, host_hdr, sni, path, service_name="", f
         stream["httpupgradeSettings"] = hu_cfg
 
     if security == "tls":
+        tls_cfg = {"serverName": sni or host_hdr}
+        if alpn:
+            tls_cfg["alpn"] = alpn
         stream["security"] = "tls"
-        # متوافق مع Xray v26 (تمت إزالة allowInsecure نهائياً)
-        stream["tlsSettings"] = {"serverName": sni or host_hdr}
+        stream["tlsSettings"] = tls_cfg
     elif security == "reality":
         if not pbk:
             return None
@@ -176,8 +167,10 @@ def parse_vless_to_outbound(link):
         fp = query.get("fp", ["chrome"])[0]
         pbk = query.get("pbk", [""])[0]
         sid = query.get("sid", [""])[0]
+        alpn_raw = query.get("alpn", [""])[0]
+        alpn = [a.strip() for a in urllib.parse.unquote(alpn_raw).split(",") if a.strip()] if alpn_raw else None
 
-        stream = build_stream_settings(net, security, host_hdr, sni, path, service_name, fp, pbk, sid)
+        stream = build_stream_settings(net, security, host_hdr, sni, path, service_name, fp, pbk, sid, alpn)
         if not stream:
             return None
 
@@ -210,7 +203,7 @@ async def test_real_connection(link, local_port, semaphore):
 
         config_path = f"/tmp/xray_{local_port}.json"
         xray_cfg = {
-            "log": {"loglevel": "error"},
+            "log": {"loglevel": "none"},
             "inbounds": [{
                 "tag": "socks-in",
                 "port": local_port,
@@ -226,29 +219,23 @@ async def test_real_connection(link, local_port, semaphore):
 
         proc = await asyncio.create_subprocess_exec(
             "./xray", "run", "-config", config_path,
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
         )
 
         try:
-            await asyncio.sleep(1.1)
+            await asyncio.sleep(0.9)
             if proc.returncode is not None:
-                out, err = await proc.communicate()
-                msg = (out + err).decode(errors="ignore").strip()
-                lines = [l for l in msg.splitlines() if l.strip()]
-                last_err = lines[-1] if lines else msg
-                if len(DEBUG_ERRORS) < 2:
-                    DEBUG_ERRORS.append(last_err[-180:])
                 return None
 
             start = time.perf_counter()
             curl_proc = await asyncio.create_subprocess_exec(
                 "curl", "-s", "-k", "-o", "/dev/null", "-w", "%{http_code}",
                 "--socks5", f"127.0.0.1:{local_port}",
-                "--max-time", "5",
+                "--max-time", "4",
                 "http://cp.cloudflare.com/generate_204",
-                stdout=subprocess.PIPE, stderr=subprocess.PIPE
+                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
             )
-            stdout, curl_err = await curl_proc.communicate()
+            stdout, _ = await curl_proc.communicate()
             code = stdout.decode().strip()
 
             if code in ("200", "204"):
@@ -310,7 +297,7 @@ async def send_telegram_arabic(text):
         "inline_keyboard": [
             [
                 {"text": "🚀 فحص VLESS شامل", "callback_data": "run_scan"},
-                {"text": "🛡️ تبديل IP عشوائي", "callback_data": "run_scan_ip"},
+                {"text": "🎯 فحص IPs أودي (4 فقط)", "callback_data": "run_scan_ip"},
             ],
             [
                 {"text": "⚡ فحص Reality فقط", "callback_data": "run_reality"},
@@ -340,30 +327,52 @@ async def main():
         return
 
     random.shuffle(raw_links)
-    cf_ips = generate_random_cf_ips(60)
+    target_ips = get_target_ips()
     candidates = []
 
     if SCAN_MODE == "reality":
-        candidates = [l for l in raw_links if "security=reality" in l][:220]
+        candidates = [l for l in raw_links if "security=reality" in l][:350]
     elif SCAN_MODE in ("clean_ip", "custom_ip"):
-        target_ips = [CUSTOM_IP] if (SCAN_MODE == "custom_ip" and CUSTOM_IP) else cf_ips
-        for idx, link in enumerate(raw_links):
-            modified = replace_ip_in_vless(link, target_ips[idx % len(target_ips)])
-            if modified:
-                candidates.append(modified)
-            if len(candidates) >= 300:
-                break
-    else:
-        for idx, link in enumerate(raw_links[:140]):
-            candidates.append(link)
-            modified = replace_ip_in_vless(link, cf_ips[idx % len(cf_ips)])
-            if modified and modified != link:
-                candidates.append(modified)
+        seen_domains = {}
+        grpc_list = []
+        ws_list = []
+        other_list = []
 
-    semaphore = asyncio.Semaphore(12)
+        for idx, link in enumerate(raw_links):
+            chosen_ip = target_ips[idx % len(target_ips)]
+            res = extract_cf_candidate(link, chosen_ip)
+            if res:
+                mod_link, domain, net_type = res
+                if seen_domains.get(domain, 0) < 2:
+                    seen_domains[domain] = seen_domains.get(domain, 0) + 1
+                    if net_type == "grpc":
+                        grpc_list.append(mod_link)
+                    elif net_type == "ws":
+                        ws_list.append(mod_link)
+                    else:
+                        other_list.append(mod_link)
+
+        interleaved = []
+        max_len = max(len(grpc_list), len(ws_list))
+        for i in range(max_len):
+            if i < len(grpc_list):
+                interleaved.append(grpc_list[i])
+            if i < len(ws_list):
+                interleaved.append(ws_list[i])
+
+        candidates = (interleaved + other_list)[:500]
+    else:
+        for idx, link in enumerate(raw_links[:200]):
+            candidates.append(link)
+            res = extract_cf_candidate(link, target_ips[idx % len(target_ips)])
+            if res and res[0] != link:
+                candidates.append(res[0])
+        candidates = candidates[:400]
+
+    semaphore = asyncio.Semaphore(20)
     tasks = [
         test_real_connection(cfg, 21000 + i, semaphore)
-        for i, cfg in enumerate(candidates[:300])
+        for i, cfg in enumerate(candidates)
     ]
 
     results = await asyncio.gather(*tasks)
@@ -371,18 +380,17 @@ async def main():
     valid.sort(key=lambda x: x["ping"])
 
     if not valid:
-        err_info = "\n".join(DEBUG_ERRORS) if DEBUG_ERRORS else "لا توجد أخطاء برمجية؛ جميع السيرفرات المفحوصة لم تستجب."
         await send_telegram_arabic(
-            f"⚠️ تم جمع <b>{len(raw_links)}</b> رابط VLESS وفحص <b>{len(candidates[:300])}</b> منها في وضع (<b>{SCAN_MODE}</b>) دون نجاح أي اتصال.\n\n<b>التشخيص:</b>\n<code>{err_info}</code>"
+            f"⚠️ تم جمع <b>{len(raw_links)}</b> رابط VLESS وفحص <b>{len(candidates)}</b> منها في وضع (<b>{SCAN_MODE}</b>) دون نجاح أي اتصال."
         )
         return
 
-    top = valid[:8]
-    mode_label = f"IP مخصص ({CUSTOM_IP})" if CUSTOM_IP else SCAN_MODE
-    msg = [f"✅ <b>أسرع {len(top)} روابط VLESS شغالة من أصل {len(raw_links)} (الوضع: {mode_label}):</b>\n"]
+    top = valid[:10]
+    mode_label = f"IP مخصص ({CUSTOM_IP})" if CUSTOM_IP else ("IPs أودي الأربعة" if SCAN_MODE == "clean_ip" else SCAN_MODE)
+    msg = [f"✅ <b>أسرع {len(top)} روابط VLESS شغالة من أصل {len(candidates)} مفحوص (الوضع: {mode_label}):</b>\n"]
     for i, item in enumerate(top, 1):
         base_link = item["config"].split("#")[0]
-        labeled_link = f"{base_link}#VLESS_{i}_{item['ping']}ms"
+        labeled_link = f"{base_link}#Oodi_{i}_{item['ping']}ms"
         msg.append(f"{i}. السرعة: <b>{item['ping']} ms</b>\n<code>{labeled_link}</code>\n")
 
     await send_telegram_arabic("\n".join(msg))
