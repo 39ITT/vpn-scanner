@@ -98,6 +98,42 @@ def replace_ip_in_link(link, new_ip):
     return None
 
 
+def build_stream_settings(net, security, host_hdr, sni, path, service_name="", fp="chrome", pbk="", sid=""):
+    if net not in ("tcp", "raw", "ws", "grpc", "httpupgrade"):
+        return None
+    if net == "raw":
+        net = "tcp"
+
+    stream = {"network": net}
+    if net == "ws":
+        ws_cfg = {"path": path or "/"}
+        if host_hdr:
+            ws_cfg["host"] = host_hdr
+        stream["wsSettings"] = ws_cfg
+    elif net == "grpc":
+        stream["grpcSettings"] = {"serviceName": service_name or ""}
+    elif net == "httpupgrade":
+        hu_cfg = {"path": path or "/"}
+        if host_hdr:
+            hu_cfg["host"] = host_hdr
+        stream["httpupgradeSettings"] = hu_cfg
+
+    if security == "tls":
+        stream["security"] = "tls"
+        stream["tlsSettings"] = {"serverName": sni or host_hdr, "allowInsecure": True}
+    elif security == "reality":
+        if not pbk:
+            return None
+        stream["security"] = "reality"
+        stream["realitySettings"] = {
+            "serverName": sni or host_hdr,
+            "fingerprint": fp or "chrome",
+            "publicKey": pbk,
+            "shortId": sid or "",
+        }
+    return stream
+
+
 def parse_to_xray_outbound(link):
     try:
         if link.startswith("vmess://"):
@@ -106,20 +142,16 @@ def parse_to_xray_outbound(link):
             data = json.loads(base64.b64decode(raw_b64).decode("utf-8", errors="ignore"))
             if not data.get("add") or not data.get("port") or not data.get("id"):
                 return None
-            net = data.get("net") or "tcp"
-            tls = data.get("tls") or ""
-            sni = data.get("sni") or data.get("host") or data.get("add")
-            stream = {"network": net}
-            if net == "ws":
-                stream["wsSettings"] = {
-                    "path": data.get("path") or "/",
-                    "headers": {"Host": data.get("host") or sni},
-                }
-            elif net == "grpc":
-                stream["grpcSettings"] = {"serviceName": data.get("path") or ""}
-            if tls == "tls":
-                stream["security"] = "tls"
-                stream["tlsSettings"] = {"serverName": sni, "allowInsecure": True}
+            net = str(data.get("net") or "tcp").lower()
+            tls = "tls" if str(data.get("tls") or "").lower() == "tls" else "none"
+            host_hdr = str(data.get("host") or data.get("add"))
+            sni = str(data.get("sni") or host_hdr)
+            path = str(data.get("path") or "/")
+
+            stream = build_stream_settings(net, tls, host_hdr, sni, path, path)
+            if not stream:
+                return None
+
             return {
                 "tag": "proxy",
                 "protocol": "vmess",
@@ -127,7 +159,7 @@ def parse_to_xray_outbound(link):
                     "vnext": [{
                         "address": str(data["add"]),
                         "port": int(data["port"]),
-                        "users": [{"id": str(data["id"]), "alterId": int(data.get("aid") or 0), "security": "auto"}],
+                        "users": [{"id": str(data["id"]), "security": "auto"}],
                     }]
                 },
                 "streamSettings": stream,
@@ -137,34 +169,19 @@ def parse_to_xray_outbound(link):
         if not parsed.hostname or not parsed.username:
             return None
         query = urllib.parse.parse_qs(parsed.query)
-        net = query.get("type", ["tcp"])[0] or "tcp"
-        security = query.get("security", ["none"])[0] or "none"
+        net = (query.get("type", ["tcp"])[0] or "tcp").lower()
+        security = (query.get("security", ["none"])[0] or "none").lower()
         host_hdr = urllib.parse.unquote(query.get("host", [parsed.hostname])[0])
         sni = urllib.parse.unquote(query.get("sni", [host_hdr])[0])
         path = urllib.parse.unquote(query.get("path", ["/"])[0]) or "/"
+        service_name = urllib.parse.unquote(query.get("serviceName", [""])[0])
+        fp = query.get("fp", ["chrome"])[0]
+        pbk = query.get("pbk", [""])[0]
+        sid = query.get("sid", [""])[0]
 
-        stream = {"network": net}
-        if net == "ws":
-            stream["wsSettings"] = {"path": path, "headers": {"Host": host_hdr}}
-        elif net == "grpc":
-            stream["grpcSettings"] = {"serviceName": urllib.parse.unquote(query.get("serviceName", [""])[0])}
-        elif net == "httpupgrade":
-            stream["httpupgradeSettings"] = {"path": path, "host": host_hdr}
-
-        if security == "tls":
-            stream["security"] = "tls"
-            stream["tlsSettings"] = {"serverName": sni, "allowInsecure": True}
-        elif security == "reality":
-            pbk = query.get("pbk", [""])[0]
-            if not pbk:
-                return None
-            stream["security"] = "reality"
-            stream["realitySettings"] = {
-                "serverName": sni,
-                "fingerprint": query.get("fp", ["chrome"])[0],
-                "publicKey": pbk,
-                "shortId": query.get("sid", [""])[0],
-            }
+        stream = build_stream_settings(net, security, host_hdr, sni, path, service_name, fp, pbk, sid)
+        if not stream:
+            return None
 
         if parsed.scheme == "vless":
             user_obj = {"id": parsed.username, "encryption": "none"}
@@ -237,7 +254,7 @@ async def test_real_connection(link, local_port, semaphore):
                 lines = [l for l in msg.splitlines() if l.strip()]
                 last_err = lines[-1] if lines else msg
                 if len(DEBUG_ERRORS) < 2:
-                    DEBUG_ERRORS.append(last_err[:180])
+                    DEBUG_ERRORS.append(last_err[-180:])
                 return None
 
             start = time.perf_counter()
