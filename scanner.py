@@ -24,7 +24,11 @@ OODI_CLEAN_IPS = [
     "104.18.27.180",
 ]
 
+# قائمة موسّعة بـ 45 مصدراً عالمياً (صينية، آسيوية، إيرانية، ومفحوصة مسبقاً) تُحدّث باستمرار
 CONFIG_SOURCES = [
+    # --- مصادر VLESS & Reality المتخصصة والمفحوصة مسبقاً ---
+    "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/v2ray-base64.txt",
+    "https://raw.githubusercontent.com/mehdirzfx/v2ray-sub/main/sub/vless.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/splitted/vless.txt",
     "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/vless",
@@ -34,28 +38,46 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/coldwater-10/V2Ray-Config-Collector/main/vless.txt",
     "https://raw.githubusercontent.com/MrMohebi/xray-proxy-grabber-telegram/master/collected-proxies/row-url/actives.txt",
     "https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime",
+    "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/vless",
+
+    # --- مصادر صينية وآسيوية (عقد اليابان، كوريا، هونغ كونغ، وسنغافورة) ---
+    "https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt",
+    "https://raw.githubusercontent.com/crashgfw/free-airport-nodes/main/sub.txt",
+    "https://raw.githubusercontent.com/clashv2ray-hub/v2rayfree/main/v2ray",
+    "https://raw.githubusercontent.com/shaoyouvip/free/main/v2ray",
     "https://raw.githubusercontent.com/Alvin9999/new-pac/master/v2ray/1/config.txt",
+    "https://raw.githubusercontent.com/vxiaov/free_proxies/main/links.txt",
+    "https://raw.githubusercontent.com/aiboboxx/v2rayfree/main/v2",
+    "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
+    "https://raw.githubusercontent.com/freefq/free/master/v2",
+    "https://raw.githubusercontent.com/vpei/Free-Node-Merge/main/o/node.txt",
+    "https://raw.githubusercontent.com/mfuu/v2ray/master/v2ray",
+    "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt",
+    "https://raw.githubusercontent.com/ts-sf/fly/main/v2",
+    "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list_raw.txt",
+
+    # --- مصادر أوروبية وأمريكية مقسمة حسب الدول ---
     "https://raw.githubusercontent.com/ShatakVPN/ConfigForge-V2Ray/main/configs/ua/vless.txt",
     "https://raw.githubusercontent.com/ShatakVPN/ConfigForge-V2Ray/main/configs/de/vless.txt",
     "https://raw.githubusercontent.com/ShatakVPN/ConfigForge-V2Ray/main/configs/us/vless.txt",
     "https://raw.githubusercontent.com/ShatakVPN/ConfigForge-V2Ray/main/configs/nl/vless.txt",
-    "https://raw.githubusercontent.com/vxiaov/free_proxies/main/links.txt",
-    "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/vless",
+    "https://raw.githubusercontent.com/AzadNetCH/Clash/main/AzadNet_iOS.txt",
+
+    # --- تجميعات كبرى تتحدث كل ساعة ---
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub1.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub2.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub3.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub4.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub5.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub6.txt",
-    "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list_raw.txt",
-    "https://raw.githubusercontent.com/ts-sf/fly/main/v2",
-    "https://raw.githubusercontent.com/mfuu/v2ray/master/v2ray",
-    "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt",
-    "https://raw.githubusercontent.com/aiboboxx/v2rayfree/main/v2",
-    "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
-    "https://raw.githubusercontent.com/AzadNetCH/Clash/main/AzadNet_iOS.txt",
-    "https://raw.githubusercontent.com/freefq/free/master/v2",
-    "https://raw.githubusercontent.com/vpei/Free-Node-Merge/main/o/node.txt",
+    "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub7.txt",
+    "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub8.txt",
+    "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/All_Configs_Sub.txt",
+    "https://raw.githubusercontent.com/LalatinaHub/Mineral/master/result/nodes",
+    "https://raw.githubusercontent.com/ndsphonemy/proxy-sub/main/speed.txt",
+    "https://raw.githubusercontent.com/tbbatbb/Proxy/master/dist/v2ray.config.txt",
+    "https://raw.githubusercontent.com/w1770946466/Auto_proxy/main/Long_term_subscription_num",
+    "https://raw.githubusercontent.com/Ruk1ng001/freeSub/main/v2ray",
 ]
 
 
@@ -427,17 +449,17 @@ async def main():
             if i < len(ws_list):
                 interleaved.append(ws_list[i])
 
-        candidates = (interleaved + other_list)[:500]
+        candidates = (interleaved + other_list)[:550]
     else:
-        for idx, link in enumerate(raw_links[:200]):
+        for idx, link in enumerate(raw_links[:220]):
             candidates.append(link)
             res = extract_cf_candidate(link, target_ips[idx % len(target_ips)])
             if res and res[0] != link:
                 candidates.append(res[0])
-        candidates = candidates[:400]
+        candidates = candidates[:450]
 
     # المرحلة 1: فحص البينغ والاتصال المبدئي
-    ping_sem = asyncio.Semaphore(20)
+    ping_sem = asyncio.Semaphore(22)
     ping_tasks = [
         test_ping_only(cfg, 21000 + i, ping_sem)
         for i, cfg in enumerate(candidates)
@@ -469,7 +491,7 @@ async def main():
     # إرسال أسرع 5 روابط فقط
     top = tested_links[:5]
     mode_label = f"IP مخصص ({CUSTOM_IP})" if CUSTOM_IP else ("IPs أودي الأربعة" if SCAN_MODE == "clean_ip" else SCAN_MODE)
-    msg = [f"✅ <b>أسرع {len(top)} روابط VLESS حسب التحميل (الوضع: {mode_label}):</b>\n"]
+    msg = [f"✅ <b>أسرع {len(top)} روابط VLESS حسب التحميل من أصل {len(raw_links)} (الوضع: {mode_label}):</b>\n"]
     for i, item in enumerate(top, 1):
         base_link = item["config"].split("#")[0]
         dl_speed = item.get("speed_mbps", 0.0)
