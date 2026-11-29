@@ -131,15 +131,15 @@ def parse_to_xray_outbound(link):
         query = urllib.parse.parse_qs(parsed.query)
         net = query.get("type", ["tcp"])[0]
         security = query.get("security", ["none"])[0]
-        host_hdr = query.get("host", [parsed.hostname])[0]
-        sni = query.get("sni", [host_hdr])[0]
-        path = query.get("path", ["/"])[0]
+        host_hdr = urllib.parse.unquote(query.get("host", [parsed.hostname])[0])
+        sni = urllib.parse.unquote(query.get("sni", [host_hdr])[0])
+        path = urllib.parse.unquote(query.get("path", ["/"])[0])
 
         stream = {"network": net, "security": security}
         if net == "ws":
             stream["wsSettings"] = {"path": path, "headers": {"Host": host_hdr}}
         elif net == "grpc":
-            stream["grpcSettings"] = {"serviceName": query.get("serviceName", [""])[0]}
+            stream["grpcSettings"] = {"serviceName": urllib.parse.unquote(query.get("serviceName", [""])[0])}
         elif net == "httpupgrade":
             stream["httpupgradeSettings"] = {"path": path, "host": host_hdr}
 
@@ -177,7 +177,7 @@ def parse_to_xray_outbound(link):
                     "servers": [{
                         "address": parsed.hostname,
                         "port": parsed.port or 443,
-                        "password": parsed.username,
+                        "password": urllib.parse.unquote(parsed.username or ""),
                     }]
                 },
                 "streamSettings": stream,
@@ -188,7 +188,6 @@ def parse_to_xray_outbound(link):
 
 
 async def test_real_connection(link, local_port, semaphore):
-    """فحص عبر بروكسي SOCKS5 باستخدام curl لضمان عدم وجود أخطاء SSL"""
     async with semaphore:
         outbound = parse_to_xray_outbound(link)
         if not outbound:
@@ -210,12 +209,12 @@ async def test_real_connection(link, local_port, semaphore):
         )
 
         try:
-            await asyncio.sleep(0.8)
+            await asyncio.sleep(1.5)
             start = time.perf_counter()
             curl_proc = await asyncio.create_subprocess_exec(
-                "curl", "-s", "-o", "/dev/null", "-w", "%{http_code}",
+                "curl", "-s", "-k", "-o", "/dev/null", "-w", "%{http_code}",
                 "--socks5-hostname", f"127.0.0.1:{local_port}",
-                "--max-time", "5",
+                "--max-time", "6",
                 "https://www.gstatic.com/generate_204",
                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
             )
@@ -242,7 +241,7 @@ async def test_real_connection(link, local_port, semaphore):
 def decode_subscription_content(text):
     lines = []
     stripped = text.strip()
-    if "://" not in stripped[:50]:
+    if "://" not in stripped[:60]:
         try:
             padded = stripped + "=" * ((4 - len(stripped) % 4) % 4)
             decoded = base64.b64decode(padded).decode("utf-8", errors="ignore")
@@ -260,8 +259,9 @@ def decode_subscription_content(text):
 
 async def fetch_all_sources():
     links = set()
-    async with aiohttp.ClientSession() as session:
-        tasks = [session.get(url, timeout=12) for url in CONFIG_SOURCES]
+    headers = {"User-Agent": "Mozilla/5.0"}
+    async with aiohttp.ClientSession(headers=headers) as session:
+        tasks = [session.get(url, timeout=15) for url in CONFIG_SOURCES]
         responses = await asyncio.gather(*tasks, return_exceptions=True)
         for resp in responses:
             if isinstance(resp, aiohttp.ClientResponse) and resp.status == 200:
@@ -279,8 +279,8 @@ async def send_telegram_arabic(text):
     keyboard = {
         "inline_keyboard": [
             [
-                {"text": "🚀 فحص شامل (جميع البروتوكولات)", "callback_data": "run_scan"},
-                {"text": "🛡️ تبديل IP عشوائي (Cloudflare)", "callback_data": "run_scan_ip"},
+                {"text": "🚀 فحص شامل", "callback_data": "run_scan"},
+                {"text": "🛡️ تبديل IP عشوائي", "callback_data": "run_scan_ip"},
             ],
             [
                 {"text": "⚡ فحص Reality فقط", "callback_data": "run_reality"},
@@ -310,26 +310,26 @@ async def main():
     candidates = []
 
     if SCAN_MODE == "reality":
-        candidates = [l for l in raw_links if "security=reality" in l][:250]
+        candidates = [l for l in raw_links if "security=reality" in l][:150]
     elif SCAN_MODE in ("clean_ip", "custom_ip"):
         target_ips = [CUSTOM_IP] if (SCAN_MODE == "custom_ip" and CUSTOM_IP) else cf_ips
         for idx, link in enumerate(raw_links):
             modified = replace_ip_in_link(link, target_ips[idx % len(target_ips)])
             if modified:
                 candidates.append(modified)
-            if len(candidates) >= 250:
+            if len(candidates) >= 150:
                 break
     else:
-        for idx, link in enumerate(raw_links[:160]):
+        for idx, link in enumerate(raw_links[:100]):
             candidates.append(link)
             modified = replace_ip_in_link(link, cf_ips[idx % len(cf_ips)])
             if modified and modified != link:
                 candidates.append(modified)
 
-    semaphore = asyncio.Semaphore(30)
+    semaphore = asyncio.Semaphore(12)
     tasks = [
         test_real_connection(cfg, 21000 + i, semaphore)
-        for i, cfg in enumerate(candidates[:250])
+        for i, cfg in enumerate(candidates[:150])
     ]
 
     results = await asyncio.gather(*tasks)
@@ -338,13 +338,13 @@ async def main():
 
     if not valid:
         await send_telegram_arabic(
-            f"⚠️ لم ينجح أي رابط في وضع (<b>{SCAN_MODE}</b>). جرب وضعاً آخر أو أرسل IP نظيفاً مباشرة للبوت."
+            f"⚠️ تم جمع <b>{len(raw_links)}</b> رابط وفحص <b>{len(candidates[:150])}</b> منها في وضع (<b>{SCAN_MODE}</b>) دون نجاح أي اتصال."
         )
         return
 
     top = valid[:8]
     mode_label = f"IP مخصص ({CUSTOM_IP})" if CUSTOM_IP else SCAN_MODE
-    msg = [f"✅ <b>أسرع {len(top)} روابط شغالة (الوضع: {mode_label}):</b>\n"]
+    msg = [f"✅ <b>أسرع {len(top)} روابط شغالة من أصل {len(raw_links)} رابط (الوضع: {mode_label}):</b>\n"]
     for i, item in enumerate(top, 1):
         base_link = item["config"].split("#")[0]
         labeled_link = f"{base_link}#IRQ_{i}_{item['ping']}ms"
