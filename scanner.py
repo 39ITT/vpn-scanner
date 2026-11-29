@@ -289,7 +289,6 @@ async def test_download_speed(item, local_port, semaphore):
             if proc.returncode is not None:
                 return None
 
-            # تحميل 2 ميجابايت من خادم سرعة Cloudflare وقياس سرعة التحميل بالبايت/ثانية
             curl_proc = await asyncio.create_subprocess_exec(
                 "curl", "-s", "-k", "-o", "/dev/null",
                 "-w", "%{http_code}:%{speed_download}",
@@ -304,7 +303,6 @@ async def test_download_speed(item, local_port, semaphore):
             if ":" in output:
                 code, speed_str = output.split(":", 1)
                 speed_bps = float(speed_str)
-                # التحويل من Bytes/sec إلى Mbps (Megabits per second)
                 speed_mbps = round((speed_bps * 8) / 1_000_000, 2)
                 if code == "200" and speed_mbps > 0.1:
                     item["speed_mbps"] = speed_mbps
@@ -320,7 +318,6 @@ async def test_download_speed(item, local_port, semaphore):
             if os.path.exists(config_path):
                 os.remove(config_path)
 
-        # في حال تعذر قياس التحميل لبطء السيرفر نبقيه بسرعة 0.0 كاحتياطي أخير
         item["speed_mbps"] = 0.0
         return item
 
@@ -458,7 +455,7 @@ async def main():
     alive_links.sort(key=lambda x: x["ping"])
     shortlist = alive_links[:20]
 
-    # المرحلة 2: فحص سرعة التحميل الحقيقية (بتوازي 4 فقط حتى لا تتأثر قراءة السرعة ببعضها)
+    # المرحلة 2: فحص سرعة التحميل الحقيقية
     dl_sem = asyncio.Semaphore(4)
     dl_tasks = [
         test_download_speed(item, 23000 + i, dl_sem)
@@ -469,7 +466,8 @@ async def main():
     # الأولوية القصوى لأعلى سرعة تحميل (speed_mbps)، ثم أقل بينغ (ping)
     tested_links.sort(key=lambda x: (-x.get("speed_mbps", 0.0), x["ping"]))
 
-    top = tested_links[:10]
+    # إرسال أسرع 5 روابط فقط
+    top = tested_links[:5]
     mode_label = f"IP مخصص ({CUSTOM_IP})" if CUSTOM_IP else ("IPs أودي الأربعة" if SCAN_MODE == "clean_ip" else SCAN_MODE)
     msg = [f"✅ <b>أسرع {len(top)} روابط VLESS حسب التحميل (الوضع: {mode_label}):</b>\n"]
     for i, item in enumerate(top, 1):
