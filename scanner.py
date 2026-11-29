@@ -14,26 +14,21 @@ ADMIN_ID = os.environ["ADMIN_ID"]
 SCAN_MODE = os.environ.get("SCAN_MODE", "normal")
 CUSTOM_IP = os.environ.get("CUSTOM_IP", "").strip()
 
-# نطاقات Cloudflare النظيفة والمناسبة لشبكات العراق (زين، أودي، آسياسيل)
 CF_CIDR_RANGES = [
+    "104.26.0.0/20",
     "104.16.0.0/16",
     "104.17.0.0/16",
     "104.18.0.0/16",
-    "104.19.0.0/16",
     "104.21.0.0/16",
-    "104.26.0.0/20",
     "172.64.0.0/16",
     "172.67.0.0/16",
     "162.159.128.0/17",
 ]
 
-# قائمة مصادر ضخمة ومحدثة باستمرار (تشمل روابط مباشرة واشتراكات Base64)
 CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub1.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub2.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub3.txt",
-    "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub4.txt",
-    "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub5.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/trojan.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vmess.txt",
@@ -42,35 +37,31 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/splitted/vmess.txt",
     "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/vless",
     "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/trojan",
-    "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/vmess",
     "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/reality",
     "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list_raw.txt",
     "https://raw.githubusercontent.com/ts-sf/fly/main/v2",
     "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/vless",
-    "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/trojan",
     "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/reality",
-    "https://raw.githubusercontent.com/MrPooyaX/VpnsFucking/main/Shenzo.txt",
-    "https://raw.githubusercontent.com/MrPooyaX/SansorchiVPN/main/Submitted.txt",
     "https://raw.githubusercontent.com/mfuu/v2ray/master/v2ray",
     "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt",
 ]
 
 
-def generate_random_cf_ips(count=40):
-    """توليد عناوين IP نظيفة وعشوائية من نطاقات Cloudflare"""
-    ips = set()
-    if CUSTOM_IP:
-        ips.add(CUSTOM_IP)
+def generate_random_cf_ips(count=50):
+    ips = ["104.26.1.111", "104.26.0.111", "172.67.106.26", "104.18.32.47"]
+    if CUSTOM_IP and CUSTOM_IP not in ips:
+        ips.insert(0, CUSTOM_IP)
     while len(ips) < count:
         cidr = random.choice(CF_CIDR_RANGES)
         net = ipaddress.ip_network(cidr)
         rand_int = random.randint(1, net.num_addresses - 2)
-        ips.add(str(net.network_address + rand_int))
-    return list(ips)
+        candidate = str(net.network_address + rand_int)
+        if candidate not in ips:
+            ips.append(candidate)
+    return ips
 
 
 def replace_ip_in_link(link, new_ip):
-    """استبدال الـ IP في روابط VLESS و Trojan و VMess التي تعمل خلف CDN"""
     try:
         if link.startswith("vmess://"):
             raw_b64 = link[8:].split("#")[0]
@@ -106,7 +97,6 @@ def replace_ip_in_link(link, new_ip):
 
 
 def parse_to_xray_outbound(link):
-    """تحويل VLESS / Trojan / VMess إلى Outbound صالح لنواة Xray"""
     try:
         if link.startswith("vmess://"):
             raw_b64 = link[8:].split("#")[0]
@@ -198,7 +188,7 @@ def parse_to_xray_outbound(link):
 
 
 async def test_real_connection(link, local_port, semaphore):
-    """فحص حقيقي بتمرير طلب HTTPS كامل عبر Xray"""
+    """فحص عبر بروكسي SOCKS5 باستخدام curl لضمان عدم وجود أخطاء SSL"""
     async with semaphore:
         outbound = parse_to_xray_outbound(link)
         if not outbound:
@@ -207,7 +197,7 @@ async def test_real_connection(link, local_port, semaphore):
         config_path = f"/tmp/xray_{local_port}.json"
         xray_cfg = {
             "log": {"loglevel": "none"},
-            "inbounds": [{"port": local_port, "listen": "127.0.0.1", "protocol": "http"}],
+            "inbounds": [{"port": local_port, "listen": "127.0.0.1", "protocol": "socks"}],
             "outbounds": [outbound],
         }
 
@@ -220,20 +210,21 @@ async def test_real_connection(link, local_port, semaphore):
         )
 
         try:
-            await asyncio.sleep(1.0)
-            proxy_url = f"http://127.0.0.1:{local_port}"
+            await asyncio.sleep(0.8)
             start = time.perf_counter()
+            curl_proc = await asyncio.create_subprocess_exec(
+                "curl", "-s", "-o", "/dev/null", "-w", "%{http_code}",
+                "--socks5-hostname", f"127.0.0.1:{local_port}",
+                "--max-time", "5",
+                "https://www.gstatic.com/generate_204",
+                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+            )
+            stdout, _ = await curl_proc.communicate()
+            code = stdout.decode().strip()
 
-            async with aiohttp.ClientSession() as session:
-                async with session.get(
-                    "https://www.gstatic.com/generate_204",
-                    proxy=proxy_url,
-                    timeout=aiohttp.ClientTimeout(total=6),
-                ) as resp:
-                    if resp.status in (200, 204):
-                        ping = int((time.perf_counter() - start) * 1000)
-                        if ping < 2500:  # استبعاد الروابط البطيئة جداً
-                            return {"config": link, "ping": ping}
+            if code in ("200", "204"):
+                ping = int((time.perf_counter() - start) * 1000)
+                return {"config": link, "ping": ping}
         except Exception:
             pass
         finally:
@@ -249,7 +240,6 @@ async def test_real_connection(link, local_port, semaphore):
 
 
 def decode_subscription_content(text):
-    """فك تشفير اشتراكات Base64 تلقائياً إن وجدت"""
     lines = []
     stripped = text.strip()
     if "://" not in stripped[:50]:
@@ -320,26 +310,26 @@ async def main():
     candidates = []
 
     if SCAN_MODE == "reality":
-        candidates = [l for l in raw_links if "security=reality" in l][:200]
+        candidates = [l for l in raw_links if "security=reality" in l][:250]
     elif SCAN_MODE in ("clean_ip", "custom_ip"):
         target_ips = [CUSTOM_IP] if (SCAN_MODE == "custom_ip" and CUSTOM_IP) else cf_ips
         for idx, link in enumerate(raw_links):
             modified = replace_ip_in_link(link, target_ips[idx % len(target_ips)])
             if modified:
                 candidates.append(modified)
-            if len(candidates) >= 220:
+            if len(candidates) >= 250:
                 break
     else:
-        for idx, link in enumerate(raw_links[:140]):
+        for idx, link in enumerate(raw_links[:160]):
             candidates.append(link)
             modified = replace_ip_in_link(link, cf_ips[idx % len(cf_ips)])
             if modified and modified != link:
                 candidates.append(modified)
 
-    semaphore = asyncio.Semaphore(25)
+    semaphore = asyncio.Semaphore(30)
     tasks = [
         test_real_connection(cfg, 21000 + i, semaphore)
-        for i, cfg in enumerate(candidates[:220])
+        for i, cfg in enumerate(candidates[:250])
     ]
 
     results = await asyncio.gather(*tasks)
@@ -358,7 +348,7 @@ async def main():
     for i, item in enumerate(top, 1):
         base_link = item["config"].split("#")[0]
         labeled_link = f"{base_link}#IRQ_{i}_{item['ping']}ms"
-        msg.append(f"{i}. التأخير الفعلي: <b>{item['ping']} ms</b>\n<code>{labeled_link}</code>\n")
+        msg.append(f"{i}. السرعة: <b>{item['ping']} ms</b>\n<code>{labeled_link}</code>\n")
 
     await send_telegram_arabic("\n".join(msg))
 
