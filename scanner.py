@@ -106,10 +106,10 @@ def parse_to_xray_outbound(link):
             data = json.loads(base64.b64decode(raw_b64).decode("utf-8", errors="ignore"))
             if not data.get("add") or not data.get("port") or not data.get("id"):
                 return None
-            net = data.get("net", "tcp")
-            tls = data.get("tls", "")
+            net = data.get("net") or "tcp"
+            tls = data.get("tls") or ""
             sni = data.get("sni") or data.get("host") or data.get("add")
-            stream = {"network": net, "security": "tls" if tls == "tls" else "none"}
+            stream = {"network": net}
             if net == "ws":
                 stream["wsSettings"] = {
                     "path": data.get("path") or "/",
@@ -118,8 +118,10 @@ def parse_to_xray_outbound(link):
             elif net == "grpc":
                 stream["grpcSettings"] = {"serviceName": data.get("path") or ""}
             if tls == "tls":
+                stream["security"] = "tls"
                 stream["tlsSettings"] = {"serverName": sni, "allowInsecure": True}
             return {
+                "tag": "proxy",
                 "protocol": "vmess",
                 "settings": {
                     "vnext": [{
@@ -141,7 +143,7 @@ def parse_to_xray_outbound(link):
         sni = urllib.parse.unquote(query.get("sni", [host_hdr])[0])
         path = urllib.parse.unquote(query.get("path", ["/"])[0]) or "/"
 
-        stream = {"network": net, "security": security}
+        stream = {"network": net}
         if net == "ws":
             stream["wsSettings"] = {"path": path, "headers": {"Host": host_hdr}}
         elif net == "grpc":
@@ -150,11 +152,13 @@ def parse_to_xray_outbound(link):
             stream["httpupgradeSettings"] = {"path": path, "host": host_hdr}
 
         if security == "tls":
+            stream["security"] = "tls"
             stream["tlsSettings"] = {"serverName": sni, "allowInsecure": True}
         elif security == "reality":
             pbk = query.get("pbk", [""])[0]
             if not pbk:
                 return None
+            stream["security"] = "reality"
             stream["realitySettings"] = {
                 "serverName": sni,
                 "fingerprint": query.get("fp", ["chrome"])[0],
@@ -168,11 +172,12 @@ def parse_to_xray_outbound(link):
             if flow:
                 user_obj["flow"] = flow
             return {
+                "tag": "proxy",
                 "protocol": "vless",
                 "settings": {
                     "vnext": [{
                         "address": parsed.hostname,
-                        "port": parsed.port or 443,
+                        "port": int(parsed.port or 443),
                         "users": [user_obj],
                     }]
                 },
@@ -181,11 +186,12 @@ def parse_to_xray_outbound(link):
 
         if parsed.scheme == "trojan":
             return {
+                "tag": "proxy",
                 "protocol": "trojan",
                 "settings": {
                     "servers": [{
                         "address": parsed.hostname,
-                        "port": parsed.port or 443,
+                        "port": int(parsed.port or 443),
                         "password": urllib.parse.unquote(parsed.username),
                     }]
                 },
@@ -204,8 +210,14 @@ async def test_real_connection(link, local_port, semaphore):
 
         config_path = f"/tmp/xray_{local_port}.json"
         xray_cfg = {
-            "log": {"loglevel": "warning"},
-            "inbounds": [{"port": local_port, "listen": "127.0.0.1", "protocol": "socks"}],
+            "log": {"loglevel": "error"},
+            "inbounds": [{
+                "tag": "socks-in",
+                "port": local_port,
+                "listen": "127.0.0.1",
+                "protocol": "socks",
+                "settings": {"udp": False}
+            }],
             "outbounds": [outbound],
         }
 
@@ -213,7 +225,7 @@ async def test_real_connection(link, local_port, semaphore):
             json.dump(xray_cfg, f)
 
         proc = await asyncio.create_subprocess_exec(
-            "./xray", "run", "-c", config_path,
+            "./xray", "run", "-config", config_path,
             stdout=subprocess.PIPE, stderr=subprocess.PIPE
         )
 
@@ -222,8 +234,10 @@ async def test_real_connection(link, local_port, semaphore):
             if proc.returncode is not None:
                 out, err = await proc.communicate()
                 msg = (out + err).decode(errors="ignore").strip()
+                lines = [l for l in msg.splitlines() if l.strip()]
+                last_err = lines[-1] if lines else msg
                 if len(DEBUG_ERRORS) < 2:
-                    DEBUG_ERRORS.append(f"Xray: {msg[:140]}")
+                    DEBUG_ERRORS.append(last_err[:180])
                 return None
 
             start = time.perf_counter()
@@ -241,10 +255,10 @@ async def test_real_connection(link, local_port, semaphore):
                 ping = int((time.perf_counter() - start) * 1000)
                 return {"config": link, "ping": ping}
             elif len(DEBUG_ERRORS) < 2:
-                DEBUG_ERRORS.append(f"Curl code={code} err={curl_err.decode(errors='ignore')[:80]}")
+                DEBUG_ERRORS.append(f"Curl code={code} err={curl_err.decode(errors='ignore')[:100]}")
         except Exception as e:
             if len(DEBUG_ERRORS) < 2:
-                DEBUG_ERRORS.append(str(e)[:100])
+                DEBUG_ERRORS.append(str(e)[:120])
         finally:
             try:
                 proc.terminate()
