@@ -1,9 +1,9 @@
-name: Auto VPN Scanner
+name: Real VPN Scanner & IP Replacer
 
 on:
   schedule:
-    - cron: '0 * * * *'  # يعمل تلقائياً عند بداية كل ساعة
-  workflow_dispatch:     # يسمح لك بتشغيله يدوياً في أي لحظة
+    - cron: '0 * * * *'
+  workflow_dispatch:
 
 jobs:
   scan:
@@ -17,10 +17,16 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install dependencies
+      - name: Install Xray-core for real connection testing
+        run: |
+          wget -q https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
+          unzip -q Xray-linux-64.zip xray
+          chmod +x xray
+
+      - name: Install Python dependencies
         run: pip install -r requirements.txt
 
-      - name: Run Scanner
+      - name: Run Real Scanner
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           ADMIN_ID: ${{ secrets.ADMIN_ID }}
