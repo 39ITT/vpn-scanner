@@ -16,7 +16,6 @@ CUSTOM_IP = os.environ.get("CUSTOM_IP", "").strip()
 
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
 
-# عناوين الـ IP الخاصة بك التي تعمل على باقة أودي (Oodi) حصراً
 OODI_CLEAN_IPS = [
     "188.114.98.0",
     "104.21.91.49",
@@ -24,9 +23,10 @@ OODI_CLEAN_IPS = [
     "104.18.27.180",
 ]
 
-# قائمة موسّعة بـ 45 مصدراً عالمياً (صينية، آسيوية، إيرانية، ومفحوصة مسبقاً) تُحدّث باستمرار
+# الرابط الأساسي لثغرة تيليجرام أودي
+TG_BASE_EXPLOIT = "vless://1b9b157b-0e8d-4694-a247-d66fdcd5e0e2@45.137.43.95:443?allowInsecure=1&encryption=none&fp=chrome&host=web.telegram.org&path=%2Ft.me%2FHMH_75&security=tls&sni=web.telegram.org&type=ws#Oodi_Telegram_Main"
+
 CONFIG_SOURCES = [
-    # --- مصادر VLESS & Reality المتخصصة والمفحوصة مسبقاً ---
     "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/v2ray-base64.txt",
     "https://raw.githubusercontent.com/mehdirzfx/v2ray-sub/main/sub/vless.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
@@ -39,8 +39,6 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/MrMohebi/xray-proxy-grabber-telegram/master/collected-proxies/row-url/actives.txt",
     "https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime",
     "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/vless",
-
-    # --- مصادر صينية وآسيوية (عقد اليابان، كوريا، هونغ كونغ، وسنغافورة) ---
     "https://raw.githubusercontent.com/zhuhaiuk/free-nodes/main/nodes.txt",
     "https://raw.githubusercontent.com/crashgfw/free-airport-nodes/main/sub.txt",
     "https://raw.githubusercontent.com/clashv2ray-hub/v2rayfree/main/v2ray",
@@ -55,15 +53,11 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt",
     "https://raw.githubusercontent.com/ts-sf/fly/main/v2",
     "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list_raw.txt",
-
-    # --- مصادر أوروبية وأمريكية مقسمة حسب الدول ---
     "https://raw.githubusercontent.com/ShatakVPN/ConfigForge-V2Ray/main/configs/ua/vless.txt",
     "https://raw.githubusercontent.com/ShatakVPN/ConfigForge-V2Ray/main/configs/de/vless.txt",
     "https://raw.githubusercontent.com/ShatakVPN/ConfigForge-V2Ray/main/configs/us/vless.txt",
     "https://raw.githubusercontent.com/ShatakVPN/ConfigForge-V2Ray/main/configs/nl/vless.txt",
     "https://raw.githubusercontent.com/AzadNetCH/Clash/main/AzadNet_iOS.txt",
-
-    # --- تجميعات كبرى تتحدث كل ساعة ---
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub1.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub2.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub3.txt",
@@ -131,6 +125,34 @@ def extract_cf_candidate(link, new_ip):
         return (modified_link, domain.lower(), net_type)
     except Exception:
         return None
+
+
+def inject_tg_exploit(link):
+    """حقن ثغرة تيليجرام (web.telegram.org) في روابط VLESS + WS + TLS العاملة على IP مباشر"""
+    try:
+        parsed = urllib.parse.urlparse(link)
+        if parsed.scheme != "vless" or not parsed.hostname or not parsed.username:
+            return None
+
+        # تجاهل عناوين Cloudflare لأنها ترفض SNI غير مسجل لديها
+        if parsed.hostname.startswith(("104.", "172.64.", "172.67.", "188.114.", "162.159.")):
+            return None
+
+        query = urllib.parse.parse_qs(parsed.query)
+        net_type = (query.get("type", [""])[0]).lower()
+        security = (query.get("security", [""])[0]).lower()
+
+        if net_type == "ws" and security == "tls":
+            query["sni"] = ["web.telegram.org"]
+            query["host"] = ["web.telegram.org"]
+            query["allowInsecure"] = ["1"]
+            if "fp" not in query:
+                query["fp"] = ["chrome"]
+            new_query = urllib.parse.urlencode(query, doseq=True)
+            return urllib.parse.urlunparse(parsed._replace(query=new_query))
+    except Exception:
+        pass
+    return None
 
 
 def build_stream_settings(net, security, host_hdr, sni, path, service_name="", fp="chrome", pbk="", sid="", alpn=None):
@@ -217,7 +239,6 @@ def parse_vless_to_outbound(link):
 
 
 async def test_ping_only(link, local_port, semaphore):
-    """المرحلة 1: فحص الاتصال والبينغ بسرعة عالية لتصفية الروابط الشغالة"""
     async with semaphore:
         outbound = parse_vless_to_outbound(link)
         if not outbound:
@@ -278,7 +299,6 @@ async def test_ping_only(link, local_port, semaphore):
 
 
 async def test_download_speed(item, local_port, semaphore):
-    """المرحلة 2: قياس سرعة التحميل الحقيقية (2MB) بالميجابت/ثانية (Mbps)"""
     async with semaphore:
         link = item["config"]
         outbound = parse_vless_to_outbound(link)
@@ -389,7 +409,10 @@ async def send_telegram_arabic(text):
                 {"text": "🎯 فحص IPs أودي (4 فقط)", "callback_data": "run_scan_ip"},
             ],
             [
+                {"text": "✈️ ثغرة تيليجرام (Oodi TG)", "callback_data": "run_tg"},
                 {"text": "⚡ فحص Reality فقط", "callback_data": "run_reality"},
+            ],
+            [
                 {"text": "📊 حالة البوت", "callback_data": "check_status"},
             ]
         ]
@@ -419,7 +442,16 @@ async def main():
     target_ips = get_target_ips()
     candidates = []
 
-    if SCAN_MODE == "reality":
+    if SCAN_MODE == "tg_exploit":
+        # وضع ثغرة تيليجرام: فحص السيرفر الأساسي + صيد وتعديل روابط WS لحقن web.telegram.org
+        candidates.append(TG_BASE_EXPLOIT)
+        for link in raw_links:
+            mod = inject_tg_exploit(link)
+            if mod:
+                candidates.append(mod)
+            if len(candidates) >= 350:
+                break
+    elif SCAN_MODE == "reality":
         candidates = [l for l in raw_links if "security=reality" in l][:350]
     elif SCAN_MODE in ("clean_ip", "custom_ip"):
         seen_domains = {}
@@ -458,7 +490,6 @@ async def main():
                 candidates.append(res[0])
         candidates = candidates[:450]
 
-    # المرحلة 1: فحص البينغ والاتصال المبدئي
     ping_sem = asyncio.Semaphore(22)
     ping_tasks = [
         test_ping_only(cfg, 21000 + i, ping_sem)
@@ -473,11 +504,9 @@ async def main():
         )
         return
 
-    # ترتيب مبدئي حسب البينغ لأخذ أفضل 20 رابط لاختبار التحميل الفعلي
     alive_links.sort(key=lambda x: x["ping"])
     shortlist = alive_links[:20]
 
-    # المرحلة 2: فحص سرعة التحميل الحقيقية
     dl_sem = asyncio.Semaphore(4)
     dl_tasks = [
         test_download_speed(item, 23000 + i, dl_sem)
@@ -485,21 +514,28 @@ async def main():
     ]
     tested_links = [r for r in await asyncio.gather(*dl_tasks) if r is not None]
 
-    # الأولوية القصوى لأعلى سرعة تحميل (speed_mbps)، ثم أقل بينغ (ping)
     tested_links.sort(key=lambda x: (-x.get("speed_mbps", 0.0), x["ping"]))
 
-    # إرسال أسرع 5 روابط فقط
     top = tested_links[:5]
-    mode_label = f"IP مخصص ({CUSTOM_IP})" if CUSTOM_IP else ("IPs أودي الأربعة" if SCAN_MODE == "clean_ip" else SCAN_MODE)
-    msg = [f"✅ <b>أسرع {len(top)} روابط VLESS حسب التحميل من أصل {len(raw_links)} (الوضع: {mode_label}):</b>\n"]
+    if SCAN_MODE == "tg_exploit":
+        mode_label = "ثغرة تيليجرام (web.telegram.org)"
+        prefix = "OodiTG"
+    elif CUSTOM_IP:
+        mode_label = f"IP مخصص ({CUSTOM_IP})"
+        prefix = "Oodi"
+    elif SCAN_MODE == "clean_ip":
+        mode_label = "IPs أودي الأربعة"
+        prefix = "Oodi"
+    else:
+        mode_label = SCAN_MODE
+        prefix = "Oodi"
+
+    msg = [f"✅ <b>أسرع {len(top)} روابط ({mode_label}):</b>\n"]
     for i, item in enumerate(top, 1):
         base_link = item["config"].split("#")[0]
         dl_speed = item.get("speed_mbps", 0.0)
-        labeled_link = f"{base_link}#Oodi_{i}_{dl_speed}Mbps_{item['ping']}ms"
-        msg.append(
-            f"{i}. التحميل: <b>{dl_speed} Mbps</b> | البينغ: <b>{item['ping']} ms</b>\n"
-            f"<code>{labeled_link}</code>\n"
-        )
+        labeled_link = f"{base_link}#{prefix}_{i}_{dl_speed}Mbps_{item['ping']}ms"
+        msg.append(f"<code>{labeled_link}</code>\n")
 
     await send_telegram_arabic("\n".join(msg))
 
