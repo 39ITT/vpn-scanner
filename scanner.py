@@ -1,5 +1,4 @@
 import os
-import re
 import json
 import time
 import random
@@ -13,6 +12,20 @@ BOT_TOKEN = os.environ["BOT_TOKEN"]
 ADMIN_ID = os.environ["ADMIN_ID"]
 SCAN_MODE = os.environ.get("SCAN_MODE", "normal")
 CUSTOM_IP = os.environ.get("CUSTOM_IP", "").strip()
+
+TARGET_DOMAINS = [
+    ("TG", "web.telegram.org"),
+    ("X", "help.twitter.com"),
+    ("Waze", "cres.waze.com"),
+    ("Snap", "www.snapchat.com"),
+]
+
+OODI_EXPLOIT_SEEDS = [
+    "vless://1b9b157b-0e8d-4694-a247-d66fdcd5e0e2@45.137.43.95:443?allowInsecure=1&encryption=none&fp=chrome&host=web.telegram.org&path=%2Ft.me%2FHMH_75&security=tls&sni=web.telegram.org&type=ws#Oodi_TG_Main",
+    "trojan://0ab6c98dae3b48e8b9c4a776b6c9c19a@208.69.78.19:443?allowInsecure=1&security=tls&sni=help.twitter.com&type=tcp#Oodi_X_Main",
+    "vless://7d74eae4-8a06-4306-a923-ad686f30bf26@57.129.41.216:80?encryption=none&host=cres.waze.com&path=%2Fvless%2F&security=none&type=ws#Oodi_Waze_Main",
+    "vless://1b9b157b-0e8d-4694-a247-d66fdcd5e0e2@45.137.43.95:443?allowInsecure=1&encryption=none&fp=chrome&host=www.snapchat.com&path=%2Ft.me%2FHMH_75&security=tls&sni=www.snapchat.com&type=ws#Oodi_Snap_Main",
+]
 
 CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
@@ -28,6 +41,40 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub2.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/All_Configs_Sub.txt",
 ]
+
+
+def inject_ws_domain(link, tag_label, domain):
+    """يعدّل Host و SNI فقط لروابط VLESS من نوع ws دون المساس بروابط REALITY"""
+    try:
+        parsed = urllib.parse.urlparse(link)
+        if parsed.scheme.lower() != "vless" or not parsed.hostname or not parsed.username:
+            return None
+
+        query = urllib.parse.parse_qs(parsed.query)
+        security = (query.get("security", ["none"])[0] or "none").lower()
+        net_type = (query.get("type", ["tcp"])[0] or "tcp").lower()
+        port = int(parsed.port or 443)
+
+        # عدم المساس بروابط REALITY أو غير WebSocket
+        if security == "reality" or net_type != "ws":
+            return None
+
+        if port == 80 and security == "none":
+            query["host"] = [domain]
+        elif security == "tls":
+            query["sni"] = [domain]
+            query["host"] = [domain]
+            query["allowInsecure"] = ["1"]
+            if "fp" not in query:
+                query["fp"] = ["chrome"]
+        else:
+            return None
+
+        new_query = urllib.parse.urlencode(query, doseq=True)
+        clean_base = urllib.parse.urlunparse(parsed._replace(query=new_query, fragment=""))
+        return f"{clean_base}#{tag_label}"
+    except Exception:
+        return None
 
 
 def build_stream_settings(net, security, host_hdr, sni, path, service_name="", fp="chrome", pbk="", sid="", spx="", flow="", alpn=None, allow_insecure=False):
@@ -293,9 +340,10 @@ async def send_telegram_arabic(text):
         "inline_keyboard": [
             [
                 {"text": "🚀 فحص VLESS شامل", "callback_data": "run_scan"},
-                {"text": "⚡ فحص Reality فقط", "callback_data": "run_reality"},
+                {"text": "✈️ ثغرات أودي (TG/X/Waze/Snap)", "callback_data": "run_tg"},
             ],
             [
+                {"text": "⚡ فحص Reality فقط", "callback_data": "run_reality"},
                 {"text": "📊 حالة البوت", "callback_data": "check_status"},
             ]
         ]
@@ -322,7 +370,19 @@ async def main():
         return
 
     random.shuffle(raw_links)
-    if SCAN_MODE == "reality":
+    candidates = []
+
+    if SCAN_MODE == "tg_exploit":
+        for idx, link in enumerate(raw_links):
+            tag_label, dom = TARGET_DOMAINS[idx % len(TARGET_DOMAINS)]
+            mod = inject_ws_domain(link, tag_label, dom)
+            if mod:
+                candidates.append(mod)
+            if len(candidates) >= 350:
+                break
+        if not candidates:
+            candidates = OODI_EXPLOIT_SEEDS[:]
+    elif SCAN_MODE == "reality":
         candidates = [l for l in raw_links if "security=reality" in l][:350]
     else:
         candidates = raw_links[:400]
@@ -336,9 +396,15 @@ async def main():
     alive_links = [r for r in ping_results if r is not None]
 
     if not alive_links:
-        await send_telegram_arabic(
-            f"⚠️ تم جمع <b>{len(raw_links)}</b> رابط وفحص <b>{len(candidates)}</b> منها دون نجاح أي اتصال من خادم الفحص."
-        )
+        if SCAN_MODE == "tg_exploit":
+            fallback_msg = ["⚠️ <b>لم ينجح الفحص السحابي، إليك روابط الباقات الأساسية للتجربة:</b>\n"]
+            for seed in OODI_EXPLOIT_SEEDS:
+                fallback_msg.append(f"<code>{seed}</code>\n")
+            await send_telegram_arabic("\n".join(fallback_msg))
+        else:
+            await send_telegram_arabic(
+                f"⚠️ تم جمع <b>{len(raw_links)}</b> رابط وفحص <b>{len(candidates)}</b> منها دون نجاح أي اتصال من خادم الفحص."
+            )
         return
 
     alive_links.sort(key=lambda x: x["ping"])
