@@ -70,6 +70,7 @@ def get_target_ips():
 
 
 def is_tcp_tls_candidate(link):
+    """يصطاد روابط VPS المستقلة المرشحة لتغيير SNI/Host (TCP+TLS أو WS:80 أو WS+TLS غير المحمي بـ CF)"""
     try:
         parsed = urllib.parse.urlparse(normalize_link_scheme(link))
         if parsed.scheme != "vless" or not parsed.hostname or not parsed.username:
@@ -78,9 +79,59 @@ def is_tcp_tls_candidate(link):
         net_type = (query.get("type", ["tcp"])[0] or "tcp").lower()
         security = (query.get("security", ["none"])[0] or "none").lower()
         header_type = (query.get("headerType", ["none"])[0] or "none").lower()
-        return net_type in ("tcp", "raw") and security == "tls" and header_type == "none"
+        port = int(parsed.port or 443)
+
+        # 1. TCP + TLS (مثل ملفات DarkTunnel)
+        if net_type in ("tcp", "raw") and security == "tls" and header_type == "none":
+            return True
+        # 2. WS على منفذ 80 بدون TLS (تقبل تغيير Host مباشرة)
+        if net_type == "ws" and port == 80 and security == "none":
+            return True
+        # 3. WS + TLS على عنوان IP مباشر (VPS مستقل وليس دومين Cloudflare)
+        if net_type == "ws" and security == "tls" and is_ip_address(parsed.hostname):
+            return True
+        return False
     except Exception:
         return False
+
+
+def mutate_tcp_tls_with_sni(link, tag_label, target_domain):
+    """يحقن دومين الباقة حسب نوع الرابط (SNI لـ TCP+TLS أو Host/SNI لـ WS)"""
+    try:
+        link = normalize_link_scheme(link)
+        parsed = urllib.parse.urlparse(link)
+        query = urllib.parse.parse_qs(parsed.query)
+        net_type = (query.get("type", ["tcp"])[0] or "tcp").lower()
+        security = (query.get("security", ["none"])[0] or "none").lower()
+        port = int(parsed.port or 443)
+
+        if net_type in ("tcp", "raw") and security == "tls":
+            query["type"] = ["tcp"]
+            query["security"] = ["tls"]
+            query["sni"] = [target_domain]
+            query["allowInsecure"] = ["1"]
+            query["encryption"] = ["none"]
+            if "fp" not in query:
+                query["fp"] = ["chrome"]
+            query.pop("host", None)
+            query.pop("path", None)
+        elif net_type == "ws" and port == 80 and security == "none":
+            query["host"] = [target_domain]
+        elif net_type == "ws" and security == "tls":
+            query["host"] = [target_domain]
+            query["sni"] = [target_domain]
+            query["allowInsecure"] = ["1"]
+            if "fp" not in query:
+                query["fp"] = ["chrome"]
+        else:
+            return None
+
+        new_query = urllib.parse.urlencode(query, doseq=True)
+        clean_base = urllib.parse.urlunparse(parsed._replace(query=new_query, fragment=""))
+        return f"{clean_base}#{tag_label}"
+    except Exception:
+        return None
+
 
 
 def mutate_tcp_tls_with_sni(link, tag_label, target_domain):
