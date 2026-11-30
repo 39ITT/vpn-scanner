@@ -13,24 +13,27 @@ ADMIN_ID = os.environ["ADMIN_ID"]
 SCAN_MODE = os.environ.get("SCAN_MODE", "normal").strip()
 CUSTOM_IP = os.environ.get("CUSTOM_IP", "").strip()
 
+# منافذ Cloudflare TLS المعتمدة
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
 
+# عناوين الـ 4 IPs النظيفة الخاصة بأودي فقط
 OODI_CLEAN_IPS = [
-    "104.18.26.180",
     "188.114.98.0",
     "104.21.91.49",
     "104.26.1.111",
     "104.18.27.180",
 ]
 
+# قائمة دومينات الباقات المستهدفة (مطابقة لملفات DarkTunnel)
 EXPLOIT_DOMAINS = [
-    ("PUBG", "www.pubgmobile.com"),
-    ("Snap", "www.snapchat.com"),
+    ("Waze", "www.waze.com"),
+    ("Snap", "accounts.snapchat.com"),
     ("TG", "web.telegram.org"),
+    ("PUBG", "www.pubgmobile.com"),
     ("X", "help.twitter.com"),
-    ("Waze", "cres.waze.com"),
 ]
 
+# مصادر سحب الروابط المحدثة
 CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/splitted/vless.txt",
@@ -67,51 +70,40 @@ def get_target_ips():
     return ips
 
 
-def is_ws_candidate(link):
-    """يتحقق أن الرابط من نوع WebSocket على منفذ 80 (none) أو منفذ TLS"""
+def is_tcp_tls_candidate(link):
+    """يصطاد روابط VLESS + TCP/RAW + TLS المستقلة (نفس بنية ملفات DarkTunnel)"""
     try:
         parsed = urllib.parse.urlparse(normalize_link_scheme(link))
         if parsed.scheme != "vless" or not parsed.hostname or not parsed.username:
             return False
         query = urllib.parse.parse_qs(parsed.query)
-        net_type = (query.get("type", [""])[0]).lower()
-        security = (query.get("security", ["none"])[0]).lower()
-        port = int(parsed.port or 443)
-        if net_type != "ws":
-            return False
-        if port == 80 and security == "none":
-            return True
-        if security == "tls":
+        net_type = (query.get("type", ["tcp"])[0] or "tcp").lower()
+        security = (query.get("security", ["none"])[0] or "none").lower()
+        header_type = (query.get("headerType", ["none"])[0] or "none").lower()
+
+        if net_type in ("tcp", "raw") and security == "tls" and header_type == "none":
             return True
         return False
     except Exception:
         return False
 
 
-def mutate_alive_ws_with_domain(link, tag_label, target_domain):
-    """يحقن دومين الباقة في سيرفر WS حي ومؤكد العمل (منفذ 80 أو 443)"""
+def mutate_tcp_tls_with_sni(link, tag_label, target_domain):
+    """يغيّر SNI (serverName) فقط مع allowInsecure=1 ويبقي TCP+TLS كما في ملفات DarkTunnel"""
     try:
         link = normalize_link_scheme(link)
         parsed = urllib.parse.urlparse(link)
         query = urllib.parse.parse_qs(parsed.query)
-        security = (query.get("security", ["none"])[0] or "none").lower()
-        port = int(parsed.port or 443)
 
-        path_val = urllib.parse.unquote(query.get("path", ["/"])[0] or "/")
-        if not path_val.startswith("/"):
-            path_val = "/" + path_val
-        query["path"] = [path_val]
-
-        if port == 80 and security == "none":
-            query["host"] = [target_domain]
-        elif security == "tls":
-            query["host"] = [target_domain]
-            query["sni"] = [target_domain]
-            query["allowInsecure"] = ["1"]
-            if "fp" not in query:
-                query["fp"] = ["chrome"]
-        else:
-            return None
+        query["type"] = ["tcp"]
+        query["security"] = ["tls"]
+        query["sni"] = [target_domain]
+        query["allowInsecure"] = ["1"]
+        query["encryption"] = ["none"]
+        if "fp" not in query:
+            query["fp"] = ["chrome"]
+        query.pop("host", None)
+        query.pop("path", None)
 
         new_query = urllib.parse.urlencode(query, doseq=True)
         clean_base = urllib.parse.urlunparse(parsed._replace(query=new_query, fragment=""))
@@ -121,7 +113,7 @@ def mutate_alive_ws_with_domain(link, tag_label, target_domain):
 
 
 def build_clean_ip_candidate(link, new_ip):
-    """وضع IPs أودي: يستبدل العنوان بالـ IP النظيف مع الحفاظ على الدومين الأصلي في Host و SNI"""
+    """وضع IPs أودي (4 فقط): يستبدل العنوان بالـ IP النظيف مع الحفاظ على الدومين الأصلي في Host و SNI"""
     try:
         link = normalize_link_scheme(link)
         parsed = urllib.parse.urlparse(link)
@@ -429,10 +421,10 @@ async def send_telegram_arabic(text):
     keyboard = {
         "inline_keyboard": [
             [
-                {"text": "🌐 فحص ثغرات الدومينات (الذكي)", "callback_data": "run_domains"},
+                {"text": "🌐 فحص ثغرات الدومينات (TCP+TLS+SNI)", "callback_data": "run_domains"},
             ],
             [
-                {"text": "🎯 فحص IPs أودي (5 فقط)", "callback_data": "run_clean_ips"},
+                {"text": "🎯 فحص IPs أودي (4 فقط)", "callback_data": "run_clean_ips"},
             ],
             [
                 {"text": "🚀 فحص VLESS شامل", "callback_data": "run_normal"},
@@ -468,36 +460,36 @@ async def main():
     ping_sem = asyncio.Semaphore(35)
 
     # ==========================================================
-    # الوضع الذكي للدومينات (مرحلتان: صيد الحية ثم حقن الدومين)
+    # 1. وضع ثغرات الدومينات (آلية DarkTunnel: TCP + TLS + SNI)
     # ==========================================================
     if SCAN_MODE in ("domain_exploit", "tg_exploit"):
-        ws_pool = [l for l in raw_links if is_ws_candidate(l)][:800]
-        if not ws_pool:
-            await send_telegram_arabic("⚠️ لم يتم العثور على روابط WebSocket صالحة في المصادر.")
+        tcp_tls_pool = [l for l in raw_links if is_tcp_tls_candidate(l)][:900]
+        if not tcp_tls_pool:
+            await send_telegram_arabic("⚠️ لم يتم العثور على روابط VLESS + TCP + TLS في المصادر حالياً.")
             return
 
-        # المرحلة 1: اصطياد السيرفرات الحية فعلياً
+        # المرحلة 1: اصطياد سيرفرات TCP+TLS الحية فعلياً
         stage1_tasks = [
             test_ping_only(cfg, 20000 + i, ping_sem)
-            for i, cfg in enumerate(ws_pool)
+            for i, cfg in enumerate(tcp_tls_pool)
         ]
         stage1_results = await asyncio.gather(*stage1_tasks)
-        alive_ws = [r for r in stage1_results if r is not None]
+        alive_tcp_tls = [r for r in stage1_results if r is not None]
 
-        if not alive_ws:
+        if not alive_tcp_tls:
             await send_telegram_arabic(
-                f"⚠️ تم فلترة <b>{len(ws_pool)}</b> رابط WebSocket من أصل <b>{len(raw_links)}</b>، ولم يستجب أي سيرفر في المرحلة الأولى."
+                f"⚠️ تم فلترة <b>{len(tcp_tls_pool)}</b> رابط (TCP+TLS) من أصل <b>{len(raw_links)}</b>، ولم يستجب أي سيرفر في المرحلة الأولى."
             )
             return
 
-        alive_ws.sort(key=lambda x: x["ping"])
-        top_alive_ws = alive_ws[:30]
+        alive_tcp_tls.sort(key=lambda x: x["ping"])
+        top_alive = alive_tcp_tls[:30]
 
-        # المرحلة 2: حقن دومينات الباقات في السيرفرات الحية فقط
+        # المرحلة 2: حقن دومينات الباقات في SNI مع allowInsecure=1 (مطابق لملفات DarkTunnel)
         mutated_candidates = []
-        for idx, item in enumerate(top_alive_ws):
+        for item in top_alive:
             for tag_label, dom in EXPLOIT_DOMAINS:
-                mod = mutate_alive_ws_with_domain(item["config"], tag_label, dom)
+                mod = mutate_tcp_tls_with_sni(item["config"], tag_label, dom)
                 if mod:
                     mutated_candidates.append(mod)
 
@@ -509,40 +501,56 @@ async def main():
         alive_links = [r for r in stage2_results if r is not None]
 
         if not alive_links:
-            # إرسال تقرير تشخيصي واضح مع أفضل السيرفرات الحية قبل الحقن
-            fallback_top = top_alive_ws[:3]
+            fallback_top = top_alive[:3]
             report = [
-                f"ℹ️ <b>تقرير الفحص الذكي للدومينات:</b>",
-                f"• إجمالي الروابط: <b>{len(raw_links)}</b> | روابط WS المفحوصة: <b>{len(ws_pool)}</b>",
-                f"• المرحلة 1 (سيرفرات WS حية): <b>{len(alive_ws)}</b> سيرفر ✅",
-                f"• المرحلة 2 (نجاح بعد تغيير الدومين): <b>0</b> (السيرفرات الحية ترفض تغيير Host/SNI)\n",
-                f"💡 <b>إليك أسرع {len(fallback_top)} سيرفرات WS حية بدون تعديل للتجربة:</b>\n"
+                f"ℹ️ <b>تقرير فحص الدومينات (TCP + TLS):</b>",
+                f"• روابط TCP+TLS المفحوصة: <b>{len(tcp_tls_pool)}</b> من أصل <b>{len(raw_links)}</b>",
+                f"• المرحلة 1 (سيرفرات TCP+TLS حية): <b>{len(alive_tcp_tls)}</b> سيرفر ✅",
+                f"• المرحلة 2 (قبول تغيير SNI): <b>0</b> (الخوادم تطلب SNI الأصلي)\n",
+                f"💡 <b>أسرع {len(fallback_top)} سيرفرات TCP+TLS حية بدون تعديل:</b>\n"
             ]
             for i, item in enumerate(fallback_top, 1):
                 base = item["config"].split("#")[0]
-                report.append(f"<code>{base}#AliveWS_{i}_{item['ping']}ms</code>\n")
+                report.append(f"<code>{base}#TCPTLS_{i}_{item['ping']}ms</code>\n")
             await send_telegram_arabic("\n".join(report))
             return
 
     # ==========================================================
-    # بقية الأوضاع المعزولة (clean_ip / reality / normal)
+    # 2. وضع الـ 4 IPs النظيفة المعزول
+    # ==========================================================
+    elif SCAN_MODE in ("clean_ip", "custom_ip"):
+        target_ips = get_target_ips()
+        seen_domains = {}
+        candidates = []
+        for idx, link in enumerate(raw_links):
+            chosen_ip = target_ips[idx % len(target_ips)]
+            res = build_clean_ip_candidate(link, chosen_ip)
+            if res:
+                mod_link, domain = res
+                if seen_domains.get(domain, 0) < 2:
+                    seen_domains[domain] = seen_domains.get(domain, 0) + 1
+                    candidates.append(mod_link)
+            if len(candidates) >= 600:
+                break
+
+        ping_tasks = [
+            test_ping_only(cfg, 21000 + i, ping_sem)
+            for i, cfg in enumerate(candidates)
+        ]
+        ping_results = await asyncio.gather(*ping_tasks)
+        alive_links = [r for r in ping_results if r is not None]
+
+        if not alive_links:
+            await send_telegram_arabic(
+                f"⚠️ تم فحص <b>{len(candidates)}</b> رابط على الـ 4 أيبيات في وضع (<b>{SCAN_MODE}</b>) دون نجاح أي اتصال."
+            )
+            return
+
+    # ==========================================================
+    # 3. بقية الأوضاع (Reality فقط / VLESS شامل)
     # ==========================================================
     else:
-        candidates = []
-        if SCAN_MODE in ("clean_ip", "custom_ip"):
-            target_ips = get_target_ips()
-            seen_domains = {}
-            for idx, link in enumerate(raw_links):
-                chosen_ip = target_ips[idx % len(target_ips)]
-                res = build_clean_ip_candidate(link, chosen_ip)
-                if res:
-                    mod_link, domain = res
-                    if seen_domains.get(domain, 0) < 2:
-                        seen_domains[domain] = seen_domains.get(domain, 0) + 1
-                        candidates.append(mod_link)
-                if len(candidates) >= 600:
-                    break
-        elif SCAN_MODE == "reality":
+        if SCAN_MODE == "reality":
             candidates = [l for l in raw_links if "security=reality" in l][:500]
         else:
             candidates = raw_links[:600]
@@ -576,8 +584,8 @@ async def main():
 
     top = tested_links[:5]
     prefix_map = {
-        "domain_exploit": "Domain",
-        "tg_exploit": "Domain",
+        "domain_exploit": "OodiDomain",
+        "tg_exploit": "OodiDomain",
         "clean_ip": "OodiIP",
         "custom_ip": "CustomIP",
         "reality": "Reality",
