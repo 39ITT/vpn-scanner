@@ -14,9 +14,8 @@ ADMIN_ID = os.environ["ADMIN_ID"]
 SCAN_MODE = os.environ.get("SCAN_MODE", "normal").strip()
 CUSTOM_IP = os.environ.get("CUSTOM_IP", "").strip()
 
-# الحد الأقصى للوقت المسموح للفحص بالثواني (4 دقائق ونصف لضمان إرسال النتيجة قبل انتهاء مهلة GitHub)
-MAX_SCAN_SECONDS = 270
-BATCH_SIZE = 50  # عدد الروابط في كل نسخة Xray واحدة
+MAX_SCAN_SECONDS = 240  # 4 دقائق كحد أقصى
+BATCH_SIZE = 20         # 20 رابط في كل نسخة Xray لضمان استقرار تام
 
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
 
@@ -55,6 +54,15 @@ def is_ip_address(host):
     return bool(re.match(r"^(\d{1,3}\.){3}\d{1,3}$", host or ""))
 
 
+def is_valid_public_host(host):
+    if not host:
+        return False
+    h = host.lower().strip()
+    if h in ("127.0.0.1", "0.0.0.0", "localhost") or h.startswith("127.") or h.startswith("192.168.") or h.startswith("10."):
+        return False
+    return "." in h
+
+
 def normalize_link_scheme(link):
     s = link.strip()
     if s.lower().startswith("vless://"):
@@ -74,7 +82,7 @@ def get_target_ips():
 def is_tcp_tls_candidate(link):
     try:
         parsed = urllib.parse.urlparse(normalize_link_scheme(link))
-        if parsed.scheme != "vless" or not parsed.hostname or not parsed.username:
+        if parsed.scheme != "vless" or not is_valid_public_host(parsed.hostname) or not parsed.username:
             return False
         query = urllib.parse.parse_qs(parsed.query)
         net_type = (query.get("type", ["tcp"])[0] or "tcp").lower()
@@ -153,7 +161,7 @@ def build_clean_ip_candidate(link, new_ip):
         orig_host = parsed.hostname or ""
 
         domain = host_val or sni_val or (orig_host if not is_ip_address(orig_host) else "")
-        if not domain or is_ip_address(domain) or "." not in domain:
+        if not domain or is_ip_address(domain) or not is_valid_public_host(domain):
             return None
 
         query["host"] = [domain]
@@ -225,7 +233,7 @@ def parse_vless_to_outbound(link, tag="proxy"):
     try:
         link = normalize_link_scheme(link)
         parsed = urllib.parse.urlparse(link)
-        if parsed.scheme != "vless" or not parsed.hostname or not parsed.username:
+        if parsed.scheme != "vless" or not is_valid_public_host(parsed.hostname) or not parsed.username:
             return None
 
         query = urllib.parse.parse_qs(parsed.query)
@@ -271,16 +279,29 @@ def parse_vless_to_outbound(link, tag="proxy"):
         return None
 
 
-# ==========================================================
-# المرحلة السريعة: فحص TCP المسبق لاستبعاد السيرفرات الميتة فوراً
-# ==========================================================
+async def wait_for_local_port(port, timeout=3.5):
+    """ينتظر حتى يفتح Xray المنفذ المحلي فعلياً بدلاً من التخمين الزمني"""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            reader, writer = await asyncio.wait_for(
+                asyncio.open_connection("127.0.0.1", port), timeout=0.2
+            )
+            writer.close()
+            await writer.wait_closed()
+            return True
+        except Exception:
+            await asyncio.sleep(0.15)
+    return False
+
+
 async def check_tcp_open(link, sem):
     async with sem:
         try:
             parsed = urllib.parse.urlparse(normalize_link_scheme(link))
             host = parsed.hostname
             port = int(parsed.port or 443)
-            if not host:
+            if not is_valid_public_host(host):
                 return None
             conn = asyncio.open_connection(host, port)
             reader, writer = await asyncio.wait_for(conn, timeout=1.0)
@@ -292,15 +313,12 @@ async def check_tcp_open(link, sem):
 
 
 async def filter_tcp_reachable(links):
-    sem = asyncio.Semaphore(150)  # فحص 150 منفذ بالتوازي بدون أي استهلاك للمعالج
+    sem = asyncio.Semaphore(120)
     tasks = [check_tcp_open(l, sem) for l in links]
     results = await asyncio.gather(*tasks)
     return [r for r in results if r is not None]
 
 
-# ==========================================================
-# فحص دفعة كاملة (50 رابط) عبر نسخة Xray واحدة فقط!
-# ==========================================================
 async def check_single_port_curl(link, port, sem):
     async with sem:
         try:
@@ -308,7 +326,7 @@ async def check_single_port_curl(link, port, sem):
             curl_proc = await asyncio.create_subprocess_exec(
                 "curl", "-s", "-k", "-o", "/dev/null", "-w", "%{http_code}",
                 "--socks5", f"127.0.0.1:{port}",
-                "--max-time", "4",
+                "--max-time", "5",
                 "http://cp.cloudflare.com/generate_204",
                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
             )
@@ -372,11 +390,13 @@ async def test_batch_with_single_xray(batch_links, base_port=25000):
 
     results = []
     try:
-        await asyncio.sleep(0.8)
-        if proc.returncode is not None:
+        # الانتظار الفعلي حتى يجهز Xray ويفتح المنافذ
+        last_port = valid_items[-1][1]
+        is_ready = await wait_for_local_port(last_port, timeout=4.0)
+        if not is_ready or proc.returncode is not None:
             return []
 
-        curl_sem = asyncio.Semaphore(25)
+        curl_sem = asyncio.Semaphore(10)  # 10 طلبات متزامنة فقط لضمان دقة النتائج
         tasks = [check_single_port_curl(link, port, curl_sem) for link, port in valid_items]
         raw_res = await asyncio.gather(*tasks)
         results = [r for r in raw_res if r is not None]
@@ -393,7 +413,6 @@ async def test_batch_with_single_xray(batch_links, base_port=25000):
 
 
 async def scan_all_in_batches(candidates, start_time):
-    """يفحص جميع المرشحين على دفعات (50 رابط/دفعة) مع التوقف الآمن قبل انتهاء الوقت"""
     alive = []
     total = len(candidates)
     scanned_count = 0
@@ -438,8 +457,7 @@ async def test_download_speed(item, local_port, semaphore):
         )
 
         try:
-            await asyncio.sleep(0.6)
-            if proc.returncode is not None:
+            if not await wait_for_local_port(local_port, timeout=3.0) or proc.returncode is not None:
                 return None
 
             curl_proc = await asyncio.create_subprocess_exec(
@@ -555,24 +573,19 @@ async def run_scanner():
     random.shuffle(raw_links)
     scanned_count = 0
 
-    # ==========================================================
-    # 1. وضع ثغرات الدومينات الشامل (يفحص كل المرشحين في المصادر)
-    # ==========================================================
     if SCAN_MODE in ("domain_exploit", "tg_exploit"):
         all_pool = [l for l in raw_links if is_tcp_tls_candidate(l)]
         if not all_pool:
             await send_telegram_arabic("⚠️ لم يتم العثور على روابط مرشحة لثغرات الدومينات.")
             return
 
-        # تصفية سريعة للمنافذ المفتوحة فقط قبل تشغيل Xray
         reachable_pool = await filter_tcp_reachable(all_pool)
         alive_stage1, scanned_count = await scan_all_in_batches(reachable_pool, start_time)
 
         if not alive_stage1:
             await send_telegram_arabic(
                 f"⚠️ إجمالي الروابط: <b>{len(raw_links)}</b>\n"
-                f"• المرشحة (TCP+TLS/WS): <b>{len(all_pool)}</b>\n"
-                f"• المفتوحة (TCP Open): <b>{len(reachable_pool)}</b> (فُحص منها <b>{scanned_count}</b>)\n"
+                f"• المرشحة: <b>{len(all_pool)}</b> | المفتوحة: <b>{len(reachable_pool)}</b> | المفحوصة: <b>{scanned_count}</b>\n"
                 f"• النتيجة: <b>0</b> سيرفر مستجيب."
             )
             return
@@ -604,9 +617,6 @@ async def run_scanner():
             await send_telegram_arabic("\n".join(report))
             return
 
-    # ==========================================================
-    # 2. وضع الـ 4 IPs النظيفة الشامل
-    # ==========================================================
     elif SCAN_MODE in ("clean_ip", "custom_ip"):
         target_ips = get_target_ips()
         seen_domains = {}
@@ -628,9 +638,6 @@ async def run_scanner():
             )
             return
 
-    # ==========================================================
-    # 3. بقية الأوضاع الشاملة (Reality / VLESS)
-    # ==========================================================
     else:
         if SCAN_MODE == "reality":
             pool = [l for l in raw_links if "security=reality" in l]
@@ -646,9 +653,6 @@ async def run_scanner():
             )
             return
 
-    # ==========================================================
-    # قياس سرعة التحميل الفعلية لأسرع 10 روابط
-    # ==========================================================
     alive_links.sort(key=lambda x: x["ping"])
     shortlist = alive_links[:10]
 
