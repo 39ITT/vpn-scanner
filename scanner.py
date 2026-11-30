@@ -13,7 +13,6 @@ ADMIN_ID = os.environ["ADMIN_ID"]
 SCAN_MODE = os.environ.get("SCAN_MODE", "normal").strip()
 CUSTOM_IP = os.environ.get("CUSTOM_IP", "").strip()
 
-# منافذ Cloudflare TLS المعتمدة
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
 
 # عناوين الـ 4 IPs النظيفة الخاصة بأودي فقط
@@ -24,7 +23,7 @@ OODI_CLEAN_IPS = [
     "104.18.27.180",
 ]
 
-# قائمة دومينات الباقات المستهدفة (مطابقة لملفات DarkTunnel)
+# قائمة دومينات الباقات المستهدفة
 EXPLOIT_DOMAINS = [
     ("Waze", "www.waze.com"),
     ("Snap", "accounts.snapchat.com"),
@@ -33,7 +32,6 @@ EXPLOIT_DOMAINS = [
     ("X", "help.twitter.com"),
 ]
 
-# مصادر سحب الروابط المحدثة
 CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/splitted/vless.txt",
@@ -71,7 +69,6 @@ def get_target_ips():
 
 
 def is_tcp_tls_candidate(link):
-    """يصطاد روابط VLESS + TCP/RAW + TLS المستقلة (نفس بنية ملفات DarkTunnel)"""
     try:
         parsed = urllib.parse.urlparse(normalize_link_scheme(link))
         if parsed.scheme != "vless" or not parsed.hostname or not parsed.username:
@@ -80,16 +77,12 @@ def is_tcp_tls_candidate(link):
         net_type = (query.get("type", ["tcp"])[0] or "tcp").lower()
         security = (query.get("security", ["none"])[0] or "none").lower()
         header_type = (query.get("headerType", ["none"])[0] or "none").lower()
-
-        if net_type in ("tcp", "raw") and security == "tls" and header_type == "none":
-            return True
-        return False
+        return net_type in ("tcp", "raw") and security == "tls" and header_type == "none"
     except Exception:
         return False
 
 
 def mutate_tcp_tls_with_sni(link, tag_label, target_domain):
-    """يغيّر SNI (serverName) فقط مع allowInsecure=1 ويبقي TCP+TLS كما في ملفات DarkTunnel"""
     try:
         link = normalize_link_scheme(link)
         parsed = urllib.parse.urlparse(link)
@@ -113,7 +106,6 @@ def mutate_tcp_tls_with_sni(link, tag_label, target_domain):
 
 
 def build_clean_ip_candidate(link, new_ip):
-    """وضع IPs أودي (4 فقط): يستبدل العنوان بالـ IP النظيف مع الحفاظ على الدومين الأصلي في Host و SNI"""
     try:
         link = normalize_link_scheme(link)
         parsed = urllib.parse.urlparse(link)
@@ -282,7 +274,7 @@ async def test_ping_only(link, local_port, semaphore):
         )
 
         try:
-            await asyncio.sleep(0.8)
+            await asyncio.sleep(0.6)
             if proc.returncode is not None:
                 return None
 
@@ -290,7 +282,7 @@ async def test_ping_only(link, local_port, semaphore):
             curl_proc = await asyncio.create_subprocess_exec(
                 "curl", "-s", "-k", "-o", "/dev/null", "-w", "%{http_code}",
                 "--socks5", f"127.0.0.1:{local_port}",
-                "--max-time", "5",
+                "--max-time", "4",
                 "http://cp.cloudflare.com/generate_204",
                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
             )
@@ -343,7 +335,7 @@ async def test_download_speed(item, local_port, semaphore):
         )
 
         try:
-            await asyncio.sleep(0.8)
+            await asyncio.sleep(0.6)
             if proc.returncode is not None:
                 return None
 
@@ -351,8 +343,8 @@ async def test_download_speed(item, local_port, semaphore):
                 "curl", "-s", "-k", "-o", "/dev/null",
                 "-w", "%{http_code}:%{speed_download}",
                 "--socks5", f"127.0.0.1:{local_port}",
-                "--max-time", "8",
-                "https://speed.cloudflare.com/__down?bytes=2000000",
+                "--max-time", "6",
+                "https://speed.cloudflare.com/__down?bytes=1500000",
                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
             )
             stdout, _ = await curl_proc.communicate()
@@ -403,7 +395,7 @@ async def fetch_all_sources():
     links = set()
     headers = {"User-Agent": "Mozilla/5.0"}
     async with aiohttp.ClientSession(headers=headers) as session:
-        tasks = [session.get(url, timeout=15) for url in CONFIG_SOURCES]
+        tasks = [session.get(url, timeout=12) for url in CONFIG_SOURCES]
         responses = await asyncio.gather(*tasks, return_exceptions=True)
         for resp in responses:
             if isinstance(resp, aiohttp.ClientResponse) and resp.status == 200:
@@ -446,7 +438,7 @@ async def send_telegram_arabic(text):
         await session.post(url, json=payload)
 
 
-async def main():
+async def run_scanner():
     if not os.path.exists("./xray"):
         await send_telegram_arabic("❌ ملف <code>./xray</code> غير موجود!")
         return
@@ -457,18 +449,18 @@ async def main():
         return
 
     random.shuffle(raw_links)
-    ping_sem = asyncio.Semaphore(35)
+    # توازي متوازن (14) يمنع اختناق معالج GitHub Actions
+    ping_sem = asyncio.Semaphore(14)
 
     # ==========================================================
     # 1. وضع ثغرات الدومينات (آلية DarkTunnel: TCP + TLS + SNI)
     # ==========================================================
     if SCAN_MODE in ("domain_exploit", "tg_exploit"):
-        tcp_tls_pool = [l for l in raw_links if is_tcp_tls_candidate(l)][:900]
+        tcp_tls_pool = [l for l in raw_links if is_tcp_tls_candidate(l)][:250]
         if not tcp_tls_pool:
             await send_telegram_arabic("⚠️ لم يتم العثور على روابط VLESS + TCP + TLS في المصادر حالياً.")
             return
 
-        # المرحلة 1: اصطياد سيرفرات TCP+TLS الحية فعلياً
         stage1_tasks = [
             test_ping_only(cfg, 20000 + i, ping_sem)
             for i, cfg in enumerate(tcp_tls_pool)
@@ -483,9 +475,8 @@ async def main():
             return
 
         alive_tcp_tls.sort(key=lambda x: x["ping"])
-        top_alive = alive_tcp_tls[:30]
+        top_alive = alive_tcp_tls[:15]
 
-        # المرحلة 2: حقن دومينات الباقات في SNI مع allowInsecure=1 (مطابق لملفات DarkTunnel)
         mutated_candidates = []
         for item in top_alive:
             for tag_label, dom in EXPLOIT_DOMAINS:
@@ -530,7 +521,7 @@ async def main():
                 if seen_domains.get(domain, 0) < 2:
                     seen_domains[domain] = seen_domains.get(domain, 0) + 1
                     candidates.append(mod_link)
-            if len(candidates) >= 600:
+            if len(candidates) >= 250:
                 break
 
         ping_tasks = [
@@ -551,9 +542,9 @@ async def main():
     # ==========================================================
     else:
         if SCAN_MODE == "reality":
-            candidates = [l for l in raw_links if "security=reality" in l][:500]
+            candidates = [l for l in raw_links if "security=reality" in l][:250]
         else:
-            candidates = raw_links[:600]
+            candidates = raw_links[:250]
 
         ping_tasks = [
             test_ping_only(cfg, 21000 + i, ping_sem)
@@ -568,13 +559,11 @@ async def main():
             )
             return
 
-    # ==========================================================
-    # قياس سرعة التحميل الفعلية لأسرع 15 رابطاً
-    # ==========================================================
+    # قياس سرعة التحميل لأسرع 10 روابط فقط لتقليل زمن التنفيذ
     alive_links.sort(key=lambda x: x["ping"])
-    shortlist = alive_links[:15]
+    shortlist = alive_links[:10]
 
-    dl_sem = asyncio.Semaphore(5)
+    dl_sem = asyncio.Semaphore(4)
     dl_tasks = [
         test_download_speed(item, 24000 + i, dl_sem)
         for i, item in enumerate(shortlist)
@@ -603,6 +592,13 @@ async def main():
         msg.append(f"<code>{labeled_link}</code>\n")
 
     await send_telegram_arabic("\n".join(msg))
+
+
+async def main():
+    try:
+        await run_scanner()
+    except Exception as e:
+        await send_telegram_arabic(f"❌ حدث خطأ أثناء تشغيل الفحص (<b>{SCAN_MODE}</b>):\n<code>{str(e)}</code>")
 
 
 if __name__ == "__main__":
