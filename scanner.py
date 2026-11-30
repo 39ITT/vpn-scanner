@@ -11,12 +11,12 @@ import aiohttp
 
 BOT_TOKEN = os.environ["BOT_TOKEN"]
 ADMIN_ID = os.environ["ADMIN_ID"]
-SCAN_MODE = os.environ.get("SCAN_MODE", "normal").strip()
-CUSTOM_IP = os.environ.get("CUSTOM_IP", "").strip()
+# الوضع الافتراضي الآن هو clean_ip لضمان فحص الـ 4 أيبيات دائماً
+SCAN_MODE = (os.environ.get("SCAN_MODE") or "clean_ip").strip()
+CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
 
-# نطاقات عناوين Cloudflare لاستبعادها من وضع الدومينات المستقلة
 CF_PREFIXES = (
     "104.", "172.64.", "172.65.", "172.66.", "172.67.",
     "188.114.", "162.158.", "162.159.", "141.101.",
@@ -31,7 +31,6 @@ OODI_CLEAN_IPS = [
     "104.18.27.180",
 ]
 
-# قائمة دومينات الباقات المستهدفة
 EXPLOIT_DOMAINS = [
     ("Waze", "www.waze.com"),
     ("Snap", "accounts.snapchat.com"),
@@ -77,6 +76,8 @@ def is_valid_public_host(host):
     if not host:
         return False
     h = host.lower().strip()
+    if len(h) > 120 or "@" in h or "/" in h or "?" in h:
+        return False
     if h in ("127.0.0.1", "0.0.0.0", "localhost") or h.startswith("127.") or h.startswith("192.168.") or h.startswith("10."):
         return False
     return "." in h
@@ -99,7 +100,6 @@ def get_target_ips():
 
 
 def is_tcp_tls_candidate(link):
-    """يصطاد سيرفرات VPS المستقلة فقط (يستبعد نطاقات Cloudflare)"""
     try:
         parsed = urllib.parse.urlparse(normalize_link_scheme(link))
         if parsed.scheme != "vless" or not is_valid_public_host(parsed.hostname) or not parsed.username:
@@ -155,7 +155,7 @@ def mutate_tcp_tls_with_sni(link, tag_label, target_domain):
 
 
 def build_clean_ip_candidate(link, new_ip):
-    """يحوّل أي رابط متوافق مع Cloudflare ليستخدم الـ IP النظيف مع الحفاظ على Host و SNI"""
+    """يستبدل عنوان السيرفر بأحد الـ 4 IPs النظيفة مع الحفاظ على Host و SNI الأصليين"""
     try:
         link = normalize_link_scheme(link)
         parsed = urllib.parse.urlparse(link)
@@ -183,6 +183,7 @@ def build_clean_ip_candidate(link, new_ip):
 
         query["host"] = [domain]
         query["sni"] = [domain]
+        query["encryption"] = ["none"]
         if net_type == "grpc" and "alpn" not in query:
             query["alpn"] = ["h2"]
 
@@ -357,11 +358,10 @@ async def test_ping_only(link, local_port, semaphore):
 
 
 async def scan_pool_unlimited(pool, target_alive=None, max_seconds=255):
-    """يفحص القائمة بالكامل على دفعات آمنة مع حماية ضد انتهاء مهلة GitHub Actions"""
     alive = []
     scanned = 0
     start_t = time.time()
-    sem = asyncio.Semaphore(18)  # 18 عملية متوازية مثالية لـ 2 vCPU دون أي تعطل
+    sem = asyncio.Semaphore(18)
     chunk_size = 72
 
     for i in range(0, len(pool), chunk_size):
@@ -525,9 +525,7 @@ async def run_scanner():
     scanned_count = 0
     total_candidates = 0
 
-    # ==========================================================
     # 1. وضع ثغرات الدومينات (معزول - VPS مستقل)
-    # ==========================================================
     if SCAN_MODE in ("domain_exploit", "tg_exploit"):
         pool = [l for l in raw_links if is_tcp_tls_candidate(l)]
         total_candidates = len(pool)
@@ -571,15 +569,12 @@ async def run_scanner():
             await send_telegram_arabic("\n".join(report))
             return
 
-    # ==========================================================
     # 2. وضع الـ 4 IPs النظيفة — فحص لا محدود لجميع الروابط والـ 4 IPs
-    # ==========================================================
     elif SCAN_MODE in ("clean_ip", "custom_ip"):
         target_ips = get_target_ips()
         seen_links = set()
         candidates = []
 
-        # توليد نسخ على جميع الـ 4 IPs لكل رابط متوافق بدون أي سقف عددي
         for link in raw_links:
             for chosen_ip in target_ips:
                 mod_link = build_clean_ip_candidate(link, chosen_ip)
@@ -590,7 +585,6 @@ async def run_scanner():
         random.shuffle(candidates)
         total_candidates = len(candidates)
 
-        # target_alive=None يعني فحص الكل بلا توقف مبكر حتى نهاية القائمة أو حد الأمان الزمني
         alive_links, scanned_count = await scan_pool_unlimited(candidates, target_alive=None, max_seconds=255)
 
         if not alive_links:
@@ -602,9 +596,7 @@ async def run_scanner():
             )
             return
 
-    # ==========================================================
     # 3. بقية الأوضاع (Reality / VLESS شامل)
-    # ==========================================================
     else:
         if SCAN_MODE == "reality":
             pool = [l for l in raw_links if "security=reality" in l]
@@ -620,7 +612,6 @@ async def run_scanner():
             )
             return
 
-    # قياس سرعة التحميل لأسرع 12 رابطاً
     alive_links.sort(key=lambda x: x["ping"])
     shortlist = alive_links[:12]
 
@@ -651,9 +642,12 @@ async def run_scanner():
     for i, item in enumerate(top, 1):
         parts = item["config"].split("#")
         base_link = parts[0]
+        # إضافة الـ IP في الوسم ليسهل تمييز أي IP اشتغل من الأربعة
+        used_ip = urllib.parse.urlparse(base_link).hostname or ""
+        ip_tag = f"_{used_ip}" if SCAN_MODE in ("clean_ip", "custom_ip") else ""
         existing_tag = f"_{parts[1]}" if len(parts) > 1 and SCAN_MODE in ("domain_exploit", "tg_exploit") else ""
         dl_speed = item.get("speed_mbps", 0.0)
-        labeled_link = f"{base_link}#{prefix}{existing_tag}_{i}_{dl_speed}Mbps_{item['ping']}ms"
+        labeled_link = f"{base_link}#{prefix}{ip_tag}{existing_tag}_{i}_{dl_speed}Mbps_{item['ping']}ms"
         msg.append(f"<code>{labeled_link}</code>\n")
 
     await send_telegram_arabic("\n".join(msg))
