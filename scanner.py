@@ -40,19 +40,32 @@ EXPLOIT_DOMAINS = [
     ("X", "help.twitter.com"),
 ]
 
+# 24 مصدراً عالمياً ضخماً ومحدثاً باستمرار
 CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
+    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/splitted/vless.txt",
+    "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
     "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/vless",
     "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/reality",
+    "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/base64/vless",
     "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/vless",
     "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/reality",
     "https://raw.githubusercontent.com/coldwater-10/V2Ray-Config-Collector/main/vless.txt",
     "https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime",
     "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/vless",
+    "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/all",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub1.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub2.txt",
+    "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub3.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/All_Configs_Sub.txt",
+    "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
+    "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list_raw.txt",
+    "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt",
+    "https://raw.githubusercontent.com/freefq/free/master/v2",
+    "https://raw.githubusercontent.com/mfuu/v2ray/master/v2ray",
+    "https://raw.githubusercontent.com/aiboboxx/v2rayfree/main/v2",
+    "https://raw.githubusercontent.com/ZDYZ2/Free-V2ray-Config/main/vless.txt",
 ]
 
 
@@ -86,7 +99,7 @@ def get_target_ips():
 
 
 def is_tcp_tls_candidate(link):
-    """يصطاد سيرفرات VPS المستقلة فقط (يستبعد نطاقات Cloudflare لزيادة فرص قبول SNI/Host مخصص)"""
+    """يصطاد سيرفرات VPS المستقلة فقط (يستبعد نطاقات Cloudflare)"""
     try:
         parsed = urllib.parse.urlparse(normalize_link_scheme(link))
         if parsed.scheme != "vless" or not is_valid_public_host(parsed.hostname) or not parsed.username:
@@ -101,10 +114,8 @@ def is_tcp_tls_candidate(link):
         header_type = (query.get("headerType", ["none"])[0] or "none").lower()
         port = int(parsed.port or 443)
 
-        # 1. TCP + TLS على عنوان IP مباشر (نفس بنية DarkTunnel)
         if net_type in ("tcp", "raw") and security == "tls" and header_type == "none" and is_ip_address(host):
             return True
-        # 2. WS على منفذ 80 بدون TLS (يقبل تغيير Host مباشرة)
         if net_type == "ws" and port == 80 and security == "none":
             return True
         return False
@@ -113,7 +124,6 @@ def is_tcp_tls_candidate(link):
 
 
 def mutate_tcp_tls_with_sni(link, tag_label, target_domain):
-    """يحقن دومين الباقة حسب نوع الرابط (SNI لـ TCP+TLS أو Host لـ WS:80)"""
     try:
         link = normalize_link_scheme(link)
         parsed = urllib.parse.urlparse(link)
@@ -145,6 +155,7 @@ def mutate_tcp_tls_with_sni(link, tag_label, target_domain):
 
 
 def build_clean_ip_candidate(link, new_ip):
+    """يحوّل أي رابط متوافق مع Cloudflare ليستخدم الـ IP النظيف مع الحفاظ على Host و SNI"""
     try:
         link = normalize_link_scheme(link)
         parsed = urllib.parse.urlparse(link)
@@ -178,7 +189,7 @@ def build_clean_ip_candidate(link, new_ip):
         new_netloc = f"{parsed.username}@{new_ip}:{port}"
         new_query = urllib.parse.urlencode(query, doseq=True)
         modified_link = urllib.parse.urlunparse(parsed._replace(netloc=new_netloc, query=new_query, fragment=""))
-        return (modified_link, domain.lower())
+        return modified_link
     except Exception:
         return None
 
@@ -313,7 +324,7 @@ async def test_ping_only(link, local_port, semaphore):
         )
 
         try:
-            await asyncio.sleep(0.55)
+            await asyncio.sleep(0.5)
             if proc.returncode is not None:
                 return None
 
@@ -321,7 +332,7 @@ async def test_ping_only(link, local_port, semaphore):
             curl_proc = await asyncio.create_subprocess_exec(
                 "curl", "-s", "-k", "-o", "/dev/null", "-w", "%{http_code}",
                 "--socks5", f"127.0.0.1:{local_port}",
-                "--max-time", "3.5",
+                "--max-time", "3",
                 "http://cp.cloudflare.com/generate_204",
                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
             )
@@ -345,16 +356,18 @@ async def test_ping_only(link, local_port, semaphore):
         return None
 
 
-async def scan_pool_smart(pool, target_alive=25, max_seconds=160):
-    """يفحص القائمة على مجموعات صغيرة مع إيقاف مبكر بمجرد جمع العدد المطلوب من الروابط الحية"""
+async def scan_pool_unlimited(pool, target_alive=None, max_seconds=255):
+    """يفحص القائمة بالكامل على دفعات آمنة مع حماية ضد انتهاء مهلة GitHub Actions"""
     alive = []
     scanned = 0
     start_t = time.time()
-    sem = asyncio.Semaphore(16)
-    chunk_size = 64
+    sem = asyncio.Semaphore(18)  # 18 عملية متوازية مثالية لـ 2 vCPU دون أي تعطل
+    chunk_size = 72
 
     for i in range(0, len(pool), chunk_size):
-        if len(alive) >= target_alive or (time.time() - start_t) > max_seconds:
+        if target_alive and len(alive) >= target_alive:
+            break
+        if (time.time() - start_t) > max_seconds:
             break
         chunk = pool[i:i + chunk_size]
         tasks = [test_ping_only(cfg, 20000 + idx, sem) for idx, cfg in enumerate(chunk)]
@@ -394,7 +407,7 @@ async def test_download_speed(item, local_port, semaphore):
         )
 
         try:
-            await asyncio.sleep(0.55)
+            await asyncio.sleep(0.5)
             if proc.returncode is not None:
                 return None
 
@@ -402,7 +415,7 @@ async def test_download_speed(item, local_port, semaphore):
                 "curl", "-s", "-k", "-o", "/dev/null",
                 "-w", "%{http_code}:%{speed_download}",
                 "--socks5", f"127.0.0.1:{local_port}",
-                "--max-time", "6",
+                "--max-time", "5",
                 "https://speed.cloudflare.com/__down?bytes=1500000",
                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
             )
@@ -510,19 +523,23 @@ async def run_scanner():
 
     random.shuffle(raw_links)
     scanned_count = 0
+    total_candidates = 0
 
-    # 1. وضع ثغرات الدومينات (خوادم VPS مستقلة خارج Cloudflare)
+    # ==========================================================
+    # 1. وضع ثغرات الدومينات (معزول - VPS مستقل)
+    # ==========================================================
     if SCAN_MODE in ("domain_exploit", "tg_exploit"):
-        pool = [l for l in raw_links if is_tcp_tls_candidate(l)][:1200]
+        pool = [l for l in raw_links if is_tcp_tls_candidate(l)]
+        total_candidates = len(pool)
         if not pool:
             await send_telegram_arabic("⚠️ لم يتم العثور على روابط VPS مستقلة مرشحة لثغرات الدومينات.")
             return
 
-        alive_stage1, scanned_count = await scan_pool_smart(pool, target_alive=25, max_seconds=150)
+        alive_stage1, scanned_count = await scan_pool_unlimited(pool, target_alive=25, max_seconds=160)
 
         if not alive_stage1:
             await send_telegram_arabic(
-                f"⚠️ إجمالي الروابط: <b>{len(raw_links)}</b> | المرشحة (VPS): <b>{len(pool)}</b> | المفحوصة: <b>{scanned_count}</b>\n"
+                f"⚠️ إجمالي الروابط: <b>{len(raw_links)}</b> | المرشحة (VPS): <b>{total_candidates}</b> | المفحوصة: <b>{scanned_count}</b>\n"
                 f"• النتيجة: <b>0</b> سيرفر مستجيب."
             )
             return
@@ -537,13 +554,13 @@ async def run_scanner():
                 if mod:
                     mutated_candidates.append(mod)
 
-        alive_links, _ = await scan_pool_smart(mutated_candidates, target_alive=10, max_seconds=60)
+        alive_links, _ = await scan_pool_unlimited(mutated_candidates, target_alive=10, max_seconds=60)
 
         if not alive_links:
             fallback_top = top_alive[:4]
             report = [
                 f"ℹ️ <b>تقرير فحص الدومينات (VPS مستقل):</b>",
-                f"• المفحوصة: <b>{scanned_count}</b> من أصل <b>{len(pool)}</b> مرشح",
+                f"• المفحوصة: <b>{scanned_count}</b> من أصل <b>{total_candidates}</b> مرشح",
                 f"• المرحلة 1 (سيرفرات حية): <b>{len(alive_stage1)}</b> سيرفر ✅",
                 f"• المرحلة 2 (قبول تغيير SNI/Host): <b>0</b>\n",
                 f"💡 <b>أسرع {len(fallback_top)} سيرفرات حية قبل التعديل:</b>\n"
@@ -554,47 +571,58 @@ async def run_scanner():
             await send_telegram_arabic("\n".join(report))
             return
 
-    # 2. وضع الـ 4 IPs النظيفة
+    # ==========================================================
+    # 2. وضع الـ 4 IPs النظيفة — فحص لا محدود لجميع الروابط والـ 4 IPs
+    # ==========================================================
     elif SCAN_MODE in ("clean_ip", "custom_ip"):
         target_ips = get_target_ips()
-        seen_domains = {}
+        seen_links = set()
         candidates = []
-        for idx, link in enumerate(raw_links):
-            chosen_ip = target_ips[idx % len(target_ips)]
-            res = build_clean_ip_candidate(link, chosen_ip)
-            if res:
-                mod_link, domain = res
-                if seen_domains.get(domain, 0) < 2:
-                    seen_domains[domain] = seen_domains.get(domain, 0) + 1
-                    candidates.append(mod_link)
-            if len(candidates) >= 1200:
-                break
 
-        alive_links, scanned_count = await scan_pool_smart(candidates, target_alive=15, max_seconds=180)
+        # توليد نسخ على جميع الـ 4 IPs لكل رابط متوافق بدون أي سقف عددي
+        for link in raw_links:
+            for chosen_ip in target_ips:
+                mod_link = build_clean_ip_candidate(link, chosen_ip)
+                if mod_link and mod_link not in seen_links:
+                    seen_links.add(mod_link)
+                    candidates.append(mod_link)
+
+        random.shuffle(candidates)
+        total_candidates = len(candidates)
+
+        # target_alive=None يعني فحص الكل بلا توقف مبكر حتى نهاية القائمة أو حد الأمان الزمني
+        alive_links, scanned_count = await scan_pool_unlimited(candidates, target_alive=None, max_seconds=255)
 
         if not alive_links:
             await send_telegram_arabic(
-                f"⚠️ تم فحص <b>{scanned_count}</b> من أصل <b>{len(candidates)}</b> رابط على الـ 4 أيبيات دون نجاح أي اتصال."
+                f"⚠️ إجمالي الروابط العالمية: <b>{len(raw_links)}</b>\n"
+                f"• المرشحة على الـ 4 IPs: <b>{total_candidates}</b>\n"
+                f"• المفحوصة فعلياً: <b>{scanned_count}</b>\n"
+                f"• النتيجة: <b>0</b> رابط شغال."
             )
             return
 
+    # ==========================================================
     # 3. بقية الأوضاع (Reality / VLESS شامل)
+    # ==========================================================
     else:
         if SCAN_MODE == "reality":
-            pool = [l for l in raw_links if "security=reality" in l][:1200]
+            pool = [l for l in raw_links if "security=reality" in l]
         else:
-            pool = raw_links[:1200]
+            pool = raw_links
 
-        alive_links, scanned_count = await scan_pool_smart(pool, target_alive=15, max_seconds=180)
+        total_candidates = len(pool)
+        alive_links, scanned_count = await scan_pool_unlimited(pool, target_alive=20, max_seconds=220)
 
         if not alive_links:
             await send_telegram_arabic(
-                f"⚠️ إجمالي الروابط: <b>{len(raw_links)}</b> | المفحوصة: <b>{scanned_count}</b> دون نجاح أي اتصال."
+                f"⚠️ إجمالي الروابط: <b>{len(raw_links)}</b> | المفحوصة: <b>{scanned_count}</b> من <b>{total_candidates}</b> دون نجاح أي اتصال."
             )
             return
 
+    # قياس سرعة التحميل لأسرع 12 رابطاً
     alive_links.sort(key=lambda x: x["ping"])
-    shortlist = alive_links[:10]
+    shortlist = alive_links[:12]
 
     dl_sem = asyncio.Semaphore(4)
     dl_tasks = [
@@ -616,7 +644,10 @@ async def run_scanner():
     prefix = prefix_map.get(SCAN_MODE, "Scan")
     elapsed = int(time.time() - start_time)
 
-    msg = [f"✅ <b>أسرع {len(top)} روابط ({SCAN_MODE})</b> — فُحص <b>{scanned_count}</b> خلال {elapsed}ث:\n"]
+    msg = [
+        f"✅ <b>أسرع {len(top)} روابط ({SCAN_MODE}):</b>\n"
+        f"📊 الإجمالي: <b>{len(raw_links)}</b> | فُحص: <b>{scanned_count}/{total_candidates}</b> | الشغال: <b>{len(alive_links)}</b> ({elapsed}ث)\n"
+    ]
     for i, item in enumerate(top, 1):
         parts = item["config"].split("#")
         base_link = parts[0]
