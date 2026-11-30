@@ -14,11 +14,9 @@ ADMIN_ID = os.environ["ADMIN_ID"]
 SCAN_MODE = os.environ.get("SCAN_MODE", "normal").strip()
 CUSTOM_IP = os.environ.get("CUSTOM_IP", "").strip()
 
-MAX_SCAN_SECONDS = 240  # 4 دقائق كحد أقصى
-BATCH_SIZE = 20         # 20 رابط في كل نسخة Xray لضمان استقرار تام
-
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
 
+# عناوين الـ 4 IPs النظيفة الخاصة بأودي فقط
 OODI_CLEAN_IPS = [
     "188.114.98.0",
     "104.21.91.49",
@@ -26,6 +24,7 @@ OODI_CLEAN_IPS = [
     "104.18.27.180",
 ]
 
+# قائمة دومينات الباقات المستهدفة
 EXPLOIT_DOMAINS = [
     ("Waze", "www.waze.com"),
     ("Snap", "accounts.snapchat.com"),
@@ -80,6 +79,7 @@ def get_target_ips():
 
 
 def is_tcp_tls_candidate(link):
+    """يصطاد روابط VPS المستقلة المرشحة لتغيير SNI/Host (TCP+TLS أو WS:80 أو WS+TLS على IP)"""
     try:
         parsed = urllib.parse.urlparse(normalize_link_scheme(link))
         if parsed.scheme != "vless" or not is_valid_public_host(parsed.hostname) or not parsed.username:
@@ -102,6 +102,7 @@ def is_tcp_tls_candidate(link):
 
 
 def mutate_tcp_tls_with_sni(link, tag_label, target_domain):
+    """يحقن دومين الباقة حسب نوع الرابط (SNI لـ TCP+TLS أو Host/SNI لـ WS)"""
     try:
         link = normalize_link_scheme(link)
         parsed = urllib.parse.urlparse(link)
@@ -229,7 +230,7 @@ def build_stream_settings(net, security, host_hdr, sni, path, service_name="", f
     return stream
 
 
-def parse_vless_to_outbound(link, tag="proxy"):
+def parse_vless_to_outbound(link):
     try:
         link = normalize_link_scheme(link)
         parsed = urllib.parse.urlparse(link)
@@ -264,7 +265,7 @@ def parse_vless_to_outbound(link, tag="proxy"):
             user_obj["flow"] = flow
 
         return {
-            "tag": tag,
+            "tag": "proxy",
             "protocol": "vless",
             "settings": {
                 "vnext": [{
@@ -279,153 +280,84 @@ def parse_vless_to_outbound(link, tag="proxy"):
         return None
 
 
-async def wait_for_local_port(port, timeout=3.5):
-    """ينتظر حتى يفتح Xray المنفذ المحلي فعلياً بدلاً من التخمين الزمني"""
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        try:
-            reader, writer = await asyncio.wait_for(
-                asyncio.open_connection("127.0.0.1", port), timeout=0.2
-            )
-            writer.close()
-            await writer.wait_closed()
-            return True
-        except Exception:
-            await asyncio.sleep(0.15)
-    return False
-
-
-async def check_tcp_open(link, sem):
-    async with sem:
-        try:
-            parsed = urllib.parse.urlparse(normalize_link_scheme(link))
-            host = parsed.hostname
-            port = int(parsed.port or 443)
-            if not is_valid_public_host(host):
-                return None
-            conn = asyncio.open_connection(host, port)
-            reader, writer = await asyncio.wait_for(conn, timeout=1.0)
-            writer.close()
-            await writer.wait_closed()
-            return link
-        except Exception:
+async def test_ping_only(link, local_port, semaphore):
+    async with semaphore:
+        outbound = parse_vless_to_outbound(link)
+        if not outbound:
             return None
 
+        config_path = f"/tmp/xray_p_{local_port}.json"
+        xray_cfg = {
+            "log": {"loglevel": "none"},
+            "inbounds": [{
+                "tag": "socks-in",
+                "port": local_port,
+                "listen": "127.0.0.1",
+                "protocol": "socks",
+                "settings": {"udp": False}
+            }],
+            "outbounds": [outbound],
+        }
 
-async def filter_tcp_reachable(links):
-    sem = asyncio.Semaphore(120)
-    tasks = [check_tcp_open(l, sem) for l in links]
-    results = await asyncio.gather(*tasks)
-    return [r for r in results if r is not None]
+        with open(config_path, "w") as f:
+            json.dump(xray_cfg, f)
 
+        proc = await asyncio.create_subprocess_exec(
+            "./xray", "run", "-config", config_path,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        )
 
-async def check_single_port_curl(link, port, sem):
-    async with sem:
         try:
+            await asyncio.sleep(0.55)
+            if proc.returncode is not None:
+                return None
+
             start = time.perf_counter()
             curl_proc = await asyncio.create_subprocess_exec(
                 "curl", "-s", "-k", "-o", "/dev/null", "-w", "%{http_code}",
-                "--socks5", f"127.0.0.1:{port}",
-                "--max-time", "5",
+                "--socks5", f"127.0.0.1:{local_port}",
+                "--max-time", "3.5",
                 "http://cp.cloudflare.com/generate_204",
                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
             )
             stdout, _ = await curl_proc.communicate()
             code = stdout.decode().strip()
+
             if code in ("200", "204"):
                 ping = int((time.perf_counter() - start) * 1000)
                 return {"config": link, "ping": ping}
         except Exception:
             pass
+        finally:
+            try:
+                proc.terminate()
+                await proc.wait()
+            except Exception:
+                pass
+            if os.path.exists(config_path):
+                os.remove(config_path)
+
         return None
 
 
-async def test_batch_with_single_xray(batch_links, base_port=25000):
-    inbounds = []
-    outbounds = []
-    rules = []
-    valid_items = []
-
-    for idx, link in enumerate(batch_links):
-        in_tag = f"in_{idx}"
-        out_tag = f"out_{idx}"
-        port = base_port + idx
-        ob = parse_vless_to_outbound(link, tag=out_tag)
-        if not ob:
-            continue
-
-        inbounds.append({
-            "tag": in_tag,
-            "port": port,
-            "listen": "127.0.0.1",
-            "protocol": "socks",
-            "settings": {"udp": False}
-        })
-        outbounds.append(ob)
-        rules.append({
-            "type": "field",
-            "inboundTag": [in_tag],
-            "outboundTag": out_tag
-        })
-        valid_items.append((link, port))
-
-    if not valid_items:
-        return []
-
-    config_path = f"/tmp/xray_batch_{base_port}.json"
-    xray_cfg = {
-        "log": {"loglevel": "none"},
-        "inbounds": inbounds,
-        "outbounds": outbounds,
-        "routing": {"rules": rules}
-    }
-
-    with open(config_path, "w") as f:
-        json.dump(xray_cfg, f)
-
-    proc = await asyncio.create_subprocess_exec(
-        "./xray", "run", "-config", config_path,
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-    )
-
-    results = []
-    try:
-        # الانتظار الفعلي حتى يجهز Xray ويفتح المنافذ
-        last_port = valid_items[-1][1]
-        is_ready = await wait_for_local_port(last_port, timeout=4.0)
-        if not is_ready or proc.returncode is not None:
-            return []
-
-        curl_sem = asyncio.Semaphore(10)  # 10 طلبات متزامنة فقط لضمان دقة النتائج
-        tasks = [check_single_port_curl(link, port, curl_sem) for link, port in valid_items]
-        raw_res = await asyncio.gather(*tasks)
-        results = [r for r in raw_res if r is not None]
-    finally:
-        try:
-            proc.terminate()
-            await proc.wait()
-        except Exception:
-            pass
-        if os.path.exists(config_path):
-            os.remove(config_path)
-
-    return results
-
-
-async def scan_all_in_batches(candidates, start_time):
+async def scan_pool_smart(pool, target_alive=25, max_seconds=160):
+    """يفحص القائمة على مجموعات صغيرة مع إيقاف مبكر بمجرد جمع العدد المطلوب من الروابط الحية"""
     alive = []
-    total = len(candidates)
-    scanned_count = 0
+    scanned = 0
+    start_t = time.time()
+    sem = asyncio.Semaphore(16)
+    chunk_size = 64
 
-    for i in range(0, total, BATCH_SIZE):
-        if time.time() - start_time > MAX_SCAN_SECONDS:
+    for i in range(0, len(pool), chunk_size):
+        if len(alive) >= target_alive or (time.time() - start_t) > max_seconds:
             break
-        batch = candidates[i:i + BATCH_SIZE]
-        batch_alive = await test_batch_with_single_xray(batch, base_port=25000)
-        alive.extend(batch_alive)
-        scanned_count += len(batch)
+        chunk = pool[i:i + chunk_size]
+        tasks = [test_ping_only(cfg, 20000 + idx, sem) for idx, cfg in enumerate(chunk)]
+        results = await asyncio.gather(*tasks)
+        alive.extend([r for r in results if r is not None])
+        scanned += len(chunk)
 
-    return alive, scanned_count
+    return alive, scanned
 
 
 async def test_download_speed(item, local_port, semaphore):
@@ -457,7 +389,8 @@ async def test_download_speed(item, local_port, semaphore):
         )
 
         try:
-            if not await wait_for_local_port(local_port, timeout=3.0) or proc.returncode is not None:
+            await asyncio.sleep(0.55)
+            if proc.returncode is not None:
                 return None
 
             curl_proc = await asyncio.create_subprocess_exec(
@@ -534,7 +467,7 @@ async def send_telegram_arabic(text):
     keyboard = {
         "inline_keyboard": [
             [
-                {"text": "🌐 فحص ثغرات الدومينات (شامل)", "callback_data": "run_domains"},
+                {"text": "🌐 فحص ثغرات الدومينات (ذكي)", "callback_data": "run_domains"},
             ],
             [
                 {"text": "🎯 فحص IPs أودي (4 فقط)", "callback_data": "run_clean_ips"},
@@ -573,25 +506,24 @@ async def run_scanner():
     random.shuffle(raw_links)
     scanned_count = 0
 
+    # 1. وضع ثغرات الدومينات الذكي
     if SCAN_MODE in ("domain_exploit", "tg_exploit"):
-        all_pool = [l for l in raw_links if is_tcp_tls_candidate(l)]
-        if not all_pool:
+        pool = [l for l in raw_links if is_tcp_tls_candidate(l)][:1200]
+        if not pool:
             await send_telegram_arabic("⚠️ لم يتم العثور على روابط مرشحة لثغرات الدومينات.")
             return
 
-        reachable_pool = await filter_tcp_reachable(all_pool)
-        alive_stage1, scanned_count = await scan_all_in_batches(reachable_pool, start_time)
+        alive_stage1, scanned_count = await scan_pool_smart(pool, target_alive=25, max_seconds=150)
 
         if not alive_stage1:
             await send_telegram_arabic(
-                f"⚠️ إجمالي الروابط: <b>{len(raw_links)}</b>\n"
-                f"• المرشحة: <b>{len(all_pool)}</b> | المفتوحة: <b>{len(reachable_pool)}</b> | المفحوصة: <b>{scanned_count}</b>\n"
+                f"⚠️ إجمالي الروابط: <b>{len(raw_links)}</b> | المرشحة: <b>{len(pool)}</b> | المفحوصة: <b>{scanned_count}</b>\n"
                 f"• النتيجة: <b>0</b> سيرفر مستجيب."
             )
             return
 
         alive_stage1.sort(key=lambda x: x["ping"])
-        top_alive = alive_stage1[:30]
+        top_alive = alive_stage1[:25]
 
         mutated_candidates = []
         for item in top_alive:
@@ -600,13 +532,13 @@ async def run_scanner():
                 if mod:
                     mutated_candidates.append(mod)
 
-        alive_links, _ = await scan_all_in_batches(mutated_candidates, start_time)
+        alive_links, _ = await scan_pool_smart(mutated_candidates, target_alive=10, max_seconds=60)
 
         if not alive_links:
             fallback_top = top_alive[:4]
             report = [
-                f"ℹ️ <b>تقرير فحص الدومينات الشامل:</b>",
-                f"• المرشحة: <b>{len(all_pool)}</b> | المفتوحة: <b>{len(reachable_pool)}</b> | المفحوصة: <b>{scanned_count}</b>",
+                f"ℹ️ <b>تقرير فحص الدومينات:</b>",
+                f"• المفحوصة: <b>{scanned_count}</b> من أصل <b>{len(pool)}</b> مرشح",
                 f"• المرحلة 1 (سيرفرات حية): <b>{len(alive_stage1)}</b> سيرفر ✅",
                 f"• المرحلة 2 (قبول تغيير SNI/Host): <b>0</b>\n",
                 f"💡 <b>أسرع {len(fallback_top)} سيرفرات حية قبل التعديل:</b>\n"
@@ -617,6 +549,7 @@ async def run_scanner():
             await send_telegram_arabic("\n".join(report))
             return
 
+    # 2. وضع الـ 4 IPs النظيفة
     elif SCAN_MODE in ("clean_ip", "custom_ip"):
         target_ips = get_target_ips()
         seen_domains = {}
@@ -629,27 +562,29 @@ async def run_scanner():
                 if seen_domains.get(domain, 0) < 2:
                     seen_domains[domain] = seen_domains.get(domain, 0) + 1
                     candidates.append(mod_link)
+            if len(candidates) >= 1200:
+                break
 
-        alive_links, scanned_count = await scan_all_in_batches(candidates, start_time)
+        alive_links, scanned_count = await scan_pool_smart(candidates, target_alive=15, max_seconds=180)
 
         if not alive_links:
             await send_telegram_arabic(
-                f"⚠️ تم توليد وفحص <b>{scanned_count}</b> من أصل <b>{len(candidates)}</b> رابط على الـ 4 أيبيات دون نجاح أي اتصال."
+                f"⚠️ تم فحص <b>{scanned_count}</b> من أصل <b>{len(candidates)}</b> رابط على الـ 4 أيبيات دون نجاح أي اتصال."
             )
             return
 
+    # 3. بقية الأوضاع (Reality / VLESS شامل)
     else:
         if SCAN_MODE == "reality":
-            pool = [l for l in raw_links if "security=reality" in l]
+            pool = [l for l in raw_links if "security=reality" in l][:1200]
         else:
-            pool = raw_links
+            pool = raw_links[:1200]
 
-        reachable_pool = await filter_tcp_reachable(pool)
-        alive_links, scanned_count = await scan_all_in_batches(reachable_pool, start_time)
+        alive_links, scanned_count = await scan_pool_smart(pool, target_alive=15, max_seconds=180)
 
         if not alive_links:
             await send_telegram_arabic(
-                f"⚠️ إجمالي الروابط: <b>{len(raw_links)}</b> | المفتوحة: <b>{len(reachable_pool)}</b> | المفحوصة: <b>{scanned_count}</b> دون نجاح أي اتصال."
+                f"⚠️ إجمالي الروابط: <b>{len(raw_links)}</b> | المفحوصة: <b>{scanned_count}</b> دون نجاح أي اتصال."
             )
             return
 
