@@ -1,433 +1,201 @@
-import os
-import json
-import time
-import random
-import base64
-import asyncio
-import subprocess
-import urllib.parse
-import aiohttp
+export default {
+  async fetch(request, env, ctx) {
+    const BOT_TOKEN = (env.BOT_TOKEN || "").trim();
+    const ADMIN_ID = String((env.ADMIN_ID || "").trim());
+    const GITHUB_TOKEN = (env.GITHUB_TOKEN || "").trim();
+    const GITHUB_REPO = (env.GITHUB_REPO || "39ITT/vpn-scanner").trim();
+    const WORKFLOW_FILE = (env.WORKFLOW_FILE || "run.yml").trim();
+    const GITHUB_REF = (env.GITHUB_REF || "main").trim();
 
-BOT_TOKEN = os.environ["BOT_TOKEN"]
-ADMIN_ID = os.environ["ADMIN_ID"]
-SCAN_MODE = os.environ.get("SCAN_MODE", "normal")
-CUSTOM_IP = os.environ.get("CUSTOM_IP", "").strip()
-
-EXPLOIT_TARGETS = [
-    ("PUBG", "www.pubgmobile.com"),
-    ("Snap", "www.snapchat.com"),
-    ("TG", "web.telegram.org"),
-    ("X", "help.twitter.com"),
-    ("Waze", "cres.waze.com"),
-]
-
-CONFIG_SOURCES = [
-    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
-    "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/splitted/vless.txt",
-    "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/vless",
-    "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/reality",
-    "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/vless",
-    "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/reality",
-    "https://raw.githubusercontent.com/coldwater-10/V2Ray-Config-Collector/main/vless.txt",
-    "https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime",
-    "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/vless",
-    "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub1.txt",
-    "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub2.txt",
-    "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/All_Configs_Sub.txt",
-]
-
-
-def normalize_link_scheme(link):
-    s = link.strip()
-    if s.lower().startswith("vless://"):
-        return "vless://" + s[8:]
-    return s
-
-
-def inject_ws_host_sni(link, tag_label, target_domain):
-    """يحقن Host و SNI في روابط VLESS من نوع ws على المنفذ 80 أو 443 دون لمس Reality"""
-    try:
-        link = normalize_link_scheme(link)
-        parsed = urllib.parse.urlparse(link)
-        if parsed.scheme != "vless" or not parsed.hostname or not parsed.username:
-            return None
-
-        query = urllib.parse.parse_qs(parsed.query)
-        net_type = (query.get("type", ["tcp"])[0] or "tcp").lower()
-        security = (query.get("security", ["none"])[0] or "none").lower()
-        port = int(parsed.port or 443)
-
-        if security == "reality" or net_type != "ws":
-            return None
-
-        path_val = urllib.parse.unquote(query.get("path", ["/"])[0] or "/")
-        if not path_val.startswith("/"):
-            path_val = "/" + path_val
-        query["path"] = [path_val]
-
-        if port == 80 and security == "none":
-            query["host"] = [target_domain]
-        elif security == "tls":
-            query["host"] = [target_domain]
-            query["sni"] = [target_domain]
-            query["allowInsecure"] = ["1"]
-            if "fp" not in query:
-                query["fp"] = ["chrome"]
-        else:
-            return None
-
-        new_query = urllib.parse.urlencode(query, doseq=True)
-        clean_base = urllib.parse.urlunparse(parsed._replace(query=new_query, fragment=""))
-        return f"{clean_base}#{tag_label}"
-    except Exception:
-        return None
-
-
-def build_stream_settings(net, security, host_hdr, sni, path, service_name="", fp="chrome", pbk="", sid="", spx="", flow="", alpn=None, allow_insecure=False):
-    if net not in ("tcp", "raw", "ws", "grpc", "httpupgrade"):
-        return None
-    if net == "raw":
-        net = "tcp"
-
-    stream = {"network": net}
-    if net == "ws":
-        ws_cfg = {"path": path or "/"}
-        if host_hdr:
-            ws_cfg["host"] = host_hdr
-        stream["wsSettings"] = ws_cfg
-    elif net == "grpc":
-        stream["grpcSettings"] = {"serviceName": service_name or ""}
-    elif net == "httpupgrade":
-        hu_cfg = {"path": path or "/"}
-        if host_hdr:
-            hu_cfg["host"] = host_hdr
-        stream["httpupgradeSettings"] = hu_cfg
-
-    if security == "tls":
-        tls_cfg = {
-            "serverName": sni or host_hdr,
-            "allowInsecure": bool(allow_insecure),
-        }
-        if fp:
-            tls_cfg["fingerprint"] = fp
-        if alpn:
-            tls_cfg["alpn"] = alpn
-        stream["security"] = "tls"
-        stream["tlsSettings"] = tls_cfg
-    elif security == "reality":
-        if not pbk:
-            return None
-        reality_cfg = {
-            "serverName": sni or host_hdr,
-            "fingerprint": fp or "chrome",
-            "publicKey": pbk,
-            "shortId": sid or "",
-        }
-        if spx:
-            reality_cfg["spiderX"] = spx
-        stream["security"] = "reality"
-        stream["realitySettings"] = reality_cfg
-    return stream
-
-
-def parse_vless_to_outbound(link):
-    try:
-        link = normalize_link_scheme(link)
-        parsed = urllib.parse.urlparse(link)
-        if parsed.scheme != "vless" or not parsed.hostname or not parsed.username:
-            return None
-
-        query = urllib.parse.parse_qs(parsed.query)
-        net = (query.get("type", ["tcp"])[0] or "tcp").lower()
-        security = (query.get("security", ["none"])[0] or "none").lower()
-        host_hdr = urllib.parse.unquote(query.get("host", [parsed.hostname])[0])
-        sni = urllib.parse.unquote(query.get("sni", [host_hdr])[0])
-        path_raw = urllib.parse.unquote(query.get("path", ["/"])[0] or "/")
-        path = path_raw if path_raw.startswith("/") else "/" + path_raw
-        service_name = urllib.parse.unquote(query.get("serviceName", [""])[0])
-        fp = query.get("fp", ["chrome"])[0]
-        pbk = query.get("pbk", [""])[0]
-        sid = query.get("sid", [""])[0]
-        spx = urllib.parse.unquote(query.get("spx", [""])[0])
-        flow = query.get("flow", [""])[0]
-        allow_insecure = query.get("allowInsecure", ["0"])[0] in ("1", "true", "True")
-        alpn_raw = query.get("alpn", [""])[0]
-        alpn = [a.strip() for a in urllib.parse.unquote(alpn_raw).split(",") if a.strip()] if alpn_raw else None
-
-        stream = build_stream_settings(
-            net, security, host_hdr, sni, path, service_name, fp, pbk, sid, spx, flow, alpn, allow_insecure
-        )
-        if not stream:
-            return None
-
-        user_obj = {"id": parsed.username, "encryption": "none"}
-        if flow:
-            user_obj["flow"] = flow
-
-        return {
-            "tag": "proxy",
-            "protocol": "vless",
-            "settings": {
-                "vnext": [{
-                    "address": parsed.hostname,
-                    "port": int(parsed.port or 443),
-                    "users": [user_obj],
-                }]
-            },
-            "streamSettings": stream,
-        }
-    except Exception:
-        return None
-
-
-async def test_ping_only(link, local_port, semaphore):
-    async with semaphore:
-        outbound = parse_vless_to_outbound(link)
-        if not outbound:
-            return None
-
-        config_path = f"/tmp/xray_p_{local_port}.json"
-        xray_cfg = {
-            "log": {"loglevel": "none"},
-            "inbounds": [{
-                "tag": "socks-in",
-                "port": local_port,
-                "listen": "127.0.0.1",
-                "protocol": "socks",
-                "settings": {"udp": False}
-            }],
-            "outbounds": [outbound],
-        }
-
-        with open(config_path, "w") as f:
-            json.dump(xray_cfg, f)
-
-        proc = await asyncio.create_subprocess_exec(
-            "./xray", "run", "-config", config_path,
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-        )
-
-        try:
-            await asyncio.sleep(1.0)
-            if proc.returncode is not None:
-                return None
-
-            start = time.perf_counter()
-            curl_proc = await asyncio.create_subprocess_exec(
-                "curl", "-s", "-k", "-o", "/dev/null", "-w", "%{http_code}",
-                "--socks5", f"127.0.0.1:{local_port}",
-                "--max-time", "6",
-                "http://cp.cloudflare.com/generate_204",
-                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
-            )
-            stdout, _ = await curl_proc.communicate()
-            code = stdout.decode().strip()
-
-            if code in ("200", "204"):
-                ping = int((time.perf_counter() - start) * 1000)
-                return {"config": link, "ping": ping}
-        except Exception:
-            pass
-        finally:
-            try:
-                proc.terminate()
-                await proc.wait()
-            except Exception:
-                pass
-            if os.path.exists(config_path):
-                os.remove(config_path)
-
-        return None
-
-
-async def test_download_speed(item, local_port, semaphore):
-    async with semaphore:
-        link = item["config"]
-        outbound = parse_vless_to_outbound(link)
-        if not outbound:
-            return None
-
-        config_path = f"/tmp/xray_dl_{local_port}.json"
-        xray_cfg = {
-            "log": {"loglevel": "none"},
-            "inbounds": [{
-                "tag": "socks-in",
-                "port": local_port,
-                "listen": "127.0.0.1",
-                "protocol": "socks",
-                "settings": {"udp": False}
-            }],
-            "outbounds": [outbound],
-        }
-
-        with open(config_path, "w") as f:
-            json.dump(xray_cfg, f)
-
-        proc = await asyncio.create_subprocess_exec(
-            "./xray", "run", "-config", config_path,
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-        )
-
-        try:
-            await asyncio.sleep(1.0)
-            if proc.returncode is not None:
-                return None
-
-            curl_proc = await asyncio.create_subprocess_exec(
-                "curl", "-s", "-k", "-o", "/dev/null",
-                "-w", "%{http_code}:%{speed_download}",
-                "--socks5", f"127.0.0.1:{local_port}",
-                "--max-time", "8",
-                "https://speed.cloudflare.com/__down?bytes=2000000",
-                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
-            )
-            stdout, _ = await curl_proc.communicate()
-            output = stdout.decode().strip()
-
-            if ":" in output:
-                code, speed_str = output.split(":", 1)
-                speed_bps = float(speed_str)
-                speed_mbps = round((speed_bps * 8) / 1_000_000, 2)
-                if code == "200" and speed_mbps > 0.1:
-                    item["speed_mbps"] = speed_mbps
-                    return item
-        except Exception:
-            pass
-        finally:
-            try:
-                proc.terminate()
-                await proc.wait()
-            except Exception:
-                pass
-            if os.path.exists(config_path):
-                os.remove(config_path)
-
-        item["speed_mbps"] = 0.0
-        return item
-
-
-def decode_vless_only(text):
-    lines = []
-    stripped = text.strip()
-    if "://" not in stripped[:60]:
-        try:
-            padded = stripped + "=" * ((4 - len(stripped) % 4) % 4)
-            decoded = base64.b64decode(padded).decode("utf-8", errors="ignore")
-            if "://" in decoded:
-                text = decoded
-        except Exception:
-            pass
-
-    for line in text.splitlines():
-        line = normalize_link_scheme(line)
-        if line.startswith("vless://"):
-            lines.append(line)
-    return lines
-
-
-async def fetch_all_sources():
-    links = set()
-    headers = {"User-Agent": "Mozilla/5.0"}
-    async with aiohttp.ClientSession(headers=headers) as session:
-        tasks = [session.get(url, timeout=15) for url in CONFIG_SOURCES]
-        responses = await asyncio.gather(*tasks, return_exceptions=True)
-        for resp in responses:
-            if isinstance(resp, aiohttp.ClientResponse) and resp.status == 200:
-                try:
-                    text = await resp.text()
-                    for link in decode_vless_only(text):
-                        links.add(link)
-                except Exception:
-                    pass
-    return list(links)
-
-
-async def send_telegram_arabic(text):
-    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    keyboard = {
-        "inline_keyboard": [
-            [
-                {"text": "🚀 فحص VLESS شامل", "callback_data": "run_scan"},
-                {"text": "✈️ ثغرات أودي (PUBG/Snap/TG)", "callback_data": "run_tg"},
-            ],
-            [
-                {"text": "⚡ فحص Reality فقط", "callback_data": "run_reality"},
-                {"text": "📊 حالة البوت", "callback_data": "check_status"},
-            ]
-        ]
+    if (!BOT_TOKEN) {
+      return new Response("BOT_TOKEN missing in Worker variables", { status: 200 });
     }
-    payload = {
-        "chat_id": ADMIN_ID,
-        "text": text,
-        "parse_mode": "HTML",
-        "reply_markup": keyboard,
-        "disable_web_page_preview": True,
+
+    const urlObj = new URL(request.url);
+
+    if (request.method === "GET") {
+      const webhookUrl = `${urlObj.origin}${urlObj.pathname}`;
+      const res = await fetch(
+        `https://api.telegram.org/bot${BOT_TOKEN}/setWebhook?url=${encodeURIComponent(webhookUrl)}`
+      );
+      const hookResult = await res.json().catch(() => ({}));
+      return new Response(
+        JSON.stringify(
+          {
+            ok: true,
+            webhook_url: webhookUrl,
+            setWebhook: hookResult,
+            has_admin_id: Boolean(ADMIN_ID),
+            has_github_token: Boolean(GITHUB_TOKEN),
+            repo: GITHUB_REPO,
+            workflow: WORKFLOW_FILE,
+            branch: GITHUB_REF,
+          },
+          null,
+          2
+        ),
+        { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } }
+      );
     }
-    async with aiohttp.ClientSession() as session:
-        await session.post(url, json=payload)
 
+    if (request.method !== "POST") {
+      return new Response("Bot Worker is Active", { status: 200 });
+    }
 
-async def main():
-    if not os.path.exists("./xray"):
-        await send_telegram_arabic("❌ ملف <code>./xray</code> غير موجود!")
-        return
+    let update;
+    try {
+      update = await request.json();
+    } catch {
+      return new Response("Invalid JSON", { status: 400 });
+    }
 
-    raw_links = await fetch_all_sources()
-    if not raw_links:
-        await send_telegram_arabic("⚠️ تعذر جلب روابط VLESS من المصادر حالياً.")
-        return
+    const sendTelegram = async (chatId, text, keyboard = null) => {
+      const payload = {
+        chat_id: chatId,
+        text,
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+      };
+      if (keyboard) payload.reply_markup = keyboard;
 
-    random.shuffle(raw_links)
-    candidates = []
+      await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    };
 
-    if SCAN_MODE == "tg_exploit":
-        for idx, link in enumerate(raw_links):
-            tag_label, dom = EXPLOIT_TARGETS[idx % len(EXPLOIT_TARGETS)]
-            mod = inject_ws_host_sni(link, tag_label, dom)
-            if mod:
-                candidates.append(mod)
-            if len(candidates) >= 400:
-                break
-    elif SCAN_MODE == "reality":
-        candidates = [l for l in raw_links if "security=reality" in l][:350]
-    else:
-        candidates = raw_links[:400]
+    const answerCallback = async (callbackQueryId, text = "تم الاستلام") => {
+      if (!callbackQueryId) return;
+      await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/answerCallbackQuery`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          callback_query_id: callbackQueryId,
+          text,
+          show_alert: false,
+        }),
+      });
+    };
 
-    ping_sem = asyncio.Semaphore(20)
-    ping_tasks = [
-        test_ping_only(cfg, 21000 + i, ping_sem)
-        for i, cfg in enumerate(candidates)
-    ]
-    ping_results = await asyncio.gather(*ping_tasks)
-    alive_links = [r for r in ping_results if r is not None]
+    const triggerGithubWorkflow = async (mode, customIp = "") => {
+      if (!GITHUB_TOKEN) {
+        return { ok: false, reason: "GITHUB_TOKEN غير مضاف في متغيرات Worker" };
+      }
 
-    if not alive_links:
-        await send_telegram_arabic(
-            f"⚠️ تم جمع <b>{len(raw_links)}</b> رابط وفحص <b>{len(candidates)}</b> منها في وضع (<b>{SCAN_MODE}</b>) دون نجاح أي اتصال."
-        )
-        return
+      const apiUrl = `https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/${encodeURIComponent(WORKFLOW_FILE)}/dispatches`;
+      const res = await fetch(apiUrl, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${GITHUB_TOKEN}`,
+          "Accept": "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+          "User-Agent": "Cloudflare-Worker-Telegram-Bot",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ref: GITHUB_REF,
+          inputs: {
+            mode: String(mode),
+            custom_ip: String(customIp),
+          },
+        }),
+      });
 
-    alive_links.sort(key=lambda x: x["ping"])
-    shortlist = alive_links[:15]
+      if (res.status === 204) {
+        return { ok: true, reason: "تم إرسال أمر التشغيل إلى GitHub Actions بنجاح ✅" };
+      }
 
-    dl_sem = asyncio.Semaphore(4)
-    dl_tasks = [
-        test_download_speed(item, 23000 + i, dl_sem)
-        for i, item in enumerate(shortlist)
-    ]
-    tested_links = [r for r in await asyncio.gather(*dl_tasks) if r is not None]
-    tested_links.sort(key=lambda x: (-x.get("speed_mbps", 0.0), x["ping"]))
+      const errText = await res.text().catch(() => "");
+      return { ok: false, reason: `HTTP ${res.status}: ${errText || "فشل الطلب"}` };
+    };
 
-    top = tested_links[:5]
-    msg = [f"✅ <b>أسرع {len(top)} روابط ({SCAN_MODE}):</b>\n"]
-    for i, item in enumerate(top, 1):
-        base_link = item["config"].split("#")[0]
-        dl_speed = item.get("speed_mbps", 0.0)
-        labeled_link = f"{base_link}#Scan_{i}_{dl_speed}Mbps_{item['ping']}ms"
-        msg.append(f"<code>{labeled_link}</code>\n")
+    const mainKeyboard = {
+      inline_keyboard: [
+        [
+          { text: "🚀 فحص VLESS شامل", callback_data: "run_scan" },
+          { text: "🎯 فحص IPs أودي (4 فقط)", callback_data: "run_scan_ip" },
+        ],
+        [
+          { text: "✈️ ثغرات أودي (TG/X/Waze/Snap)", callback_data: "run_tg" },
+          { text: "⚡ فحص Reality فقط", callback_data: "run_reality" },
+        ],
+        [
+          { text: "📊 حالة البوت", callback_data: "check_status" },
+        ],
+      ],
+    };
 
-    await send_telegram_arabic("\n".join(msg))
+    const handleUpdate = async () => {
+      if (update.message) {
+        const chatId = String(update.message.chat.id);
+        const text = (update.message.text || "").trim();
 
+        if (ADMIN_ID && chatId !== ADMIN_ID) {
+          await sendTelegram(
+            chatId,
+            `⛔ هذا الحساب غير مسجل كأدمن.\nمعرف حسابك (Chat ID): <code>${chatId}</code>`
+          );
+          return;
+        }
 
-if __name__ == "__main__":
-    asyncio.run(main())
+        const ipRegex = /^(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)$/;
+        if (ipRegex.test(text)) {
+          const out = await triggerGithubWorkflow("custom_ip", text);
+          await sendTelegram(
+            chatId,
+            `${out.ok ? "⏳" : "❌"} IP مخصص: <code>${text}</code>\n${out.reason}`,
+            mainKeyboard
+          );
+          return;
+        }
+
+        await sendTelegram(
+          chatId,
+          "👋 <b>اختر وضع الفحص أو أرسل أي IP مباشرة:</b>",
+          mainKeyboard
+        );
+        return;
+      }
+
+      if (update.callback_query) {
+        const cb = update.callback_query;
+        const chatId = String(cb.message?.chat?.id || "");
+        const action = cb.data || "";
+
+        await answerCallback(cb.id, "جاري التنفيذ...");
+
+        if (ADMIN_ID && chatId !== ADMIN_ID) {
+          return;
+        }
+
+        if (action === "check_status") {
+          await sendTelegram(
+            chatId,
+            `📊 <b>حالة الربط:</b>\n• المستودع: <code>${GITHUB_REPO}</code>\n• الورك فلو: <code>${WORKFLOW_FILE}</code>\n• الفرع: <code>${GITHUB_REF}</code>\n• حالة التوكن: ${GITHUB_TOKEN ? "مضاف ✅" : "غير مضاف ❌"}`,
+            mainKeyboard
+          );
+          return;
+        }
+
+        const modeMap = {
+          run_scan: "normal",
+          run_scan_ip: "clean_ip",
+          run_reality: "reality",
+          run_tg: "tg_exploit",
+        };
+        const mode = modeMap[action] || "normal";
+        const out = await triggerGithubWorkflow(mode);
+
+        await sendTelegram(
+          chatId,
+          `${out.ok ? "⏳" : "❌"} الوضع: <b>${mode}</b>\n${out.reason}`,
+          mainKeyboard
+        );
+      }
+    };
+
+    ctx.waitUntil(handleUpdate());
+    return new Response("OK", { status: 200 });
+  },
+};
