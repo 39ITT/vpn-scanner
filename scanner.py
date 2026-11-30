@@ -5,6 +5,7 @@ import time
 import random
 import base64
 import asyncio
+import subprocess
 import urllib.parse
 import aiohttp
 
@@ -449,12 +450,9 @@ async def run_scanner():
         return
 
     random.shuffle(raw_links)
-    # توازي متوازن (14) يمنع اختناق معالج GitHub Actions
     ping_sem = asyncio.Semaphore(14)
 
-    # ==========================================================
     # 1. وضع ثغرات الدومينات (آلية DarkTunnel: TCP + TLS + SNI)
-    # ==========================================================
     if SCAN_MODE in ("domain_exploit", "tg_exploit"):
         tcp_tls_pool = [l for l in raw_links if is_tcp_tls_candidate(l)][:250]
         if not tcp_tls_pool:
@@ -506,9 +504,7 @@ async def run_scanner():
             await send_telegram_arabic("\n".join(report))
             return
 
-    # ==========================================================
     # 2. وضع الـ 4 IPs النظيفة المعزول
-    # ==========================================================
     elif SCAN_MODE in ("clean_ip", "custom_ip"):
         target_ips = get_target_ips()
         seen_domains = {}
@@ -537,9 +533,7 @@ async def run_scanner():
             )
             return
 
-    # ==========================================================
     # 3. بقية الأوضاع (Reality فقط / VLESS شامل)
-    # ==========================================================
     else:
         if SCAN_MODE == "reality":
             candidates = [l for l in raw_links if "security=reality" in l][:250]
@@ -559,7 +553,6 @@ async def run_scanner():
             )
             return
 
-    # قياس سرعة التحميل لأسرع 10 روابط فقط لتقليل زمن التنفيذ
     alive_links.sort(key=lambda x: x["ping"])
     shortlist = alive_links[:10]
 
