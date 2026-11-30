@@ -16,6 +16,13 @@ CUSTOM_IP = os.environ.get("CUSTOM_IP", "").strip()
 
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
 
+# نطاقات عناوين Cloudflare لاستبعادها من وضع الدومينات المستقلة
+CF_PREFIXES = (
+    "104.", "172.64.", "172.65.", "172.66.", "172.67.",
+    "188.114.", "162.158.", "162.159.", "141.101.",
+    "108.162.", "190.93.", "197.234.", "198.41."
+)
+
 # عناوين الـ 4 IPs النظيفة الخاصة بأودي فقط
 OODI_CLEAN_IPS = [
     "188.114.98.0",
@@ -79,22 +86,26 @@ def get_target_ips():
 
 
 def is_tcp_tls_candidate(link):
-    """يصطاد روابط VPS المستقلة المرشحة لتغيير SNI/Host (TCP+TLS أو WS:80 أو WS+TLS على IP)"""
+    """يصطاد سيرفرات VPS المستقلة فقط (يستبعد نطاقات Cloudflare لزيادة فرص قبول SNI/Host مخصص)"""
     try:
         parsed = urllib.parse.urlparse(normalize_link_scheme(link))
         if parsed.scheme != "vless" or not is_valid_public_host(parsed.hostname) or not parsed.username:
             return False
+        host = parsed.hostname
+        if host.startswith(CF_PREFIXES):
+            return False
+
         query = urllib.parse.parse_qs(parsed.query)
         net_type = (query.get("type", ["tcp"])[0] or "tcp").lower()
         security = (query.get("security", ["none"])[0] or "none").lower()
         header_type = (query.get("headerType", ["none"])[0] or "none").lower()
         port = int(parsed.port or 443)
 
-        if net_type in ("tcp", "raw") and security == "tls" and header_type == "none":
+        # 1. TCP + TLS على عنوان IP مباشر (نفس بنية DarkTunnel)
+        if net_type in ("tcp", "raw") and security == "tls" and header_type == "none" and is_ip_address(host):
             return True
+        # 2. WS على منفذ 80 بدون TLS (يقبل تغيير Host مباشرة)
         if net_type == "ws" and port == 80 and security == "none":
-            return True
-        if net_type == "ws" and security == "tls" and is_ip_address(parsed.hostname):
             return True
         return False
     except Exception:
@@ -102,7 +113,7 @@ def is_tcp_tls_candidate(link):
 
 
 def mutate_tcp_tls_with_sni(link, tag_label, target_domain):
-    """يحقن دومين الباقة حسب نوع الرابط (SNI لـ TCP+TLS أو Host/SNI لـ WS)"""
+    """يحقن دومين الباقة حسب نوع الرابط (SNI لـ TCP+TLS أو Host لـ WS:80)"""
     try:
         link = normalize_link_scheme(link)
         parsed = urllib.parse.urlparse(link)
@@ -123,12 +134,6 @@ def mutate_tcp_tls_with_sni(link, tag_label, target_domain):
             query.pop("path", None)
         elif net_type == "ws" and port == 80 and security == "none":
             query["host"] = [target_domain]
-        elif net_type == "ws" and security == "tls":
-            query["host"] = [target_domain]
-            query["sni"] = [target_domain]
-            query["allowInsecure"] = ["1"]
-            if "fp" not in query:
-                query["fp"] = ["chrome"]
         else:
             return None
 
@@ -467,7 +472,7 @@ async def send_telegram_arabic(text):
     keyboard = {
         "inline_keyboard": [
             [
-                {"text": "🌐 فحص ثغرات الدومينات (ذكي)", "callback_data": "run_domains"},
+                {"text": "🌐 فحص ثغرات الدومينات (VPS مستقل)", "callback_data": "run_domains"},
             ],
             [
                 {"text": "🎯 فحص IPs أودي (4 فقط)", "callback_data": "run_clean_ips"},
@@ -506,18 +511,18 @@ async def run_scanner():
     random.shuffle(raw_links)
     scanned_count = 0
 
-    # 1. وضع ثغرات الدومينات الذكي
+    # 1. وضع ثغرات الدومينات (خوادم VPS مستقلة خارج Cloudflare)
     if SCAN_MODE in ("domain_exploit", "tg_exploit"):
         pool = [l for l in raw_links if is_tcp_tls_candidate(l)][:1200]
         if not pool:
-            await send_telegram_arabic("⚠️ لم يتم العثور على روابط مرشحة لثغرات الدومينات.")
+            await send_telegram_arabic("⚠️ لم يتم العثور على روابط VPS مستقلة مرشحة لثغرات الدومينات.")
             return
 
         alive_stage1, scanned_count = await scan_pool_smart(pool, target_alive=25, max_seconds=150)
 
         if not alive_stage1:
             await send_telegram_arabic(
-                f"⚠️ إجمالي الروابط: <b>{len(raw_links)}</b> | المرشحة: <b>{len(pool)}</b> | المفحوصة: <b>{scanned_count}</b>\n"
+                f"⚠️ إجمالي الروابط: <b>{len(raw_links)}</b> | المرشحة (VPS): <b>{len(pool)}</b> | المفحوصة: <b>{scanned_count}</b>\n"
                 f"• النتيجة: <b>0</b> سيرفر مستجيب."
             )
             return
@@ -537,7 +542,7 @@ async def run_scanner():
         if not alive_links:
             fallback_top = top_alive[:4]
             report = [
-                f"ℹ️ <b>تقرير فحص الدومينات:</b>",
+                f"ℹ️ <b>تقرير فحص الدومينات (VPS مستقل):</b>",
                 f"• المفحوصة: <b>{scanned_count}</b> من أصل <b>{len(pool)}</b> مرشح",
                 f"• المرحلة 1 (سيرفرات حية): <b>{len(alive_stage1)}</b> سيرفر ✅",
                 f"• المرحلة 2 (قبول تغيير SNI/Host): <b>0</b>\n",
