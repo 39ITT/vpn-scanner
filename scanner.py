@@ -133,30 +133,6 @@ def mutate_tcp_tls_with_sni(link, tag_label, target_domain):
         return None
 
 
-
-def mutate_tcp_tls_with_sni(link, tag_label, target_domain):
-    try:
-        link = normalize_link_scheme(link)
-        parsed = urllib.parse.urlparse(link)
-        query = urllib.parse.parse_qs(parsed.query)
-
-        query["type"] = ["tcp"]
-        query["security"] = ["tls"]
-        query["sni"] = [target_domain]
-        query["allowInsecure"] = ["1"]
-        query["encryption"] = ["none"]
-        if "fp" not in query:
-            query["fp"] = ["chrome"]
-        query.pop("host", None)
-        query.pop("path", None)
-
-        new_query = urllib.parse.urlencode(query, doseq=True)
-        clean_base = urllib.parse.urlunparse(parsed._replace(query=new_query, fragment=""))
-        return f"{clean_base}#{tag_label}"
-    except Exception:
-        return None
-
-
 def build_clean_ip_candidate(link, new_ip):
     try:
         link = normalize_link_scheme(link)
@@ -503,11 +479,11 @@ async def run_scanner():
     random.shuffle(raw_links)
     ping_sem = asyncio.Semaphore(14)
 
-    # 1. وضع ثغرات الدومينات (آلية DarkTunnel: TCP + TLS + SNI)
+    # 1. وضع ثغرات الدومينات (TCP+TLS / WS:80 / WS+TLS)
     if SCAN_MODE in ("domain_exploit", "tg_exploit"):
         tcp_tls_pool = [l for l in raw_links if is_tcp_tls_candidate(l)][:250]
         if not tcp_tls_pool:
-            await send_telegram_arabic("⚠️ لم يتم العثور على روابط VLESS + TCP + TLS في المصادر حالياً.")
+            await send_telegram_arabic("⚠️ لم يتم العثور على روابط مرشحة لثغرات الدومينات في المصادر حالياً.")
             return
 
         stage1_tasks = [
@@ -519,7 +495,7 @@ async def run_scanner():
 
         if not alive_tcp_tls:
             await send_telegram_arabic(
-                f"⚠️ تم فلترة <b>{len(tcp_tls_pool)}</b> رابط (TCP+TLS) من أصل <b>{len(raw_links)}</b>، ولم يستجب أي سيرفر في المرحلة الأولى."
+                f"⚠️ تم فلترة <b>{len(tcp_tls_pool)}</b> رابط من أصل <b>{len(raw_links)}</b>، ولم يستجب أي سيرفر في المرحلة الأولى."
             )
             return
 
@@ -543,15 +519,15 @@ async def run_scanner():
         if not alive_links:
             fallback_top = top_alive[:3]
             report = [
-                f"ℹ️ <b>تقرير فحص الدومينات (TCP + TLS):</b>",
-                f"• روابط TCP+TLS المفحوصة: <b>{len(tcp_tls_pool)}</b> من أصل <b>{len(raw_links)}</b>",
-                f"• المرحلة 1 (سيرفرات TCP+TLS حية): <b>{len(alive_tcp_tls)}</b> سيرفر ✅",
-                f"• المرحلة 2 (قبول تغيير SNI): <b>0</b> (الخوادم تطلب SNI الأصلي)\n",
-                f"💡 <b>أسرع {len(fallback_top)} سيرفرات TCP+TLS حية بدون تعديل:</b>\n"
+                f"ℹ️ <b>تقرير فحص الدومينات (TCP+TLS / WS):</b>",
+                f"• الروابط المرشحة المفحوصة: <b>{len(tcp_tls_pool)}</b> من أصل <b>{len(raw_links)}</b>",
+                f"• المرحلة 1 (سيرفرات حية): <b>{len(alive_tcp_tls)}</b> سيرفر ✅",
+                f"• المرحلة 2 (قبول تغيير SNI/Host): <b>0</b> (الخوادم تطلب الدومين الأصلي)\n",
+                f"💡 <b>أسرع {len(fallback_top)} سيرفرات حية بدون تعديل:</b>\n"
             ]
             for i, item in enumerate(fallback_top, 1):
                 base = item["config"].split("#")[0]
-                report.append(f"<code>{base}#TCPTLS_{i}_{item['ping']}ms</code>\n")
+                report.append(f"<code>{base}#Alive_{i}_{item['ping']}ms</code>\n")
             await send_telegram_arabic("\n".join(report))
             return
 
