@@ -40,7 +40,20 @@ EXPLOIT_DOMAINS = [
 ]
 
 # 24 مصدراً عالمياً ضخماً ومحدثاً باستمرار
+# 33 مصدراً عالمياً ضخماً ومحدثاً باستمرار (تحديثات 2026)
 CONFIG_SOURCES = [
+    # --- المصادر الجديدة المحدثة كل 15-30 دقيقة ---
+    "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs_base64.txt",
+    "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt",
+    "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/super-sub.txt",
+    "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt",
+    "https://raw.githubusercontent.com/Alirewa/V2ray-Configs/main/config.txt",
+    "https://raw.githubusercontent.com/Alirewa/V2ray-Configs/main/sub1.txt",
+    "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/v2ray-base64.txt",
+    "https://raw.githubusercontent.com/vlesscollector/vlesscollector/main/vless_configs.txt",
+    "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/vless.txt",
+
+    # --- المصادر الأساسية الضخمة ---
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/splitted/vless.txt",
@@ -66,6 +79,7 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/aiboboxx/v2rayfree/main/v2",
     "https://raw.githubusercontent.com/ZDYZ2/Free-V2ray-Config/main/vless.txt",
 ]
+
 
 
 def is_ip_address(host):
