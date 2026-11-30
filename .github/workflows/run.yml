@@ -1,97 +1,42 @@
-name: Real VPN Scanner & IP Replacer
+name: VPN Scanner
 
 on:
-  push:
-    branches:
-      - main
-  schedule:
-    - cron: '0 * * * *'
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Scan mode (normal, clean_ip, reality, tg_exploit, custom_ip)'
+        description: 'Scan mode'
         required: false
-        default: 'normal'
+        default: 'clean_ip'
       custom_ip:
-        description: 'Custom IP address to inject'
+        description: 'Custom IP'
         required: false
         default: ''
 
 jobs:
   scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install Xray-core for real connection testing
+      - name: Install dependencies
+        run: pip install aiohttp
+
+      - name: Download Xray
         run: |
           wget -q https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
-          unzip -q -o Xray-linux-64.zip
+          unzip -q Xray-linux-64.zip xray
           chmod +x xray
 
-      - name: Install Python dependencies
-        run: pip install -r requirements.txt
-
-      - name: Run Real Scanner with Auto-Reload on Code Change
+      - name: Run Scanner
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           ADMIN_ID: ${{ secrets.ADMIN_ID }}
-          SCAN_MODE: ${{ github.event.inputs.mode || 'normal' }}
+          SCAN_MODE: ${{ github.event.inputs.mode || 'clean_ip' }}
           CUSTOM_IP: ${{ github.event.inputs.custom_ip || '' }}
-        run: |
-          python3 - << 'EOF'
-          import os
-          import time
-          import hashlib
-          import subprocess
-
-          WATCH_FILES = ["scanner.py", ".github/workflows/run.yml"]
-
-          def get_code_hash():
-              h = hashlib.sha256()
-              for path in WATCH_FILES:
-                  if os.path.exists(path):
-                      with open(path, "rb") as f:
-                          h.update(path.encode())
-                          h.update(f.read())
-              return h.hexdigest()
-
-          def start_scanner():
-              return subprocess.Popen(["python3", "-u", "scanner.py"])
-
-          def stop_scanner(proc):
-              if proc and proc.poll() is None:
-                  proc.terminate()
-                  try:
-                      proc.wait(timeout=5)
-                  except subprocess.TimeoutExpired:
-                      proc.kill()
-
-          current_hash = get_code_hash()
-          proc = start_scanner()
-
-          try:
-              while True:
-                  time.sleep(5)
-                  new_hash = get_code_hash()
-                  if new_hash != current_hash:
-                      # سحب آخر التحديثات من المستودع إذا تم التعديل عليه أثناء التشغيل
-                      subprocess.run(["git", "pull", "--ff-only"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                      updated_hash = get_code_hash()
-                      if updated_hash != current_hash:
-                          current_hash = updated_hash
-                          stop_scanner(proc)
-                          proc = start_scanner()
-                      continue
-
-                  if proc.poll() is not None:
-                      break
-          finally:
-              stop_scanner(proc)
-          EOF
+        run: python scanner.py
