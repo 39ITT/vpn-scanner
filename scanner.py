@@ -7,22 +7,19 @@ import aiohttp
 import urllib.parse
 import subprocess
 import base64
+import random
 import re
 
-# --- الإعدادات الأساسية ---
 XRAY_BIN = "./xray"
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 ADMIN_ID = os.environ.get("ADMIN_ID", "")
 SCAN_MODE = os.environ.get("SCAN_MODE", "clean_ip")
 CUSTOM_IP = os.environ.get("CUSTOM_IP", "")
 
-# الـ IPs النظيفة بتاعت أودي
 OODI_IPS = ["188.114.98.0", "104.21.91.49", "104.26.1.111", "104.18.27.180"]
+CF_PORTS = [443, 2053, 2083, 2087, 2096, 8443]
+EXPLOIT_DOMAINS = ["www.waze.com", "accounts.snapchat.com", "web.telegram.org", "www.pubgmobile.com", "help.twitter.com"]
 
-# دومينات التمويه (SNI Spoofing)
-SPOOF_DOMAINS = ["help.twitter.com", "web.telegram.org", "cres.waze.com", "www.snapchat.com", "www.pubgmobile.com"]
-
-# --- المصادر (33 مصدر) ---
 SOURCES = [
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/All_Configs_Sub.txt",
@@ -41,22 +38,18 @@ SOURCES = [
     "https://raw.githubusercontent.com/Au1rxx/V2Ray-Configs/main/All_Configs_Sub.txt",
     "https://raw.githubusercontent.com/vlesscollector/vlesscollector.github.io/main/sub.txt",
     "https://raw.githubusercontent.com/MahanKenway/v2ray/main/sub.txt",
-    # تم إضافة أشهر المصادر العالمية الباقية لضمان كثافة الروابط
     "https://raw.githubusercontent.com/freefq/free/master/v2",
     "https://raw.githubusercontent.com/aiboboxx/v2rayfree/main/v2",
     "https://raw.githubusercontent.com/mfuu/v2ray/master/v2ray",
     "https://raw.githubusercontent.com/ripaojiedian/freenode/main/sub",
     "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt",
-    "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
     "https://raw.githubusercontent.com/w1770946466/Auto_proxy/main/Long_term_subscription_num",
     "https://raw.githubusercontent.com/ts-sf/fly/main/v2",
     "https://raw.githubusercontent.com/vveg26/get_proxy/main/dist/v2ray.config.txt",
-    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
-    "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Splitted-By-Protocol/vless.txt"
+    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt"
 ]
 
-def log(msg):
-    print(f"[*] {msg}", flush=True)
+def log(msg): print(f"[*] {msg}", flush=True)
 
 def download_xray():
     if not os.path.exists(XRAY_BIN):
@@ -67,14 +60,9 @@ async def fetch_source(session, url):
         async with session.get(url, timeout=15) as resp:
             if resp.status == 200:
                 text = await resp.text()
-                try:
-                    # محاولة فك تشفير Base64
-                    decoded = base64.b64decode(text).decode('utf-8')
-                    return decoded
-                except:
-                    return text
-    except:
-        pass
+                try: return base64.b64decode(text).decode('utf-8')
+                except: return text
+    except: pass
     return ""
 
 def parse_vless(url):
@@ -82,56 +70,58 @@ def parse_vless(url):
         parsed = urllib.parse.urlparse(url)
         query = urllib.parse.parse_qs(parsed.query)
         return {
-            "uuid": parsed.username,
-            "address": parsed.hostname,
-            "port": parsed.port,
-            "path": query.get("path", ["/"])[0],
-            "host": query.get("host", [""])[0],
-            "sni": query.get("sni", [""])[0],
-            "type": query.get("type", ["ws"])[0]
+            "uuid": parsed.username, "address": parsed.hostname, "port": parsed.port,
+            "path": query.get("path", ["/"])[0], "host": query.get("host", [""])[0],
+            "sni": query.get("sni", [""])[0], "type": query.get("type", ["ws"])[0],
+            "security": query.get("security", ["none"])[0]
         }
-    except:
-        return None
+    except: return None
 
-def build_vless(parts, new_sni, new_host, new_address):
+def build_vless(parts, address, sni=None, host=None):
+    if not sni: sni = parts["sni"]
+    if not host: host = parts["host"]
+    
     query = {
-        "encryption": "none",
-        "security": "tls",
-        "sni": new_sni,
-        "host": new_host,
-        "type": "ws",
-        "path": parts["path"],
-        "allowInsecure": "1"
+        "encryption": "none", "security": "tls", "sni": sni, "host": host,
+        "type": parts["type"], "path": parts["path"], "allowInsecure": "1"
     }
+    if parts["type"] in ["grpc", "httpupgrade"]:
+        query["serviceName"] = parts["path"]
+        
     query_str = urllib.parse.urlencode(query)
-    return f"vless://{parts['uuid']}@{new_address}:{parts['port']}?{query_str}#{new_sni}"
+    return f"vless://{parts['uuid']}@{address}:{parts['port']}?{query_str}"
 
 async def test_link(link, index):
     parts = parse_vless(link)
     if not parts: return None
 
     socks_port = 10000 + index
+    stream = {"network": parts["type"], "security": "tls", "tlsSettings": {"serverName": parts["sni"], "allowInsecure": True}}
+    
+    if parts["type"] == "ws":
+        stream["wsSettings"] = {"path": parts["path"], "headers": {"Host": parts["host"]}}
+    elif parts["type"] == "grpc":
+        stream["grpcSettings"] = {"serviceName": parts["path"]}
+    elif parts["type"] == "httpupgrade":
+        stream["httpupgradeSettings"] = {"path": parts["path"], "host": parts["host"]}
+    elif parts["type"] == "xhttp":
+         stream["xhttpSettings"] = {"path": parts["path"], "host": parts["host"]}
+
     config = {
         "log": {"loglevel": "none"},
         "inbounds": [{"port": socks_port, "listen": "127.0.0.1", "protocol": "socks"}],
         "outbounds": [{
             "protocol": "vless",
             "settings": {"vnext": [{"address": parts["address"], "port": parts["port"], "users": [{"id": parts["uuid"], "encryption": "none"}]}]},
-            "streamSettings": {
-                "network": "ws",
-                "security": "tls",
-                "tlsSettings": {"serverName": parts["sni"] if parts["sni"] else parts["host"], "allowInsecure": True},
-                "wsSettings": {"path": parts["path"], "headers": {"Host": parts["host"] if parts["host"] else parts["sni"]}}
-            }
+            "streamSettings": stream
         }]
     }
     
     config_path = f"c_{index}.json"
-    with open(config_path, "w") as f:
-        json.dump(config, f)
+    with open(config_path, "w") as f: json.dump(config, f)
         
     process = subprocess.Popen([XRAY_BIN, "run", "-c", config_path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    await asyncio.sleep(1.5)
+    await asyncio.sleep(1.2)
     
     result = None
     try:
@@ -141,12 +131,11 @@ async def test_link(link, index):
             async with session.get("https://cp.cloudflare.com/generate_204", proxy=proxy, timeout=5) as resp:
                 if resp.status == 204:
                     ping = int((time.time() - start_time) * 1000)
-                    async with session.get("https://speed.cloudflare.com/__down?bytes=1000000", proxy=proxy, timeout=8) as speed_resp:
+                    async with session.get("https://speed.cloudflare.com/__down?bytes=1500000", proxy=proxy, timeout=8) as speed_resp:
                         data = await speed_resp.read()
                         speed_mbps = round((len(data) * 8) / (1024 * 1024) / (time.time() - start_time), 2)
                         result = {"link": link, "ping": ping, "speed": speed_mbps, "ip": parts["address"]}
-    except:
-        pass
+    except: pass
     finally:
         process.terminate()
         if os.path.exists(config_path): os.remove(config_path)
@@ -156,64 +145,72 @@ async def main():
     download_xray()
     log(f"بدء الفحص في وضع: {SCAN_MODE}")
     
-    # 1. سحب الروابط من المصادر
     all_links = set()
     async with aiohttp.ClientSession() as session:
         tasks = [fetch_source(session, url) for url in SOURCES]
         results = await asyncio.gather(*tasks)
-        
         for res in results:
             for line in res.splitlines():
-                if line.startswith("vless://"):
-                    all_links.add(line.strip())
+                if line.startswith("vless://"): all_links.add(line.strip())
                     
-    log(f"تم سحب {len(all_links)} رابط خام من المصادر.")
-    
-    # 2. الفلترة والتعديل
+    log(f"تم سحب {len(all_links)} رابط خام.")
     target_links = []
+    
     for link in all_links:
         parts = parse_vless(link)
-        if not parts or parts["port"] != 443: continue # نركز على 443 عشان TLS
+        if not parts: continue
         
         if SCAN_MODE == "clean_ip":
-            for ip in OODI_IPS:
-                target_links.append(build_vless(parts, parts["sni"], parts["host"], ip))
-                
+            if parts["port"] in CF_PORTS and parts["security"] == "tls" and parts["type"] in ["ws", "grpc", "httpupgrade", "xhttp"]:
+                # التأكد إنه مش سيرفر VPS مستقل (يفلتر دومينات Cloudflare)
+                if any(cf in parts["host"] for cf in ["workers.dev", "pages.dev"]): continue
+                for ip in OODI_IPS:
+                    target_links.append(build_vless(parts, ip))
+                    
         elif SCAN_MODE == "custom_ip" and CUSTOM_IP:
-            target_links.append(build_vless(parts, parts["sni"], parts["host"], CUSTOM_IP))
+            target_links.append(build_vless(parts, CUSTOM_IP))
             
-        elif SCAN_MODE == "sni_hunt":
-            for domain in SPOOF_DOMAINS:
-                target_links.append(build_vless(parts, domain, domain, parts["address"]))
+        elif SCAN_MODE == "domain_exploit":
+            # فلترة VPS مستقلة وحقن الدومينات
+            if parts["security"] == "none" or parts["type"] == "ws":
+                if parts["address"] and not any(x in parts["address"] for x in ["104.", "188.", "172.67"]):
+                    for domain in EXPLOIT_DOMAINS:
+                        target_links.append(build_vless(parts, parts["address"], domain, domain))
 
-    log(f"تم توليد {len(target_links)} رابط جاهز للفحص.")
-    
-    # 3. الفحص (نفحص 250 رابط كحد أقصى عشان نخلص في وقت الـ Workflow)
-    sem = asyncio.Semaphore(20)
+        elif SCAN_MODE == "reality":
+            if "reality" in parts["security"]:
+                target_links.append(link)
+                
+        elif SCAN_MODE == "normal":
+            target_links.append(link)
+
+    log(f"تم تجهيز {len(target_links)} رابط للفحص.")
+    if not target_links: return
+
+    sem = asyncio.Semaphore(18)
     async def sem_task(link, idx):
-        async with sem:
-            return await test_link(link, idx)
+        async with sem: return await test_link(link, idx)
 
-    tasks = [sem_task(link, i) for i, link in enumerate(target_links[:250])]
+    tasks = [sem_task(link, i) for i, link in enumerate(target_links[:300])]
     results = await asyncio.gather(*tasks)
     
-    # 4. ترتيب وإرسال
     valid_results = [r for r in results if r is not None]
     valid_results.sort(key=lambda x: x["ping"])
     top_5 = valid_results[:5]
     
     if top_5 and BOT_TOKEN and ADMIN_ID:
-        msg = f"🔥 **أفضل 5 سيرفرات (الوضع: {SCAN_MODE}):**\n\n"
-        for r in top_5:
-            msg += f"📡 البنج: {r['ping']}ms | 🚀 السرعة: {r['speed']} Mbps\n"
-            msg += f"`{r['link']}`\n\n"
+        msg = ""
+        for idx, r in enumerate(top_5):
+            # صيغة العنوان زي ما كانت في صورتك
+            tag = f"OodiIP_{r['ip']}_{idx}_{r['speed']}Mbps_{r['ping']}ms"
+            msg += f"{r['link']}#{tag}\n\n"
         
         url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
         async with aiohttp.ClientSession() as session:
-            await session.post(url, json={"chat_id": ADMIN_ID, "text": msg, "parse_mode": "Markdown"})
-        log("تم الإرسال إلى تيليجرام بنجاح.")
+            await session.post(url, json={"chat_id": ADMIN_ID, "text": msg})
+        log("تم الإرسال.")
     else:
-        log("لم يتم العثور على سيرفرات صالحة أو إعدادات البوت ناقصة.")
+        log("لم يتم العثور على سيرفرات صالحة أو الإعدادات ناقصة.")
 
 if __name__ == "__main__":
     asyncio.run(main())
