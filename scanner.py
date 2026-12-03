@@ -29,10 +29,9 @@ OODI_CLEAN_IPS = [
     "104.18.27.180",
 ]
 
-# الدومينات المستخرجة من إعدادات باقات أودي الفعلية
 EXPLOIT_DOMAINS = [
-    ("Waze", "cres.waze.com"),
     ("Snap", "www.snapchat.com"),
+    ("Waze", "cres.waze.com"),
     ("TG", "web.telegram.org"),
     ("Twitter", "twitter.com"),
     ("X", "help.twitter.com"),
@@ -50,13 +49,16 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/vlesscollector/vlesscollector/main/vless_configs.txt",
     "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/vless.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
+    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vmess.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/splitted/vless.txt",
+    "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/splitted/vmess.txt",
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
     "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/vless",
+    "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/vmess",
     "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/reality",
-    "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/base64/vless",
     "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/vless",
+    "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/vmess",
     "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/reality",
     "https://raw.githubusercontent.com/coldwater-10/V2Ray-Config-Collector/main/vless.txt",
     "https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime",
@@ -93,9 +95,30 @@ def is_valid_public_host(host):
 
 def normalize_link_scheme(link):
     s = link.strip()
-    if s.lower().startswith("vless://"):
+    low = s.lower()
+    if low.startswith("vless://"):
         return "vless://" + s[8:]
+    if low.startswith("vmess://"):
+        return "vmess://" + s[8:]
     return s
+
+
+def decode_vmess_json(link):
+    try:
+        raw = link[8:].split("#")[0].strip()
+        padded = raw + "=" * ((4 - len(raw) % 4) % 4)
+        data = json.loads(base64.b64decode(padded).decode("utf-8", errors="ignore"))
+        if isinstance(data, dict) and data.get("add") and data.get("id"):
+            return data
+    except Exception:
+        pass
+    return None
+
+
+def encode_vmess_json(data, tag=""):
+    raw = json.dumps(data, separators=(",", ":")).encode("utf-8")
+    b64 = base64.b64encode(raw).decode("utf-8")
+    return f"vmess://{b64}#{tag}" if tag else f"vmess://{b64}"
 
 
 def get_target_ips():
@@ -107,10 +130,27 @@ def get_target_ips():
     return ips
 
 
-def is_tcp_tls_candidate(link):
-    """يصطاد الأنماط الثلاثة المستخرجة من إعدادات أودي: WS+TLS على IP، WS:80 بدون TLS، و TCP+TLS على IP"""
+def is_domain_exploit_candidate(link):
+    """يصطاد فقط الروابط القابلة لتعديل SNI/Host فعلياً (بدون flow=vision وبدون نطاقات Cloudflare)"""
     try:
-        parsed = urllib.parse.urlparse(normalize_link_scheme(link))
+        link = normalize_link_scheme(link)
+        if link.startswith("vmess://"):
+            data = decode_vmess_json(link)
+            if not data:
+                return False
+            host = str(data.get("add", "")).strip()
+            if not is_valid_public_host(host) or host.startswith(CF_PREFIXES) or not is_ip_address(host):
+                return False
+            net = str(data.get("net", "tcp")).lower()
+            tls = str(data.get("tls", "")).lower()
+            port = int(data.get("port", 443))
+            if net == "ws" and tls in ("", "none") and port in (80, 8080, 8880, 2052, 2082, 2086, 2095):
+                return True
+            if net in ("ws", "tcp") and tls == "tls":
+                return True
+            return False
+
+        parsed = urllib.parse.urlparse(link)
         if parsed.scheme != "vless" or not is_valid_public_host(parsed.hostname) or not parsed.username:
             return False
         host = parsed.hostname
@@ -118,18 +158,22 @@ def is_tcp_tls_candidate(link):
             return False
 
         query = urllib.parse.parse_qs(parsed.query)
+        # استبعاد Vision تماماً لأنه يرفض تغيير SNI
+        if query.get("flow", [""])[0]:
+            return False
+
         net_type = (query.get("type", ["tcp"])[0] or "tcp").lower()
         security = (query.get("security", ["none"])[0] or "none").lower()
         header_type = (query.get("headerType", ["none"])[0] or "none").lower()
         port = int(parsed.port or 443)
 
-        # النمط 1: WS + TLS على عنوان IP مباشر (نفس 45.137.43.95:443)
-        if net_type == "ws" and security == "tls" and is_ip_address(host):
-            return True
-        # النمط 2: WS على منفذ 80 بدون TLS (نفس 57.129.41.216:80)
+        # 1. WS على منفذ 80 بدون TLS (نفس 57.129.41.216:80)
         if net_type == "ws" and security == "none" and port in (80, 8080, 8880, 2052, 2082, 2086, 2095):
             return True
-        # النمط 3: TCP + TLS على عنوان IP مباشر
+        # 2. WS + TLS على IP مباشر (نفس 45.137.43.95:443)
+        if net_type == "ws" and security == "tls" and is_ip_address(host):
+            return True
+        # 3. TCP + TLS بدون Vision على IP مباشر
         if net_type in ("tcp", "raw") and security == "tls" and header_type == "none" and is_ip_address(host):
             return True
         return False
@@ -137,10 +181,23 @@ def is_tcp_tls_candidate(link):
         return False
 
 
-def mutate_tcp_tls_with_sni(link, tag_label, target_domain):
-    """يحقن دومين الباقة بنفس بنية الروابط المستخرجة مع allowInsecure=1"""
+def mutate_link_with_domain(link, tag_label, target_domain):
+    """يحقن دومين الباقة في الرابط (VLESS أو VMESS)"""
     try:
         link = normalize_link_scheme(link)
+        if link.startswith("vmess://"):
+            data = decode_vmess_json(link)
+            if not data:
+                return None
+            net = str(data.get("net", "tcp")).lower()
+            tls = str(data.get("tls", "")).lower()
+            if net == "ws":
+                data["host"] = target_domain
+            if tls == "tls":
+                data["sni"] = target_domain
+                data["allowInsecure"] = True
+            return encode_vmess_json(data, tag_label)
+
         parsed = urllib.parse.urlparse(link)
         query = urllib.parse.parse_qs(parsed.query)
         net_type = (query.get("type", ["tcp"])[0] or "tcp").lower()
@@ -181,8 +238,10 @@ def mutate_tcp_tls_with_sni(link, tag_label, target_domain):
 def build_clean_ip_candidate(link, new_ip):
     try:
         link = normalize_link_scheme(link)
+        if not link.startswith("vless://"):
+            return None
         parsed = urllib.parse.urlparse(link)
-        if parsed.scheme != "vless" or not parsed.username:
+        if not parsed.username:
             return None
 
         port = int(parsed.port or 443)
@@ -270,9 +329,48 @@ def build_stream_settings(net, security, host_hdr, sni, path, service_name="", f
     return stream
 
 
-def parse_vless_to_outbound(link):
+def parse_link_to_outbound(link):
     try:
         link = normalize_link_scheme(link)
+        if link.startswith("vmess://"):
+            data = decode_vmess_json(link)
+            if not data:
+                return None
+            host = str(data.get("add", "")).strip()
+            if not is_valid_public_host(host):
+                return None
+            net = str(data.get("net", "tcp")).lower()
+            security = "tls" if str(data.get("tls", "")).lower() == "tls" else "none"
+            host_hdr = str(data.get("host", "")).strip()
+            sni = str(data.get("sni", host_hdr or host)).strip()
+            path = str(data.get("path", "/")).strip() or "/"
+            if not path.startswith("/"):
+                path = "/" + path
+            stream = build_stream_settings(
+                net, security, host_hdr, sni, path,
+                service_name=path.lstrip("/"),
+                fp=str(data.get("fp", "chrome")),
+                allow_insecure=True
+            )
+            if not stream:
+                return None
+            return {
+                "tag": "proxy",
+                "protocol": "vmess",
+                "settings": {
+                    "vnext": [{
+                        "address": host,
+                        "port": int(data.get("port", 443)),
+                        "users": [{
+                            "id": str(data.get("id")),
+                            "alterId": int(data.get("aid", 0)),
+                            "security": str(data.get("scy", "auto")) or "auto",
+                        }]
+                    }]
+                },
+                "streamSettings": stream,
+            }
+
         parsed = urllib.parse.urlparse(link)
         if parsed.scheme != "vless" or not is_valid_public_host(parsed.hostname) or not parsed.username:
             return None
@@ -322,7 +420,7 @@ def parse_vless_to_outbound(link):
 
 async def test_ping_only(link, local_port, semaphore):
     async with semaphore:
-        outbound = parse_vless_to_outbound(link)
+        outbound = parse_link_to_outbound(link)
         if not outbound:
             return None
 
@@ -404,7 +502,7 @@ async def scan_pool_unlimited(pool, target_alive=None, max_seconds=255):
 async def test_download_speed(item, local_port, semaphore):
     async with semaphore:
         link = item["config"]
-        outbound = parse_vless_to_outbound(link)
+        outbound = parse_link_to_outbound(link)
         if not outbound:
             return None
 
@@ -467,7 +565,7 @@ async def test_download_speed(item, local_port, semaphore):
         return item
 
 
-def decode_vless_only(text):
+def decode_links_from_text(text):
     lines = []
     stripped = text.strip()
     if "://" not in stripped[:60]:
@@ -481,7 +579,7 @@ def decode_vless_only(text):
 
     for line in text.splitlines():
         line = normalize_link_scheme(line)
-        if line.startswith("vless://"):
+        if line.startswith(("vless://", "vmess://")):
             lines.append(line)
     return lines
 
@@ -496,7 +594,7 @@ async def fetch_all_sources():
             if isinstance(resp, aiohttp.ClientResponse) and resp.status == 200:
                 try:
                     text = await resp.text()
-                    for link in decode_vless_only(text):
+                    for link in decode_links_from_text(text):
                         links.add(link)
                 except Exception:
                     pass
@@ -541,62 +639,63 @@ async def run_scanner():
 
     raw_links = await fetch_all_sources()
     if not raw_links:
-        await send_telegram_arabic("⚠️ تعذر جلب روابط VLESS من المصادر حالياً.")
+        await send_telegram_arabic("⚠️ تعذر جلب الروابط من المصادر حالياً.")
         return
 
     random.shuffle(raw_links)
     scanned_count = 0
     total_candidates = 0
 
+    # 1. وضع ثغرات الدومينات: يحقن دومين الباقة مباشرة أثناء الفحص الأول
     if SCAN_MODE in ("domain_exploit", "tg_exploit"):
-        pool = [l for l in raw_links if is_tcp_tls_candidate(l)]
-        total_candidates = len(pool)
-        if not pool:
-            await send_telegram_arabic("⚠️ لم يتم العثور على روابط VPS مستقلة مرشحة لثغرات الدومينات.")
+        raw_pool = [l for l in raw_links if is_domain_exploit_candidate(l)]
+        total_candidates = len(raw_pool)
+        if not raw_pool:
+            await send_telegram_arabic("⚠️ لم يتم العثور على روابط مرشحة بدون Vision لثغرات الدومينات.")
             return
 
-        alive_stage1, scanned_count = await scan_pool_unlimited(pool, target_alive=30, max_seconds=150)
+        # اختبار مباشر بدومين سناب شات (الأكثر قبولاً في أودي) لاكتشاف السيرفرات المرنة فوراً
+        direct_mutated = []
+        base_map = {}
+        for orig in raw_pool:
+            mod = mutate_link_with_domain(orig, "Snap", "www.snapchat.com")
+            if mod:
+                direct_mutated.append(mod)
+                base_map[mod] = orig
+
+        alive_stage1, scanned_count = await scan_pool_unlimited(direct_mutated, target_alive=15, max_seconds=180)
 
         if not alive_stage1:
             await send_telegram_arabic(
-                f"⚠️ إجمالي الروابط: <b>{len(raw_links)}</b> | المرشحة (VPS): <b>{total_candidates}</b> | المفحوصة: <b>{scanned_count}</b>\n"
-                f"• النتيجة: <b>0</b> سيرفر مستجيب."
+                f"ℹ️ <b>تقرير فحص الدومينات الذكي (أودي):</b>\n"
+                f"• المرشحة النقية (بدون Vision): <b>{total_candidates}</b>\n"
+                f"• المفحوصة مباشرة بحقن الدومين: <b>{scanned_count}</b>\n"
+                f"• النتيجة: <b>0</b> سيرفر يقبل تغيير SNI/Host في القوائم المجانية الحالية."
             )
             return
 
-        alive_stage1.sort(key=lambda x: x["ping"])
-        top_alive = alive_stage1[:30]
-
-        mutated_candidates = []
-        for item in top_alive:
-            for tag_label, dom in EXPLOIT_DOMAINS:
-                mod = mutate_tcp_tls_with_sni(item["config"], tag_label, dom)
+        # توليد بقية باقات أودي (Waze, TG, Twitter, PUBG) من السيرفرات التي نجحت فعلاً
+        alive_links = list(alive_stage1)
+        for item in alive_stage1[:8]:
+            orig = base_map.get(item["config"])
+            if not orig:
+                continue
+            for tag_label, dom in EXPLOIT_DOMAINS[1:]:
+                mod = mutate_link_with_domain(orig, tag_label, dom)
                 if mod:
-                    mutated_candidates.append(mod)
+                    res = await test_ping_only(mod, 23500, asyncio.Semaphore(4))
+                    if res:
+                        alive_links.append(res)
 
-        alive_links, _ = await scan_pool_unlimited(mutated_candidates, target_alive=12, max_seconds=70)
-
-        if not alive_links:
-            fallback_top = top_alive[:4]
-            report = [
-                f"ℹ️ <b>تقرير فحص الدومينات (أودي):</b>",
-                f"• المفحوصة: <b>{scanned_count}</b> من أصل <b>{total_candidates}</b> مرشح",
-                f"• المرحلة 1 (سيرفرات حية): <b>{len(alive_stage1)}</b> سيرفر ✅",
-                f"• المرحلة 2 (قبول تغيير SNI/Host): <b>0</b>\n",
-                f"💡 <b>أسرع {len(fallback_top)} سيرفرات حية قبل التعديل:</b>\n"
-            ]
-            for i, item in enumerate(fallback_top, 1):
-                base = item["config"].split("#")[0]
-                report.append(f"<code>{base}#Alive_{i}_{item['ping']}ms</code>\n")
-            await send_telegram_arabic("\n".join(report))
-            return
-
+    # 2. وضع الـ 4 IPs النظيفة
     elif SCAN_MODE in ("clean_ip", "custom_ip"):
         target_ips = get_target_ips()
         seen_links = set()
         candidates = []
 
         for link in raw_links:
+            if not link.startswith("vless://"):
+                continue
             for chosen_ip in target_ips:
                 mod_link = build_clean_ip_candidate(link, chosen_ip)
                 if mod_link and mod_link not in seen_links:
@@ -617,18 +716,20 @@ async def run_scanner():
             )
             return
 
+    # 3. بقية الأوضاع
     else:
+        vless_only = [l for l in raw_links if l.startswith("vless://")]
         if SCAN_MODE == "reality":
-            pool = [l for l in raw_links if "security=reality" in l]
+            pool = [l for l in vless_only if "security=reality" in l]
         else:
-            pool = raw_links
+            pool = vless_only
 
         total_candidates = len(pool)
         alive_links, scanned_count = await scan_pool_unlimited(pool, target_alive=20, max_seconds=220)
 
         if not alive_links:
             await send_telegram_arabic(
-                f"⚠️ إجمالي الروابط: <b>{len(raw_links)}</b> | المفحوصة: <b>{scanned_count}</b> من <b>{total_candidates}</b> دون نجاح أي اتصال."
+                f"⚠️ إجمالي الروابط: <b>{len(vless_only)}</b> | المفحوصة: <b>{scanned_count}</b> من <b>{total_candidates}</b> دون نجاح أي اتصال."
             )
             return
 
