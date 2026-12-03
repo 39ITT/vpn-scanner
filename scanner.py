@@ -16,7 +16,7 @@ CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
 
-# 1. أيبيات أودي النظيفة الأربعة (الوضع الأول)
+# 1. أيبيات أودي النظيفة الأربعة
 OODI_CLEAN_IPS = [
     ("IP1", "188.114.98.0"),
     ("IP2", "104.21.91.49"),
@@ -24,7 +24,7 @@ OODI_CLEAN_IPS = [
     ("IP4", "104.18.27.180"),
 ]
 
-# 2. دومينات أودي الثلاثة المعزولة (الوضع الثاني)
+# 2. دومينات أودي الثلاثة المعزولة
 TARGET_FRONT_DOMAINS = [
     ("Twitter", "twitter.com"),
     ("Baly", "adjust-api.food.baly.iq"),
@@ -90,6 +90,14 @@ def normalize_link_scheme(link):
     return s
 
 
+def get_link_net_type(link):
+    try:
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(link).query)
+        return (q.get("type", ["ws"])[0] or "ws").lower()
+    except Exception:
+        return "ws"
+
+
 def build_front_candidate(link, front_address):
     """يضع الـ IP النظيف أو دومين الباقة كـ Target Server ويُبقي دومين السيرفر الحقيقي في SNI و Host"""
     try:
@@ -108,7 +116,7 @@ def build_front_candidate(link, front_address):
         net_type = (query.get("type", [""])[0]).lower()
         security = (query.get("security", [""])[0]).lower()
 
-        if net_type not in ("ws", "grpc", "httpupgrade", "xhttp") or security != "tls":
+        if net_type not in ("xhttp", "ws", "grpc", "httpupgrade") or security != "tls":
             return None
 
         host_val = urllib.parse.unquote(query.get("host", [""])[0]).strip()
@@ -137,12 +145,17 @@ def build_front_candidate(link, front_address):
         return None
 
 
-def build_stream_settings(net, security, host_hdr, sni, path, service_name="", fp="chrome", alpn=None, allow_insecure=False):
-    if net not in ("ws", "grpc", "httpupgrade", "xhttp") or security != "tls":
+def build_stream_settings(net, security, host_hdr, sni, path, service_name="", fp="chrome", alpn=None, allow_insecure=False, mode="auto"):
+    if net not in ("xhttp", "ws", "grpc", "httpupgrade") or security != "tls":
         return None
 
     stream = {"network": net}
-    if net == "ws":
+    if net == "xhttp":
+        xh_cfg = {"path": path or "/", "mode": mode or "auto"}
+        if host_hdr:
+            xh_cfg["host"] = host_hdr
+        stream["xhttpSettings"] = xh_cfg
+    elif net == "ws":
         ws_cfg = {"path": path or "/"}
         if host_hdr:
             ws_cfg["host"] = host_hdr
@@ -154,11 +167,6 @@ def build_stream_settings(net, security, host_hdr, sni, path, service_name="", f
         if host_hdr:
             hu_cfg["host"] = host_hdr
         stream["httpupgradeSettings"] = hu_cfg
-    elif net == "xhttp":
-        xh_cfg = {"path": path or "/"}
-        if host_hdr:
-            xh_cfg["host"] = host_hdr
-        stream["xhttpSettings"] = xh_cfg
 
     tls_cfg = {
         "serverName": sni or host_hdr,
@@ -189,12 +197,13 @@ def parse_vless_to_outbound(link):
         path = path_raw if path_raw.startswith("/") else "/" + path_raw
         service_name = urllib.parse.unquote(query.get("serviceName", [""])[0])
         fp = query.get("fp", ["chrome"])[0]
+        mode = query.get("mode", ["auto"])[0]
         allow_insecure = query.get("allowInsecure", ["0"])[0] in ("1", "true", "True")
         alpn_raw = query.get("alpn", [""])[0]
         alpn = [a.strip() for a in urllib.parse.unquote(alpn_raw).split(",") if a.strip()] if alpn_raw else None
 
         stream = build_stream_settings(
-            net, security, host_hdr, sni, path, service_name, fp, alpn, allow_insecure
+            net, security, host_hdr, sni, path, service_name, fp, alpn, allow_insecure, mode
         )
         if not stream:
             return None
@@ -260,7 +269,7 @@ async def test_ping_only(link, local_port, semaphore):
 
             if code in ("200", "204"):
                 ping = int((time.perf_counter() - start) * 1000)
-                return {"config": link, "ping": ping}
+                return {"config": link, "ping": ping, "net": get_link_net_type(link)}
         except Exception:
             pass
         finally:
@@ -435,23 +444,22 @@ async def run_scanner():
 
     random.shuffle(raw_links)
 
-    # تحديد قائمة الأهداف حسب الزر المضغوط
     if SCAN_MODE == "custom_ip" and CUSTOM_IP and is_valid_public_host(CUSTOM_IP):
         targets = [("Custom", CUSTOM_IP)]
         mode_title = f"المخصص ({CUSTOM_IP})"
         prefix = "OodiCustom"
     elif SCAN_MODE in ("domain_exploit", "three_domains"):
         targets = TARGET_FRONT_DOMAINS
-        mode_title = "الدومينات الثلاثة"
+        mode_title = "الدومينات الثلاثة (أولوية XHTTP)"
         prefix = "OodiDom"
     else:
-        # الوضع الافتراضي: run_clean_ips (أيبيات أودي الأربعة)
         targets = OODI_CLEAN_IPS
-        mode_title = "IPs أودي الأربعة"
+        mode_title = "IPs أودي الأربعة (أولوية XHTTP)"
         prefix = "OodiIP"
 
     seen_links = set()
-    candidates = []
+    xhttp_candidates = []
+    other_candidates = []
     label_map = {addr: tag for tag, addr in targets}
 
     for link in raw_links:
@@ -459,9 +467,16 @@ async def run_scanner():
             mod_link = build_front_candidate(link, front_addr)
             if mod_link and mod_link not in seen_links:
                 seen_links.add(mod_link)
-                candidates.append(mod_link)
+                if get_link_net_type(mod_link) == "xhttp":
+                    xhttp_candidates.append(mod_link)
+                else:
+                    other_candidates.append(mod_link)
 
-    random.shuffle(candidates)
+    random.shuffle(xhttp_candidates)
+    random.shuffle(other_candidates)
+
+    # وضع روابط XHTTP في المقدمة دائماً ليتم فحصها أولاً
+    candidates = xhttp_candidates + other_candidates
     total_candidates = len(candidates)
 
     if not candidates:
@@ -473,19 +488,20 @@ async def run_scanner():
     if not alive_links:
         await send_telegram_arabic(
             f"⚠️ <b>تقرير ({mode_title}):</b>\n"
-            f"• الإجمالي: <b>{len(raw_links)}</b> | المرشحة: <b>{total_candidates}</b>\n"
+            f"• الإجمالي: <b>{len(raw_links)}</b> | المرشحة: <b>{total_candidates}</b> (XHTTP: <b>{len(xhttp_candidates)}</b>)\n"
             f"• المفحوصة فعلياً: <b>{scanned_count}</b>\n"
             f"• النتيجة: <b>0</b> رابط شغال."
         )
         return
 
-    alive_links.sort(key=lambda x: x["ping"])
+    # إعطاء الأولوية القصوى لروابط XHTTP الشغالة ثم الأقل بنجاً
+    alive_links.sort(key=lambda x: (0 if x.get("net") == "xhttp" else 1, x["ping"]))
     shortlist = alive_links[:12]
 
     dl_sem = asyncio.Semaphore(4)
     dl_tasks = [test_download_speed(item, 24000 + i, dl_sem) for i, item in enumerate(shortlist)]
     tested_links = [r for r in await asyncio.gather(*dl_tasks) if r is not None]
-    tested_links.sort(key=lambda x: (-x.get("speed_mbps", 0.0), x["ping"]))
+    tested_links.sort(key=lambda x: (0 if x.get("net") == "xhttp" else 1, -x.get("speed_mbps", 0.0), x["ping"]))
 
     # منع تكرار نفس السيرفر الداخلي (Host) لعرض 5 سيرفرات متنوعة
     unique_top = []
@@ -510,8 +526,9 @@ async def run_scanner():
         base_link = item["config"].split("#")[0]
         used_addr = urllib.parse.urlparse(base_link).hostname or ""
         tag = used_addr if prefix == "OodiIP" else label_map.get(used_addr, used_addr)
+        net_tag = item.get("net", "ws").upper()
         dl_speed = item.get("speed_mbps", 0.0)
-        labeled_link = f"{base_link}#{prefix}_{tag}_{i}_{dl_speed}Mbps_{item['ping']}ms"
+        labeled_link = f"{base_link}#{prefix}_{tag}_{net_tag}_{i}_{dl_speed}Mbps_{item['ping']}ms"
         msg.append(f"<code>{labeled_link}</code>\n")
 
     await send_telegram_arabic("\n".join(msg))
