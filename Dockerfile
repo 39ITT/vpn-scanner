@@ -4,14 +4,14 @@ RUN apt-get update && apt-get install -y curl unzip ca-certificates && rm -rf /v
 
 WORKDIR /app
 
-RUN curl -L -o xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip \
-    && unzip xray.zip xray \
-        && chmod +x xray \
-            && rm xray.zip
+RUN mkdir -p /xray \
+    && curl -L -o /xray/xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip \
+    && unzip /xray/xray.zip -d /xray \
+    && chmod +x /xray/xray \
+    && rm /xray/xray.zip
 
-            RUN pip install --no-cache-dir aiohttp==3.10.11
+RUN pip install --no-cache-dir aiohttp==3.10.11
 
-            COPY . .
+COPY . .
 
-            CMD ["python", "server.py"]
-            
+CMD ["python", "server.py"]
