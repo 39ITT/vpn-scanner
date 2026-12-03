@@ -91,8 +91,16 @@ async def test_link(link, index):
     sni_val = parts["sni"] if parts["sni"] else parts["address"]
     host_val = parts["host"] if parts["host"] else sni_val
 
-    stream = {"network": parts["type"], "security": "tls", "tlsSettings": {"serverName": sni_val, "allowInsecure": True}}
-    
+    # بناء إعدادات الـ Stream بدقة
+    stream = {"network": parts["type"]}
+    if parts["security"] == "tls":
+        stream["security"] = "tls"
+        stream["tlsSettings"] = {"serverName": sni_val, "allowInsecure": True}
+    elif parts["security"] == "reality":
+        # لو reality مش هنفحصه هنا عشان معقد، بس لو وصل هنا هنديله اعدادات افتراضية
+        stream["security"] = "tls"
+        stream["tlsSettings"] = {"serverName": sni_val, "allowInsecure": True}
+
     if parts["type"] == "ws":
         stream["wsSettings"] = {"path": parts["path"], "headers": {"Host": host_val}}
     elif parts["type"] == "grpc":
@@ -103,7 +111,7 @@ async def test_link(link, index):
          stream["xhttpSettings"] = {"path": parts["path"], "host": host_val}
 
     config = {
-        "log": {"loglevel": "none"},
+        "log": {"loglevel": "warning"}, # warning عشان لو فيه مشكلة تظهر
         "inbounds": [{"port": socks_port, "listen": "127.0.0.1", "protocol": "socks"}],
         "outbounds": [{
             "protocol": "vless",
@@ -115,22 +123,24 @@ async def test_link(link, index):
     config_path = f"c_{index}.json"
     with open(config_path, "w") as f: json.dump(config, f)
         
-    process = subprocess.Popen([XRAY_BIN, "run", "-c", config_path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    await asyncio.sleep(1.5)
+    process = subprocess.Popen([XRAY_BIN, "run", "-c", config_path], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    await asyncio.sleep(1.5) # وقت كافي للنهوض
     
+    # التأكد إن الـ process شغال فعلاً
+    if process.poll() is not None:
+        process.terminate()
+        if os.path.exists(config_path): os.remove(config_path)
+        return None
+
     result = None
     try:
         proxy = f"http://127.0.0.1:{socks_port}"
         start_time = time.time()
         async with aiohttp.ClientSession() as session:
-            # فحص البنج (بنستخدم http بدل https لتجنب مشاكل الشهادات)
-            async with session.get("http://cp.cloudflare.com/generate_204", proxy=proxy, timeout=6) as resp:
+            async with session.get("http://cp.cloudflare.com/generate_204", proxy=proxy, timeout=5) as resp:
                 if resp.status == 204:
                     ping = int((time.time() - start_time) * 1000)
-                    async with session.get("https://speed.cloudflare.com/__down?bytes=1000000", proxy=proxy, timeout=8) as speed_resp:
-                        data = await speed_resp.read()
-                        speed_mbps = round((len(data) * 8) / (1024 * 1024) / (time.time() - start_time), 2)
-                        result = {"link": link, "ping": ping, "speed": speed_mbps, "ip": parts["address"]}
+                    result = {"link": link, "ping": ping, "speed": 0, "ip": parts["address"]}
     except: pass
     finally:
         process.terminate()
@@ -156,36 +166,25 @@ async def main():
         parts = parse_vless(link)
         if not parts: continue
         
-        # في الوضع الافتراضي، بنختبر الروابط الأصلية زي ما هي
         if SCAN_MODE == "clean_ip" or SCAN_MODE == "normal":
-            # نختبر أي رابط VLESS شغال
             target_links.append(link)
                     
         elif SCAN_MODE == "custom_ip" and CUSTOM_IP:
             target_links.append(link.replace(f"@{parts['address']}:", f"@{CUSTOM_IP}:"))
-            
-        elif SCAN_MODE == "domain_exploit":
-            if parts["security"] == "none" or parts["type"] == "ws":
-                for domain in EXPLOIT_DOMAINS:
-                    new_link = link.replace(f"sni={parts['sni']}", f"sni={domain}").replace(f"host={parts['host']}", f"host={domain}")
-                    target_links.append(new_link)
 
-        elif SCAN_MODE == "reality":
-            if "reality" in parts["security"]:
-                target_links.append(link)
-
-    log(f"تم تجهيز {len(target_links)} رابط للفحص.")
+    # تقليل العدد لـ 100 عشان نختبر جودة الفحص بدون ما الوقت يخلص
+    test_count = min(len(target_links), 100)
+    log(f"تم تجهيز {test_count} رابط للفحص.")
     
-    if not target_links:
-        await send_telegram_msg(f"⚠️ لم يتم العثور على أي روابط مطابقة للفحص في وضع ({SCAN_MODE}).")
+    if test_count == 0:
+        await send_telegram_msg(f"⚠️ لم يتم العثور على أي روابط مطابقة للفحص.")
         return
 
-    sem = asyncio.Semaphore(20) # زودنا السرعة شوية
+    sem = asyncio.Semaphore(15)
     async def sem_task(link, idx):
         async with sem: return await test_link(link, idx)
 
-    # بنختبر أول 300 رابط
-    tasks = [sem_task(link, i) for i, link in enumerate(target_links[:300])]
+    tasks = [sem_task(link, i) for i, link in enumerate(target_links[:test_count])]
     results = await asyncio.gather(*tasks)
     
     valid_results = [r for r in results if r is not None]
@@ -193,13 +192,12 @@ async def main():
     top_5 = valid_results[:5]
     
     if top_5:
-        msg = f"✅ **تم الفحص بنجاح!**\nسحبنا: {len(all_links)} رابط.\nجربنا: 300 رابط.\nنجح: {len(valid_results)} سيرفر.\n\n🔥 أسرع 5 سيرفرات:\n\n"
+        msg = f"✅ **تم الفحص بنجاح!**\nسحبنا: {len(all_links)} رابط.\nجربنا: {test_count} رابط.\nنجح: {len(valid_results)} سيرفر.\n\n🔥 أسرع 5 سيرفرات:\n\n"
         for idx, r in enumerate(top_5):
-            tag = f"IP_{r['ip']}_{idx}_{r['speed']}Mbps_{r['ping']}ms"
-            msg += f"{r['link']}#{tag}\n\n"
+            msg += f"{r['link']}\n\n"
         await send_telegram_msg(msg)
     else:
-        await send_telegram_msg(f"⚠️ **فشل الفحص!**\nسحبنا: {len(all_links)} رابط.\nجربنا: 300 رابط.\nنجح: 0.\n\nالسبب: سيرفرات GitHub (اللي بيشتغل عليها البوت) محجوبة عن السيرفرات دي، أو الروابط كلها ميتة.")
+        await send_telegram_msg(f"⚠️ **فشل الفحص!**\nسحبنا: {len(all_links)} رابط.\nجربنا: {test_count} رابط.\nنجح: 0.\n\nالسبب: إعدادات الـ Xray فشلت أو كل الروابط ميتة.")
 
 if __name__ == "__main__":
     asyncio.run(main())
