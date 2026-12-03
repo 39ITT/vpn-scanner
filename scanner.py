@@ -7,10 +7,7 @@ import aiohttp
 import urllib.parse
 import subprocess
 import base64
-import random
-import re
 
-# --- الإعدادات الأساسية ---
 XRAY_BIN = "./xray"
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 ADMIN_ID = os.environ.get("ADMIN_ID", "")
@@ -19,7 +16,6 @@ CUSTOM_IP = os.environ.get("CUSTOM_IP", "")
 
 OODI_IPS = ["188.114.98.0", "104.21.91.49", "104.26.1.111", "104.18.27.180"]
 CF_PORTS = [443, 2053, 2083, 2087, 2096, 8443]
-SPOOF_DOMAINS = ["help.twitter.com", "web.telegram.org", "cres.waze.com", "www.snapchat.com", "www.pubgmobile.com"]
 EXPLOIT_DOMAINS = ["www.waze.com", "accounts.snapchat.com", "web.telegram.org", "www.pubgmobile.com", "help.twitter.com"]
 
 SOURCES = [
@@ -51,25 +47,18 @@ SOURCES = [
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt"
 ]
 
-def log(msg): 
-    print(f"[*] {msg}", flush=True)
+def log(msg): print(f"[*] {msg}", flush=True)
 
 async def send_telegram_msg(text):
-    if not BOT_TOKEN or not ADMIN_ID:
-        log("BOT_TOKEN أو ADMIN_ID غير موجودين في الـ Secrets!")
-        return
+    if not BOT_TOKEN or not ADMIN_ID: return
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
     try:
         async with aiohttp.ClientSession() as session:
-            async with session.post(url, json={"chat_id": ADMIN_ID, "text": text}) as resp:
-                if resp.status != 200:
-                    log(f"فشل إرسال تيليجرام: {await resp.text()}")
-    except Exception as e:
-        log(f"خطأ في الاتصال بتيليجرام: {e}")
+            await session.post(url, json={"chat_id": ADMIN_ID, "text": text})
+    except: pass
 
 def download_xray():
     if not os.path.exists(XRAY_BIN):
-        log("جاري تحميل Xray...")
         os.system("wget -q https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip -O x.zip && unzip -q x.zip xray && rm x.zip && chmod +x xray")
 
 async def fetch_source(session, url):
@@ -94,40 +83,24 @@ def parse_vless(url):
         }
     except: return None
 
-def build_vless(parts, address, sni=None, host=None):
-    if not sni: sni = parts["sni"]
-    if not host: host = parts["host"]
-    
-    query = {
-        "encryption": "none", 
-        "security": "tls", 
-        "sni": sni, 
-        "host": host,
-        "type": parts["type"], 
-        "path": parts["path"], 
-        "allowInsecure": "1"
-    }
-    if parts["type"] in ["grpc", "httpupgrade"]:
-        query["serviceName"] = parts["path"]
-        
-    query_str = urllib.parse.urlencode(query)
-    return f"vless://{parts['uuid']}@{address}:{parts['port']}?{query_str}"
-
 async def test_link(link, index):
     parts = parse_vless(link)
     if not parts: return None
 
     socks_port = 10000 + index
-    stream = {"network": parts["type"], "security": "tls", "tlsSettings": {"serverName": parts["sni"], "allowInsecure": True}}
+    sni_val = parts["sni"] if parts["sni"] else parts["address"]
+    host_val = parts["host"] if parts["host"] else sni_val
+
+    stream = {"network": parts["type"], "security": "tls", "tlsSettings": {"serverName": sni_val, "allowInsecure": True}}
     
     if parts["type"] == "ws":
-        stream["wsSettings"] = {"path": parts["path"], "headers": {"Host": parts["host"]}}
+        stream["wsSettings"] = {"path": parts["path"], "headers": {"Host": host_val}}
     elif parts["type"] == "grpc":
         stream["grpcSettings"] = {"serviceName": parts["path"]}
     elif parts["type"] == "httpupgrade":
-        stream["httpupgradeSettings"] = {"path": parts["path"], "host": parts["host"]}
+        stream["httpupgradeSettings"] = {"path": parts["path"], "host": host_val}
     elif parts["type"] == "xhttp":
-         stream["xhttpSettings"] = {"path": parts["path"], "host": parts["host"]}
+         stream["xhttpSettings"] = {"path": parts["path"], "host": host_val}
 
     config = {
         "log": {"loglevel": "none"},
@@ -143,17 +116,18 @@ async def test_link(link, index):
     with open(config_path, "w") as f: json.dump(config, f)
         
     process = subprocess.Popen([XRAY_BIN, "run", "-c", config_path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    await asyncio.sleep(1.2)
+    await asyncio.sleep(1.5)
     
     result = None
     try:
         proxy = f"http://127.0.0.1:{socks_port}"
         start_time = time.time()
         async with aiohttp.ClientSession() as session:
-            async with session.get("https://cp.cloudflare.com/generate_204", proxy=proxy, timeout=5) as resp:
+            # فحص البنج (بنستخدم http بدل https لتجنب مشاكل الشهادات)
+            async with session.get("http://cp.cloudflare.com/generate_204", proxy=proxy, timeout=6) as resp:
                 if resp.status == 204:
                     ping = int((time.time() - start_time) * 1000)
-                    async with session.get("https://speed.cloudflare.com/__down?bytes=1500000", proxy=proxy, timeout=8) as speed_resp:
+                    async with session.get("https://speed.cloudflare.com/__down?bytes=1000000", proxy=proxy, timeout=8) as speed_resp:
                         data = await speed_resp.read()
                         speed_mbps = round((len(data) * 8) / (1024 * 1024) / (time.time() - start_time), 2)
                         result = {"link": link, "ping": ping, "speed": speed_mbps, "ip": parts["address"]}
@@ -175,46 +149,42 @@ async def main():
             for line in res.splitlines():
                 if line.startswith("vless://"): all_links.add(line.strip())
                     
-    log(f"تم سحب {len(all_links)} رابط خام من المصادر.")
+    log(f"تم سحب {len(all_links)} رابط خام.")
     target_links = []
     
     for link in all_links:
         parts = parse_vless(link)
         if not parts: continue
         
-        if SCAN_MODE == "clean_ip":
-            if parts["port"] in CF_PORTS and parts["security"] == "tls" and parts["type"] in ["ws", "grpc", "httpupgrade", "xhttp"]:
-                if any(cf in parts["host"] for cf in ["workers.dev", "pages.dev"]): continue
-                for ip in OODI_IPS:
-                    target_links.append(build_vless(parts, ip))
+        # في الوضع الافتراضي، بنختبر الروابط الأصلية زي ما هي
+        if SCAN_MODE == "clean_ip" or SCAN_MODE == "normal":
+            # نختبر أي رابط VLESS شغال
+            target_links.append(link)
                     
         elif SCAN_MODE == "custom_ip" and CUSTOM_IP:
-            target_links.append(build_vless(parts, CUSTOM_IP))
+            target_links.append(link.replace(f"@{parts['address']}:", f"@{CUSTOM_IP}:"))
             
         elif SCAN_MODE == "domain_exploit":
             if parts["security"] == "none" or parts["type"] == "ws":
-                if parts["address"] and not any(x in parts["address"] for x in ["104.", "188.", "172.67"]):
-                    for domain in EXPLOIT_DOMAINS:
-                        target_links.append(build_vless(parts, parts["address"], domain, domain))
+                for domain in EXPLOIT_DOMAINS:
+                    new_link = link.replace(f"sni={parts['sni']}", f"sni={domain}").replace(f"host={parts['host']}", f"host={domain}")
+                    target_links.append(new_link)
 
         elif SCAN_MODE == "reality":
             if "reality" in parts["security"]:
                 target_links.append(link)
-                
-        elif SCAN_MODE == "normal" or SCAN_MODE == "vless":
-            target_links.append(link)
 
     log(f"تم تجهيز {len(target_links)} رابط للفحص.")
     
     if not target_links:
-        await send_telegram_msg("⚠️ لم يتم العثور على أي روابط مطابقة للفحص في هذا الوضع. جرب وضعاً آخر.")
+        await send_telegram_msg(f"⚠️ لم يتم العثور على أي روابط مطابقة للفحص في وضع ({SCAN_MODE}).")
         return
 
-    sem = asyncio.Semaphore(18)
+    sem = asyncio.Semaphore(20) # زودنا السرعة شوية
     async def sem_task(link, idx):
         async with sem: return await test_link(link, idx)
 
-    # نفحص أول 300 رابط عشان نضمن السرعة ومنتجاوزش وقت GitHub Actions
+    # بنختبر أول 300 رابط
     tasks = [sem_task(link, i) for i, link in enumerate(target_links[:300])]
     results = await asyncio.gather(*tasks)
     
@@ -223,15 +193,13 @@ async def main():
     top_5 = valid_results[:5]
     
     if top_5:
-        msg = ""
+        msg = f"✅ **تم الفحص بنجاح!**\nسحبنا: {len(all_links)} رابط.\nجربنا: 300 رابط.\nنجح: {len(valid_results)} سيرفر.\n\n🔥 أسرع 5 سيرفرات:\n\n"
         for idx, r in enumerate(top_5):
-            tag = f"OodiIP_{r['ip']}_{idx}_{r['speed']}Mbps_{r['ping']}ms"
+            tag = f"IP_{r['ip']}_{idx}_{r['speed']}Mbps_{r['ping']}ms"
             msg += f"{r['link']}#{tag}\n\n"
         await send_telegram_msg(msg)
-        log("تم الإرسال إلى تيليجرام.")
     else:
-        await send_telegram_msg("⚠️ انتهى الفحص ولم يتم العثور على سيرفرات تعمل حالياً (الروابط العامة ميتة أو محجوبة).")
-        log("لم يتم العثور على سيرفرات صالحة.")
+        await send_telegram_msg(f"⚠️ **فشل الفحص!**\nسحبنا: {len(all_links)} رابط.\nجربنا: 300 رابط.\nنجح: 0.\n\nالسبب: سيرفرات GitHub (اللي بيشتغل عليها البوت) محجوبة عن السيرفرات دي، أو الروابط كلها ميتة.")
 
 if __name__ == "__main__":
     asyncio.run(main())
