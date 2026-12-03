@@ -11,11 +11,20 @@ import aiohttp
 
 BOT_TOKEN = os.environ["BOT_TOKEN"]
 ADMIN_ID = os.environ["ADMIN_ID"]
-CUSTOM_HOST = (os.environ.get("CUSTOM_IP") or "").strip()
+SCAN_MODE = (os.environ.get("SCAN_MODE") or "clean_ip").strip()
+CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
 
-# الدومينات الثلاثة المعتمدة حصراً كـ Target Server (Address)
+# 1. أيبيات أودي النظيفة الأربعة (الوضع الأول)
+OODI_CLEAN_IPS = [
+    ("IP1", "188.114.98.0"),
+    ("IP2", "104.21.91.49"),
+    ("IP3", "104.26.1.111"),
+    ("IP4", "104.18.27.180"),
+]
+
+# 2. دومينات أودي الثلاثة المعزولة (الوضع الثاني)
 TARGET_FRONT_DOMAINS = [
     ("Twitter", "twitter.com"),
     ("Baly", "adjust-api.food.baly.iq"),
@@ -81,8 +90,8 @@ def normalize_link_scheme(link):
     return s
 
 
-def build_front_domain_candidate(link, front_domain):
-    """يضع دومين الباقة كـ Target Server ويحافظ على دومين السيرفر الحقيقي في SNI و Host"""
+def build_front_candidate(link, front_address):
+    """يضع الـ IP النظيف أو دومين الباقة كـ Target Server ويُبقي دومين السيرفر الحقيقي في SNI و Host"""
     try:
         link = normalize_link_scheme(link)
         if not link.startswith("vless://"):
@@ -106,7 +115,6 @@ def build_front_domain_candidate(link, front_domain):
         sni_val = urllib.parse.unquote(query.get("sni", [""])[0]).strip()
         orig_host = parsed.hostname or ""
 
-        # استخراج دومين السيرفر الحقيقي للإبقاء عليه داخل SNI و Host
         real_server_domain = host_val or sni_val or (orig_host if not is_ip_address(orig_host) else "")
         if not real_server_domain or is_ip_address(real_server_domain) or not is_valid_public_host(real_server_domain):
             return None
@@ -122,7 +130,7 @@ def build_front_domain_candidate(link, front_domain):
         if net_type == "grpc" and "alpn" not in query:
             query["alpn"] = ["h2"]
 
-        new_netloc = f"{parsed.username}@{front_domain}:{port}"
+        new_netloc = f"{parsed.username}@{front_address}:{port}"
         new_query = urllib.parse.urlencode(query, doseq=True)
         return urllib.parse.urlunparse(parsed._replace(netloc=new_netloc, query=new_query, fragment=""))
     except Exception:
@@ -393,7 +401,10 @@ async def send_telegram_arabic(text):
     keyboard = {
         "inline_keyboard": [
             [
-                {"text": "🎯 فحص الدومينات الثلاثة (Twitter / Baly / TikTok)", "callback_data": "run_clean_ips"},
+                {"text": "🎯 فحص IPs أودي (4 فقط)", "callback_data": "run_clean_ips"},
+            ],
+            [
+                {"text": "🌐 فحص الدومينات الثلاثة (Twitter/Baly/TikTok)", "callback_data": "run_domains"},
             ],
             [
                 {"text": "📊 حالة البوت", "callback_data": "check_status"},
@@ -424,15 +435,28 @@ async def run_scanner():
 
     random.shuffle(raw_links)
 
-    target_domains = [( "Custom", CUSTOM_HOST )] if (CUSTOM_HOST and is_valid_public_host(CUSTOM_HOST)) else TARGET_FRONT_DOMAINS
+    # تحديد قائمة الأهداف حسب الزر المضغوط
+    if SCAN_MODE == "custom_ip" and CUSTOM_IP and is_valid_public_host(CUSTOM_IP):
+        targets = [("Custom", CUSTOM_IP)]
+        mode_title = f"المخصص ({CUSTOM_IP})"
+        prefix = "OodiCustom"
+    elif SCAN_MODE in ("domain_exploit", "three_domains"):
+        targets = TARGET_FRONT_DOMAINS
+        mode_title = "الدومينات الثلاثة"
+        prefix = "OodiDom"
+    else:
+        # الوضع الافتراضي: run_clean_ips (أيبيات أودي الأربعة)
+        targets = OODI_CLEAN_IPS
+        mode_title = "IPs أودي الأربعة"
+        prefix = "OodiIP"
 
     seen_links = set()
     candidates = []
-    label_map = {dom: tag for tag, dom in target_domains}
+    label_map = {addr: tag for tag, addr in targets}
 
     for link in raw_links:
-        for _, front_dom in target_domains:
-            mod_link = build_front_domain_candidate(link, front_dom)
+        for _, front_addr in targets:
+            mod_link = build_front_candidate(link, front_addr)
             if mod_link and mod_link not in seen_links:
                 seen_links.add(mod_link)
                 candidates.append(mod_link)
@@ -448,8 +472,8 @@ async def run_scanner():
 
     if not alive_links:
         await send_telegram_arabic(
-            f"⚠️ إجمالي الروابط: <b>{len(raw_links)}</b>\n"
-            f"• المرشحة على الدومينات الثلاثة: <b>{total_candidates}</b>\n"
+            f"⚠️ <b>تقرير ({mode_title}):</b>\n"
+            f"• الإجمالي: <b>{len(raw_links)}</b> | المرشحة: <b>{total_candidates}</b>\n"
             f"• المفحوصة فعلياً: <b>{scanned_count}</b>\n"
             f"• النتيجة: <b>0</b> رابط شغال."
         )
@@ -479,15 +503,15 @@ async def run_scanner():
     elapsed = int(time.time() - start_time)
 
     msg = [
-        f"✅ <b>أسرع {len(top)} روابط على دوميناتك الثلاثة:</b>\n"
+        f"✅ <b>أسرع {len(top)} روابط ({mode_title}):</b>\n"
         f"📊 الإجمالي: <b>{len(raw_links)}</b> | فُحص: <b>{scanned_count}/{total_candidates}</b> | الشغال: <b>{len(alive_links)}</b> ({elapsed}ث)\n"
     ]
     for i, item in enumerate(top, 1):
         base_link = item["config"].split("#")[0]
-        used_dom = urllib.parse.urlparse(base_link).hostname or ""
-        dom_tag = label_map.get(used_dom, used_dom)
+        used_addr = urllib.parse.urlparse(base_link).hostname or ""
+        tag = used_addr if prefix == "OodiIP" else label_map.get(used_addr, used_addr)
         dl_speed = item.get("speed_mbps", 0.0)
-        labeled_link = f"{base_link}#Oodi_{dom_tag}_{i}_{dl_speed}Mbps_{item['ping']}ms"
+        labeled_link = f"{base_link}#{prefix}_{tag}_{i}_{dl_speed}Mbps_{item['ping']}ms"
         msg.append(f"<code>{labeled_link}</code>\n")
 
     await send_telegram_arabic("\n".join(msg))
