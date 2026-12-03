@@ -288,8 +288,10 @@ async def scan_pool_unlimited(pool, max_seconds=255):
     alive = []
     scanned = 0
     start_t = time.time()
-    sem = asyncio.Semaphore(18)
-    chunk_size = 72
+    # تزامن متوازن يناسب كلاً من Render (512MB RAM) و GitHub Actions
+    is_render = bool(os.environ.get("RENDER") or os.environ.get("PORT"))
+    sem = asyncio.Semaphore(6 if is_render else 16)
+    chunk_size = 24 if is_render else 64
 
     for i in range(0, len(pool), chunk_size):
         if (time.time() - start_t) > max_seconds:
@@ -410,10 +412,14 @@ async def send_telegram_arabic(text):
     keyboard = {
         "inline_keyboard": [
             [
-                {"text": "🎯 فحص IPs أودي (4 فقط)", "callback_data": "run_clean_ips"},
+                {"text": "🎯 فحص IPs أودي (4 فقط) [GitHub]", "callback_data": "run_clean_ips"},
             ],
             [
-                {"text": "🌐 فحص الدومينات الثلاثة (Twitter/Baly/TikTok)", "callback_data": "run_domains"},
+                {"text": "🌐 فحص الدومينات الثلاثة [GitHub]", "callback_data": "run_domains"},
+            ],
+            [
+                {"text": "⚡ فحص IPs [Render]", "callback_data": "render_ips"},
+                {"text": "🔥 فحص الدومينات [Render]", "callback_data": "render_domains"},
             ],
             [
                 {"text": "📊 حالة البوت", "callback_data": "check_status"},
@@ -443,18 +449,19 @@ async def run_scanner():
         return
 
     random.shuffle(raw_links)
+    host_env = "Render" if (os.environ.get("RENDER") or os.environ.get("PORT")) else "GitHub"
 
     if SCAN_MODE == "custom_ip" and CUSTOM_IP and is_valid_public_host(CUSTOM_IP):
         targets = [("Custom", CUSTOM_IP)]
-        mode_title = f"المخصص ({CUSTOM_IP})"
+        mode_title = f"المخصص ({CUSTOM_IP}) [{host_env}]"
         prefix = "OodiCustom"
     elif SCAN_MODE in ("domain_exploit", "three_domains"):
         targets = TARGET_FRONT_DOMAINS
-        mode_title = "الدومينات الثلاثة (أولوية XHTTP)"
+        mode_title = f"الدومينات الثلاثة [{host_env}]"
         prefix = "OodiDom"
     else:
         targets = OODI_CLEAN_IPS
-        mode_title = "IPs أودي الأربعة (أولوية XHTTP)"
+        mode_title = f"IPs أودي الأربعة [{host_env}]"
         prefix = "OodiIP"
 
     seen_links = set()
@@ -475,7 +482,6 @@ async def run_scanner():
     random.shuffle(xhttp_candidates)
     random.shuffle(other_candidates)
 
-    # وضع روابط XHTTP في المقدمة دائماً ليتم فحصها أولاً
     candidates = xhttp_candidates + other_candidates
     total_candidates = len(candidates)
 
@@ -494,16 +500,14 @@ async def run_scanner():
         )
         return
 
-    # إعطاء الأولوية القصوى لروابط XHTTP الشغالة ثم الأقل بنجاً
     alive_links.sort(key=lambda x: (0 if x.get("net") == "xhttp" else 1, x["ping"]))
     shortlist = alive_links[:12]
 
-    dl_sem = asyncio.Semaphore(4)
+    dl_sem = asyncio.Semaphore(3 if host_env == "Render" else 4)
     dl_tasks = [test_download_speed(item, 24000 + i, dl_sem) for i, item in enumerate(shortlist)]
     tested_links = [r for r in await asyncio.gather(*dl_tasks) if r is not None]
     tested_links.sort(key=lambda x: (0 if x.get("net") == "xhttp" else 1, -x.get("speed_mbps", 0.0), x["ping"]))
 
-    # منع تكرار نفس السيرفر الداخلي (Host) لعرض 5 سيرفرات متنوعة
     unique_top = []
     seen_real_hosts = set()
     for item in tested_links:
