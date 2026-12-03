@@ -29,12 +29,14 @@ OODI_CLEAN_IPS = [
     "104.18.27.180",
 ]
 
+# الدومينات المستخرجة من إعدادات باقات أودي الفعلية
 EXPLOIT_DOMAINS = [
-    ("Waze", "www.waze.com"),
-    ("Snap", "accounts.snapchat.com"),
+    ("Waze", "cres.waze.com"),
+    ("Snap", "www.snapchat.com"),
     ("TG", "web.telegram.org"),
+    ("Twitter", "twitter.com"),
+    ("X", "help.twitter.com"),
     ("PUBG", "www.pubgmobile.com"),
-    ("X", "twitter.com"),
 ]
 
 CONFIG_SOURCES = [
@@ -106,6 +108,7 @@ def get_target_ips():
 
 
 def is_tcp_tls_candidate(link):
+    """يصطاد الأنماط الثلاثة المستخرجة من إعدادات أودي: WS+TLS على IP، WS:80 بدون TLS، و TCP+TLS على IP"""
     try:
         parsed = urllib.parse.urlparse(normalize_link_scheme(link))
         if parsed.scheme != "vless" or not is_valid_public_host(parsed.hostname) or not parsed.username:
@@ -120,9 +123,14 @@ def is_tcp_tls_candidate(link):
         header_type = (query.get("headerType", ["none"])[0] or "none").lower()
         port = int(parsed.port or 443)
 
-        if net_type in ("tcp", "raw") and security == "tls" and header_type == "none" and is_ip_address(host):
+        # النمط 1: WS + TLS على عنوان IP مباشر (نفس 45.137.43.95:443)
+        if net_type == "ws" and security == "tls" and is_ip_address(host):
             return True
-        if net_type == "ws" and port == 80 and security == "none":
+        # النمط 2: WS على منفذ 80 بدون TLS (نفس 57.129.41.216:80)
+        if net_type == "ws" and security == "none" and port in (80, 8080, 8880, 2052, 2082, 2086, 2095):
+            return True
+        # النمط 3: TCP + TLS على عنوان IP مباشر
+        if net_type in ("tcp", "raw") and security == "tls" and header_type == "none" and is_ip_address(host):
             return True
         return False
     except Exception:
@@ -130,26 +138,36 @@ def is_tcp_tls_candidate(link):
 
 
 def mutate_tcp_tls_with_sni(link, tag_label, target_domain):
+    """يحقن دومين الباقة بنفس بنية الروابط المستخرجة مع allowInsecure=1"""
     try:
         link = normalize_link_scheme(link)
         parsed = urllib.parse.urlparse(link)
         query = urllib.parse.parse_qs(parsed.query)
         net_type = (query.get("type", ["tcp"])[0] or "tcp").lower()
         security = (query.get("security", ["none"])[0] or "none").lower()
-        port = int(parsed.port or 443)
 
-        if net_type in ("tcp", "raw") and security == "tls":
+        if net_type == "ws" and security == "tls":
+            query["type"] = ["ws"]
+            query["security"] = ["tls"]
+            query["host"] = [target_domain]
+            query["sni"] = [target_domain]
+            query["allowInsecure"] = ["1"]
+            query["encryption"] = ["none"]
+            query["fp"] = ["chrome"]
+        elif net_type == "ws" and security == "none":
+            query["type"] = ["ws"]
+            query["security"] = ["none"]
+            query["host"] = [target_domain]
+            query["encryption"] = ["none"]
+        elif net_type in ("tcp", "raw") and security == "tls":
             query["type"] = ["tcp"]
             query["security"] = ["tls"]
             query["sni"] = [target_domain]
             query["allowInsecure"] = ["1"]
             query["encryption"] = ["none"]
-            if "fp" not in query:
-                query["fp"] = ["chrome"]
+            query["fp"] = ["chrome"]
             query.pop("host", None)
             query.pop("path", None)
-        elif net_type == "ws" and port == 80 and security == "none":
-            query["host"] = [target_domain]
         else:
             return None
 
@@ -490,7 +508,7 @@ async def send_telegram_arabic(text):
     keyboard = {
         "inline_keyboard": [
             [
-                {"text": "🌐 فحص ثغرات الدومينات (VPS مستقل)", "callback_data": "run_domains"},
+                {"text": "🌐 فحص ثغرات الدومينات (أودي)", "callback_data": "run_domains"},
             ],
             [
                 {"text": "🎯 فحص IPs أودي (4 فقط)", "callback_data": "run_clean_ips"},
@@ -537,7 +555,7 @@ async def run_scanner():
             await send_telegram_arabic("⚠️ لم يتم العثور على روابط VPS مستقلة مرشحة لثغرات الدومينات.")
             return
 
-        alive_stage1, scanned_count = await scan_pool_unlimited(pool, target_alive=25, max_seconds=160)
+        alive_stage1, scanned_count = await scan_pool_unlimited(pool, target_alive=30, max_seconds=150)
 
         if not alive_stage1:
             await send_telegram_arabic(
@@ -547,7 +565,7 @@ async def run_scanner():
             return
 
         alive_stage1.sort(key=lambda x: x["ping"])
-        top_alive = alive_stage1[:25]
+        top_alive = alive_stage1[:30]
 
         mutated_candidates = []
         for item in top_alive:
@@ -556,12 +574,12 @@ async def run_scanner():
                 if mod:
                     mutated_candidates.append(mod)
 
-        alive_links, _ = await scan_pool_unlimited(mutated_candidates, target_alive=10, max_seconds=60)
+        alive_links, _ = await scan_pool_unlimited(mutated_candidates, target_alive=12, max_seconds=70)
 
         if not alive_links:
             fallback_top = top_alive[:4]
             report = [
-                f"ℹ️ <b>تقرير فحص الدومينات (VPS مستقل):</b>",
+                f"ℹ️ <b>تقرير فحص الدومينات (أودي):</b>",
                 f"• المفحوصة: <b>{scanned_count}</b> من أصل <b>{total_candidates}</b> مرشح",
                 f"• المرحلة 1 (سيرفرات حية): <b>{len(alive_stage1)}</b> سيرفر ✅",
                 f"• المرحلة 2 (قبول تغيير SNI/Host): <b>0</b>\n",
