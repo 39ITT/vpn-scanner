@@ -118,7 +118,17 @@ def decode_vmess_json(link):
 def encode_vmess_json(data, tag=""):
     raw = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     b64 = base64.b64encode(raw).decode("utf-8")
-    return f"vmess://{b64}#{tag}" if tag else f"vmess://{b64}"
+    return f"vmess://{b64}"
+
+
+def extract_link_host(link):
+    try:
+        if link.startswith("vmess://"):
+            data = decode_vmess_json(link)
+            return str(data.get("add", "")).strip() if data else ""
+        return urllib.parse.urlparse(link).hostname or ""
+    except Exception:
+        return ""
 
 
 def get_target_ips():
@@ -187,6 +197,9 @@ def mutate_link_with_domain(link, tag_label, target_domain):
                 return None
             net = str(data.get("net", "tcp")).lower()
             tls = str(data.get("tls", "")).lower()
+            raw_path = str(data.get("path", "/")).strip() or "/"
+            if not raw_path.startswith("/"):
+                raw_path = "/" + raw_path
             clean_vmess = {
                 "v": "2",
                 "ps": tag_label,
@@ -198,11 +211,11 @@ def mutate_link_with_domain(link, tag_label, target_domain):
                 "net": net,
                 "type": "none",
                 "host": target_domain if net == "ws" else "",
-                "path": str(data.get("path", "/")) or "/",
+                "path": raw_path,
                 "tls": "tls" if tls == "tls" else "",
                 "sni": target_domain if tls == "tls" else "",
             }
-            return encode_vmess_json(clean_vmess, tag_label)
+            return encode_vmess_json(clean_vmess)
 
         parsed = urllib.parse.urlparse(link)
         query = urllib.parse.parse_qs(parsed.query)
@@ -210,17 +223,25 @@ def mutate_link_with_domain(link, tag_label, target_domain):
         security = (query.get("security", ["none"])[0] or "none").lower()
 
         if net_type == "ws" and security == "tls":
+            raw_path = urllib.parse.unquote(query.get("path", ["/"])[0] or "/")
+            if not raw_path.startswith("/"):
+                raw_path = "/" + raw_path
             query["type"] = ["ws"]
             query["security"] = ["tls"]
             query["host"] = [target_domain]
             query["sni"] = [target_domain]
+            query["path"] = [raw_path]
             query["allowInsecure"] = ["1"]
             query["encryption"] = ["none"]
             query["fp"] = ["chrome"]
         elif net_type == "ws" and security == "none":
+            raw_path = urllib.parse.unquote(query.get("path", ["/"])[0] or "/")
+            if not raw_path.startswith("/"):
+                raw_path = "/" + raw_path
             query["type"] = ["ws"]
             query["security"] = ["none"]
             query["host"] = [target_domain]
+            query["path"] = [raw_path]
             query["encryption"] = ["none"]
         elif net_type in ("tcp", "raw") and security == "tls":
             query["type"] = ["tcp"]
@@ -242,12 +263,12 @@ def mutate_link_with_domain(link, tag_label, target_domain):
 
 
 def finalize_labeled_link(base_link, full_label):
-    """يحدث اسم السيرفر داخل حقل ps لروابط VMess وفي الوسم # لروابط VLESS"""
+    """يحدث اسم السيرفر داخل حقل ps لروابط VMess بدون # وفي الوسم # لروابط VLESS"""
     if base_link.startswith("vmess://"):
         data = decode_vmess_json(base_link)
         if data:
             data["ps"] = full_label
-            return encode_vmess_json(data, full_label)
+            return encode_vmess_json(data)
     return f"{base_link}#{full_label}"
 
 
@@ -698,7 +719,11 @@ async def run_scanner():
                 if mod:
                     res = await test_ping_only(mod, 23500, asyncio.Semaphore(4))
                     if res:
+                        res["domain_tag"] = tag_label
                         alive_links.append(res)
+
+        for item in alive_stage1:
+            item.setdefault("domain_tag", "Snap")
 
     elif SCAN_MODE in ("clean_ip", "custom_ip"):
         target_ips = get_target_ips()
@@ -752,7 +777,21 @@ async def run_scanner():
     tested_links = [r for r in await asyncio.gather(*dl_tasks) if r is not None]
     tested_links.sort(key=lambda x: (-x.get("speed_mbps", 0.0), x["ping"]))
 
-    top = tested_links[:5]
+    # منع تكرار نفس عنوان IP في وضع الدومينات لعرض 5 سيرفرات متنوعة
+    if SCAN_MODE in ("domain_exploit", "tg_exploit"):
+        unique_top = []
+        seen_hosts = set()
+        for item in tested_links:
+            h = extract_link_host(item["config"])
+            if h and h not in seen_hosts:
+                seen_hosts.add(h)
+                unique_top.append(item)
+            if len(unique_top) >= 5:
+                break
+        top = unique_top if unique_top else tested_links[:5]
+    else:
+        top = tested_links[:5]
+
     prefix_map = {
         "domain_exploit": "OodiDomain",
         "tg_exploit": "OodiDomain",
@@ -771,11 +810,11 @@ async def run_scanner():
     for i, item in enumerate(top, 1):
         parts = item["config"].split("#")
         base_link = parts[0]
-        used_ip = urllib.parse.urlparse(base_link).hostname or ""
+        used_ip = extract_link_host(base_link)
         ip_tag = f"_{used_ip}" if SCAN_MODE in ("clean_ip", "custom_ip") else ""
-        existing_tag = f"_{parts[1]}" if len(parts) > 1 and SCAN_MODE in ("domain_exploit", "tg_exploit") else ""
+        dom_tag = f"_{item['domain_tag']}" if item.get("domain_tag") and SCAN_MODE in ("domain_exploit", "tg_exploit") else ""
         dl_speed = item.get("speed_mbps", 0.0)
-        full_label = f"{prefix}{ip_tag}{existing_tag}_{i}_{dl_speed}Mbps_{item['ping']}ms"
+        full_label = f"{prefix}{ip_tag}{dom_tag}_{i}_{dl_speed}Mbps_{item['ping']}ms"
         labeled_link = finalize_labeled_link(base_link, full_label)
         msg.append(f"<code>{labeled_link}</code>\n")
 
