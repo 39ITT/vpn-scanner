@@ -5,25 +5,17 @@ on:
     inputs:
       mode:
         description: 'Scan mode'
-        required: true
+        required: false
         default: 'clean_ip'
-        type: choice
-        options:
-        - clean_ip
-        - domain_exploit
-        - reality
-        - normal
-        - custom_ip
-        - sni_hunt
       custom_ip:
-        description: 'Custom IP (only used if mode is custom_ip)'
+        description: 'Custom IP'
         required: false
         default: ''
 
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -45,6 +37,6 @@ jobs:
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           ADMIN_ID: ${{ secrets.ADMIN_ID }}
-          SCAN_MODE: ${{ github.event.inputs.mode }}
+          SCAN_MODE: ${{ github.event.inputs.mode || 'clean_ip' }}
           CUSTOM_IP: ${{ github.event.inputs.custom_ip || '' }}
         run: python scanner.py
