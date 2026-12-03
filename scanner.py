@@ -16,7 +16,6 @@ CUSTOM_IP = os.environ.get("CUSTOM_IP", "")
 
 OODI_IPS = ["188.114.98.0", "104.21.91.49", "104.26.1.111", "104.18.27.180"]
 CF_PORTS = [443, 2053, 2083, 2087, 2096, 8443]
-EXPLOIT_DOMAINS = ["www.waze.com", "accounts.snapchat.com", "web.telegram.org", "www.pubgmobile.com", "help.twitter.com"]
 
 SOURCES = [
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
@@ -89,23 +88,6 @@ def parse_vless(url):
         }
     except: return None
 
-def modify_query(link, key, value):
-    try:
-        parsed = urllib.parse.urlparse(link)
-        query = urllib.parse.parse_qsl(parsed.query)
-        new_query = []
-        found = False
-        for k, v in query:
-            if k == key:
-                new_query.append((k, value))
-                found = True
-            else:
-                new_query.append((k, v))
-        if not found:
-            new_query.append((key, value))
-        return urllib.parse.urlunparse(parsed._replace(query=urllib.parse.urlencode(new_query)))
-    except: return link
-
 async def test_link(link, index):
     parts = parse_vless(link)
     if not parts: return None
@@ -114,14 +96,8 @@ async def test_link(link, index):
     sni_val = parts["sni"] if parts["sni"] else parts["address"]
     host_val = parts["host"] if parts["host"] else sni_val
 
-    query = get_query_dict(link)
-    
-    # استخراج البصمة (fp) والـ alpn عشان الاتصال ينجح
-    tls_settings = {"serverName": sni_val, "allowInsecure": True}
-    if "fp" in query: tls_settings["fingerprint"] = query["fp"]
-    if "alpn" in query: tls_settings["alpn"] = query["alpn"].split(",")
-
-    stream = {"network": parts["type"], "security": "tls", "tlsSettings": tls_settings}
+    # إعدادات Xray المبسطة جداً عشان نضمن إنها تقوم
+    stream = {"network": parts["type"], "security": "tls", "tlsSettings": {"serverName": sni_val, "allowInsecure": True}}
     
     if parts["type"] == "ws":
         stream["wsSettings"] = {"path": parts["path"], "headers": {"Host": host_val}}
@@ -133,7 +109,7 @@ async def test_link(link, index):
          stream["xhttpSettings"] = {"path": parts["path"], "host": host_val}
 
     config = {
-        "log": {"loglevel": "warning"},
+        "log": {"loglevel": "debug"}, # بنخليها ديبج عشان نشوف الخطأ
         "inbounds": [{"port": socks_port, "listen": "127.0.0.1", "protocol": "socks"}],
         "outbounds": [{
             "protocol": "vless",
@@ -145,8 +121,15 @@ async def test_link(link, index):
     config_path = f"c_{index}.json"
     with open(config_path, "w") as f: json.dump(config, f)
         
-    process = subprocess.Popen([XRAY_BIN, "run", "-c", config_path], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    process = subprocess.Popen([XRAY_BIN, "run", "-c", config_path], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     await asyncio.sleep(1.5)
+
+    # لو Xray قفل من أول ثانية، يبقى الإعدادات غلط
+    if process.poll() is not None:
+        out, err = process.communicate()
+        log(f"Xray Error: {err}")
+        if os.path.exists(config_path): os.remove(config_path)
+        return None
 
     result = None
     try:
@@ -191,29 +174,10 @@ async def main():
         if not parts: continue
         
         if SCAN_MODE == "clean_ip":
-            if parts["port"] in CF_PORTS and parts["security"] == "tls" and parts["type"] in ["ws", "grpc", "httpupgrade", "xhttp"]:
+            if parts["port"] in CF_PORTS and parts["security"] == "tls":
                 for ip in OODI_IPS:
-                    # استبدال IP القديم بالجديد مع الحفاظ على كل الإعدادات
                     new_link = link.replace(f"@{parts['address']}:", f"@{ip}:")
                     target_links.append(new_link)
-                    
-        elif SCAN_MODE == "custom_ip" and CUSTOM_IP:
-            new_link = link.replace(f"@{parts['address']}:", f"@{CUSTOM_IP}:")
-            target_links.append(new_link)
-            
-        elif SCAN_MODE == "domain_exploit":
-            if parts["address"] and not any(x in parts["address"] for x in ["104.", "188.", "172.67"]):
-                for domain in EXPLOIT_DOMAINS:
-                    new_link = modify_query(link, "sni", domain)
-                    new_link = modify_query(new_link, "host", domain)
-                    target_links.append(new_link)
-
-        elif SCAN_MODE == "reality":
-            if "reality" in parts["security"]:
-                target_links.append(link)
-                
-        elif SCAN_MODE == "normal":
-            target_links.append(link)
 
     test_count = min(len(target_links), 300)
     log(f"تم تجهيز {test_count} رابط للفحص.")
@@ -222,7 +186,7 @@ async def main():
         await send_telegram_msg(f"⚠️ لم يتم العثور على أي روابط مطابقة للفحص.")
         return
 
-    sem = asyncio.Semaphore(15)
+    sem = asyncio.Semaphore(20)
     async def sem_task(link, idx):
         async with sem: return await test_link(link, idx)
 
@@ -237,7 +201,6 @@ async def main():
         msg = f"✅ أسرع 5 روابط ({SCAN_MODE}):\n"
         msg += f"📊 الإجمالي: {len(all_links)} | فُحص: {test_count}/{len(target_links)} | الشغال: {len(valid_results)}\n\n"
         for idx, r in enumerate(top_5):
-            # إزالة الاسم القديم من الرابط ووضع الاسم الجديد بالصيغة المطلوبة
             clean_link = r['link'].split('#')[0]
             tag = f"OodiIP_{r['ip']}_{idx}_{r['speed']}Mbps_{r['ping']}ms"
             msg += f"{clean_link}#{tag}\n\n"
