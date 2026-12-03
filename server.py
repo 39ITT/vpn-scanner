@@ -22,8 +22,8 @@ def start_personal_xray():
                 "decryption": "none"
             },
             "streamSettings": {
-                "network": "xhttp",
-                "xhttpSettings": {"path": TUNNEL_PATH}
+                "network": "ws",
+                "wsSettings": {"path": TUNNEL_PATH}
             }
         }],
         "outbounds": [{"protocol": "freedom"}]
