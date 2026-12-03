@@ -8,7 +8,7 @@ import scanner
 
 IS_RUNNING = False
 USER_UUID = os.environ.get("VPN_UUID", "d342d11e-d424-4583-b36e-524ab1f0af2f")
-TUNNEL_PATH = "/oodi-xhttp"
+TUNNEL_PATH = "/oodi-ws"
 
 def start_personal_xray():
     cfg = {
