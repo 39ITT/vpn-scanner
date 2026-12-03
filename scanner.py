@@ -10,6 +10,7 @@ import base64
 import random
 import re
 
+# --- الإعدادات الأساسية ---
 XRAY_BIN = "./xray"
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 ADMIN_ID = os.environ.get("ADMIN_ID", "")
@@ -18,6 +19,7 @@ CUSTOM_IP = os.environ.get("CUSTOM_IP", "")
 
 OODI_IPS = ["188.114.98.0", "104.21.91.49", "104.26.1.111", "104.18.27.180"]
 CF_PORTS = [443, 2053, 2083, 2087, 2096, 8443]
+SPOOF_DOMAINS = ["help.twitter.com", "web.telegram.org", "cres.waze.com", "www.snapchat.com", "www.pubgmobile.com"]
 EXPLOIT_DOMAINS = ["www.waze.com", "accounts.snapchat.com", "web.telegram.org", "www.pubgmobile.com", "help.twitter.com"]
 
 SOURCES = [
@@ -49,10 +51,25 @@ SOURCES = [
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt"
 ]
 
-def log(msg): print(f"[*] {msg}", flush=True)
+def log(msg): 
+    print(f"[*] {msg}", flush=True)
+
+async def send_telegram_msg(text):
+    if not BOT_TOKEN or not ADMIN_ID:
+        log("BOT_TOKEN أو ADMIN_ID غير موجودين في الـ Secrets!")
+        return
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.post(url, json={"chat_id": ADMIN_ID, "text": text}) as resp:
+                if resp.status != 200:
+                    log(f"فشل إرسال تيليجرام: {await resp.text()}")
+    except Exception as e:
+        log(f"خطأ في الاتصال بتيليجرام: {e}")
 
 def download_xray():
     if not os.path.exists(XRAY_BIN):
+        log("جاري تحميل Xray...")
         os.system("wget -q https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip -O x.zip && unzip -q x.zip xray && rm x.zip && chmod +x xray")
 
 async def fetch_source(session, url):
@@ -82,8 +99,13 @@ def build_vless(parts, address, sni=None, host=None):
     if not host: host = parts["host"]
     
     query = {
-        "encryption": "none", "security": "tls", "sni": sni, "host": host,
-        "type": parts["type"], "path": parts["path"], "allowInsecure": "1"
+        "encryption": "none", 
+        "security": "tls", 
+        "sni": sni, 
+        "host": host,
+        "type": parts["type"], 
+        "path": parts["path"], 
+        "allowInsecure": "1"
     }
     if parts["type"] in ["grpc", "httpupgrade"]:
         query["serviceName"] = parts["path"]
@@ -153,7 +175,7 @@ async def main():
             for line in res.splitlines():
                 if line.startswith("vless://"): all_links.add(line.strip())
                     
-    log(f"تم سحب {len(all_links)} رابط خام.")
+    log(f"تم سحب {len(all_links)} رابط خام من المصادر.")
     target_links = []
     
     for link in all_links:
@@ -162,7 +184,6 @@ async def main():
         
         if SCAN_MODE == "clean_ip":
             if parts["port"] in CF_PORTS and parts["security"] == "tls" and parts["type"] in ["ws", "grpc", "httpupgrade", "xhttp"]:
-                # التأكد إنه مش سيرفر VPS مستقل (يفلتر دومينات Cloudflare)
                 if any(cf in parts["host"] for cf in ["workers.dev", "pages.dev"]): continue
                 for ip in OODI_IPS:
                     target_links.append(build_vless(parts, ip))
@@ -171,7 +192,6 @@ async def main():
             target_links.append(build_vless(parts, CUSTOM_IP))
             
         elif SCAN_MODE == "domain_exploit":
-            # فلترة VPS مستقلة وحقن الدومينات
             if parts["security"] == "none" or parts["type"] == "ws":
                 if parts["address"] and not any(x in parts["address"] for x in ["104.", "188.", "172.67"]):
                     for domain in EXPLOIT_DOMAINS:
@@ -181,16 +201,20 @@ async def main():
             if "reality" in parts["security"]:
                 target_links.append(link)
                 
-        elif SCAN_MODE == "normal":
+        elif SCAN_MODE == "normal" or SCAN_MODE == "vless":
             target_links.append(link)
 
     log(f"تم تجهيز {len(target_links)} رابط للفحص.")
-    if not target_links: return
+    
+    if not target_links:
+        await send_telegram_msg("⚠️ لم يتم العثور على أي روابط مطابقة للفحص في هذا الوضع. جرب وضعاً آخر.")
+        return
 
     sem = asyncio.Semaphore(18)
     async def sem_task(link, idx):
         async with sem: return await test_link(link, idx)
 
+    # نفحص أول 300 رابط عشان نضمن السرعة ومنتجاوزش وقت GitHub Actions
     tasks = [sem_task(link, i) for i, link in enumerate(target_links[:300])]
     results = await asyncio.gather(*tasks)
     
@@ -198,19 +222,16 @@ async def main():
     valid_results.sort(key=lambda x: x["ping"])
     top_5 = valid_results[:5]
     
-    if top_5 and BOT_TOKEN and ADMIN_ID:
+    if top_5:
         msg = ""
         for idx, r in enumerate(top_5):
-            # صيغة العنوان زي ما كانت في صورتك
             tag = f"OodiIP_{r['ip']}_{idx}_{r['speed']}Mbps_{r['ping']}ms"
             msg += f"{r['link']}#{tag}\n\n"
-        
-        url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-        async with aiohttp.ClientSession() as session:
-            await session.post(url, json={"chat_id": ADMIN_ID, "text": msg})
-        log("تم الإرسال.")
+        await send_telegram_msg(msg)
+        log("تم الإرسال إلى تيليجرام.")
     else:
-        log("لم يتم العثور على سيرفرات صالحة أو الإعدادات ناقصة.")
+        await send_telegram_msg("⚠️ انتهى الفحص ولم يتم العثور على سيرفرات تعمل حالياً (الروابط العامة ميتة أو محجوبة).")
+        log("لم يتم العثور على سيرفرات صالحة.")
 
 if __name__ == "__main__":
     asyncio.run(main())
