@@ -71,17 +71,40 @@ async def fetch_source(session, url):
     except: pass
     return ""
 
+def get_query_dict(link):
+    try:
+        parsed = urllib.parse.urlparse(link)
+        return dict(urllib.parse.parse_qsl(parsed.query))
+    except: return {}
+
 def parse_vless(url):
     try:
         parsed = urllib.parse.urlparse(url)
-        query = urllib.parse.parse_qs(parsed.query)
+        query = get_query_dict(url)
         return {
             "uuid": parsed.username, "address": parsed.hostname, "port": parsed.port,
-            "path": query.get("path", ["/"])[0], "host": query.get("host", [""])[0],
-            "sni": query.get("sni", [""])[0], "type": query.get("type", ["ws"])[0],
-            "security": query.get("security", ["none"])[0]
+            "path": query.get("path", "/"), "host": query.get("host", ""),
+            "sni": query.get("sni", ""), "type": query.get("type", "ws"),
+            "security": query.get("security", "none")
         }
     except: return None
+
+def modify_query(link, key, value):
+    try:
+        parsed = urllib.parse.urlparse(link)
+        query = urllib.parse.parse_qsl(parsed.query)
+        new_query = []
+        found = False
+        for k, v in query:
+            if k == key:
+                new_query.append((k, value))
+                found = True
+            else:
+                new_query.append((k, v))
+        if not found:
+            new_query.append((key, value))
+        return urllib.parse.urlunparse(parsed._replace(query=urllib.parse.urlencode(new_query)))
+    except: return link
 
 async def test_link(link, index):
     parts = parse_vless(link)
@@ -91,16 +114,15 @@ async def test_link(link, index):
     sni_val = parts["sni"] if parts["sni"] else parts["address"]
     host_val = parts["host"] if parts["host"] else sni_val
 
-    # بناء إعدادات الـ Stream بدقة
-    stream = {"network": parts["type"]}
-    if parts["security"] == "tls":
-        stream["security"] = "tls"
-        stream["tlsSettings"] = {"serverName": sni_val, "allowInsecure": True}
-    elif parts["security"] == "reality":
-        # لو reality مش هنفحصه هنا عشان معقد، بس لو وصل هنا هنديله اعدادات افتراضية
-        stream["security"] = "tls"
-        stream["tlsSettings"] = {"serverName": sni_val, "allowInsecure": True}
+    query = get_query_dict(link)
+    
+    # استخراج البصمة (fp) والـ alpn عشان الاتصال ينجح
+    tls_settings = {"serverName": sni_val, "allowInsecure": True}
+    if "fp" in query: tls_settings["fingerprint"] = query["fp"]
+    if "alpn" in query: tls_settings["alpn"] = query["alpn"].split(",")
 
+    stream = {"network": parts["type"], "security": "tls", "tlsSettings": tls_settings}
+    
     if parts["type"] == "ws":
         stream["wsSettings"] = {"path": parts["path"], "headers": {"Host": host_val}}
     elif parts["type"] == "grpc":
@@ -111,7 +133,7 @@ async def test_link(link, index):
          stream["xhttpSettings"] = {"path": parts["path"], "host": host_val}
 
     config = {
-        "log": {"loglevel": "warning"}, # warning عشان لو فيه مشكلة تظهر
+        "log": {"loglevel": "warning"},
         "inbounds": [{"port": socks_port, "listen": "127.0.0.1", "protocol": "socks"}],
         "outbounds": [{
             "protocol": "vless",
@@ -124,13 +146,7 @@ async def test_link(link, index):
     with open(config_path, "w") as f: json.dump(config, f)
         
     process = subprocess.Popen([XRAY_BIN, "run", "-c", config_path], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    await asyncio.sleep(1.5) # وقت كافي للنهوض
-    
-    # التأكد إن الـ process شغال فعلاً
-    if process.poll() is not None:
-        process.terminate()
-        if os.path.exists(config_path): os.remove(config_path)
-        return None
+    await asyncio.sleep(1.5)
 
     result = None
     try:
@@ -140,7 +156,15 @@ async def test_link(link, index):
             async with session.get("http://cp.cloudflare.com/generate_204", proxy=proxy, timeout=5) as resp:
                 if resp.status == 204:
                     ping = int((time.time() - start_time) * 1000)
-                    result = {"link": link, "ping": ping, "speed": 0, "ip": parts["address"]}
+                    speed_mbps = 0.0
+                    try:
+                        speed_start = time.time()
+                        async with session.get("https://speed.cloudflare.com/__down?bytes=1500000", proxy=proxy, timeout=6) as speed_resp:
+                            data = await speed_resp.read()
+                            if data:
+                                speed_mbps = round((len(data) * 8) / (1024 * 1024) / (time.time() - speed_start), 2)
+                    except: pass
+                    result = {"link": link, "ping": ping, "speed": speed_mbps, "ip": parts["address"]}
     except: pass
     finally:
         process.terminate()
@@ -166,14 +190,32 @@ async def main():
         parts = parse_vless(link)
         if not parts: continue
         
-        if SCAN_MODE == "clean_ip" or SCAN_MODE == "normal":
-            target_links.append(link)
+        if SCAN_MODE == "clean_ip":
+            if parts["port"] in CF_PORTS and parts["security"] == "tls" and parts["type"] in ["ws", "grpc", "httpupgrade", "xhttp"]:
+                for ip in OODI_IPS:
+                    # استبدال IP القديم بالجديد مع الحفاظ على كل الإعدادات
+                    new_link = link.replace(f"@{parts['address']}:", f"@{ip}:")
+                    target_links.append(new_link)
                     
         elif SCAN_MODE == "custom_ip" and CUSTOM_IP:
-            target_links.append(link.replace(f"@{parts['address']}:", f"@{CUSTOM_IP}:"))
+            new_link = link.replace(f"@{parts['address']}:", f"@{CUSTOM_IP}:")
+            target_links.append(new_link)
+            
+        elif SCAN_MODE == "domain_exploit":
+            if parts["address"] and not any(x in parts["address"] for x in ["104.", "188.", "172.67"]):
+                for domain in EXPLOIT_DOMAINS:
+                    new_link = modify_query(link, "sni", domain)
+                    new_link = modify_query(new_link, "host", domain)
+                    target_links.append(new_link)
 
-    # تقليل العدد لـ 100 عشان نختبر جودة الفحص بدون ما الوقت يخلص
-    test_count = min(len(target_links), 100)
+        elif SCAN_MODE == "reality":
+            if "reality" in parts["security"]:
+                target_links.append(link)
+                
+        elif SCAN_MODE == "normal":
+            target_links.append(link)
+
+    test_count = min(len(target_links), 300)
     log(f"تم تجهيز {test_count} رابط للفحص.")
     
     if test_count == 0:
@@ -192,12 +234,16 @@ async def main():
     top_5 = valid_results[:5]
     
     if top_5:
-        msg = f"✅ **تم الفحص بنجاح!**\nسحبنا: {len(all_links)} رابط.\nجربنا: {test_count} رابط.\nنجح: {len(valid_results)} سيرفر.\n\n🔥 أسرع 5 سيرفرات:\n\n"
+        msg = f"✅ أسرع 5 روابط ({SCAN_MODE}):\n"
+        msg += f"📊 الإجمالي: {len(all_links)} | فُحص: {test_count}/{len(target_links)} | الشغال: {len(valid_results)}\n\n"
         for idx, r in enumerate(top_5):
-            msg += f"{r['link']}\n\n"
+            # إزالة الاسم القديم من الرابط ووضع الاسم الجديد بالصيغة المطلوبة
+            clean_link = r['link'].split('#')[0]
+            tag = f"OodiIP_{r['ip']}_{idx}_{r['speed']}Mbps_{r['ping']}ms"
+            msg += f"{clean_link}#{tag}\n\n"
         await send_telegram_msg(msg)
     else:
-        await send_telegram_msg(f"⚠️ **فشل الفحص!**\nسحبنا: {len(all_links)} رابط.\nجربنا: {test_count} رابط.\nنجح: 0.\n\nالسبب: إعدادات الـ Xray فشلت أو كل الروابط ميتة.")
+        await send_telegram_msg(f"⚠️ **فشل الفحص!**\nسحبنا: {len(all_links)} رابط.\nجربنا: {test_count} رابط.\nنجح: 0.\n\nالسبب: السيرفرات ميتة أو محجوبة.")
 
 if __name__ == "__main__":
     asyncio.run(main())
