@@ -1,0 +1,103 @@
+import os
+import json
+import asyncio
+import subprocess
+import aiohttp
+from aiohttp import web
+import scanner
+
+IS_RUNNING = False
+USER_UUID = os.environ.get("VPN_UUID", "d342d11e-d424-4583-b36e-524ab1f0afa4")
+TUNNEL_PATH = "/oodi-xhttp"
+
+
+def start_personal_xray():
+    cfg = {
+        "log": {"loglevel": "none"},
+        "inbounds": [{
+            "listen": "127.0.0.1",
+            "port": 18080,
+            "protocol": "vless",
+            "settings": {
+                "clients": [{"id": USER_UUID}],
+                "decryption": "none"
+            },
+            "streamSettings": {
+                "network": "xhttp",
+                "xhttpSettings": {"path": TUNNEL_PATH}
+            }
+        }],
+        "outbounds": [{"protocol": "freedom"}]
+    }
+    with open("/tmp/personal_xray.json", "w") as f:
+        json.dump(cfg, f)
+    subprocess.Popen(["./xray", "run", "-config", "/tmp/personal_xray.json"])
+
+
+async def handle_health(request):
+    return web.Response(text="Cloud Scanner & Node Active", status=200)
+
+
+async def proxy_to_xray(request):
+    target_url = f"http://127.0.0.1:18080{request.path_qs}"
+    headers = {k: v for k, v in request.headers.items() if k.lower() != "host"}
+    async with aiohttp.ClientSession() as session:
+        async with session.request(
+            request.method,
+            target_url,
+            headers=headers,
+            data=request.content,
+            allow_redirects=False
+        ) as resp:
+            response = web.StreamResponse(status=resp.status, headers=resp.headers)
+            await response.prepare(request)
+            async for chunk in resp.content.iter_chunked(8192):
+                await response.write(chunk)
+            await response.write_eof()
+            return response
+
+
+async def background_scan(mode, custom_ip):
+    global IS_RUNNING
+    try:
+        scanner.SCAN_MODE = mode
+        scanner.CUSTOM_IP = custom_ip
+        await scanner.run_scanner()
+    except Exception as e:
+        await scanner.send_telegram_arabic(f"❌ خطأ في الخادم السحابي:\n<code>{str(e)}</code>")
+    finally:
+        IS_RUNNING = False
+
+
+async def handle_trigger(request):
+    global IS_RUNNING
+    secret = request.headers.get("X-Secret-Key", "")
+    expected_secret = os.environ.get("TRIGGER_SECRET", "")
+    if expected_secret and secret != expected_secret:
+        return web.json_response({"ok": False, "error": "Unauthorized"}, status=401)
+
+    if IS_RUNNING:
+        return web.json_response({"ok": False, "busy": True, "message": "هناك فحص قيد التشغيل حالياً"}, status=200)
+
+    try:
+        data = await request.json()
+    except Exception:
+        data = {}
+
+    mode = (data.get("mode") or "clean_ip").strip()
+    custom_ip = (data.get("custom_ip") or "").strip()
+
+    IS_RUNNING = True
+    asyncio.create_task(background_scan(mode, custom_ip))
+    return web.json_response({"ok": True, "started": True}, status=200)
+
+
+app = web.Application()
+app.router.add_get("/", handle_health)
+app.router.add_post("/scan", handle_trigger)
+app.router.add_route("*", TUNNEL_PATH + "{tail:.*}", proxy_to_xray)
+
+if __name__ == "__main__":
+    start_personal_xray()
+    port = int(os.environ.get("PORT", 10000))
+    web.run_app(app, host="0.0.0.0", port=port)
