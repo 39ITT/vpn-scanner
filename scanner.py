@@ -116,7 +116,7 @@ def decode_vmess_json(link):
 
 
 def encode_vmess_json(data, tag=""):
-    raw = json.dumps(data, separators=(",", ":")).encode("utf-8")
+    raw = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     b64 = base64.b64encode(raw).decode("utf-8")
     return f"vmess://{b64}#{tag}" if tag else f"vmess://{b64}"
 
@@ -158,7 +158,6 @@ def is_domain_exploit_candidate(link):
             return False
 
         query = urllib.parse.parse_qs(parsed.query)
-        # استبعاد Vision تماماً لأنه يرفض تغيير SNI
         if query.get("flow", [""])[0]:
             return False
 
@@ -167,13 +166,10 @@ def is_domain_exploit_candidate(link):
         header_type = (query.get("headerType", ["none"])[0] or "none").lower()
         port = int(parsed.port or 443)
 
-        # 1. WS على منفذ 80 بدون TLS (نفس 57.129.41.216:80)
         if net_type == "ws" and security == "none" and port in (80, 8080, 8880, 2052, 2082, 2086, 2095):
             return True
-        # 2. WS + TLS على IP مباشر (نفس 45.137.43.95:443)
         if net_type == "ws" and security == "tls" and is_ip_address(host):
             return True
-        # 3. TCP + TLS بدون Vision على IP مباشر
         if net_type in ("tcp", "raw") and security == "tls" and header_type == "none" and is_ip_address(host):
             return True
         return False
@@ -182,7 +178,7 @@ def is_domain_exploit_candidate(link):
 
 
 def mutate_link_with_domain(link, tag_label, target_domain):
-    """يحقن دومين الباقة في الرابط (VLESS أو VMESS)"""
+    """يحقن دومين الباقة بصيغة قياسية نظيفة متوافقة 100% مع v2rayNG و Dark Tunnel"""
     try:
         link = normalize_link_scheme(link)
         if link.startswith("vmess://"):
@@ -191,12 +187,22 @@ def mutate_link_with_domain(link, tag_label, target_domain):
                 return None
             net = str(data.get("net", "tcp")).lower()
             tls = str(data.get("tls", "")).lower()
-            if net == "ws":
-                data["host"] = target_domain
-            if tls == "tls":
-                data["sni"] = target_domain
-                data["allowInsecure"] = True
-            return encode_vmess_json(data, tag_label)
+            clean_vmess = {
+                "v": "2",
+                "ps": tag_label,
+                "add": str(data.get("add", "")).strip(),
+                "port": str(data.get("port", 80)),
+                "id": str(data.get("id", "")).strip(),
+                "aid": str(data.get("aid", 0)),
+                "scy": "auto",
+                "net": net,
+                "type": "none",
+                "host": target_domain if net == "ws" else "",
+                "path": str(data.get("path", "/")) or "/",
+                "tls": "tls" if tls == "tls" else "",
+                "sni": target_domain if tls == "tls" else "",
+            }
+            return encode_vmess_json(clean_vmess, tag_label)
 
         parsed = urllib.parse.urlparse(link)
         query = urllib.parse.parse_qs(parsed.query)
@@ -233,6 +239,16 @@ def mutate_link_with_domain(link, tag_label, target_domain):
         return f"{clean_base}#{tag_label}"
     except Exception:
         return None
+
+
+def finalize_labeled_link(base_link, full_label):
+    """يحدث اسم السيرفر داخل حقل ps لروابط VMess وفي الوسم # لروابط VLESS"""
+    if base_link.startswith("vmess://"):
+        data = decode_vmess_json(base_link)
+        if data:
+            data["ps"] = full_label
+            return encode_vmess_json(data, full_label)
+    return f"{base_link}#{full_label}"
 
 
 def build_clean_ip_candidate(link, new_ip):
@@ -646,7 +662,6 @@ async def run_scanner():
     scanned_count = 0
     total_candidates = 0
 
-    # 1. وضع ثغرات الدومينات: يحقن دومين الباقة مباشرة أثناء الفحص الأول
     if SCAN_MODE in ("domain_exploit", "tg_exploit"):
         raw_pool = [l for l in raw_links if is_domain_exploit_candidate(l)]
         total_candidates = len(raw_pool)
@@ -654,7 +669,6 @@ async def run_scanner():
             await send_telegram_arabic("⚠️ لم يتم العثور على روابط مرشحة بدون Vision لثغرات الدومينات.")
             return
 
-        # اختبار مباشر بدومين سناب شات (الأكثر قبولاً في أودي) لاكتشاف السيرفرات المرنة فوراً
         direct_mutated = []
         base_map = {}
         for orig in raw_pool:
@@ -674,7 +688,6 @@ async def run_scanner():
             )
             return
 
-        # توليد بقية باقات أودي (Waze, TG, Twitter, PUBG) من السيرفرات التي نجحت فعلاً
         alive_links = list(alive_stage1)
         for item in alive_stage1[:8]:
             orig = base_map.get(item["config"])
@@ -687,7 +700,6 @@ async def run_scanner():
                     if res:
                         alive_links.append(res)
 
-    # 2. وضع الـ 4 IPs النظيفة
     elif SCAN_MODE in ("clean_ip", "custom_ip"):
         target_ips = get_target_ips()
         seen_links = set()
@@ -716,7 +728,6 @@ async def run_scanner():
             )
             return
 
-    # 3. بقية الأوضاع
     else:
         vless_only = [l for l in raw_links if l.startswith("vless://")]
         if SCAN_MODE == "reality":
@@ -764,7 +775,8 @@ async def run_scanner():
         ip_tag = f"_{used_ip}" if SCAN_MODE in ("clean_ip", "custom_ip") else ""
         existing_tag = f"_{parts[1]}" if len(parts) > 1 and SCAN_MODE in ("domain_exploit", "tg_exploit") else ""
         dl_speed = item.get("speed_mbps", 0.0)
-        labeled_link = f"{base_link}#{prefix}{ip_tag}{existing_tag}_{i}_{dl_speed}Mbps_{item['ping']}ms"
+        full_label = f"{prefix}{ip_tag}{existing_tag}_{i}_{dl_speed}Mbps_{item['ping']}ms"
+        labeled_link = finalize_labeled_link(base_link, full_label)
         msg.append(f"<code>{labeled_link}</code>\n")
 
     await send_telegram_arabic("\n".join(msg))
