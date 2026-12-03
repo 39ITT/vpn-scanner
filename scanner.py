@@ -34,7 +34,7 @@ EXPLOIT_DOMAINS = [
     ("Snap", "accounts.snapchat.com"),
     ("TG", "web.telegram.org"),
     ("PUBG", "www.pubgmobile.com"),
-    ("twitter.com"),
+    ("X", "twitter.com"),
 ]
 
 CONFIG_SOURCES = [
@@ -618,4 +618,45 @@ async def run_scanner():
     shortlist = alive_links[:12]
 
     dl_sem = asyncio.Semaphore(4)
-    dl_tasks =
+    dl_tasks = [test_download_speed(item, 24000 + i, dl_sem) for i, item in enumerate(shortlist)]
+    tested_links = [r for r in await asyncio.gather(*dl_tasks) if r is not None]
+    tested_links.sort(key=lambda x: (-x.get("speed_mbps", 0.0), x["ping"]))
+
+    top = tested_links[:5]
+    prefix_map = {
+        "domain_exploit": "OodiDomain",
+        "tg_exploit": "OodiDomain",
+        "clean_ip": "OodiIP",
+        "custom_ip": "CustomIP",
+        "reality": "Reality",
+        "normal": "VLESS",
+    }
+    prefix = prefix_map.get(SCAN_MODE, "Scan")
+    elapsed = int(time.time() - start_time)
+
+    msg = [
+        f"✅ <b>أسرع {len(top)} روابط ({SCAN_MODE}):</b>\n"
+        f"📊 الإجمالي: <b>{len(raw_links)}</b> | فُحص: <b>{scanned_count}/{total_candidates}</b> | الشغال: <b>{len(alive_links)}</b> ({elapsed}ث)\n"
+    ]
+    for i, item in enumerate(top, 1):
+        parts = item["config"].split("#")
+        base_link = parts[0]
+        used_ip = urllib.parse.urlparse(base_link).hostname or ""
+        ip_tag = f"_{used_ip}" if SCAN_MODE in ("clean_ip", "custom_ip") else ""
+        existing_tag = f"_{parts[1]}" if len(parts) > 1 and SCAN_MODE in ("domain_exploit", "tg_exploit") else ""
+        dl_speed = item.get("speed_mbps", 0.0)
+        labeled_link = f"{base_link}#{prefix}{ip_tag}{existing_tag}_{i}_{dl_speed}Mbps_{item['ping']}ms"
+        msg.append(f"<code>{labeled_link}</code>\n")
+
+    await send_telegram_arabic("\n".join(msg))
+
+
+async def main():
+    try:
+        await run_scanner()
+    except Exception as e:
+        await send_telegram_arabic(f"❌ حدث خطأ أثناء تشغيل الفحص (<b>{SCAN_MODE}</b>):\n<code>{str(e)}</code>")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
