@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-04T09:01:08Z",
-  "run_number": 5,
+  "generated_at": "2026-12-04T09:34:21Z",
+  "run_number": 6,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-04T07:48:57Z",
@@ -230,44 +230,72 @@
   },
   "top_links": [
     {
-      "link": "vless://c00e621e-4292-4800-a9e4-a0e6c3e32534@earthlink.iq:443?security=tls&fp=chrome&alpn=h3%2Ch2%2Chttp%2F1.1&sni=mama147.baklajann.ru&type=xhttp&host=mama147.baklajann.ru&path=%2F&encryption=none#OodiDom_earthlink_iq_29.71Mbps_286ms",
-      "domain": "earthlink.iq",
+      "link": "vless://e58384f2-76ba-400b-ae0a-8271b4c9c310@188.114.99.184:443?encryption=none&security=tls&type=xhttp&host=crm.dpdns.org&path=%2Fapi%2Fv1%2Fstream&mode=auto&sni=crm.dpdns.org&fp=unsafe&cs=TLS_AES_256_GCM_SHA384%3ATLS_CHACHA20_POLY1305_SHA256%3ATLS_AES_128_GCM_SHA256%3ATLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384%3ATLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384%3ATLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256%3ATLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256%3ATLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256%3ATLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256%3ATLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA%3ATLS_ECDHE_RSA_WITH_AES_256_CBC_SHA%3ATLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256%3ATLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22fragment%22%2C+%22settings%22%3A+%7B%22packets%22%3A+%22tlshello%22%2C+%22lengths%22%3A+%5B%220%22%2C+%22104%22%2C+%221%22%5D%2C+%22delays%22%3A+%5B%220%22%5D%2C+%22maxSplit%22%3A+%220%22%7D%7D%2C%7B%22type%22%3A+%22fragment%22%2C+%22settings%22%3A+%7B%22packets%22%3A+%221-1%22%2C+%22lengths%22%3A+%5B%22114%22%2C+%221%22%5D%2C+%22delays%22%3A+%5B%221%22%5D%2C+%22maxSplit%22%3A+%2211%22%7D%7D%5D%7D#OodiIP_188_114_99_184_25.03Mbps_347ms",
+      "domain": "188.114.99.184",
       "verdict": "unlimited",
-      "peak_mbps": 30.63,
-      "tail_mbps": 29.71,
-      "ping": 286,
-      "charging_axis": "unreliable"
+      "peak_mbps": 40.64,
+      "tail_mbps": 25.03,
+      "ping": 347,
+      "charging_axis": "sni"
     },
     {
-      "link": "vless://6e19662f-5f17-187a-5675-3d09fd6e2d21@adjust-api.food.baly.iq:2087?security=tls&type=xhttp&path=%2F945746c7d0&host=demsnp.welnax.ir&mode=auto&extra=%7B%22xPaddingBytes%22%3A%22100-1000%22%7D&sni=demsnp.welnax.ir&fp=chrome&alpn=h2%2Chttp%2F1.1&fragment=10-30%2C5-15%2Ctlshello&encryption=none#OodiDom_adjust-api_food_baly_iq_0.0Mbps_194ms",
-      "domain": "adjust-api.food.baly.iq",
-      "verdict": "cut_early",
-      "peak_mbps": 26.93,
-      "tail_mbps": 0.0,
-      "ping": 194,
-      "charging_axis": "sni_host"
+      "link": "vless://e58384f2-76ba-400b-ae0a-8271b4c9c310@188.114.98.253:443?security=tls&type=xhttp&host=crm.dpdns.org&path=%2Fapi%2Fv1%2Fstream&mode=auto&sni=crm.dpdns.org&fp=unsafe&cs=TLS_AES_256_GCM_SHA384%3ATLS_CHACHA20_POLY1305_SHA256%3ATLS_AES_128_GCM_SHA256%3ATLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384%3ATLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384%3ATLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256%3ATLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256%3ATLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256%3ATLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256%3ATLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA%3ATLS_ECDHE_RSA_WITH_AES_256_CBC_SHA%3ATLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256%3ATLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22fragment%22%2C+%22settings%22%3A+%7B%22packets%22%3A+%22tlshello%22%2C+%22lengths%22%3A+%5B%220%22%2C+%22104%22%2C+%221%22%5D%2C+%22delays%22%3A+%5B%220%22%5D%2C+%22maxSplit%22%3A+%220%22%7D%7D%2C%7B%22type%22%3A+%22fragment%22%2C+%22settings%22%3A+%7B%22packets%22%3A+%221-1%22%2C+%22lengths%22%3A+%5B%22114%22%2C+%221%22%5D%2C+%22delays%22%3A+%5B%221%22%5D%2C+%22maxSplit%22%3A+%2211%22%7D%7D%5D%7D&encryption=none#OodiIP_188_114_98_253_11.69Mbps_252ms",
+      "domain": "188.114.98.253",
+      "verdict": "stable",
+      "peak_mbps": 28.98,
+      "tail_mbps": 11.69,
+      "ping": 252,
+      "charging_axis": "sni"
     },
     {
-      "link": "vless://ec7b8366-7003-4363-802a-9a08494ffc40@fastpay.iq:443?encryption=none&security=tls&sni=f.02o.ccwu.cc&alpn=h3&type=xhttp&host=f.02o.ccwu.cc&path=%2FpuYU12DyuzVYKBoomq&mode=auto#OodiDom_fastpay_iq_0.0Mbps_2297ms",
-      "domain": "fastpay.iq",
+      "link": "vless://e58384f2-76ba-400b-ae0a-8271b4c9c310@104.21.91.49:443?mode=auto&path=%2Fapi%2Fv1%2Fstream&security=tls&encryption=none&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22fragment%22%2C+%22settings%22%3A+%7B%22packets%22%3A+%22tlshello%22%2C+%22lengths%22%3A+%5B%220%22%2C+%22104%22%2C+%221%22%5D%2C+%22delays%22%3A+%5B%220%22%5D%2C+%22maxSplit%22%3A+%220%22%7D%7D%2C%7B%22type%22%3A+%22fragment%22%2C+%22settings%22%3A+%7B%22packets%22%3A+%221-1%22%2C+%22lengths%22%3A+%5B%22114%22%2C+%221%22%5D%2C+%22delays%22%3A+%5B%221%22%5D%2C+%22maxSplit%22%3A+%2211%22%7D%7D%5D%7D&insecure=0&host=crm.dpdns.org&fp=unsafe&type=xhttp&allowInsecure=0&sni=crm.dpdns.org#OodiIP_104_21_91_49_11.03Mbps_316ms",
+      "domain": "104.21.91.49",
+      "verdict": "cut_slow",
+      "peak_mbps": 39.06,
+      "tail_mbps": 11.03,
+      "ping": 316,
+      "charging_axis": "sni"
+    },
+    {
+      "link": "vless://e58384f2-76ba-400b-ae0a-8271b4c9c310@188.114.99.37:443?encryption=none&security=tls&type=xhttp&host=crm.dpdns.org&path=%2Fapi%2Fv1%2Fstream&mode=auto&sni=crm.dpdns.org&alpn=h2%2Chttp%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0#OodiIP_188_114_99_37_0.0Mbps_506ms",
+      "domain": "188.114.99.37",
       "verdict": "cut_early",
-      "peak_mbps": 0.3,
+      "peak_mbps": 12.64,
       "tail_mbps": 0.0,
-      "ping": 2297,
-      "charging_axis": "unreliable"
+      "ping": 506,
+      "charging_axis": "sni"
+    },
+    {
+      "link": "vless://e58384f2-76ba-400b-ae0a-8271b4c9c310@188.114.98.253:443?encryption=none&security=tls&type=xhttp&host=crm.dpdns.org&path=%2Fapi%2Fv1%2Fstream&mode=auto&sni=crm.dpdns.org&alpn=h2%2Chttp%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0#OodiIP_188_114_98_253_0.0Mbps_850ms",
+      "domain": "188.114.98.253",
+      "verdict": "cut_early",
+      "peak_mbps": 0.15,
+      "tail_mbps": 0.0,
+      "ping": 850,
+      "charging_axis": "sni"
+    },
+    {
+      "link": "vless://e58384f2-76ba-400b-ae0a-8271b4c9c310@188.114.98.253:443?encryption=none&security=tls&type=xhttp&host=crm.dpdns.org&path=%2Fapi%2Fv1%2Fstream&mode=auto&sni=crm.dpdns.org&alpn=h2%2Chttp%2F1.1&fp=unsafe&cs=TLS_AES_256_GCM_SHA384%3ATLS_CHACHA20_POLY1305_SHA256%3ATLS_AES_128_GCM_SHA256%3ATLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384%3ATLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384%3ATLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256%3ATLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256%3ATLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256%3ATLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256%3ATLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA%3ATLS_ECDHE_RSA_WITH_AES_256_CBC_SHA%3ATLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256%3ATLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22fragment%22%2C+%22settings%22%3A+%7B%22packets%22%3A+%22tlshello%22%2C+%22lengths%22%3A+%5B%220%22%2C+%22104%22%2C+%221%22%5D%2C+%22delays%22%3A+%5B%220%22%5D%2C+%22maxSplit%22%3A+%220%22%7D%7D%2C%7B%22type%22%3A+%22fragment%22%2C+%22settings%22%3A+%7B%22packets%22%3A+%221-1%22%2C+%22lengths%22%3A+%5B%22114%22%2C+%221%22%5D%2C+%22delays%22%3A+%5B%221%22%5D%2C+%22maxSplit%22%3A+%2211%22%7D%7D%5D%7D#OodiIP_188_114_98_253_0.0Mbps_880ms",
+      "domain": "188.114.98.253",
+      "verdict": "cut_early",
+      "peak_mbps": 9.25,
+      "tail_mbps": 0.0,
+      "ping": 880,
+      "charging_axis": "sni"
     }
   ],
   "stats": {
-    "ts": "2026-12-04T09:01:08Z",
-    "sources_ok": 16,
-    "sources_total": 33,
-    "raw_links": 23280,
+    "ts": "2026-12-04T09:34:21Z",
+    "sources_ok": 35,
+    "sources_total": 100,
+    "quarantined_sources": 0,
+    "raw_links": 85516,
     "candidates": 450,
-    "tcp_pass": 8,
-    "xray_pass": 8,
-    "sustained_pass": 3,
+    "tcp_pass": 7,
+    "xray_pass": 7,
+    "sustained_pass": 6,
     "new_domains": 0,
     "deaths_this_week": 0,
-    "wall_seconds": 155
+    "wall_seconds": 175
   }
 }
