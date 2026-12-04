@@ -1,23 +1,33 @@
 name: VPN Scanner
 
 on:
+  schedule:
+    - cron: '0 */6 * * *'
   workflow_dispatch:
     inputs:
       mode:
         description: 'Scan mode'
         required: false
-        default: 'clean_ip'
+        default: 'three_domains'
       custom_ip:
         description: 'Custom IP'
         required: false
         default: ''
 
+permissions:
+  contents: write
+
 jobs:
   scan:
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+
     steps:
       - uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.GH_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -27,16 +37,42 @@ jobs:
       - name: Install dependencies
         run: pip install aiohttp
 
+      - name: Cache Xray binary
+        id: cache-xray
+        uses: actions/cache@v4
+        with:
+          path: xray
+          key: xray-linux-64-latest-${{ github.run_number }}
+          restore-keys: |
+            xray-linux-64-latest-
+
       - name: Download Xray
+        if: steps.cache-xray.outputs.cache-hit != 'true'
         run: |
           wget -q https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
-          unzip -q Xray-linux-64.zip xray
+          unzip -oq Xray-linux-64.zip xray
           chmod +x xray
+          rm -f Xray-linux-64.zip
+
+      - name: Ensure Xray executable
+        run: chmod +x xray
 
       - name: Run Scanner
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           ADMIN_ID: ${{ secrets.ADMIN_ID }}
-          SCAN_MODE: ${{ github.event.inputs.mode || 'clean_ip' }}
+          SCAN_MODE: ${{ github.event.inputs.mode || 'three_domains' }}
           CUSTOM_IP: ${{ github.event.inputs.custom_ip || '' }}
         run: python scanner.py
+
+      - name: Commit and push updated state
+        env:
+          PUSH_TOKEN: ${{ secrets.GH_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "scanner-bot"
+          git config user.email "bot@local"
+          git remote set-url origin "https://x-access-token:${PUSH_TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch origin main
+          git reset --soft origin/main || git reset --soft HEAD
+          git add front_domains.json cf_pool.json stats.json sub/
+          git diff --staged --quiet || (git commit -m "chore: update scanner state [skip ci]" && git push origin HEAD:main)
