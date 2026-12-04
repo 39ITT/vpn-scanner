@@ -78,6 +78,22 @@
       "new_domains": 0,
       "deaths_this_week": 0,
       "wall_seconds": 175
+    },
+    {
+      "ts": "2026-12-04T09:54:30Z",
+      "sources_ok": 35,
+      "sources_total": 100,
+      "quarantined_sources": 0,
+      "raw_links": 85519,
+      "cf_backed_links": 978,
+      "alive_backends": 1,
+      "candidates": 12,
+      "tcp_pass": 1,
+      "xray_pass": 1,
+      "sustained_pass": 1,
+      "new_domains": 0,
+      "deaths_this_week": 0,
+      "wall_seconds": 82
     }
   ]
 }
