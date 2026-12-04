@@ -1,20 +1,36 @@
+# scanner.py — Zero-rating & backend-stability scanner for Oodi (Iraqi ISP)
+# Python 3.12 · GitHub Actions ubuntu-latest · Xray-core · aiohttp
+
 import os
 import re
 import json
 import time
 import random
 import base64
+import socket
 import asyncio
+import ipaddress
 import subprocess
 import urllib.parse
+from datetime import datetime, timezone
 import aiohttp
 
 BOT_TOKEN = os.environ["BOT_TOKEN"]
 ADMIN_ID = os.environ["ADMIN_ID"]
-SCAN_MODE = (os.environ.get("SCAN_MODE") or "clean_ip").strip()
+SCAN_MODE = (os.environ.get("SCAN_MODE") or "three_domains").strip()
 CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
+
+CPU_COUNT = os.cpu_count() or 2
+MAX_PARALLEL = CPU_COUNT * 4   # 8 on 2-vCPU GitHub runner
+CHUNK_SIZE = CPU_COUNT * 8     # 16
+WALL_BUDGET = 480              # 8 minutes hard stop (7m reserve in 15m job)
+
+FRONT_DOMAINS_FILE = "front_domains.json"
+CF_POOL_FILE = "cf_pool.json"
+STATS_FILE = "stats.json"
+SUB_DIR = "sub"
 
 OODI_CLEAN_IPS = [
     ("IP1", "188.114.98.0"),
@@ -23,10 +39,59 @@ OODI_CLEAN_IPS = [
     ("IP4", "104.18.27.180"),
 ]
 
-TARGET_FRONT_DOMAINS = [
-    ("Twitter", "twitter.com"),
-    ("Baly", "adjust-api.food.baly.iq"),
-    ("TikTok", "tiktok.edns.space"),
+SEED_FRONT_DOMAINS = [
+    "twitter.com",
+    "adjust-api.food.baly.iq",
+    "tiktok.edns.space",
+    "gov.iq",
+    "asiacell.com",
+    "korek.net",
+    "zain.iq",
+    "earthlink.iq",
+    "fastpay.iq",
+    "zaincash.iq",
+    "amwal.iq",
+    "miswag.com",
+    "toters.iq",
+    "foodpanda.iq",
+    "rudaw.net",
+    "algardenia.com",
+    "shafaq.com",
+    "youtube.com",
+    "instagram.com",
+    "facebook.com",
+    "whatsapp.com",
+    "snapchat.com",
+    "tiktok.com",
+]
+
+CF_NETS = [
+    ipaddress.ip_network(n)
+    for n in (
+        "104.16.0.0/13",
+        "172.64.0.0/13",
+        "162.158.0.0/15",
+        "188.114.96.0/22",
+        "173.245.48.0/20",
+        "103.21.244.0/22",
+        "103.22.200.0/22",
+        "103.31.4.0/22",
+        "141.101.64.0/18",
+        "108.162.192.0/18",
+        "190.93.240.0/20",
+        "197.234.240.0/22",
+        "198.41.128.0/17",
+        "131.0.72.0/22",
+    )
+]
+
+CF_RANGES = [
+    "188.114.96.0/22",
+    "188.114.98.0/23",
+    "104.16.0.0/13",
+    "172.64.0.0/13",
+    "162.158.0.0/15",
+    "173.245.48.0/20",
 ]
 
 CONFIG_SOURCES = [
@@ -66,6 +131,42 @@ CONFIG_SOURCES = [
 ]
 
 
+def now_iso():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def today_str():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def parse_iso_days_ago(iso_str):
+    if not iso_str or iso_str == "auto":
+        return 0.0
+    try:
+        dt = datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
+        return (datetime.now(timezone.utc) - dt).total_seconds() / 86400.0
+    except Exception:
+        return 0.0
+
+
+def load_json_file(path, default):
+    if not os.path.exists(path):
+        return default
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def save_json_file(path, data):
+    parent = os.path.dirname(path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
 def is_ip_address(host):
     return bool(re.match(r"^(\d{1,3}\.){3}\d{1,3}$", host or ""))
 
@@ -74,9 +175,14 @@ def is_valid_public_host(host):
     if not host:
         return False
     h = host.lower().strip()
-    if len(h) > 120 or "@" in h or "/" in h or "?" in h:
+    if len(h) > 120 or "@" in h or "/" in h or "?" in h or "*" in h:
         return False
-    if h in ("127.0.0.1", "0.0.0.0", "localhost") or h.startswith("127.") or h.startswith("192.168.") or h.startswith("10."):
+    if (
+        h in ("127.0.0.1", "0.0.0.0", "localhost")
+        or h.startswith("127.")
+        or h.startswith("192.168.")
+        or h.startswith("10.")
+    ):
         return False
     return "." in h
 
@@ -96,7 +202,174 @@ def get_link_net_type(link):
         return "ws"
 
 
-def build_front_candidate(link, front_address):
+async def tcp_reachable(host, port, timeout=2.0):
+    try:
+        conn = asyncio.open_connection(host, int(port))
+        reader, writer = await asyncio.wait_for(conn, timeout=timeout)
+        writer.close()
+        try:
+            await writer.wait_closed()
+        except Exception:
+            pass
+        return True
+    except Exception:
+        return False
+
+
+async def resolves_to_cf(domain, timeout=3.0):
+    try:
+        loop = asyncio.get_running_loop()
+        infos = await asyncio.wait_for(
+            loop.getaddrinfo(domain, 443, type=socket.SOCK_STREAM),
+            timeout=timeout,
+        )
+        for info in infos:
+            ip = ipaddress.ip_address(info[4][0])
+            if any(ip in net for net in CF_NETS):
+                return True
+    except Exception:
+        pass
+    return False
+
+
+async def discover_fronts(front_state):
+    """اكتشاف دومينات جديدة تمر عبر Cloudflare وتحديث front_domains.json."""
+    start_t = time.time()
+    raw_domains = set(SEED_FRONT_DOMAINS)
+    ignored_apple = ("apple.com", "mzstatic.com", "itunes.apple.com", "apps.apple.com")
+
+    async def fetch_itunes(session):
+        url = "https://itunes.apple.com/iq/rss/topfreeapplications/limit=100/json"
+        resp = await asyncio.wait_for(session.get(url), timeout=8)
+        async with resp:
+            if resp.status != 200:
+                return set()
+            data = await resp.json(content_type=None)
+            found = set()
+            entries = data.get("feed", {}).get("entry", [])
+            for entry in entries:
+                urls = []
+                if isinstance(entry.get("artistViewUrl"), str):
+                    urls.append(entry["artistViewUrl"])
+                if isinstance(entry.get("trackViewUrl"), str):
+                    urls.append(entry["trackViewUrl"])
+                links = entry.get("link", [])
+                if isinstance(links, dict):
+                    links = [links]
+                for lk in links:
+                    attrs = lk.get("attributes", {})
+                    if attrs.get("rel") == "alternate" and attrs.get("href"):
+                        urls.append(attrs["href"])
+                for u in urls:
+                    h = (urllib.parse.urlparse(u).hostname or "").lower().strip()
+                    if (
+                        is_valid_public_host(h)
+                        and not any(h == ig or h.endswith("." + ig) for ig in ignored_apple)
+                    ):
+                        found.add(h)
+            return found
+
+    async def fetch_crtsh(session):
+        url = "https://crt.sh/?q=%25.iq&output=json"
+        resp = await asyncio.wait_for(session.get(url), timeout=8)
+        async with resp:
+            if resp.status != 200:
+                return set()
+            rows = await resp.json(content_type=None)
+            found = set()
+            for row in rows[:500]:
+                nv = row.get("name_value", "")
+                for line in nv.splitlines():
+                    dom = line.strip().lower()
+                    if dom.startswith("*."):
+                        dom = dom[2:]
+                    if is_valid_public_host(dom):
+                        found.add(dom)
+            return found
+
+    headers = {"User-Agent": "Mozilla/5.0"}
+    async with aiohttp.ClientSession(headers=headers) as session:
+        results = await asyncio.gather(
+            fetch_itunes(session),
+            fetch_crtsh(session),
+            return_exceptions=True,
+        )
+        for res in results:
+            if isinstance(res, set):
+                raw_domains.update(res)
+
+    candidates = [d for d in raw_domains if d not in front_state]
+    random.shuffle(candidates)
+    candidates = candidates[:80]
+
+    new_added = 0
+    sem = asyncio.Semaphore(16)
+
+    async def check_one(dom):
+        if (time.time() - start_t) > 25:
+            return None
+        async with sem:
+            if await resolves_to_cf(dom, timeout=3.0):
+                return dom
+        return None
+
+    cf_hits = await asyncio.gather(*(check_one(d) for d in candidates))
+    for dom in cf_hits:
+        if dom and dom not in front_state:
+            front_state[dom] = {
+                "first_seen": now_iso(),
+                "last_ok": "",
+                "success_streak": 0,
+                "fail_streak": 0,
+                "cut_slow_streak": 0,
+                "chances_used": 0,
+                "ports_ok": [],
+                "best_peak_mbps": 0.0,
+                "best_tail_mbps": 0.0,
+                "verdict": "candidate",
+                "charging_axis": "sni_host",
+                "tail_history": [],
+            }
+            new_added += 1
+
+    return new_added
+
+
+async def refresh_cf_pool(cf_pool_data):
+    """بناء وتحديث مجمّع IPs Cloudflare النشطة ديناميكياً."""
+    existing = cf_pool_data.get("ips", [])
+    if not existing:
+        existing = [ip for _, ip in OODI_CLEAN_IPS]
+
+    sampled = set(existing)
+    while len(sampled) < 20:
+        cidr = random.choice(CF_RANGES)
+        net = ipaddress.ip_network(cidr)
+        host_offset = random.randint(1, min(net.num_addresses - 2, 65534))
+        sampled.add(str(net.network_address + host_offset))
+
+    sem = asyncio.Semaphore(12)
+
+    async def probe(ip):
+        async with sem:
+            t0 = time.perf_counter()
+            ok = await tcp_reachable(ip, 443, timeout=2.0)
+            ms = int((time.perf_counter() - t0) * 1000)
+            return (ms, ip) if ok else None
+
+    res = await asyncio.gather(*(probe(ip) for ip in sampled))
+    reachable = sorted([r for r in res if r is not None], key=lambda x: x[0])
+    top_ips = [ip for _, ip in reachable[:20]]
+    if not top_ips:
+        top_ips = [ip for _, ip in OODI_CLEAN_IPS]
+
+    cf_pool_data["updated_at"] = now_iso()
+    cf_pool_data["ips"] = top_ips
+    return top_ips
+
+
+def build_front_candidate(link, front_address, charging_axis="sni_host"):
+    """تعديل الرابط لتوجيه الاتصال عبر الدومين الأمامي أو IP النظيف مع احترام charging_axis."""
     try:
         link = normalize_link_scheme(link)
         if not link.startswith("vless://"):
@@ -120,16 +393,27 @@ def build_front_candidate(link, front_address):
         sni_val = urllib.parse.unquote(query.get("sni", [""])[0]).strip()
         orig_host = parsed.hostname or ""
 
-        real_server_domain = host_val or sni_val or (orig_host if not is_ip_address(orig_host) else "")
-        if not real_server_domain or is_ip_address(real_server_domain) or not is_valid_public_host(real_server_domain):
+        real_server_domain = (
+            host_val or sni_val or (orig_host if not is_ip_address(orig_host) else "")
+        )
+        if (
+            not real_server_domain
+            or is_ip_address(real_server_domain)
+            or not is_valid_public_host(real_server_domain)
+        ):
             return None
 
         raw_path = urllib.parse.unquote(query.get("path", ["/"])[0] or "/")
         if not raw_path.startswith("/"):
             raw_path = "/" + raw_path
 
-        query["host"] = [real_server_domain]
-        query["sni"] = [real_server_domain]
+        if charging_axis == "sni":
+            query["sni"] = [front_address] if not is_ip_address(front_address) else [real_server_domain]
+            query["host"] = [real_server_domain]
+        else:
+            query["host"] = [real_server_domain]
+            query["sni"] = [real_server_domain]
+
         query["path"] = [raw_path]
         query["encryption"] = ["none"]
         if net_type == "grpc" and "alpn" not in query:
@@ -137,12 +421,48 @@ def build_front_candidate(link, front_address):
 
         new_netloc = f"{parsed.username}@{front_address}:{port}"
         new_query = urllib.parse.urlencode(query, doseq=True)
-        return urllib.parse.urlunparse(parsed._replace(netloc=new_netloc, query=new_query, fragment=""))
+        return urllib.parse.urlunparse(
+            parsed._replace(netloc=new_netloc, query=new_query, fragment="")
+        )
     except Exception:
         return None
 
 
-def build_stream_settings(net, security, host_hdr, sni, path, service_name="", fp="chrome", alpn=None, allow_insecure=False, mode="auto"):
+def build_sni_variants(link, front_domain):
+    """بناء متغيرات SNI/Host الممكنة فيزيائياً لاختبار محور المحاسبة."""
+    parsed = urllib.parse.urlparse(link)
+    query = urllib.parse.parse_qs(parsed.query)
+
+    q_canonical = dict(query)
+    q_canonical["sni"] = [front_domain]
+    q_canonical["host"] = [front_domain]
+
+    q_sni_only = dict(query)
+    q_sni_only["sni"] = [front_domain]
+    q_sni_only["host"] = ["random.example.com"]
+
+    return {
+        "canonical": urllib.parse.urlunparse(
+            parsed._replace(query=urllib.parse.urlencode(q_canonical, doseq=True), fragment="")
+        ),
+        "sni_only": urllib.parse.urlunparse(
+            parsed._replace(query=urllib.parse.urlencode(q_sni_only, doseq=True), fragment="")
+        ),
+    }
+
+
+def build_stream_settings(
+    net,
+    security,
+    host_hdr,
+    sni,
+    path,
+    service_name="",
+    fp="chrome",
+    alpn=None,
+    allow_insecure=False,
+    mode="auto",
+):
     if net not in ("xhttp", "ws", "grpc", "httpupgrade") or security != "tls":
         return None
 
@@ -182,7 +502,11 @@ def parse_vless_to_outbound(link):
     try:
         link = normalize_link_scheme(link)
         parsed = urllib.parse.urlparse(link)
-        if parsed.scheme != "vless" or not is_valid_public_host(parsed.hostname) or not parsed.username:
+        if (
+            parsed.scheme != "vless"
+            or not is_valid_public_host(parsed.hostname)
+            or not parsed.username
+        ):
             return None
 
         query = urllib.parse.parse_qs(parsed.query)
@@ -197,7 +521,11 @@ def parse_vless_to_outbound(link):
         mode = query.get("mode", ["auto"])[0]
         allow_insecure = query.get("allowInsecure", ["0"])[0] in ("1", "true", "True")
         alpn_raw = query.get("alpn", [""])[0]
-        alpn = [a.strip() for a in urllib.parse.unquote(alpn_raw).split(",") if a.strip()] if alpn_raw else None
+        alpn = (
+            [a.strip() for a in urllib.parse.unquote(alpn_raw).split(",") if a.strip()]
+            if alpn_raw
+            else None
+        )
 
         stream = build_stream_settings(
             net, security, host_hdr, sni, path, service_name, fp, alpn, allow_insecure, mode
@@ -209,11 +537,13 @@ def parse_vless_to_outbound(link):
             "tag": "proxy",
             "protocol": "vless",
             "settings": {
-                "vnext": [{
-                    "address": parsed.hostname,
-                    "port": int(parsed.port or 443),
-                    "users": [{"id": parsed.username, "encryption": "none"}],
-                }]
+                "vnext": [
+                    {
+                        "address": parsed.hostname,
+                        "port": int(parsed.port or 443),
+                        "users": [{"id": parsed.username, "encryption": "none"}],
+                    }
+                ]
             },
             "streamSettings": stream,
         }
@@ -223,6 +553,14 @@ def parse_vless_to_outbound(link):
 
 async def test_ping_only(link, local_port, semaphore):
     async with semaphore:
+        parsed = urllib.parse.urlparse(link)
+        host = parsed.hostname or ""
+        port = int(parsed.port or 443)
+
+        # فحص TCP مسبق لمدة ثانيتين لتوفير تشغيل Xray على المنافذ المغلقة
+        if not await tcp_reachable(host, port, timeout=2.0):
+            return None
+
         outbound = parse_vless_to_outbound(link)
         if not outbound:
             return None
@@ -230,22 +568,28 @@ async def test_ping_only(link, local_port, semaphore):
         config_path = f"/tmp/xray_p_{local_port}.json"
         xray_cfg = {
             "log": {"loglevel": "none"},
-            "inbounds": [{
-                "tag": "socks-in",
-                "port": local_port,
-                "listen": "127.0.0.1",
-                "protocol": "socks",
-                "settings": {"udp": False}
-            }],
+            "inbounds": [
+                {
+                    "tag": "socks-in",
+                    "port": local_port,
+                    "listen": "127.0.0.1",
+                    "protocol": "socks",
+                    "settings": {"udp": False},
+                }
+            ],
             "outbounds": [outbound],
         }
 
-        with open(config_path, "w") as f:
+        with open(config_path, "w", encoding="utf-8") as f:
             json.dump(xray_cfg, f)
 
         proc = await asyncio.create_subprocess_exec(
-            "./xray", "run", "-config", config_path,
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            "./xray",
+            "run",
+            "-config",
+            config_path,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
         )
 
         try:
@@ -253,15 +597,23 @@ async def test_ping_only(link, local_port, semaphore):
             if proc.returncode is not None:
                 return None
 
-            # قياس زمن الاستجابة الفعلي داخل curl نفسه بدلاً من زمن تشغيل العملية
             curl_proc = await asyncio.create_subprocess_exec(
-                "curl", "-s", "-k", "-o", "/dev/null",
-                "-w", "%{http_code}:%{time_starttransfer}",
-                "--socks5", f"127.0.0.1:{local_port}",
-                "--connect-timeout", "3",
-                "--max-time", "4",
+                "curl",
+                "-s",
+                "-k",
+                "-o",
+                "/dev/null",
+                "-w",
+                "%{http_code}:%{time_starttransfer}",
+                "--socks5",
+                f"127.0.0.1:{local_port}",
+                "--connect-timeout",
+                "3",
+                "--max-time",
+                "4",
                 "http://cp.cloudflare.com/generate_204",
-                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
             )
             stdout, _ = await curl_proc.communicate()
             out = stdout.decode().strip()
@@ -270,7 +622,14 @@ async def test_ping_only(link, local_port, semaphore):
                 code, ttfb_str = out.split(":", 1)
                 if code in ("200", "204"):
                     ping = int(float(ttfb_str) * 1000)
-                    return {"config": link, "ping": ping, "net": get_link_net_type(link)}
+                    return {
+                        "config": link,
+                        "ping": ping,
+                        "net": get_link_net_type(link),
+                        "front": host,
+                        "port": port,
+                        "tcp_ok": True,
+                    }
         except Exception:
             pass
         finally:
@@ -285,19 +644,16 @@ async def test_ping_only(link, local_port, semaphore):
         return None
 
 
-async def scan_pool_unlimited(pool, max_seconds=240):
+async def scan_pool_unlimited(pool, max_seconds=210):
     alive = []
     scanned = 0
     start_t = time.time()
-    is_render = bool(os.environ.get("RENDER") or os.environ.get("PORT"))
-    # تقليل التزامن لمنع اختناق الشبكة وارتفاع البنج الوهمي
-    sem = asyncio.Semaphore(5 if is_render else 10)
-    chunk_size = 20 if is_render else 40
+    sem = asyncio.Semaphore(MAX_PARALLEL)
 
-    for i in range(0, len(pool), chunk_size):
+    for i in range(0, len(pool), CHUNK_SIZE):
         if (time.time() - start_t) > max_seconds:
             break
-        chunk = pool[i:i + chunk_size]
+        chunk = pool[i : i + CHUNK_SIZE]
         tasks = [test_ping_only(cfg, 20000 + idx, sem) for idx, cfg in enumerate(chunk)]
         results = await asyncio.gather(*tasks)
         alive.extend([r for r in results if r is not None])
@@ -306,74 +662,135 @@ async def scan_pool_unlimited(pool, max_seconds=240):
     return alive, scanned
 
 
-async def test_download_speed(item, local_port):
-    """فحص السرعة بشكل تسلسلي (واحد تلو الآخر) للحصول على سرعة تنزيل حقيقية 100%"""
-    link = item["config"]
-    outbound = parse_vless_to_outbound(link)
-    if not outbound:
-        return None
-
-    config_path = f"/tmp/xray_dl_{local_port}.json"
-    xray_cfg = {
-        "log": {"loglevel": "none"},
-        "inbounds": [{
-            "tag": "socks-in",
-            "port": local_port,
-            "listen": "127.0.0.1",
-            "protocol": "socks",
-            "settings": {"udp": False}
-        }],
-        "outbounds": [outbound],
-    }
-
-    with open(config_path, "w") as f:
-        json.dump(xray_cfg, f)
-
-    proc = await asyncio.create_subprocess_exec(
-        "./xray", "run", "-config", config_path,
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-    )
-
-    try:
-        await asyncio.sleep(0.4)
-        if proc.returncode is not None:
+async def sustained_test(item, local_port, semaphore):
+    """اختبار استدامة لمدة 60 ثانية (12 عينة × 5 ثوانٍ) لقياس الثبات الحقيقي وتجنب الخنق."""
+    async with semaphore:
+        link = item["config"]
+        outbound = parse_vless_to_outbound(link)
+        if not outbound:
             return None
 
-        # استخدام -L لتتبع التحويلات وزيادة المهلة إلى 8 ثوانٍ لملف 1MB
-        curl_proc = await asyncio.create_subprocess_exec(
-            "curl", "-s", "-L", "-k", "-o", "/dev/null",
-            "-w", "%{http_code}:%{speed_download}:%{size_download}",
-            "--socks5", f"127.0.0.1:{local_port}",
-            "--connect-timeout", "4",
-            "--max-time", "8",
-            "https://speed.cloudflare.com/__down?bytes=1000000",
-            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
-        )
-        stdout, _ = await curl_proc.communicate()
-        output = stdout.decode().strip()
+        config_path = f"/tmp/xray_sus_{local_port}.json"
+        xray_cfg = {
+            "log": {"loglevel": "none"},
+            "inbounds": [
+                {
+                    "tag": "socks-in",
+                    "port": local_port,
+                    "listen": "127.0.0.1",
+                    "protocol": "socks",
+                    "settings": {"udp": False},
+                }
+            ],
+            "outbounds": [outbound],
+        }
 
-        if output.count(":") == 2:
-            code, speed_str, size_str = output.split(":", 2)
-            speed_bps = float(speed_str)
-            downloaded_bytes = float(size_str)
-            speed_mbps = round((speed_bps * 8) / 1_000_000, 2)
-            # قبول النتيجة حتى لو اكتمل جزء معتبر من التحميل قبل انتهاء الـ 8 ثوانٍ
-            if (code == "200" or downloaded_bytes > 50000) and speed_mbps > 0.05:
-                item["speed_mbps"] = speed_mbps
-                return item
-    except Exception:
-        pass
-    finally:
+        with open(config_path, "w", encoding="utf-8") as f:
+            json.dump(xray_cfg, f)
+
+        proc = await asyncio.create_subprocess_exec(
+            "./xray",
+            "run",
+            "-config",
+            config_path,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+        samples = []
+        bytes_mb = 0.0
+
         try:
-            proc.terminate()
-            await proc.wait()
+            await asyncio.sleep(0.4)
+            if proc.returncode is not None:
+                return None
+
+            for _ in range(12):
+                curl_proc = await asyncio.create_subprocess_exec(
+                    "curl",
+                    "-s",
+                    "-L",
+                    "-k",
+                    "-o",
+                    "/dev/null",
+                    "-w",
+                    "%{http_code}:%{size_download}:%{speed_download}",
+                    "--socks5",
+                    f"127.0.0.1:{local_port}",
+                    "--connect-timeout",
+                    "3",
+                    "--max-time",
+                    "5",
+                    "https://speed.cloudflare.com/__down?bytes=5000000",
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.DEVNULL,
+                )
+                stdout, _ = await curl_proc.communicate()
+                output = stdout.decode().strip()
+                parts = output.split(":")
+                if len(parts) == 3 and parts[0] == "200":
+                    size_bytes = float(parts[1])
+                    speed_bps = float(parts[2])
+                    bytes_mb += size_bytes / 1_000_000
+                    samples.append(round((speed_bps * 8) / 1_000_000, 2))
+                else:
+                    samples.append(0.0)
         except Exception:
             pass
-        if os.path.exists(config_path):
-            os.remove(config_path)
+        finally:
+            try:
+                proc.terminate()
+                await proc.wait()
+            except Exception:
+                pass
+            if os.path.exists(config_path):
+                os.remove(config_path)
 
-    item["speed_mbps"] = 0.0
-    return item
+        peak_mbps = round(max(samples), 2) if samples else 0.0
+        tail_slice = samples[-3:] if len(samples) >= 3 else samples
+        tail_mbps = round(sum(tail_slice) / len(tail_slice), 2) if tail_slice else 0.0
+        bytes_mb = round(bytes_mb, 2)
+
+        if peak_mbps <= 0.0:
+            verdict = "dead"
+        else:
+            ratio = tail_mbps / peak_mbps
+            if ratio < 0.15:
+                verdict = "cut_early"
+            elif ratio < 0.40:
+                verdict = "cut_slow"
+            elif bytes_mb > 55.0:
+                verdict = "unlimited"
+            else:
+                verdict = "stable"
+
+        result = dict(item)
+        result.update(
+            {
+                "peak_mbps": peak_mbps,
+                "tail_mbps": tail_mbps,
+                "bytes_mb": bytes_mb,
+                "verdict": verdict,
+                "samples": samples,
+            }
+        )
+        return result
+
+
+def is_suspicious(item):
+    return (
+        item.get("ping", 999) < 5
+        or item.get("peak_mbps", 0.0) > 500.0
+        or item.get("jitter_ms", 100) == 0
+    )
+
+
+def composite_score(item):
+    s = item.get("tail_mbps", 0.0)
+    p = item.get("ping", 999)
+    j = item.get("jitter_ms", 50)
+    f = item.get("fails", 0)
+    return s / (1.0 + p / 200.0 + j / 100.0 + f * 2.0)
 
 
 def decode_vless_only(text):
@@ -397,43 +814,57 @@ def decode_vless_only(text):
 
 async def fetch_all_sources():
     links = set()
+    sources_ok = 0
     headers = {"User-Agent": "Mozilla/5.0"}
+
+    async def get_one(session, url):
+        resp = await asyncio.wait_for(session.get(url), timeout=10)
+        async with resp:
+            if resp.status == 200:
+                return await resp.text()
+        return None
+
     async with aiohttp.ClientSession(headers=headers) as session:
-        tasks = [session.get(url, timeout=12) for url in CONFIG_SOURCES]
+        tasks = [get_one(session, url) for url in CONFIG_SOURCES]
         responses = await asyncio.gather(*tasks, return_exceptions=True)
         for resp in responses:
-            if isinstance(resp, aiohttp.ClientResponse) and resp.status == 200:
-                try:
-                    text = await resp.text()
-                    for link in decode_vless_only(text):
-                        links.add(link)
-                except Exception:
-                    pass
-    return list(links)
+            if isinstance(resp, str) and resp:
+                sources_ok += 1
+                for link in decode_vless_only(resp):
+                    links.add(link)
+    return list(links), sources_ok, len(CONFIG_SOURCES)
 
 
-async def send_telegram_arabic(text):
+async def send_telegram_arabic(text, with_keyboard=True):
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    keyboard = {
-        "inline_keyboard": [
-            [{"text": "🎯 فحص IPs أودي (4 فقط) [GitHub]", "callback_data": "run_clean_ips"}],
-            [{"text": "🌐 فحص الدومينات الثلاثة [GitHub]", "callback_data": "run_domains"}],
-            [
-                {"text": "⚡ فحص IPs [Render]", "callback_data": "render_ips"},
-                {"text": "🔥 فحص الدومينات [Render]", "callback_data": "render_domains"},
-            ],
-            [{"text": "📊 حالة البوت", "callback_data": "check_status"}],
-        ]
-    }
     payload = {
         "chat_id": ADMIN_ID,
         "text": text,
         "parse_mode": "HTML",
-        "reply_markup": keyboard,
         "disable_web_page_preview": True,
     }
+    if with_keyboard:
+        payload["reply_markup"] = {
+            "inline_keyboard": [
+                [{"text": "🎯 فحص IPs أودي (مجمّع CF)", callback_data: "run_clean_ips"}],
+                [{"text": "🌐 فحص الدومينات المكتشفة", callback_data: "run_domains"}],
+                [{"text": "📊 حالة البوت", callback_data: "check_status"}],
+            ]
+        }
     async with aiohttp.ClientSession() as session:
         await session.post(url, json=payload)
+
+
+async def detect_charging_axis(working_link, front_domain, port_num):
+    variants = build_sni_variants(working_link, front_domain)
+    sem = asyncio.Semaphore(2)
+    r_can = await test_ping_only(variants["canonical"], port_num, sem)
+    r_sni = await test_ping_only(variants["sni_only"], port_num + 1, sem)
+    if r_can and r_sni:
+        return "sni"
+    if r_can:
+        return "sni_host"
+    return "unreliable"
 
 
 async def run_scanner():
@@ -442,35 +873,95 @@ async def run_scanner():
         await send_telegram_arabic("❌ ملف <code>./xray</code> غير موجود!")
         return
 
-    raw_links = await fetch_all_sources()
+    front_state = load_json_file(FRONT_DOMAINS_FILE, {})
+    cf_pool_data = load_json_file(CF_POOL_FILE, {"ips": [ip for _, ip in OODI_CLEAN_IPS]})
+    stats_data = load_json_file(STATS_FILE, {"runs": []})
+
+    # تهيئة الحقول الافتراضية للدومينات المحفوظة
+    for dom, entry in front_state.items():
+        if not entry.get("first_seen"):
+            entry["first_seen"] = now_iso()
+        entry.setdefault("last_ok", "")
+        entry.setdefault("success_streak", 0)
+        entry.setdefault("fail_streak", 0)
+        entry.setdefault("cut_slow_streak", 0)
+        entry.setdefault("chances_used", 0)
+        entry.setdefault("ports_ok", [])
+        entry.setdefault("best_peak_mbps", 0.0)
+        entry.setdefault("best_tail_mbps", 0.0)
+        entry.setdefault("verdict", "unknown")
+        entry.setdefault("charging_axis", "sni_host")
+        entry.setdefault("tail_history", [])
+
+    # 1. الاكتشاف التلقائي للدومينات وتحديث مجمّع CF
+    new_domains_count = await discover_fronts(front_state)
+    cf_ips = await refresh_cf_pool(cf_pool_data)
+
+    raw_links, sources_ok, sources_total = await fetch_all_sources()
     if not raw_links:
         await send_telegram_arabic("⚠️ تعذر جلب روابط VLESS من المصادر حالياً.")
         return
 
     random.shuffle(raw_links)
-    host_env = "Render" if (os.environ.get("RENDER") or os.environ.get("PORT")) else "GitHub"
 
+    # 2. تحديد الأهداف حسب وضع التشغيل
+    active_fronts = []
     if SCAN_MODE == "custom_ip" and CUSTOM_IP and is_valid_public_host(CUSTOM_IP):
-        targets = [("Custom", CUSTOM_IP)]
-        mode_title = f"المخصص ({CUSTOM_IP}) [{host_env}]"
+        active_fronts = [CUSTOM_IP]
+        mode_title = f"المخصص ({CUSTOM_IP})"
         prefix = "OodiCustom"
-    elif SCAN_MODE in ("domain_exploit", "three_domains"):
-        targets = TARGET_FRONT_DOMAINS
-        mode_title = f"الدومينات الثلاثة [{host_env}]"
-        prefix = "OodiDom"
-    else:
-        targets = OODI_CLEAN_IPS
-        mode_title = f"IPs أودي الأربعة [{host_env}]"
+    elif SCAN_MODE == "clean_ip":
+        active_fronts = cf_ips[:12]
+        mode_title = "مجمّع IPs أودي النظيفة"
         prefix = "OodiIP"
+    else:
+        mode_title = "الدومينات المكتشفة والمستقرة"
+        prefix = "OodiDom"
+        for dom, entry in front_state.items():
+            verdict = entry.get("verdict", "unknown")
+            if verdict == "dead":
+                ref_date = entry.get("last_ok") or entry.get("first_seen")
+                if parse_iso_days_ago(ref_date) >= 14.0:
+                    entry["verdict"] = "recovering"
+                    entry["fail_streak"] = 0
+                else:
+                    continue
+            # فحص سلامة الدومين الأمامي على 443 و 8443 قبل توليد المرشحين
+            ok_443 = await tcp_reachable(dom, 443, timeout=2.0)
+            ok_8443 = await tcp_reachable(dom, 8443, timeout=2.0)
+            if not ok_443 and not ok_8443:
+                entry["fail_streak"] = entry.get("fail_streak", 0) + 1
+                entry["chances_used"] = entry.get("chances_used", 0) + 1
+                if entry["fail_streak"] >= 5 and entry["chances_used"] >= 3:
+                    entry["verdict"] = "dead"
+                else:
+                    entry["verdict"] = "suspect"
+                continue
+            active_fronts.append(dom)
 
+        # ترتيب الأولوية للدومينات المستقرة ذات السلسلة الناجحة >= 3
+        active_fronts.sort(
+            key=lambda d: (
+                0
+                if (
+                    front_state.get(d, {}).get("success_streak", 0) >= 3
+                    and front_state.get(d, {}).get("verdict") in ("stable", "unlimited")
+                )
+                else 1,
+                -front_state.get(d, {}).get("best_tail_mbps", 0.0),
+            )
+        )
+        active_fronts = active_fronts[:10]
+
+    # 3. توليد المرشحين
     seen_links = set()
     xhttp_candidates = []
     other_candidates = []
-    label_map = {addr: tag for tag, addr in targets}
 
     for link in raw_links:
-        for _, front_addr in targets:
-            mod_link = build_front_candidate(link, front_addr)
+        for front_addr in active_fronts:
+            axis = front_state.get(front_addr, {}).get("charging_axis", "sni_host")
+            mod_link = build_front_candidate(link, front_addr, charging_axis=axis)
             if mod_link and mod_link not in seen_links:
                 seen_links.add(mod_link)
                 if get_link_net_type(mod_link) == "xhttp":
@@ -480,66 +971,264 @@ async def run_scanner():
 
     random.shuffle(xhttp_candidates)
     random.shuffle(other_candidates)
-
-    candidates = xhttp_candidates + other_candidates
+    candidates = (xhttp_candidates + other_candidates)[:450]
     total_candidates = len(candidates)
 
     if not candidates:
         await send_telegram_arabic("⚠️ لم يتم العثور على روابط VLESS + TLS مرشحة في المصادر.")
         return
 
-    alive_links, scanned_count = await scan_pool_unlimited(candidates, max_seconds=240)
+    # 4. الفحص السريع (TCP + Ping) ضمن ميزانية الوقت
+    ping_budget = max(90, min(210, int(WALL_BUDGET - (time.time() - start_time) - 180)))
+    alive_links, scanned_count = await scan_pool_unlimited(candidates, max_seconds=ping_budget)
 
     if not alive_links:
+        save_json_file(FRONT_DOMAINS_FILE, front_state)
+        save_json_file(CF_POOL_FILE, cf_pool_data)
         await send_telegram_arabic(
             f"⚠️ <b>تقرير ({mode_title}):</b>\n"
-            f"• الإجمالي: <b>{len(raw_links)}</b> | المرشحة: <b>{total_candidates}</b> (XHTTP: <b>{len(xhttp_candidates)}</b>)\n"
-            f"• المفحوصة فعلياً: <b>{scanned_count}</b>\n"
-            f"• النتيجة: <b>0</b> رابط شغال."
+            f"• الإجمالي: <b>{len(raw_links)}</b> | المرشحة: <b>{total_candidates}</b>\n"
+            f"• المفحوصة فعلياً: <b>{scanned_count}</b> | الشغال: <b>0</b>"
         )
         return
 
-    # ترتيب حسب أقل بنج فعلي أولاً
+    # اختيار أفضل 6 روابط حسب البنج لإجراء اختبار الاستدامة 60ث (موجتان × 60ث = 120ث)
     alive_links.sort(key=lambda x: (0 if x.get("net") == "xhttp" else 1, x["ping"]))
-    shortlist = alive_links[:8]
+    shortlist = alive_links[:6]
 
-    # فحص سرعة التحميل واحداً تلو الآخر لمنع تقاسم الباندويث
-    tested_links = []
-    for i, item in enumerate(shortlist):
-        res = await test_download_speed(item, 24000 + i)
-        if res is not None:
-            tested_links.append(res)
+    sus_sem = asyncio.Semaphore(3)
+    sus_tasks = [
+        sustained_test(item, 24000 + i, sus_sem) for i, item in enumerate(shortlist)
+    ]
+    sustained_results = [r for r in await asyncio.gather(*sus_tasks) if r is not None]
 
-    tested_links.sort(key=lambda x: (-x.get("speed_mbps", 0.0), x["ping"]))
+    # 5. اختبار محور المحاسبة (SNI vs Host) وتحديث حالة front_domains.json
+    verdict_rank = {
+        "unlimited": 5,
+        "stable": 4,
+        "recovering": 3,
+        "cut_slow": 2,
+        "cut_early": 1,
+        "dead": 0,
+    }
+    domain_agg = {}
+    deprecation_alerts = []
+    tested_fronts_set = set()
 
-    unique_top = []
-    seen_real_hosts = set()
-    for item in tested_links:
-        q = urllib.parse.parse_qs(urllib.parse.urlparse(item["config"]).query)
-        real_h = q.get("host", [""])[0]
-        if real_h and real_h not in seen_real_hosts:
-            seen_real_hosts.add(real_h)
-            unique_top.append(item)
-        if len(unique_top) >= 5:
-            break
-    top = unique_top if unique_top else tested_links[:5]
+    for idx, res in enumerate(sustained_results):
+        f_dom = res["front"]
+        tested_fronts_set.add(f_dom)
+        res["suspicious"] = is_suspicious(res)
+
+        agg = domain_agg.setdefault(
+            f_dom,
+            {
+                "alive": 0,
+                "tested": 0,
+                "peak_mbps": 0.0,
+                "tail_mbps": 0.0,
+                "worst_verdict": "unlimited",
+            },
+        )
+        agg["tested"] += 1
+        if res["verdict"] != "dead" and res["tail_mbps"] > 0:
+            agg["alive"] += 1
+        agg["peak_mbps"] = max(agg["peak_mbps"], res["peak_mbps"])
+        agg["tail_mbps"] = max(agg["tail_mbps"], res["tail_mbps"])
+        if verdict_rank.get(res["verdict"], 0) < verdict_rank.get(agg["worst_verdict"], 5):
+            agg["worst_verdict"] = res["verdict"]
+
+        if f_dom in front_state:
+            entry = front_state[f_dom]
+            entry["chances_used"] = entry.get("chances_used", 0) + 1
+            if res["port"] not in entry["ports_ok"] and res["verdict"] != "dead":
+                entry["ports_ok"].append(res["port"])
+
+            # فحص محور المحاسبة إذا لم يُحدد بعد أو تغير
+            if res["verdict"] in ("stable", "unlimited") and not is_ip_address(f_dom):
+                axis = await detect_charging_axis(res["config"], f_dom, 25000 + idx * 2)
+                entry["charging_axis"] = axis
+
+            prev_tail = entry.get("best_tail_mbps", 0.0)
+            if prev_tail > 5.0 and res["tail_mbps"] < (prev_tail * 0.30):
+                alert_msg = (
+                    f"⚠️ تنبيه: <code>{f_dom}</code> انخفض tail من "
+                    f"<b>{prev_tail}Mbps</b> إلى <b>{res['tail_mbps']}Mbps</b>."
+                )
+                entry["deprecation_alert"] = {
+                    "date": now_iso(),
+                    "from_mbps": prev_tail,
+                    "to_mbps": res["tail_mbps"],
+                }
+                if alert_msg not in deprecation_alerts:
+                    deprecation_alerts.append(alert_msg)
+
+            entry["tail_history"].append({"date": today_str(), "val": res["tail_mbps"]})
+            entry["tail_history"] = entry["tail_history"][-30:]
+
+            if res["verdict"] in ("stable", "unlimited"):
+                entry["last_ok"] = now_iso()
+                entry["success_streak"] = entry.get("success_streak", 0) + 1
+                entry["fail_streak"] = 0
+                entry["cut_slow_streak"] = 0
+                entry["best_peak_mbps"] = max(entry.get("best_peak_mbps", 0.0), res["peak_mbps"])
+                entry["best_tail_mbps"] = max(entry.get("best_tail_mbps", 0.0), res["tail_mbps"])
+                entry["verdict"] = res["verdict"]
+            elif res["verdict"] == "cut_slow":
+                entry["cut_slow_streak"] = entry.get("cut_slow_streak", 0) + 1
+                entry["success_streak"] = 0
+                if entry["cut_slow_streak"] >= 5:
+                    entry["verdict"] = "dead"
+                elif entry["cut_slow_streak"] >= 3:
+                    entry["verdict"] = "recovering"
+                else:
+                    entry["verdict"] = "cut_slow"
+            elif res["verdict"] == "cut_early":
+                entry["fail_streak"] = entry.get("fail_streak", 0) + 1
+                entry["success_streak"] = 0
+                if entry["chances_used"] >= 3:
+                    entry["verdict"] = "cut_early"
+            else:
+                entry["fail_streak"] = entry.get("fail_streak", 0) + 1
+                entry["success_streak"] = 0
+                if entry["fail_streak"] >= 5 and entry["chances_used"] >= 3:
+                    entry["verdict"] = "dead"
+
+    # ترتيب الروابط النهائية
+    valid_links = [
+        r
+        for r in sustained_results
+        if r["verdict"] != "dead"
+        and front_state.get(r["front"], {}).get("verdict") != "dead"
+    ]
+    valid_links.sort(
+        key=lambda x: (
+            -verdict_rank.get(x["verdict"], 0),
+            -composite_score(x),
+            x["ping"],
+        )
+    )
+
+    # 6. توليد ملفات الاشتراك في مجلد sub/
+    os.makedirs(SUB_DIR, exist_ok=True)
+    ranked_plain = []
+    top_links_json = []
+
+    for item in valid_links:
+        base_link = item["config"].split("#")[0]
+        dom_tag = item["front"].replace(".", "_")
+        tag = f"{prefix}_{dom_tag}_{item['tail_mbps']}Mbps_{item['ping']}ms"
+        full_link = f"{base_link}#{tag}"
+        ranked_plain.append(full_link)
+        top_links_json.append(
+            {
+                "link": full_link,
+                "domain": item["front"],
+                "verdict": item["verdict"],
+                "peak_mbps": item["peak_mbps"],
+                "tail_mbps": item["tail_mbps"],
+                "ping": item["ping"],
+                "charging_axis": front_state.get(item["front"], {}).get(
+                    "charging_axis", "sni_host"
+                ),
+            }
+        )
+
+    plain_text = "\n".join(ranked_plain)
+    b64_text = base64.b64encode(plain_text.encode("utf-8")).decode("ascii")
+
+    with open(os.path.join(SUB_DIR, "plain.txt"), "w", encoding="utf-8") as f:
+        f.write(plain_text)
+    with open(os.path.join(SUB_DIR, "base64.txt"), "w", encoding="utf-8") as f:
+        f.write(b64_text)
 
     elapsed = int(time.time() - start_time)
+    deaths_count = sum(1 for v in front_state.values() if v.get("verdict") == "dead")
 
-    msg = [
-        f"✅ <b>أسرع {len(top)} روابط ({mode_title}):</b>\n"
+    run_stat = {
+        "ts": now_iso(),
+        "sources_ok": sources_ok,
+        "sources_total": sources_total,
+        "raw_links": len(raw_links),
+        "candidates": total_candidates,
+        "tcp_pass": len(alive_links),
+        "xray_pass": len(alive_links),
+        "sustained_pass": len(valid_links),
+        "new_domains": new_domains_count,
+        "deaths_this_week": deaths_count,
+        "wall_seconds": elapsed,
+    }
+    stats_data.setdefault("runs", []).append(run_stat)
+    run_number = len(stats_data["runs"])
+
+    report_payload = {
+        "generated_at": now_iso(),
+        "run_number": run_number,
+        "domains": front_state,
+        "top_links": top_links_json,
+        "stats": run_stat,
+    }
+
+    save_json_file(FRONT_DOMAINS_FILE, front_state)
+    save_json_file(CF_POOL_FILE, cf_pool_data)
+    save_json_file(STATS_FILE, stats_data)
+    save_json_file(os.path.join(SUB_DIR, "report.json"), report_payload)
+
+    # 7. بناء رسالة التقرير العربية وإرسالها إلى تيليجرام
+    top_display = ranked_plain[:5]
+    msg_lines = [
+        f"✅ <b>أسرع {len(top_display)} روابط ({mode_title}) — تشغيل #{run_number}:</b>\n"
         f"📊 الإجمالي: <b>{len(raw_links)}</b> | فُحص: <b>{scanned_count}/{total_candidates}</b> | الشغال: <b>{len(alive_links)}</b> ({elapsed}ث)\n"
     ]
-    for i, item in enumerate(top, 1):
-        base_link = item["config"].split("#")[0]
-        used_addr = urllib.parse.urlparse(base_link).hostname or ""
-        tag = used_addr if prefix == "OodiIP" else label_map.get(used_addr, used_addr)
-        net_tag = item.get("net", "ws").upper()
-        dl_speed = item.get("speed_mbps", 0.0)
-        labeled_link = f"{base_link}#{prefix}_{tag}_{net_tag}_{i}_{dl_speed}Mbps_{item['ping']}ms"
-        msg.append(f"<code>{labeled_link}</code>\n")
 
-    await send_telegram_arabic("\n".join(msg))
+    if deprecation_alerts:
+        msg_lines.extend(deprecation_alerts)
+        msg_lines.append("")
+
+    for idx, lk in enumerate(top_display):
+        warn_prefix = "⚠️ " if valid_links[idx].get("suspicious") else ""
+        msg_lines.append(f"{warn_prefix}<code>{lk}</code>\n")
+
+    if domain_agg:
+        msg_lines.append("📊 <b>حالة الدومينات (اختبار 60ث):</b>")
+        for dom, info in domain_agg.items():
+            v = info["worst_verdict"]
+            icon = "✅" if v in ("stable", "unlimited") else "⚠️"
+            v_note = f" ({v})" if v not in ("stable", "unlimited") else ""
+            msg_lines.append(
+                f"• <code>{dom}</code> — {info['alive']}/{info['tested']} {icon} "
+                f"peak {info['peak_mbps']}Mbps tail {info['tail_mbps']}Mbps{v_note}"
+            )
+        msg_lines.append("")
+
+    stable_doms = [
+        (d, info["tail_mbps"])
+        for d, info in domain_agg.items()
+        if info["worst_verdict"] in ("stable", "unlimited") and info["tail_mbps"] > 0
+    ]
+    if stable_doms:
+        best_d, best_t = max(stable_doms, key=lambda x: x[1])
+        rotation_note = (
+            f"🔄 <b>توصية الاستخدام:</b> هذا الأسبوع استخدم <code>{best_d}</code> — أفضل tail <b>{best_t}Mbps</b>. "
+            "بدّل بين الروابط الثلاثة الأولى يومياً وتجنّب تحميل أكثر من 200GB على رابط واحد."
+        )
+    else:
+        rotation_note = (
+            "🔄 <b>توصية الاستخدام:</b> كل الدومينات الحالية تحاسب تدريجياً أو ذات سرعة منخفضة. "
+            "استخدمها للتصفح الخفيف فقط وبدّل بين الروابط يومياً."
+        )
+    msg_lines.append(rotation_note)
+
+    await send_telegram_arabic("\n".join(msg_lines), with_keyboard=True)
+
+    # رسالة ثانية مختصرة للإحصائيات
+    stats_msg = (
+        f"📈 <b>إحصائيات التشغيل #{run_number}:</b>\n"
+        f"• المصادر: <b>{sources_ok}/{sources_total}</b> | دومينات جديدة: <b>+{new_domains_count}</b>\n"
+        f"• اجتاز الفحص: <b>{len(alive_links)}</b> | استدامة 60ث: <b>{len(valid_links)}</b>\n"
+        f"• دومينات ميتة: <b>{deaths_count}</b> | زمن التنفيذ: <b>{elapsed}ث</b>"
+    )
+    await send_telegram_arabic(stats_msg, with_keyboard=False)
 
 
 async def main():
