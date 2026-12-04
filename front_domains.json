@@ -1,14 +1,121 @@
 {
   "twitter.com": {
-    "first_seen": "",
-    "verdict": "unknown"
+    "first_seen": "2026-12-04T07:48:57Z",
+    "verdict": "unknown",
+    "last_ok": "",
+    "success_streak": 0,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "chances_used": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 0.0,
+    "best_tail_mbps": 0.0,
+    "charging_axis": "sni_host",
+    "tail_history": []
   },
   "adjust-api.food.baly.iq": {
-    "first_seen": "",
-    "verdict": "unknown"
+    "first_seen": "2026-12-04T07:48:57Z",
+    "verdict": "unknown",
+    "last_ok": "",
+    "success_streak": 0,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "chances_used": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 0.0,
+    "best_tail_mbps": 0.0,
+    "charging_axis": "sni_host",
+    "tail_history": []
   },
   "tiktok.edns.space": {
-    "first_seen": "",
-    "verdict": "unknown"
+    "first_seen": "2026-12-04T07:48:57Z",
+    "verdict": "stable",
+    "last_ok": "2026-12-04T07:50:51Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "chances_used": 1,
+    "ports_ok": [
+      2087
+    ],
+    "best_peak_mbps": 104.29,
+    "best_tail_mbps": 60.06,
+    "charging_axis": "unreliable",
+    "tail_history": [
+      {
+        "date": "2026-12-04",
+        "val": 60.06
+      }
+    ]
+  },
+  "fastpay.iq": {
+    "first_seen": "2026-12-04T07:49:08Z",
+    "last_ok": "2026-12-04T07:50:50Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "chances_used": 1,
+    "ports_ok": [
+      2087
+    ],
+    "best_peak_mbps": 103.87,
+    "best_tail_mbps": 84.76,
+    "verdict": "unlimited",
+    "charging_axis": "unreliable",
+    "tail_history": [
+      {
+        "date": "2026-12-04",
+        "val": 84.76
+      }
+    ]
+  },
+  "zaincash.iq": {
+    "first_seen": "2026-12-04T07:49:08Z",
+    "last_ok": "",
+    "success_streak": 0,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "chances_used": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 0.0,
+    "best_tail_mbps": 0.0,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": []
+  },
+  "earthlink.iq": {
+    "first_seen": "2026-12-04T07:49:08Z",
+    "last_ok": "",
+    "success_streak": 0,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "chances_used": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 0.0,
+    "best_tail_mbps": 0.0,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": []
+  },
+  "shafaq.com": {
+    "first_seen": "2026-12-04T07:49:08Z",
+    "last_ok": "2026-12-04T07:50:52Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "chances_used": 1,
+    "ports_ok": [
+      443
+    ],
+    "best_peak_mbps": 28.99,
+    "best_tail_mbps": 18.95,
+    "verdict": "unlimited",
+    "charging_axis": "unreliable",
+    "tail_history": [
+      {
+        "date": "2026-12-04",
+        "val": 18.95
+      }
+    ]
   }
 }
