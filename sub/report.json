@@ -2,7 +2,7 @@
   "raw": {
     "twitter.com@direct": {
       "verdict": "stable",
-      "mbps": 0.47,
+      "mbps": 0.26,
       "ok": true,
       "samples": 6,
       "hits": 6,
@@ -35,27 +35,27 @@
       "mbps": 0.0,
       "ok": false,
       "samples": 6,
-      "hits": 3,
+      "hits": 1,
       "http_hits": 0,
       "domain": "twitter.com",
       "front": "188.114.98.0"
     },
     "twitter.com@104.21.91.49": {
-      "verdict": "cut_slow",
-      "mbps": 0.0,
-      "ok": false,
-      "samples": 6,
-      "hits": 4,
-      "http_hits": 0,
-      "domain": "twitter.com",
-      "front": "104.21.91.49"
-    },
-    "twitter.com@104.18.27.180": {
       "verdict": "cut_early",
       "mbps": 0.0,
       "ok": false,
       "samples": 6,
       "hits": 0,
+      "http_hits": 0,
+      "domain": "twitter.com",
+      "front": "104.21.91.49"
+    },
+    "twitter.com@104.18.27.180": {
+      "verdict": "cut_slow",
+      "mbps": 0.0,
+      "ok": false,
+      "samples": 6,
+      "hits": 4,
       "http_hits": 0,
       "domain": "twitter.com",
       "front": "104.18.27.180"
@@ -157,7 +157,7 @@
       "mbps": 0.0,
       "ok": false,
       "samples": 6,
-      "hits": 3,
+      "hits": 1,
       "http_hits": 0,
       "domain": "twitter.com",
       "front": "188.114.98.0"
