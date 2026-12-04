@@ -846,9 +846,13 @@ async def send_telegram_arabic(text, with_keyboard=True):
     if with_keyboard:
         payload["reply_markup"] = {
             "inline_keyboard": [
-                [{"text": "🎯 فحص IPs أودي (مجمّع CF)", callback_data: "run_clean_ips"}],
-                [{"text": "🌐 فحص الدومينات المكتشفة", callback_data: "run_domains"}],
-                [{"text": "📊 حالة البوت", callback_data: "check_status"}],
+                [{"text": "🎯 فحص IPs أودي [GitHub v2]", "callback_data": "gh_clean_ips"}],
+                [{"text": "🌐 فحص الدومينات (60ث) [GitHub v2]", "callback_data": "gh_domains"}],
+                [
+                    {"text": "⚡ فحص IPs [Northflank]", "callback_data": "nf_ips"},
+                    {"text": "🔥 فحص الدومينات [Northflank]", "callback_data": "nf_domains"},
+                ],
+                [{"text": "📊 حالة البوت", "callback_data": "check_status"}],
             ]
         }
     async with aiohttp.ClientSession() as session:
@@ -1013,11 +1017,9 @@ async def run_scanner():
     }
     domain_agg = {}
     deprecation_alerts = []
-    tested_fronts_set = set()
 
     for idx, res in enumerate(sustained_results):
         f_dom = res["front"]
-        tested_fronts_set.add(f_dom)
         res["suspicious"] = is_suspicious(res)
 
         agg = domain_agg.setdefault(
@@ -1044,7 +1046,6 @@ async def run_scanner():
             if res["port"] not in entry["ports_ok"] and res["verdict"] != "dead":
                 entry["ports_ok"].append(res["port"])
 
-            # فحص محور المحاسبة إذا لم يُحدد بعد أو تغير
             if res["verdict"] in ("stable", "unlimited") and not is_ip_address(f_dom):
                 axis = await detect_charging_axis(res["config"], f_dom, 25000 + idx * 2)
                 entry["charging_axis"] = axis
