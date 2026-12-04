@@ -4,7 +4,6 @@ import asyncio
 import subprocess
 import aiohttp
 from aiohttp import web
-import scanner
 
 IS_RUNNING = False
 USER_UUID = os.environ.get("VPN_UUID", "d342d11e-d424-4583-b36e-524ab1f0af2f")
@@ -27,7 +26,7 @@ def resolve_xray_binary():
 def start_personal_xray():
     xray_bin = resolve_xray_binary()
     if not xray_bin:
-        print("Warning: xray binary not found at /xray or ./xray")
+        print("Warning: xray binary not found at /xray or ./xray", flush=True)
         return
     cfg = {
         "log": {"loglevel": "none"},
@@ -83,12 +82,13 @@ async def proxy_to_xray(request):
 async def background_scan(mode, custom_ip):
     global IS_RUNNING
     try:
+        import scanner
         resolve_xray_binary()
         scanner.SCAN_MODE = mode
         scanner.CUSTOM_IP = custom_ip
         await scanner.run_scanner()
     except Exception as e:
-        await scanner.send_telegram_arabic(f"❌ خطأ في الفحص السحابي:\n<code>{e}</code>")
+        print(f"Background scan error: {e}", flush=True)
     finally:
         IS_RUNNING = False
 
@@ -125,4 +125,5 @@ app.router.add_route("*", TUNNEL_PATH, proxy_to_xray)
 if __name__ == "__main__":
     start_personal_xray()
     port = int(os.environ.get("PORT", 8080))
+    print(f"Starting server on 0.0.0.0:{port}", flush=True)
     web.run_app(app, host="0.0.0.0", port=port)
