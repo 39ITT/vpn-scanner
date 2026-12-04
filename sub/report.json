@@ -2,7 +2,7 @@
   "raw": {
     "twitter.com@direct": {
       "verdict": "stable",
-      "mbps": 0.25,
+      "mbps": 0.47,
       "ok": true,
       "samples": 6,
       "hits": 6,
