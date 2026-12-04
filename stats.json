@@ -158,16 +158,16 @@
       "wall_seconds": 252
     },
     {
-      "ts": "2026-12-04T18:39:56Z",
+      "ts": "2026-12-04T18:44:06Z",
       "sources_ok": 16,
       "sources_total": 33,
-      "raw_links": 23406,
+      "raw_links": 23349,
       "candidates": 400,
-      "xray_pass": 1,
-      "sustained_pass": 1,
+      "xray_pass": 11,
+      "sustained_pass": 6,
       "new_domains": 4,
       "deaths_this_week": 0,
-      "wall_seconds": 155
+      "wall_seconds": 230
     }
   ]
 }

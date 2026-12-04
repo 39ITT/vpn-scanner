@@ -725,19 +725,23 @@
   },
   "sinavm2.soft10.ir": {
     "first_seen": "2026-12-04T18:27:56Z",
-    "last_ok": "2026-12-04T18:27:56Z",
+    "last_ok": "2026-12-04T18:43:37Z",
     "success_streak": 0,
-    "fail_streak": 1,
-    "cut_slow_streak": 1,
+    "fail_streak": 2,
+    "cut_slow_streak": 2,
     "ports_ok": [],
-    "best_peak_mbps": 6.32,
-    "best_tail_mbps": 1.51,
+    "best_peak_mbps": 7.89,
+    "best_tail_mbps": 1.98,
     "verdict": "cut_slow",
     "charging_axis": "unreliable",
     "tail_history": [
       {
         "date": "2026-12-04",
         "val": 1.51
+      },
+      {
+        "date": "2026-12-04",
+        "val": 1.98
       }
     ]
   },
@@ -795,21 +799,57 @@
       }
     ]
   },
-  "ccc.88-02.kdns.fr": {
-    "first_seen": "2026-12-04T18:39:45Z",
-    "last_ok": "2026-12-04T18:39:45Z",
+  "wwwww.000000500.xyz": {
+    "first_seen": "2026-12-04T18:43:37Z",
+    "last_ok": "2026-12-04T18:43:37Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 1.1,
+    "best_tail_mbps": 0.16,
+    "verdict": "cut_early",
+    "charging_axis": "unreliable",
+    "tail_history": [
+      {
+        "date": "2026-12-04",
+        "val": 0.16
+      }
+    ]
+  },
+  "ddddd.044444444.xyz": {
+    "first_seen": "2026-12-04T18:43:37Z",
+    "last_ok": "2026-12-04T18:43:37Z",
     "success_streak": 1,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 2.24,
-    "best_tail_mbps": 1.48,
+    "best_peak_mbps": 0.84,
+    "best_tail_mbps": 0.37,
     "verdict": "candidate",
     "charging_axis": "sni_host",
     "tail_history": [
       {
         "date": "2026-12-04",
-        "val": 1.48
+        "val": 0.37
+      }
+    ]
+  },
+  "7.02o.ccwu.cc": {
+    "first_seen": "2026-12-04T18:43:37Z",
+    "last_ok": "2026-12-04T18:43:37Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 1,
+    "ports_ok": [],
+    "best_peak_mbps": 0.38,
+    "best_tail_mbps": 0.11,
+    "verdict": "cut_slow",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-04",
+        "val": 0.11
       }
     ]
   }
