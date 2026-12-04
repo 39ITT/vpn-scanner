@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-04T08:36:26Z",
-  "run_number": 4,
+  "generated_at": "2026-12-04T09:01:05Z",
+  "run_number": 5,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-04T07:48:57Z",
@@ -197,35 +197,44 @@
   },
   "top_links": [
     {
-      "link": "vless://55b3fd10-3658-40a2-8951-ec90932d1d30@shafaq.com:8443?path=%2F&security=tls&alpn=http%2F1.1%2Ch2%2Ch3&encryption=none&insecure=0&fp=chrome&type=xhttp&allowInsecure=0&sni=sinavm2.soft10.ir&host=sinavm2.soft10.ir#OodiDom_shafaq_com_1.44Mbps_616ms",
-      "domain": "shafaq.com",
-      "verdict": "cut_slow",
-      "peak_mbps": 7.92,
-      "tail_mbps": 1.44,
-      "ping": 616,
-      "charging_axis": "unreliable"
+      "link": "vless://148f88dc-dcba-d224-6d5f-475f50f9294d@188.114.99.184:2087?alpn=h2%2Chttp%2F1.1&fp=chrome&type=xhttp&sni=demsnp.welnax.ir&mode=auto&path=%2F945746c7d0&security=tls&fragment=10-30%2C5-15%2Ctlshello&encryption=none&extra=%7B%22xPaddingBytes%22%3A%22100-1000%22%7D&insecure=0&host=demsnp.welnax.ir&allowInsecure=0#OodiIP_188_114_99_184_0.0Mbps_193ms",
+      "domain": "188.114.99.184",
+      "verdict": "cut_early",
+      "peak_mbps": 4.1,
+      "tail_mbps": 0.0,
+      "ping": 193,
+      "charging_axis": "sni_host"
     },
     {
-      "link": "vless://55b3fd10-3658-40a2-8951-ec90932d1d30@fastpay.iq:8443?security=tls&fp=chrome&sni=sinavm2.soft10.ir&type=xhttp&host=sinavm2.soft10.ir&path=%2F&encryption=none#OodiDom_fastpay_iq_1.83Mbps_1519ms",
-      "domain": "fastpay.iq",
-      "verdict": "cut_slow",
-      "peak_mbps": 4.67,
-      "tail_mbps": 1.83,
-      "ping": 1519,
-      "charging_axis": "unreliable"
+      "link": "vless://ec7b8366-7003-4363-802a-9a08494ffc40@188.114.99.36:443?encryption=none&security=tls&sni=6.02o.ccwu.cc&alpn=h3&type=xhttp&host=6.02o.ccwu.cc&path=%2FBDKFvykLiPDbBzKme3BbUWOxeu2O&mode=auto#OodiIP_188_114_99_36_0.0Mbps_2920ms",
+      "domain": "188.114.99.36",
+      "verdict": "cut_early",
+      "peak_mbps": 0.94,
+      "tail_mbps": 0.0,
+      "ping": 2920,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://ec7b8366-7003-4363-802a-9a08494ffc40@188.114.99.179:443?encryption=none&security=tls&sni=7.02o.ccwu.cc&alpn=h3&type=xhttp&host=7.02o.ccwu.cc&path=%2FBDKFvykLiPDbBzKme3BbUWOxeu2O&mode=auto#OodiIP_188_114_99_179_0.0Mbps_3588ms",
+      "domain": "188.114.99.179",
+      "verdict": "cut_early",
+      "peak_mbps": 0.07,
+      "tail_mbps": 0.0,
+      "ping": 3588,
+      "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "ts": "2026-12-04T08:36:26Z",
+    "ts": "2026-12-04T09:01:05Z",
     "sources_ok": 16,
     "sources_total": 33,
-    "raw_links": 23178,
+    "raw_links": 23280,
     "candidates": 450,
-    "tcp_pass": 10,
-    "xray_pass": 10,
-    "sustained_pass": 2,
+    "tcp_pass": 4,
+    "xray_pass": 4,
+    "sustained_pass": 3,
     "new_domains": 0,
     "deaths_this_week": 0,
-    "wall_seconds": 172
+    "wall_seconds": 156
   }
 }
