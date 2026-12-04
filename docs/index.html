@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oodi Zero-Rating Scanner v2</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 20px; }
+    .container { max-width: 960px; margin: auto; }
+    h1, h2 { color: #38bdf8; }
+    .card { background: #1e293b; border-radius: 10px; padding: 16px; margin-bottom: 18px; }
+    .alert { background: #451a03; border: 1px solid #f59e0b; color: #fde68a; padding: 12px; border-radius: 8px; margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px; border-bottom: 1px solid #334155; text-align: right; }
+    th { color: #94a3b8; }
+    code { background: #0f172a; padding: 3px 6px; border-radius: 4px; font-size: 12px; word-break: break-all; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+    .stable, .unlimited { background: #064e3b; color: #6ee7b7; }
+    .cut_slow, .recovering { background: #78350f; color: #fcd34d; }
+    .dead, .cut_early { background: #7f1d1d; color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📡 لوحة متابعة فاحص أودي v2</h1>
+    <p id="meta">جاري تحميل البيانات...</p>
+    <div id="alerts"></div>
+
+    <div class="card">
+      <h2>🌐 حالة الدومينات الأمامية</h2>
+      <table>
+        <thead>
+          <tr><th>الدومين</th><th>الحالة</th><th>أفضل Tail</th><th>أفضل Peak</th><th>المحور</th></tr>
+        </thead>
+        <tbody id="domains-body"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>🚀 أفضل 20 رابط شغال</h2>
+      <table>
+        <thead>
+          <tr><th>#</th><th>الدومين</th><th>Tail</th><th>Ping</th><th>الرابط</th></tr>
+        </thead>
+        <tbody id="links-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    fetch('../sub/report.json?t=' + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        document.getElementById('meta').textContent =
+          `آخر تحديث: ${data.generated_at || '-'} | رقم التشغيل: #${data.run_number || 0}`;
+
+        const alertsEl = document.getElementById('alerts');
+        const domBody = document.getElementById('domains-body');
+        Object.entries(data.domains || {}).forEach(([dom, info]) => {
+          if (info.deprecation_alert) {
+            const div = document.createElement('div');
+            div.className = 'alert';
+            div.textContent = `⚠️ تنبيه انخفاض: ${dom} (${info.deprecation_alert.from_mbps} → ${info.deprecation_alert.to_mbps} Mbps)`;
+            alertsEl.appendChild(div);
+          }
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><code>${dom}</code></td>
+            <td><span class="badge ${info.verdict}">${info.verdict}</span></td>
+            <td>${info.best_tail_mbps || 0} Mbps</td>
+            <td>${info.best_peak_mbps || 0} Mbps</td>
+            <td>${info.charging_axis || '-'}</td>
+          `;
+          domBody.appendChild(tr);
+        });
+
+        const linksBody = document.getElementById('links-body');
+        (data.top_links || []).slice(0, 20).forEach((item, i) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${i + 1}</td>
+            <td><code>${item.domain}</code></td>
+            <td>${item.tail_mbps} Mbps</td>
+            <td>${item.ping} ms</td>
+            <td><code>${item.link}</code></td>
+          `;
+          linksBody.appendChild(tr);
+        });
+      })
+      .catch(() => {
+        document.getElementById('meta').textContent = 'لم يتم توليد sub/report.json بعد.';
+      });
+  </script>
+</body>
+</html>
