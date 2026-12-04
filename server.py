@@ -1,152 +1,135 @@
-# Python 3.11 | Northflank runtime
+# Python 3.11 | Northflank container
 import os
 import time
+import base64
 import asyncio
-import subprocess
-import requests
+from typing import Optional
+
+import aiohttp
 from aiohttp import web
 
-# Environment variables
-VPN_UUID = os.environ.get("VPN_UUID")  # optional — للتunnel فقط
-TRIGGER_SECRET = os.environ.get("TRIGGER_SECRET", "default_secret")
-TUNNEL_SECRET = os.environ.get("TUNNEL_SECRET")  # optional
-GH_TOKEN = os.environ.get("GH_TOKEN")
-BOT_TOKEN = os.environ.get("BOT_TOKEN")
-ADMIN_ID = os.environ.get("ADMIN_ID")
-NORTHFLANK_URL = os.environ.get("NORTHFLANK_URL")
+import scanner
 
-scanner_lock = asyncio.Lock()
+REPO = "39ITT/vpn-scanner"
+
+VPN_UUID = os.environ.get("VPN_UUID")                      # اختياري — للـ tunnel فقط
+TRIGGER_SECRET = os.environ.get("TRIGGER_SECRET", "")      # إلزامي
+TUNNEL_SECRET = os.environ.get("TUNNEL_SECRET")            # اختياري — يقفل /oodi-ws
+GH_TOKEN = os.environ.get("GH_TOKEN", "")
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
+ADMIN_ID = os.environ.get("ADMIN_ID", "")
+XRAY_URL = os.environ.get("XRAY_URL", "http://127.0.0.1:10000")
+
 scanner_busy = False
-scanner.RUN_START = 0
 
-async def scan_handler(request):
-    global scanner_busy, scanner
-    
-    # Check secret
-    secret = request.headers.get("X-Secret-Key") or request.headers.get("X-Tunnel-Token")
-    if secret != TRIGGER_SECRET:
-        return web.json_response({"ok": False, "error": "bad secret"}, status=403)
-    
-    if scanner_busy:
-        return web.json_response({"ok": False, "error": "busy"}, status=429)
-    
-    scanner_busy = True
+
+async def push_state_to_github():
+    if not GH_TOKEN:
+        return
+    files = ["front_domains.json", "cf_pool.json", "stats.json",
+             "sub/plain.txt", "sub/base64.txt", "sub/report.json"]
+    headers = {"Authorization": f"Bearer {GH_TOKEN}",
+               "Accept": "application/vnd.github+json",
+               "User-Agent": "oodi-server"}
+    async with aiohttp.ClientSession() as s:
+        for path in files:
+            if not os.path.exists(path):
+                continue
+            with open(path, "rb") as f:
+                content = base64.b64encode(f.read()).decode()
+            url = f"https://api.github.com/repos/{REPO}/contents/{path}"
+            for attempt in range(3):
+                sha = None
+                async with s.get(url, headers=headers) as r:
+                    if r.status == 200:
+                        sha = (await r.json()).get("sha")
+                payload = {"message": f"scan state {path} [skip ci]", "content": content}
+                if sha:
+                    payload["sha"] = sha
+                async with s.put(url, headers=headers, json=payload) as r:
+                    if r.status in (200, 201):
+                        break
+                    if r.status == 409:
+                        await asyncio.sleep(2)
+                        continue
+                    print(f"[push] {path} -> {r.status}")
+                    break
+
+
+async def run_scan_bg(mode: str, domain: Optional[str]):
+    global scanner_busy
     try:
-        body = await request.json() if request.body_exists else {}
-        mode = body.get("mode", "seed_only")
-        domain = body.get("domain")
-        
-        # Reset RUN_START before scan
         scanner.RUN_START = time.time()
-        
-        # Build command
-        cmd = ["python", "scanner.py", "--mode", mode]
-        if domain:
-            cmd.extend(["--domain", domain])
-        
-        # Run scanner in subprocess
-        proc = await asyncio.create_subprocess_exec(
-            *cmd,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE,
-            cwd=os.getcwd()
-        )
-        stdout, stderr = await proc.communicate()
-        
-        # Push state to GitHub after scan
-        if GH_TOKEN:
-            await push_state_to_github()
-        
-        if proc.returncode != 0:
-            return web.json_response({
-                "ok": False, 
-                "error": stderr.decode()[:500]
-            }, status=500)
-        
-        return web.json_response({
-            "ok": True, 
-            "mode": mode, 
-            "domain": domain,
-            "stdout": stdout.decode()[:200]
-        })
+        await scanner.main(mode=mode, domain=domain)
+        await push_state_to_github()
+    except Exception as e:
+        print(f"[scan-bg] {type(e).__name__}: {e}")
     finally:
         scanner_busy = False
 
-async def push_state_to_github():
-    """Push scan results to GitHub repo"""
-    if not GH_TOKEN:
-        return
-    
-    repo = "39ITT/vpn-scanner"
-    files_to_push = [
-        "front_domains.json",
-        "cf_pool.json", 
-        "stats.json",
-        "sub/plain.txt",
-        "sub/base64.txt",
-        "sub/report.json"
-    ]
-    
-    for file_path in files_to_push:
-        if not os.path.exists(file_path):
-            continue
-        
-        with open(file_path, 'r') as f:
-            content = f.read()
-        
-        # Get current file SHA
-        url = f"https://api.github.com/repos/{repo}/contents/{file_path}"
-        headers = {"Authorization": f"token {GH_TOKEN}"}
-        
-        try:
-            resp = requests.get(url, headers=headers)
-            sha = resp.json().get("sha") if resp.status_code == 200 else None
-            
-            # Update file
-            data = {
-                "message": f"update {file_path} [skip ci]",
-                "content": content.encode('utf-8').hex(),
-            }
-            if sha:
-                data["sha"] = sha
-            
-            for attempt in range(3):
-                resp = requests.put(url, headers=headers, json=data)
-                if resp.status_code in [200, 201]:
-                    break
-                elif resp.status_code == 409:
-                    time.sleep(2)
-                    continue
-                else:
-                    break
-        except Exception as e:
-            print(f"[push] Failed {file_path}: {e}")
+
+async def scan_handler(request):
+    global scanner_busy
+    secret = request.headers.get("X-Secret-Key") or request.headers.get("X-Tunnel-Token")
+    if not TRIGGER_SECRET or secret != TRIGGER_SECRET:
+        return web.json_response({"ok": False, "error": "bad secret"}, status=403)
+    if scanner_busy:
+        return web.json_response({"ok": False, "error": "busy"}, status=429)
+    body = {}
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    mode = body.get("mode", "seed_only")
+    domain = body.get("domain")
+    scanner_busy = True
+    asyncio.create_task(run_scan_bg(mode, domain))
+    return web.json_response({"ok": True, "started": True, "mode": mode, "domain": domain})
+
 
 async def oodi_ws_handler(request):
     if not TUNNEL_SECRET:
         return web.Response(status=404, text="tunnel disabled")
-    
-    token = request.headers.get("X-Tunnel-Token")
-    if token != TUNNEL_SECRET:
+    if request.headers.get("X-Tunnel-Token") != TUNNEL_SECRET:
         return web.Response(status=403, text="bad token")
-    
-    # WebSocket tunnel logic here
     ws = web.WebSocketResponse()
     await ws.prepare(request)
-    
-    async for msg in ws:
-        if msg.type == web.WSMsgType.TEXT:
-            # Forward to xray or handle tunnel
-            pass
-    
+    fwd_headers = {k: v for k, v in request.headers.items()
+                   if k.lower() not in ("x-tunnel-token", "host", "connection", "upgrade")}
+    async with aiohttp.ClientSession() as s:
+        async with s.ws_connect(XRAY_URL, headers=fwd_headers,
+                                timeout=aiohttp.ClientTimeout(total=60)) as up:
+            async def client_to_up():
+                async for msg in ws:
+                    if msg.type == web.WSMsgType.BINARY:
+                        await up.send_bytes(msg.data)
+                    elif msg.type == web.WSMsgType.TEXT:
+                        await up.send_str(msg.data)
+                    else:
+                        break
+                await up.close()
+
+            async def up_to_client():
+                async for msg in up:
+                    if msg.type == aiohttp.WSMsgType.BINARY:
+                        await ws.send_bytes(msg.data)
+                    elif msg.type == aiohttp.WSMsgType.TEXT:
+                        await ws.send_str(msg.data)
+                    else:
+                        break
+                await ws.close()
+
+            await asyncio.gather(client_to_up(), up_to_client())
     return ws
+
 
 async def health_handler(request):
     return web.json_response({
         "status": "ok",
-        "uuid": VPN_UUID[:8] if VPN_UUID else "none",
-        "tunnel": "on" if VPN_UUID else "off"
+        "busy": scanner_busy,
+        "tunnel": "on" if (VPN_UUID and TUNNEL_SECRET) else "off",
     })
+
 
 app = web.Application()
 app.router.add_post("/scan", scan_handler)
@@ -155,7 +138,6 @@ app.router.add_get("/health", health_handler)
 
 if __name__ == "__main__":
     if not TRIGGER_SECRET:
-        raise RuntimeError("TRIGGER_SECRET is required")
-    
-    print(f"[boot] UUID={VPN_UUID[:8] if VPN_UUID else 'none'}... tunnel={'on' if VPN_UUID else 'off'}")
+        raise RuntimeError("TRIGGER_SECRET is required — refusing to start open")
+    print(f"[boot] uuid={'set' if VPN_UUID else 'none'} tunnel={'on' if TUNNEL_SECRET else 'off'}")
     web.run_app(app, host="0.0.0.0", port=8080)
