@@ -1,18 +1,18 @@
-name: VPN Scanner
+name: Run Oodi Scanner
 
 on:
   schedule:
-    - cron: '0 */6 * * *'
+    - cron: "0 */6 * * *"
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Scan mode'
+        description: "Scan mode (three_domains | clean_ip | custom_ip)"
         required: false
-        default: 'three_domains'
+        default: "three_domains"
       custom_ip:
-        description: 'Custom IP'
+        description: "Custom IP or domain"
         required: false
-        default: ''
+        default: ""
 
 permissions:
   contents: write
@@ -24,38 +24,34 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
           token: ${{ secrets.GH_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.11"
 
       - name: Install dependencies
-        run: pip install aiohttp
+        run: |
+          python -m pip install --upgrade pip
+          pip install aiohttp
 
-      - name: Cache Xray binary
-        id: cache-xray
-        uses: actions/cache@v4
-        with:
-          path: xray
-          key: xray-linux-64-latest-${{ github.run_number }}
-          restore-keys: |
-            xray-linux-64-latest-
-
-      - name: Download Xray
-        if: steps.cache-xray.outputs.cache-hit != 'true'
+      - name: Download and verify Xray
         run: |
           wget -q https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
-          unzip -oq Xray-linux-64.zip xray
-          chmod +x xray
-          rm -f Xray-linux-64.zip
-
-      - name: Ensure Xray executable
-        run: chmod +x xray
+          unzip -o -q Xray-linux-64.zip -d xray_tmp
+          if [ -f xray_tmp/xray ]; then
+            mv xray_tmp/xray ./xray
+          else
+            find xray_tmp -type f -name "xray" -exec mv {} ./xray \;
+          fi
+          rm -rf xray_tmp Xray-linux-64.zip
+          chmod +x ./xray
+          ./xray version | head -n 2
 
       - name: Run Scanner
         env:
@@ -71,8 +67,10 @@ jobs:
         run: |
           git config user.name "scanner-bot"
           git config user.email "bot@local"
-          git remote set-url origin "https://x-access-token:${PUSH_TOKEN}@github.com/${{ github.repository }}.git"
-          git fetch origin main
-          git reset --soft origin/main || git reset --soft HEAD
-          git add front_domains.json cf_pool.json stats.json sub/
-          git diff --staged --quiet || (git commit -m "chore: update scanner state [skip ci]" && git push origin HEAD:main)
+          git remote set-url origin "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git pull --rebase origin main || true
+          git add -A
+          if ! git diff --staged --quiet; then
+            git commit -m "Update scanner state and subscriptions [skip ci]"
+            git push origin HEAD:main
+          fi
