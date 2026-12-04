@@ -794,5 +794,23 @@
         "val": 0.18
       }
     ]
+  },
+  "ccc.88-02.kdns.fr": {
+    "first_seen": "2026-12-04T18:39:45Z",
+    "last_ok": "2026-12-04T18:39:45Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 2.24,
+    "best_tail_mbps": 1.48,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-04",
+        "val": 1.48
+      }
+    ]
   }
 }
