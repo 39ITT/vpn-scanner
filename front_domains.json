@@ -30,9 +30,9 @@
     "verdict": "unknown",
     "last_ok": "",
     "success_streak": 0,
-    "fail_streak": 1,
+    "fail_streak": 2,
     "cut_slow_streak": 0,
-    "chances_used": 1,
+    "chances_used": 2,
     "ports_ok": [
       443
     ],
@@ -43,6 +43,10 @@
       {
         "date": "2026-12-04",
         "val": 0.0
+      },
+      {
+        "date": "2026-12-04",
+        "val": 0.0
       }
     ]
   },
@@ -50,10 +54,10 @@
     "first_seen": "2026-12-04T07:48:57Z",
     "verdict": "stable",
     "last_ok": "2026-12-04T07:50:51Z",
-    "success_streak": 1,
-    "fail_streak": 0,
+    "success_streak": 0,
+    "fail_streak": 2,
     "cut_slow_streak": 0,
-    "chances_used": 1,
+    "chances_used": 3,
     "ports_ok": [
       2087
     ],
@@ -64,16 +68,29 @@
       {
         "date": "2026-12-04",
         "val": 60.06
+      },
+      {
+        "date": "2026-12-04",
+        "val": 0.0
+      },
+      {
+        "date": "2026-12-04",
+        "val": 0.0
       }
-    ]
+    ],
+    "deprecation_alert": {
+      "date": "2026-12-04T08:36:26Z",
+      "from_mbps": 60.06,
+      "to_mbps": 0.0
+    }
   },
   "fastpay.iq": {
     "first_seen": "2026-12-04T07:49:08Z",
     "last_ok": "2026-12-04T07:50:50Z",
     "success_streak": 0,
     "fail_streak": 0,
-    "cut_slow_streak": 1,
-    "chances_used": 2,
+    "cut_slow_streak": 2,
+    "chances_used": 3,
     "ports_ok": [
       2087,
       8443
@@ -90,12 +107,16 @@
       {
         "date": "2026-12-04",
         "val": 3.11
+      },
+      {
+        "date": "2026-12-04",
+        "val": 1.83
       }
     ],
     "deprecation_alert": {
-      "date": "2026-12-04T08:25:31Z",
+      "date": "2026-12-04T08:36:26Z",
       "from_mbps": 84.76,
-      "to_mbps": 3.11
+      "to_mbps": 1.83
     }
   },
   "zaincash.iq": {
@@ -116,30 +137,35 @@
     "first_seen": "2026-12-04T07:49:08Z",
     "last_ok": "",
     "success_streak": 0,
-    "fail_streak": 0,
+    "fail_streak": 1,
     "cut_slow_streak": 0,
-    "chances_used": 0,
+    "chances_used": 1,
     "ports_ok": [],
     "best_peak_mbps": 0.0,
     "best_tail_mbps": 0.0,
     "verdict": "candidate",
     "charging_axis": "sni_host",
-    "tail_history": []
+    "tail_history": [
+      {
+        "date": "2026-12-04",
+        "val": 0.0
+      }
+    ]
   },
   "shafaq.com": {
     "first_seen": "2026-12-04T07:49:08Z",
     "last_ok": "2026-12-04T08:25:31Z",
     "success_streak": 0,
     "fail_streak": 1,
-    "cut_slow_streak": 0,
-    "chances_used": 3,
+    "cut_slow_streak": 1,
+    "chances_used": 4,
     "ports_ok": [
       443,
       8443
     ],
     "best_peak_mbps": 28.99,
     "best_tail_mbps": 18.95,
-    "verdict": "cut_early",
+    "verdict": "cut_slow",
     "charging_axis": "unreliable",
     "tail_history": [
       {
@@ -153,12 +179,16 @@
       {
         "date": "2026-12-04",
         "val": 0.0
+      },
+      {
+        "date": "2026-12-04",
+        "val": 1.44
       }
     ],
     "deprecation_alert": {
-      "date": "2026-12-04T08:25:31Z",
+      "date": "2026-12-04T08:36:26Z",
       "from_mbps": 18.95,
-      "to_mbps": 0.0
+      "to_mbps": 1.44
     }
   }
 }
