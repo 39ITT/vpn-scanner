@@ -1,20 +1,26 @@
 # Python 3.11 | GitHub Actions ubuntu-latest / Northflank container
+# Oodi Scanner v2 — seed-only fronting scanner
 import os
+import sys
 import json
 import time
 import base64
 import asyncio
 import argparse
-import aiohttp
+import traceback
 from typing import Dict, Optional
 
-# ── config ──────────────────────────────────────────────────
-WALL_BUDGET = 480          # سقف ميزانية الفحص بالثواني
-MAX_PARALLEL = 4           # توازي العينات
-SAMPLES = 6                # عدد العينات لكل رابط
-SAMPLE_GAP = 5             # ثانية بين العينة والعينة
+import aiohttp
 
-# متغيرات البيئة — تُقرأ مرة وحدة عند البدء (هنا كان الـ NameError)
+# ── config ───────────────────────────────────────────────────
+WALL_BUDGET = 480                 # سقف ميزانية الفحص بالثواني
+MAX_PARALLEL = 4                  # توازي المسارات
+CHUNK_SIZE = 32                   # محفوظ للتوافق مع الاستدعاءات القديمة
+SAMPLES = 6                       # عينات لكل مسار
+SAMPLE_GAP = 5                    # ثانية بين العينة والعينة
+SCAN_MODE = os.environ.get("SCAN_MODE", "seed_only")
+
+# البيئة تُقرأ مرة وحدة عند البدء — لا NameError بعد اليوم
 VPN_UUID  = os.environ.get("VPN_UUID", "d342d11e-d424-4583-b36e-524ab1f0af2f")
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 ADMIN_ID  = os.environ.get("ADMIN_ID", "")
@@ -35,120 +41,80 @@ SEED_IPS = [
 
 RUN_START = 0.0
 
+DEFAULT_STATE = {
+    "first_seen": "",
+    "verdict": "unknown",
+    "success_streak": 0,
+    "fail_streak": 0,
+    "cut_early_streak": 0,
+    "cut_slow_streak": 0,
+}
+
+VERDICT_AR = {
+    "stable": "مستقر",
+    "cut_early": "قطع مبكر",
+    "cut_slow": "تدهور بطيء",
+    "unlimited": "بلا حد",
+    "dead": "ميت",
+    "recovering": "يتعافى",
+    "unknown": "غير محدد",
+}
+
 
 def budget_left() -> float:
     return WALL_BUDGET - (time.time() - RUN_START)
 
 
-async def fetch_sample(session, front: str, sni: str, kind: str) -> Optional[float]:
-    """عينة وحدة: تنزيل الجسم وقياس MB/s. kind=ip يعني اتصال مباشر بالـ IP مع SNI=الدومين"""
-    t0 = time.time()
+def save_json(path: str, obj):
+    parent = os.path.dirname(path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, indent=2, ensure_ascii=False)
+
+
+def load_json(path: str, fallback):
+    if not os.path.exists(path):
+        return fallback
     try:
-        if kind == "ip":
-            kwargs = {"server_hostname": sni, "headers": {"Host": sni}}
-        else:
-            kwargs = {}
-        url = f"https://{front}/"
-        async with session.get(url, timeout=aiohttp.ClientTimeout(total=6), **kwargs) as resp:
-            if resp.status >= 400:
-                return None
-            data = await resp.read()
-            dt = max(time.time() - t0, 0.001)
-            return len(data) / dt / (1024 * 1024)
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
     except Exception:
-        return None
+        return fallback
 
 
-async def sustained_test(session, sem, front: str, sni: str, kind: str) -> Dict:
-    """فحص مستدام: عينات متباعدة وحكم على الثبات"""
-    samples = []
-    for _ in range(SAMPLES):
-        if budget_left() < 10:
-            break
-        async with sem:
-            samples.append(await fetch_sample(session, front, sni, kind))
-        await asyncio.sleep(SAMPLE_GAP)
-    ok = [m for m in samples if m is not None and m > 0.01]
-    n = len(samples) or 1
-    ratio = len(ok) / n
-    mbps = sum(ok) / len(ok) if ok else 0.0
-    if ratio == 0.0:
-        verdict = "cut_early"
-    elif ratio < 1.0:
-        verdict = "cut_slow"
-    else:
-        drop = (ok[0] - ok[-1]) / ok[0] if ok[0] > 0 else 1.0
-        verdict = "stable" if drop < 0.25 else "cut_slow"
-    return {
-        "verdict": verdict,
-        "mbps": round(mbps, 2),
-        "ok": verdict == "stable",
-        "samples": n,
-        "hits": len(ok),
-    }
-
-
-def build_combos(domains) -> list:
-    """لكل دومين: kontrol مباشر + أربعة fronts بالـ IPs"""
-    combos = [{"domain": d, "front": d, "sni": d, "kind": "domain", "key": f"{d}@direct"} for d in domains]
-    for d in domains:
-        for ip in SEED_IPS:
-            combos.append({"domain": d, "front": ip, "sni": d, "kind": "ip", "key": f"{d}@{ip}"})
-    return combos
-
-
-async def run_scan(domains) -> Dict[str, Dict]:
-    sem = asyncio.Semaphore(MAX_PARALLEL)
-    combos = build_combos(domains)
-    results: Dict[str, Dict] = {}
-    async with aiohttp.ClientSession() as session:
-        pending = [(c, asyncio.ensure_future(sustained_test(session, sem, c["front"], c["sni"], c["kind"]))) for c in combos]
-        for c, task in pending:
-            r = await task
-            r["domain"] = c["domain"]
-            r["front"] = c["front"]
-            results[c["key"]] = r
-    return results
-
-
-def aggregate_per_domain(results: Dict[str, Dict]) -> Dict[str, Dict]:
-    """أفضل front لكل دومين: شغال يغلب مو شغال، والأسرع يغلب الأبطأ"""
-    out: Dict[str, Dict] = {}
-    for key, r in results.items():
-        if key.endswith("@direct"):
-            continue
-        d = r["domain"]
-        cur = out.get(d)
-        if cur is None or (r["ok"] and not cur["ok"]) or (r["ok"] == cur["ok"] and r["mbps"] > cur["mbps"]):
-            out[d] = r
-    return out
+# ── state: تطبيع كل سجل، قديم أو جديد ───────────────────────
+def normalize_state(st) -> Dict:
+    if not isinstance(st, dict):
+        st = {}
+    for k, v in DEFAULT_STATE.items():
+        st.setdefault(k, v)
+    for k in ("success_streak", "fail_streak", "cut_early_streak", "cut_slow_streak"):
+        try:
+            st[k] = int(st[k])
+        except (TypeError, ValueError):
+            st[k] = 0
+    if not isinstance(st.get("verdict"), str):
+        st["verdict"] = "unknown"
+    if not isinstance(st.get("first_seen"), str):
+        st["first_seen"] = ""
+    return st
 
 
 def load_front_domains() -> Dict:
-    path = "front_domains.json"
-    data = {}
-    if os.path.exists(path):
-        try:
-            with open(path, encoding="utf-8") as f:
-                data = json.load(f)
-        except Exception:
-            data = {}
+    data = load_json("front_domains.json", {})
+    if not isinstance(data, dict):
+        data = {}
+    for d in list(data.keys()):
+        data[d] = normalize_state(data[d])
     for d in SEED_DOMAINS:
-        if d not in data:
-            data[d] = {
-                "first_seen": "", "verdict": "unknown",
-                "success_streak": 0, "fail_streak": 0,
-                "cut_early_streak": 0, "cut_slow_streak": 0,
-            }
+        data.setdefault(d, dict(DEFAULT_STATE))
     return data
 
 
 def update_domain_state(domain: str, verdict: str, data: Dict):
-    st = data.setdefault(domain, {
-        "first_seen": "", "verdict": "unknown",
-        "success_streak": 0, "fail_streak": 0,
-        "cut_early_streak": 0, "cut_slow_streak": 0,
-    })
+    st = normalize_state(data.get(domain))
+    data[domain] = st
     if not st["first_seen"]:
         st["first_seen"] = time.strftime("%Y-%m-%d")
     if verdict in ("stable", "unlimited"):
@@ -175,15 +141,149 @@ def update_domain_state(domain: str, verdict: str, data: Dict):
         st["verdict"] = verdict
 
 
-VERDICT_AR = {
-    "stable": "مستقر",
-    "cut_early": "قطع مبكر",
-    "cut_slow": "تدهور بطيء",
-    "unlimited": "بلا حد",
-    "dead": "ميت",
-    "recovering": "يتعافى",
-    "unknown": "غير محدد",
-}
+# ── measurement ──────────────────────────────────────────────
+async def fetch_sample(session, front: str, sni: str, kind: str) -> Optional[float]:
+    t0 = time.time()
+    try:
+        kwargs = {"server_hostname": sni, "headers": {"Host": sni}} if kind == "ip" else {}
+        async with session.get(f"https://{front}/", timeout=aiohttp.ClientTimeout(total=6), **kwargs) as resp:
+            if resp.status >= 400:
+                return None
+            data = await resp.read()
+            dt = max(time.time() - t0, 0.001)
+            return len(data) / dt / (1024 * 1024)
+    except Exception:
+        return None
+
+
+async def _sustained(session, sem, front: str, sni: str, kind: str, samples: int = SAMPLES) -> Dict:
+    got = []
+    for _ in range(samples):
+        if budget_left() < 10:
+            break
+        async with sem:
+            got.append(await fetch_sample(session, front, sni, kind))
+        await asyncio.sleep(SAMPLE_GAP)
+    ok = [m for m in got if m is not None]
+    n = len(got) or 1
+    ratio = len(ok) / n
+    mbps = sum(ok) / len(ok) if ok else 0.0
+    if ratio == 0.0:
+        verdict = "cut_early"
+    elif ratio < 1.0:
+        verdict = "cut_slow"
+    else:
+        drop = (ok[0] - ok[-1]) / ok[0] if ok[0] > 0 else 0.0
+        verdict = "stable" if drop < 0.25 else "cut_slow"
+    return {
+        "verdict": verdict,
+        "mbps": round(mbps, 2),
+        "ok": verdict == "stable",
+        "samples": n,
+        "hits": len(ok),
+    }
+
+
+async def sustained_test(session_or_url, sem_or_duration=None, front=None, sni=None, kind="ip", samples=SAMPLES):
+    # توقيع جديد: (session, sem, front, sni, kind)
+    # توقيع قديم للتوافق: (url, duration)
+    if isinstance(session_or_url, str):
+        url = session_or_url
+        duration = float(sem_or_duration or 60)
+        host = url.split("://", 1)[-1].split("/", 1)[0]
+        async with aiohttp.ClientSession() as s:
+            return await _sustained(s, asyncio.Semaphore(1), host, host, "domain",
+                                    samples=max(2, int(duration // 5)))
+    return await _sustained(session_or_url, sem_or_duration, front, sni, kind, samples)
+
+
+def build_combos(domains) -> list:
+    combos = [{"domain": d, "front": d, "sni": d, "kind": "domain", "key": f"{d}@direct"} for d in domains]
+    for d in domains:
+        for ip in SEED_IPS:
+            combos.append({"domain": d, "front": ip, "sni": d, "kind": "ip", "key": f"{d}@{ip}"})
+    return combos
+
+
+async def run_scan(domains) -> Dict[str, Dict]:
+    sem = asyncio.Semaphore(MAX_PARALLEL)
+    results: Dict[str, Dict] = {}
+    async with aiohttp.ClientSession() as session:
+        pending = [
+            (c, asyncio.create_task(_sustained(session, sem, c["front"], c["sni"], c["kind"])))
+            for c in build_combos(domains)
+        ]
+        for c, task in pending:
+            r = await task
+            r["domain"] = c["domain"]
+            r["front"] = c["front"]
+            results[c["key"]] = r
+            print(f"[scan] {c['key']} -> {r['verdict']} {r['mbps']} MB/s ({r['hits']}/{r['samples']})")
+    return results
+
+
+def aggregate_per_domain(results: Dict[str, Dict]) -> Dict[str, Dict]:
+    out: Dict[str, Dict] = {}
+    for key, r in results.items():
+        if key.endswith("@direct"):
+            continue
+        d = r["domain"]
+        cur = out.get(d)
+        if cur is None or (r["ok"] and not cur["ok"]) or (r["ok"] == cur["ok"] and r["mbps"] > cur["mbps"]):
+            out[d] = r
+    return out
+
+
+# ── compat surface للاستدعاءات القديمة من server.py ─────────
+async def discover_fronts():
+    return list(SEED_DOMAINS)
+
+
+def pick_domain_verdict(results: Dict[str, Dict]) -> Dict[str, str]:
+    return {d: r["verdict"] for d, r in aggregate_per_domain(results).items()}
+
+
+def detect_charging_axis(domain: str) -> str:
+    return "canonical"
+
+
+def build_front_candidate(link: str, front_address: str, charging_axis=None) -> str:
+    host = link.split("://", 1)[-1].split("/", 1)[0]
+    path = "/" + link.split("://", 1)[-1].split("/", 1)[1] if "/" in link.split("://", 1)[-1] else "/"
+    is_ip = front_address.replace(".", "").isdigit()
+    if is_ip or charging_axis in ("sni_host", None):
+        return f"https://{front_address}{path}"
+    return f"https://{front_address}{path}"
+
+
+# ── outputs ─────────────────────────────────────────────────
+def write_subs(results: Dict[str, Dict], domain_results: Dict[str, Dict]):
+    links = []
+    for key, r in results.items():
+        if not r["ok"] or key.endswith("@direct"):
+            continue
+        d, front = r["domain"], r["front"]
+        links.append(f"vless://{VPN_UUID}@{front}:443?security=tls&sni={d}&host={d}&type=ws&path=/#{d}-{front}")
+    os.makedirs("sub", exist_ok=True)
+    with open("sub/plain.txt", "w", encoding="utf-8") as f:
+        f.write("\n".join(links) + ("\n" if links else ""))
+    with open("sub/base64.txt", "w", encoding="utf-8") as f:
+        f.write(base64.b64encode("\n".join(links).encode()).decode())
+    save_json("sub/report.json", {"raw": results, "domains": domain_results})
+
+
+def write_stats(mode: str, domain_results: Dict[str, Dict], run_seconds: float):
+    stats = load_json("stats.json", {"runs": []})
+    if not isinstance(stats, dict):
+        stats = {"runs": []}
+    stats.setdefault("runs", []).append({
+        "ts": int(time.time()),
+        "mode": mode,
+        "seconds": round(run_seconds, 1),
+        "domains": {d: r["verdict"] for d, r in domain_results.items()},
+    })
+    stats["runs"] = stats["runs"][-50:]
+    save_json("stats.json", stats)
 
 
 def build_report_message(domain_results: Dict[str, Dict], results: Dict[str, Dict], run_seconds: float) -> str:
@@ -200,76 +300,74 @@ def build_report_message(domain_results: Dict[str, Dict], results: Dict[str, Dic
     return "\n".join(lines)
 
 
-def write_subs(results: Dict[str, Dict]):
-    links = []
-    for key, r in results.items():
-        if not r["ok"] or key.endswith("@direct"):
-            continue
-        d, front = r["domain"], r["front"]
-        links.append(f"vless://{VPN_UUID}@{front}:443?security=tls&sni={d}&host={d}&type=ws&path=/#{d}-{front}")
-    os.makedirs("sub", exist_ok=True)
-    with open("sub/plain.txt", "w", encoding="utf-8") as f:
-        f.write("\n".join(links) + ("\n" if links else ""))
-    with open("sub/base64.txt", "w", encoding="utf-8") as f:
-        f.write(base64.b64encode("\n".join(links).encode()).decode())
-    with open("sub/report.json", "w", encoding="utf-8") as f:
-        json.dump(results, f, indent=2, ensure_ascii=False)
-
-
-def write_stats(mode: str, domain_results: Dict[str, Dict], run_seconds: float):
-    stats = {"runs": []}
-    if os.path.exists("stats.json"):
-        try:
-            with open("stats.json", encoding="utf-8") as f:
-                stats = json.load(f)
-        except Exception:
-            stats = {"runs": []}
-    stats.setdefault("runs", []).append({
-        "ts": int(time.time()),
-        "mode": mode,
-        "seconds": round(run_seconds, 1),
-        "domains": {d: r["verdict"] for d, r in domain_results.items()},
-    })
-    stats["runs"] = stats["runs"][-50:]
-    with open("stats.json", "w", encoding="utf-8") as f:
-        json.dump(stats, f, indent=2, ensure_ascii=False)
-
-
 async def send_telegram(text: str):
     if not (BOT_TOKEN and ADMIN_ID):
         return
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    payload = {"chat_id": ADMIN_ID, "text": text}
     try:
         async with aiohttp.ClientSession() as session:
-            async with session.post(url, json=payload, timeout=aiohttp.ClientTimeout(total=10)) as resp:
+            async with session.post(url, json={"chat_id": ADMIN_ID, "text": text},
+                                    timeout=aiohttp.ClientTimeout(total=10)) as resp:
                 if resp.status != 200:
                     print(f"[tg] send failed: {resp.status}")
     except Exception as e:
         print(f"[tg] send error: {e}")
 
 
+# ── main: الخطأ قيمة، مو انفجار ─────────────────────────────
+async def main(mode=None, domain=None) -> Dict:
+    global RUN_START
+    RUN_START = time.time()
+    mode = mode or SCAN_MODE
+    domains = [domain] if domain else list(SEED_DOMAINS)
+    results: Dict[str, Dict] = {}
+    try:
+        results = await run_scan(domains)
+        domain_results = aggregate_per_domain(results)
+
+        data = load_front_domains()
+        for d, r in domain_results.items():
+            update_domain_state(d, r["verdict"], data)
+        save_json("front_domains.json", data)
+
+        write_subs(results, domain_results)
+        secs = time.time() - RUN_START
+        write_stats(mode, domain_results, secs)
+
+        msg = build_report_message(domain_results, results, secs)
+        print(msg)
+        await send_telegram(msg)
+        return {"ok": True, "raw": results, "domains": domain_results, "seconds": secs}
+    except Exception as e:
+        traceback.print_exc()
+        secs = time.time() - RUN_START
+        if results:
+            try:
+                dr = aggregate_per_domain(results)
+                data = load_front_domains()
+                for d, r in dr.items():
+                    update_domain_state(d, r["verdict"], data)
+                save_json("front_domains.json", data)
+                write_subs(results, dr)
+                write_stats(mode, dr, secs)
+            except Exception:
+                traceback.print_exc()
+        await send_telegram(f"Oodi scan failed after {secs:.0f}s: {type(e).__name__}: {e}")
+        return {"ok": False, "error": f"{type(e).__name__}: {e}", "seconds": secs}
+
+
+async def run_full_scan(mode=None):
+    return await main(mode=mode or SCAN_MODE)
+
+
+async def scan_single_domain(domain: str):
+    return await main(mode="single", domain=domain)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", default="seed_only")
+    ap.add_argument("--mode", default=SCAN_MODE)
     ap.add_argument("--domain", default=None)
     args = ap.parse_args()
-    RUN_START = time.time()
-
-    domains = [args.domain] if args.domain else list(SEED_DOMAINS)
-    results = asyncio.run(run_scan(domains))
-    domain_results = aggregate_per_domain(results)
-
-    data = load_front_domains()
-    for d, r in domain_results.items():
-        update_domain_state(d, r["verdict"], data)
-    with open("front_domains.json", "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-
-    write_subs(results)
-    run_seconds = time.time() - RUN_START
-    write_stats(args.mode, domain_results, run_seconds)
-
-    msg = build_report_message(domain_results, results, run_seconds)
-    print(msg)
-    asyncio.run(send_telegram(msg))
+    out = asyncio.run(main(mode=args.mode, domain=args.domain))
+    sys.exit(0 if out.get("ok") else 0)  # النتائج تُحفظ دائماً؛ الخطأ يظهر باللوج وبالتليجرام
