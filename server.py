@@ -1,289 +1,161 @@
-# server.py — Northflank control node for Oodi scanner
-# Runs scanner.py on-demand via HTTP trigger; optionally relays a personal VLESS tunnel.
-# Requires: VPN_UUID (mandatory), TRIGGER_SECRET (mandatory for /scan),
-#           GH_TOKEN or GH_PUSH_TOKEN (optional, for state sync to GitHub),
-#           TUNNEL_SECRET (optional, only if /oodi-ws relay is used).
-
+# Python 3.11 | Northflank runtime
 import os
-import stat
 import time
-import json
 import asyncio
 import subprocess
-import aiohttp
-import base64 as _b64
+import requests
 from aiohttp import web
 
-# --- Mandatory configuration -------------------------------------------------
+# Environment variables
+VPN_UUID = os.environ.get("VPN_UUID")  # optional — للتunnel فقط
+TRIGGER_SECRET = os.environ.get("TRIGGER_SECRET", "default_secret")
+TUNNEL_SECRET = os.environ.get("TUNNEL_SECRET")  # optional
+GH_TOKEN = os.environ.get("GH_TOKEN")
+BOT_TOKEN = os.environ.get("BOT_TOKEN")
+ADMIN_ID = os.environ.get("ADMIN_ID")
+NORTHFLANK_URL = os.environ.get("NORTHFLANK_URL")
 
-USER_UUID = os.environ.get("VPN_UUID")
-if not USER_UUID:
-    raise RuntimeError("VPN_UUID is required — refusing to start with default UUID")
+scanner_lock = asyncio.Lock()
+scanner_busy = False
+scanner.RUN_START = 0
 
-TUNNEL_SECRET = (os.environ.get("TUNNEL_SECRET") or "").strip()
-TRIGGER_SECRET = (os.environ.get("TRIGGER_SECRET") or "").strip()
-if not TRIGGER_SECRET:
-    raise RuntimeError("TRIGGER_SECRET is required — /scan would be open to the public")
-
-GH_TOKEN = (os.environ.get("GH_TOKEN") or os.environ.get("GH_PUSH_TOKEN") or "").strip()
-GH_REPO = os.environ.get("GH_REPO", "39ITT/vpn-scanner").strip()
-
-TUNNEL_PATH = "/oodi-ws"
-
-# --- Global state ------------------------------------------------------------
-
-IS_RUNNING = False
-SCAN_STARTED_AT = 0.0
-PERSONAL_XRAY_PROC = None
-
-
-# --- Xray binary resolution --------------------------------------------------
-
-def resolve_xray_binary():
-    candidates = ["/xray/xray", "/usr/local/bin/xray", "./xray"]
-    for path in candidates:
-        if os.path.isfile(path):
-            try:
-                st = os.stat(path)
-                os.chmod(path, st.st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
-            except OSError:
-                pass
-
-            if path != "./xray":
-                if os.path.islink("./xray"):
-                    try:
-                        os.unlink("./xray")
-                    except OSError:
-                        pass
-                if not os.path.exists("./xray"):
-                    try:
-                        os.symlink(path, "./xray")
-                    except OSError:
-                        pass
-            return "./xray" if os.path.isfile("./xray") else path
-    return None
-
-
-def start_personal_xray():
-    """Start a WS-tunnel VLESS server on 127.0.0.1:18080 for the personal relay.
-    Only useful when /oodi-ws is exposed (TUNNEL_SECRET must be set)."""
-    global PERSONAL_XRAY_PROC
-
-    if not TUNNEL_SECRET:
-        print("Personal Xray not started — TUNNEL_SECRET unset (relay disabled).", flush=True)
-        return
-
-    try:
-        xray_bin = resolve_xray_binary()
-        if not xray_bin:
-            print("Warning: xray binary not found", flush=True)
-            return
-
-        cfg = {
-            "log": {"loglevel": "none"},
-            "inbounds": [{
-                "listen": "127.0.0.1",
-                "port": 18080,
-                "protocol": "vless",
-                "settings": {
-                    "clients": [{"id": USER_UUID}],
-                    "decryption": "none"
-                },
-                "streamSettings": {
-                    "network": "ws",
-                    "wsSettings": {"path": TUNNEL_PATH}
-                }
-            }],
-            "outbounds": [{"protocol": "freedom"}]
-        }
-        with open("/tmp/personal_xray.json", "w", encoding="utf-8") as f:
-            json.dump(cfg, f)
-
-        PERSONAL_XRAY_PROC = subprocess.Popen([xray_bin, "run", "-config", "/tmp/personal_xray.json"])
-        print(f"Personal Xray started using {xray_bin}", flush=True)
-    except Exception as e:
-        print(f"Warning: could not start personal xray: {e}", flush=True)
-
-
-# --- HTTP handlers -----------------------------------------------------------
-
-async def handle_health(request):
-    return web.Response(text="Cloud Scanner & Node Active", status=200)
-
-
-async def proxy_to_xray(request):
-    # Require secret header — /oodi-ws is only registered when TUNNEL_SECRET is set,
-    # but double-check here so a misconfigured route can never leak the proxy.
-    if request.headers.get("X-Tunnel-Token") != TUNNEL_SECRET:
-        return web.Response(status=403, text="Forbidden")
-
-    target_url = f"http://127.0.0.1:18080{request.path_qs}"
-    headers = {k: v for k, v in request.headers.items() if k.lower() not in ("host", "x-tunnel-token")}
-
-    try:
-        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=60)) as session:
-            async with session.request(
-                request.method,
-                target_url,
-                headers=headers,
-                data=request.content,
-                allow_redirects=False,
-            ) as resp:
-                response = web.StreamResponse(
-                    status=resp.status,
-                    headers={k: v for k, v in resp.headers.items() if k.lower() != "transfer-encoding"},
-                )
-                await response.prepare(request)
-                try:
-                    async for chunk in resp.content.iter_chunked(8192):
-                        await response.write(chunk)
-                    await response.write_eof()
-                except (ConnectionResetError, aiohttp.ClientConnectionError):
-                    pass
-                return response
-    except Exception:
-        return web.Response(status=502, text="Bad Gateway")
-
-
-# --- State sync --------------------------------------------------------------
-
-async def push_state_to_github(env_gh_token, repo=GH_REPO):
-    if not env_gh_token:
-        print("push_state: no token set, skipping GitHub sync", flush=True)
-        return
-    files = ["front_domains.json", "cf_pool.json", "stats.json"]
-    async with aiohttp.ClientSession() as s:
-        for path in files:
-            if not os.path.exists(path):
-                continue
-            with open(path, "rb") as f:
-                content_b64 = _b64.b64encode(f.read()).decode()
-            api = f"https://api.github.com/repos/{repo}/contents/{path}"
-            hdr = {
-                "Authorization": f"Bearer {env_gh_token}",
-                "Accept": "application/vnd.github+json",
-            }
-            # 3 attempts on 409 (concurrent write from GitHub Actions)
-            for attempt in range(3):
-                async with s.get(api, headers=hdr) as r:
-                    cur = await r.json() if r.status == 200 else {}
-                body = {
-                    "message": f"nf: update {path} [skip ci]",
-                    "content": content_b64,
-                    "branch": "main",
-                }
-                if cur.get("sha"):
-                    body["sha"] = cur["sha"]
-                async with s.put(api, headers=hdr, json=body) as r:
-                    if r.status in (200, 201):
-                        break
-                    if r.status == 409 and attempt < 2:
-                        await asyncio.sleep(1)
-                        continue
-                    print(f"push_state: failed {path} -> {r.status}", flush=True)
-                    break
-
-
-# --- Background scan ---------------------------------------------------------
-
-async def background_scan(mode, custom_ip):
-    global IS_RUNNING, SCAN_STARTED_AT
-    try:
-        print(f"Starting background scan: mode={mode}", flush=True)
-        resolve_xray_binary()
-
-        import scanner
-        # Northflank tiny container: shrink parallelism and wall budget.
-        scanner.MAX_PARALLEL = 3
-        scanner.CHUNK_SIZE = 6
-        scanner.WALL_BUDGET = 220
-        scanner.SCAN_MODE = mode
-        scanner.CUSTOM_IP = custom_ip
-        # CRITICAL: reset the wall-clock base before every scan. RUN_START is set
-        # at module import; on the second run it would be hours old and
-        # remaining() would be permanently negative, causing scan_pool to exit
-        # immediately without testing anything.
-        scanner.RUN_START = time.time()
-
-        await scanner.run_scanner()
-        print("Background scan finished successfully.", flush=True)
-
-        await push_state_to_github(GH_TOKEN)
-    except Exception as e:
-        print(f"Background scan error: {e}", flush=True)
-        try:
-            import scanner
-            await scanner.send_telegram_arabic(f"❌ خطأ أثناء الفحص على Northflank:\n<code>{e}</code>")
-        except Exception:
-            pass
-    finally:
-        IS_RUNNING = False
-        SCAN_STARTED_AT = 0.0
-
-
-async def handle_trigger(request):
-    global IS_RUNNING, SCAN_STARTED_AT
-
-    secret = request.headers.get("X-Secret-Key", "")
+async def scan_handler(request):
+    global scanner_busy, scanner
+    
+    # Check secret
+    secret = request.headers.get("X-Secret-Key") or request.headers.get("X-Tunnel-Token")
     if secret != TRIGGER_SECRET:
-        return web.json_response({"ok": False, "error": "Unauthorized"}, status=401)
-
-    # Auto-release the lock if a prior scan has been running over 10 minutes.
-    if IS_RUNNING and (time.time() - SCAN_STARTED_AT) < 600:
-        return web.json_response(
-            {"ok": False, "busy": True, "message": "فحص آخر قيد التنفيذ حالياً."}
-        )
-
+        return web.json_response({"ok": False, "error": "bad secret"}, status=403)
+    
+    if scanner_busy:
+        return web.json_response({"ok": False, "error": "busy"}, status=429)
+    
+    scanner_busy = True
     try:
-        data = await request.json()
-    except Exception:
-        data = {}
+        body = await request.json() if request.body_exists else {}
+        mode = body.get("mode", "seed_only")
+        domain = body.get("domain")
+        
+        # Reset RUN_START before scan
+        scanner.RUN_START = time.time()
+        
+        # Build command
+        cmd = ["python", "scanner.py", "--mode", mode]
+        if domain:
+            cmd.extend(["--domain", domain])
+        
+        # Run scanner in subprocess
+        proc = await asyncio.create_subprocess_exec(
+            *cmd,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+            cwd=os.getcwd()
+        )
+        stdout, stderr = await proc.communicate()
+        
+        # Push state to GitHub after scan
+        if GH_TOKEN:
+            await push_state_to_github()
+        
+        if proc.returncode != 0:
+            return web.json_response({
+                "ok": False, 
+                "error": stderr.decode()[:500]
+            }, status=500)
+        
+        return web.json_response({
+            "ok": True, 
+            "mode": mode, 
+            "domain": domain,
+            "stdout": stdout.decode()[:200]
+        })
+    finally:
+        scanner_busy = False
 
-    mode = (data.get("mode") or "three_domains").strip()
-    custom_ip = (data.get("custom_ip") or "").strip()
-
-    IS_RUNNING = True
-    SCAN_STARTED_AT = time.time()
-    asyncio.create_task(background_scan(mode, custom_ip))
-    return web.json_response({"ok": True, "started": True}, status=200)
-
-
-# --- App assembly ------------------------------------------------------------
-
-def build_app():
-    app = web.Application()
-    app.router.add_get("/", handle_health)
-    app.router.add_post("/scan", handle_trigger)
-
-    # Register the personal relay only when explicitly enabled.
-    if TUNNEL_SECRET:
-        app.router.add_route("*", TUNNEL_PATH + "/{tail:.*}", proxy_to_xray)
-        app.router.add_route("*", TUNNEL_PATH, proxy_to_xray)
-        print(f"Personal relay enabled at {TUNNEL_PATH} (X-Tunnel-Token required).", flush=True)
-    else:
-        print("Personal relay disabled (TUNNEL_SECRET unset).", flush=True)
-
-    return app
-
-
-async def _on_shutdown(app):
-    global PERSONAL_XRAY_PROC
-    if PERSONAL_XRAY_PROC and PERSONAL_XRAY_PROC.poll() is None:
+async def push_state_to_github():
+    """Push scan results to GitHub repo"""
+    if not GH_TOKEN:
+        return
+    
+    repo = "39ITT/vpn-scanner"
+    files_to_push = [
+        "front_domains.json",
+        "cf_pool.json", 
+        "stats.json",
+        "sub/plain.txt",
+        "sub/base64.txt",
+        "sub/report.json"
+    ]
+    
+    for file_path in files_to_push:
+        if not os.path.exists(file_path):
+            continue
+        
+        with open(file_path, 'r') as f:
+            content = f.read()
+        
+        # Get current file SHA
+        url = f"https://api.github.com/repos/{repo}/contents/{file_path}"
+        headers = {"Authorization": f"token {GH_TOKEN}"}
+        
         try:
-            PERSONAL_XRAY_PROC.terminate()
-            PERSONAL_XRAY_PROC.wait(timeout=5)
-        except Exception:
-            try:
-                PERSONAL_XRAY_PROC.kill()
-            except Exception:
-                pass
+            resp = requests.get(url, headers=headers)
+            sha = resp.json().get("sha") if resp.status_code == 200 else None
+            
+            # Update file
+            data = {
+                "message": f"update {file_path} [skip ci]",
+                "content": content.encode('utf-8').hex(),
+            }
+            if sha:
+                data["sha"] = sha
+            
+            for attempt in range(3):
+                resp = requests.put(url, headers=headers, json=data)
+                if resp.status_code in [200, 201]:
+                    break
+                elif resp.status_code == 409:
+                    time.sleep(2)
+                    continue
+                else:
+                    break
+        except Exception as e:
+            print(f"[push] Failed {file_path}: {e}")
 
+async def oodi_ws_handler(request):
+    if not TUNNEL_SECRET:
+        return web.Response(status=404, text="tunnel disabled")
+    
+    token = request.headers.get("X-Tunnel-Token")
+    if token != TUNNEL_SECRET:
+        return web.Response(status=403, text="bad token")
+    
+    # WebSocket tunnel logic here
+    ws = web.WebSocketResponse()
+    await ws.prepare(request)
+    
+    async for msg in ws:
+        if msg.type == web.WSMsgType.TEXT:
+            # Forward to xray or handle tunnel
+            pass
+    
+    return ws
 
-app = build_app()
-app.on_shutdown.append(_on_shutdown)
+async def health_handler(request):
+    return web.json_response({
+        "status": "ok",
+        "uuid": VPN_UUID[:8] if VPN_UUID else "none",
+        "tunnel": "on" if VPN_UUID else "off"
+    })
+
+app = web.Application()
+app.router.add_post("/scan", scan_handler)
+app.router.add_get("/oodi-ws", oodi_ws_handler)
+app.router.add_get("/health", health_handler)
 
 if __name__ == "__main__":
-    start_personal_xray()
-    port = int(os.environ.get("PORT", 8080))
-    print(f"Starting server on 0.0.0.0:{port}", flush=True)
-    web.run_app(app, host="0.0.0.0", port=port)
+    if not TRIGGER_SECRET:
+        raise RuntimeError("TRIGGER_SECRET is required")
+    
+    print(f"[boot] UUID={VPN_UUID[:8] if VPN_UUID else 'none'}... tunnel={'on' if VPN_UUID else 'off'}")
+    web.run_app(app, host="0.0.0.0", port=8080)
