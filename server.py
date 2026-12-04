@@ -1,4 +1,5 @@
 import os
+import stat
 import json
 import asyncio
 import subprocess
@@ -11,43 +12,59 @@ TUNNEL_PATH = "/oodi-ws"
 
 
 def resolve_xray_binary():
-    if os.path.exists("/xray") and not os.path.exists("./xray"):
-        try:
-            os.symlink("/xray", "./xray")
-        except OSError:
-            pass
-    if os.path.exists("./xray"):
-        return "./xray"
-    if os.path.exists("/xray"):
-        return "/xray"
+    candidates = ["/xray/xray", "/usr/local/bin/xray", "./xray"]
+    for path in candidates:
+        if os.path.isfile(path):
+            try:
+                st = os.stat(path)
+                os.chmod(path, st.st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+            except OSError:
+                pass
+
+            if path != "./xray":
+                if os.path.islink("./xray"):
+                    try:
+                        os.unlink("./xray")
+                    except OSError:
+                        pass
+                if not os.path.exists("./xray"):
+                    try:
+                        os.symlink(path, "./xray")
+                    except OSError:
+                        pass
+            return "./xray" if os.path.isfile("./xray") else path
     return None
 
 
 def start_personal_xray():
-    xray_bin = resolve_xray_binary()
-    if not xray_bin:
-        print("Warning: xray binary not found at /xray or ./xray", flush=True)
-        return
-    cfg = {
-        "log": {"loglevel": "none"},
-        "inbounds": [{
-            "listen": "127.0.0.1",
-            "port": 18080,
-            "protocol": "vless",
-            "settings": {
-                "clients": [{"id": USER_UUID}],
-                "decryption": "none"
-            },
-            "streamSettings": {
-                "network": "ws",
-                "wsSettings": {"path": TUNNEL_PATH}
-            }
-        }],
-        "outbounds": [{"protocol": "freedom"}]
-    }
-    with open("/tmp/personal_xray.json", "w", encoding="utf-8") as f:
-        json.dump(cfg, f)
-    subprocess.Popen([xray_bin, "run", "-config", "/tmp/personal_xray.json"])
+    try:
+        xray_bin = resolve_xray_binary()
+        if not xray_bin:
+            print("Warning: xray binary not found at /xray/xray", flush=True)
+            return
+        cfg = {
+            "log": {"loglevel": "none"},
+            "inbounds": [{
+                "listen": "127.0.0.1",
+                "port": 18080,
+                "protocol": "vless",
+                "settings": {
+                    "clients": [{"id": USER_UUID}],
+                    "decryption": "none"
+                },
+                "streamSettings": {
+                    "network": "ws",
+                    "wsSettings": {"path": TUNNEL_PATH}
+                }
+            }],
+            "outbounds": [{"protocol": "freedom"}]
+        }
+        with open("/tmp/personal_xray.json", "w", encoding="utf-8") as f:
+            json.dump(cfg, f)
+        subprocess.Popen([xray_bin, "run", "-config", "/tmp/personal_xray.json"])
+        print(f"Personal Xray started using {xray_bin}", flush=True)
+    except Exception as e:
+        print(f"Warning: could not start personal xray: {e}", flush=True)
 
 
 async def handle_health(request):
@@ -82,8 +99,8 @@ async def proxy_to_xray(request):
 async def background_scan(mode, custom_ip):
     global IS_RUNNING
     try:
-        import scanner
         resolve_xray_binary()
+        import scanner
         scanner.SCAN_MODE = mode
         scanner.CUSTOM_IP = custom_ip
         await scanner.run_scanner()
