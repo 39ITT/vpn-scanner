@@ -36,16 +36,16 @@
     "last_checked": "2026-12-04T12:36:34Z"
   },
   "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/super-sub.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 8,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/filtered/subs/vless.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 149,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/vless": {
     "ok_runs": 0,
@@ -60,22 +60,22 @@
     "last_checked": "2026-12-04T12:36:34Z"
   },
   "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/vless": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 474,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Protocols/vless.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 4867,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/vless": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 19970,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/yebekhe/TVC/main/subscriptions/xray/normal/vless": {
     "ok_runs": 0,
@@ -84,10 +84,10 @@
     "last_checked": "2026-12-04T12:36:34Z"
   },
   "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/vless": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 5314,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime": {
     "ok_runs": 0,
@@ -102,22 +102,22 @@
     "last_checked": "2026-12-04T12:36:34Z"
   },
   "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list_raw.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 136,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
-    "last_links": 387,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_links": 383,
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/vless.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 5084,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge_base64.txt": {
     "ok_runs": 0,
@@ -132,10 +132,10 @@
     "last_checked": "2026-12-04T12:36:34Z"
   },
   "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 162,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/reality": {
     "ok_runs": 0,
@@ -168,22 +168,22 @@
     "last_checked": "2026-12-04T12:36:34Z"
   },
   "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 5,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 136,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
-    "last_links": 387,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_links": 383,
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/aiboboxx/v2rayfree/main/v2": {
     "ok_runs": 0,
@@ -192,10 +192,10 @@
     "last_checked": "2026-12-04T12:36:34Z"
   },
   "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector_Py/main/sub/Mix/mix.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 232,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/reality": {
     "ok_runs": 0,
@@ -204,10 +204,10 @@
     "last_checked": "2026-12-04T12:36:34Z"
   },
   "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/all_configs.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 4764,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/python/hiddify": {
     "ok_runs": 0,
@@ -234,10 +234,10 @@
     "last_checked": "2026-12-04T12:36:34Z"
   },
   "https://raw.githubusercontent.com/Danialsamadi/v2go/main/Splitted-By-Protocol/vless.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 167,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/Danialsamadi/v2go/main/All_Configs_Sub.txt": {
     "ok_runs": 0,
@@ -246,10 +246,10 @@
     "last_checked": "2026-12-04T12:36:34Z"
   },
   "https://raw.githubusercontent.com/yaney01/Yaney01/main/temporary": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 38,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/ts-sf/fly/main/v2": {
     "ok_runs": 0,
@@ -258,16 +258,16 @@
     "last_checked": "2026-12-04T12:36:34Z"
   },
   "https://raw.githubusercontent.com/youfoundamin/V2rayCollector/main/vless_iran.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 2748,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/youfoundamin/V2rayCollector/main/mixed_iran.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 89,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/Ptechgithub/configs/main/vless.txt": {
     "ok_runs": 0,
@@ -294,16 +294,16 @@
     "last_checked": "2026-12-04T12:36:34Z"
   },
   "https://raw.githubusercontent.com/shabane/kamaji/master/hub/vless.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 14033,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/shabane/kamaji/master/hub/merged.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 14326,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/MrMohebi/xray-proxy-grabber-telegram/master/collected-proxies/row-url/actives.txt": {
     "ok_runs": 0,
@@ -318,22 +318,22 @@
     "last_checked": "2026-12-04T12:36:34Z"
   },
   "https://raw.githubusercontent.com/V2RayRoot/V2RayConfig/main/Config/vless.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 263,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/arshiacomplus/v2rayExtractor/main/vless.html": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 177,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/arshiacomplus/v2rayExtractor/main/mix/sub.html": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 177,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/hossein-mohseni/Free-V2ray-Config/main/All_Configs_Sub.txt": {
     "ok_runs": 0,
@@ -342,22 +342,22 @@
     "last_checked": "2026-12-04T12:36:34Z"
   },
   "https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_RAW.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 26,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_BASE64.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 26,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 163,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/wrfree/free/main/v2": {
     "ok_runs": 0,
@@ -384,10 +384,10 @@
     "last_checked": "2026-12-04T12:36:34Z"
   },
   "https://raw.githubusercontent.com/w1770946466/Auto_proxy/main/Long_term_subscription_num": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 123,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/anaer/Sub/main/sub.yaml": {
     "ok_runs": 0,
@@ -396,16 +396,16 @@
     "last_checked": "2026-12-04T12:36:34Z"
   },
   "https://raw.githubusercontent.com/ripaojiedian/freenode/main/sub": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 14,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/LalatinaHub/Mineral/master/result/nodes": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 10773,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/azadnetch/Clash/main/AzadNet_iOS.txt": {
     "ok_runs": 0,
@@ -414,10 +414,10 @@
     "last_checked": "2026-12-04T12:36:34Z"
   },
   "https://raw.githubusercontent.com/LonUp/NodeList/main/V2RAY/Latest.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 106,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://raw.githubusercontent.com/v2raydy/v2ray/main/v2ray": {
     "ok_runs": 0,
@@ -576,27 +576,27 @@
     "last_checked": "2026-12-04T12:36:34Z"
   },
   "https://cdn.jsdelivr.net/gh/MatinGhanbari/v2ray-configs@main/subscriptions/v2ray/super-sub.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
     "last_links": 8,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://cdn.jsdelivr.net/gh/MhdiTaheri/V2rayCollector@main/sub/vless": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
-    "last_links": 556,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_links": 547,
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://cdn.jsdelivr.net/gh/SoliSpirit/v2ray-configs@main/Protocols/vless.txt": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
-    "last_links": 5123,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_links": 5133,
+    "last_checked": "2026-12-04T12:56:20Z"
   },
   "https://cdn.jsdelivr.net/gh/Leon406/SubCrawler@main/sub/share/vless": {
-    "ok_runs": 3,
+    "ok_runs": 4,
     "fail_streak": 0,
-    "last_links": 19970,
-    "last_checked": "2026-12-04T12:36:34Z"
+    "last_links": 19908,
+    "last_checked": "2026-12-04T12:56:20Z"
   }
 }
