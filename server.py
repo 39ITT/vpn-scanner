@@ -11,22 +11,22 @@ TUNNEL_PATH = "/oodi-ws"
 
 
 def resolve_xray_binary():
-    if os.path.exists("/xray") and not os.path.exists("./xray"):
-        try:
-            os.symlink("/xray", "./xray")
-        except OSError:
-            pass
-    if os.path.exists("./xray"):
-        return "./xray"
-    if os.path.exists("/xray"):
-        return "/xray"
+    candidates = ["./xray", "/xray/xray", "/usr/local/bin/xray", "/xray"]
+    for path in candidates:
+        if os.path.isfile(path):
+            if path != "./xray" and not os.path.exists("./xray"):
+                try:
+                    os.symlink(path, "./xray")
+                except OSError:
+                    pass
+            return "./xray" if os.path.isfile("./xray") else path
     return None
 
 
 def start_personal_xray():
     xray_bin = resolve_xray_binary()
     if not xray_bin:
-        print("Warning: xray binary not found at /xray or ./xray", flush=True)
+        print("Warning: xray binary not found", flush=True)
         return
     cfg = {
         "log": {"loglevel": "none"},
@@ -82,8 +82,8 @@ async def proxy_to_xray(request):
 async def background_scan(mode, custom_ip):
     global IS_RUNNING
     try:
-        import scanner
         resolve_xray_binary()
+        import scanner
         scanner.SCAN_MODE = mode
         scanner.CUSTOM_IP = custom_ip
         await scanner.run_scanner()
