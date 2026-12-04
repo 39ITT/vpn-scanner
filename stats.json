@@ -168,6 +168,16 @@
       "new_domains": 4,
       "deaths_this_week": 0,
       "wall_seconds": 230
+    },
+    {
+      "ts": 1796412848,
+      "mode": "seed_only",
+      "seconds": 37.5,
+      "domains": {
+        "twitter.com": "cut_early",
+        "tiktok.edns.space": "cut_early",
+        "adjust-api.food.baly.iq": "cut_early"
+      }
     }
   ]
 }

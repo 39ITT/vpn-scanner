@@ -1,913 +1,168 @@
 {
-  "generated_at": "2026-12-04T18:44:06Z",
-  "run_number": 13,
-  "domains": {
-    "twitter.com": {
-      "first_seen": "2026-12-04T17:27:16Z",
-      "verdict": "unknown",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "adjust-api.food.baly.iq": {
-      "first_seen": "2026-12-04T17:27:16Z",
-      "verdict": "unknown",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "tiktok.edns.space": {
-      "first_seen": "2026-12-04T17:27:16Z",
-      "verdict": "unknown",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "shafaq.com": {
-      "first_seen": "2026-12-04T17:27:28Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "zaincash.iq": {
-      "first_seen": "2026-12-04T17:27:28Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "earthlink.iq": {
-      "first_seen": "2026-12-04T17:27:28Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "fastpay.iq": {
-      "first_seen": "2026-12-04T17:27:28Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "demsnp.welnax.ir": {
-      "first_seen": "2026-12-04T17:29:32Z",
-      "last_ok": "2026-12-04T18:00:12Z",
-      "success_streak": 2,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 63.41,
-      "best_tail_mbps": 43.29,
-      "verdict": "candidate",
-      "charging_axis": "sni_host",
-      "tail_history": [
-        {
-          "date": "2026-12-04",
-          "val": 43.29
-        },
-        {
-          "date": "2026-12-04",
-          "val": 0.21
-        }
-      ],
-      "deprecation_alert": {
-        "date": "2026-12-04T18:00:12Z",
-        "from_mbps": 43.29,
-        "to_mbps": 0.21,
-        "delta_pct": 99.5
-      }
-    },
-    "fffffff.02o.ccwu.cc": {
-      "first_seen": "2026-12-04T17:29:32Z",
-      "last_ok": "2026-12-04T17:29:32Z",
-      "success_streak": 0,
-      "fail_streak": 1,
-      "cut_slow_streak": 1,
-      "ports_ok": [],
-      "best_peak_mbps": 0.55,
-      "best_tail_mbps": 0.21,
+  "raw": {
+    "twitter.com@direct": {
       "verdict": "cut_slow",
-      "charging_axis": "unreliable",
-      "tail_history": [
-        {
-          "date": "2026-12-04",
-          "val": 0.21
-        }
-      ]
+      "mbps": 0.14,
+      "ok": false,
+      "samples": 6,
+      "hits": 2,
+      "domain": "twitter.com",
+      "front": "twitter.com"
     },
-    "a.02o.ccwu.cc": {
-      "first_seen": "2026-12-04T17:29:32Z",
-      "last_ok": "2026-12-04T17:29:32Z",
-      "success_streak": 1,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.54,
-      "best_tail_mbps": 0.37,
-      "verdict": "candidate",
-      "charging_axis": "sni_host",
-      "tail_history": [
-        {
-          "date": "2026-12-04",
-          "val": 0.37
-        }
-      ]
-    },
-    "3.02o.ccwu.cc": {
-      "first_seen": "2026-12-04T17:29:32Z",
-      "last_ok": "2026-12-04T17:29:32Z",
-      "success_streak": 0,
-      "fail_streak": 1,
-      "cut_slow_streak": 1,
-      "ports_ok": [],
-      "best_peak_mbps": 0.89,
-      "best_tail_mbps": 0.29,
-      "verdict": "cut_slow",
-      "charging_axis": null,
-      "tail_history": [
-        {
-          "date": "2026-12-04",
-          "val": 0.29
-        }
-      ]
-    },
-    "ffff.02o.ccwu.cc": {
-      "first_seen": "2026-12-04T18:00:12Z",
-      "last_ok": "2026-12-04T18:00:12Z",
-      "success_streak": 0,
-      "fail_streak": 1,
-      "cut_slow_streak": 1,
-      "ports_ok": [],
-      "best_peak_mbps": 0.38,
-      "best_tail_mbps": 0.13,
-      "verdict": "cut_slow",
-      "charging_axis": "unreliable",
-      "tail_history": [
-        {
-          "date": "2026-12-04",
-          "val": 0.13
-        }
-      ]
-    },
-    "www.oil.gov.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "www.presidency.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "moelc.gov.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "online.iqcu.com": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "cmc.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "iqcleaning.us": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "www.mkt-iq.com": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "presidency.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "motrans.gov.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "www.heartiqcommunity.com": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "heartiqcommunity.com": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "oil.gov.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "uokerbala.edu.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "www.investpromo.gov.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "www.fiqfms.co.nz": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "mrc.oil.gov.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "www.facilityiq.net": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "www.uokerbala.edu.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "www.iqstorage.com": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "xiqi.us": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "moc.gov.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "click.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "www.scbaghdad.edu.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "www.click.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "nid.motrans.gov.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "scbaghdad.edu.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "scop.oil.gov.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "med-iq.com": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "www.cmc.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "iqmessagecenter.com": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "iqacademy.ac.za": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "www.mod.mil.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "jt.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "mod.mil.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "itpc.gov.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "www.med-iq.com": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "mofa.gov.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "www.athleticiq.com": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "www.moc.gov.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "scopesky.iq": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "www.iqcleaning.us": {
-      "first_seen": "2026-12-04T18:24:57Z",
-      "last_ok": null,
-      "success_streak": 0,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "unknown",
-      "charging_axis": null,
-      "tail_history": []
-    },
-    "sinavm2.soft10.ir": {
-      "first_seen": "2026-12-04T18:27:56Z",
-      "last_ok": "2026-12-04T18:43:37Z",
-      "success_streak": 0,
-      "fail_streak": 2,
-      "cut_slow_streak": 2,
-      "ports_ok": [],
-      "best_peak_mbps": 7.89,
-      "best_tail_mbps": 1.98,
-      "verdict": "cut_slow",
-      "charging_axis": "unreliable",
-      "tail_history": [
-        {
-          "date": "2026-12-04",
-          "val": 1.51
-        },
-        {
-          "date": "2026-12-04",
-          "val": 1.98
-        }
-      ]
-    },
-    "aaaaa.02o.ccwu.cc": {
-      "first_seen": "2026-12-04T18:27:56Z",
-      "last_ok": "2026-12-04T18:27:56Z",
-      "success_streak": 1,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.35,
-      "best_tail_mbps": 0.28,
-      "verdict": "candidate",
-      "charging_axis": "unreliable",
-      "tail_history": [
-        {
-          "date": "2026-12-04",
-          "val": 0.28
-        }
-      ]
-    },
-    "ee.oooo-2.ccwu.cc": {
-      "first_seen": "2026-12-04T18:27:56Z",
-      "last_ok": "2026-12-04T18:27:56Z",
-      "success_streak": 1,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.38,
-      "best_tail_mbps": 0.27,
-      "verdict": "candidate",
-      "charging_axis": "sni_host",
-      "tail_history": [
-        {
-          "date": "2026-12-04",
-          "val": 0.27
-        }
-      ]
-    },
-    "ff.02o.ccwu.cc": {
-      "first_seen": "2026-12-04T18:27:56Z",
-      "last_ok": "2026-12-04T18:27:56Z",
-      "success_streak": 1,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.29,
-      "best_tail_mbps": 0.18,
-      "verdict": "candidate",
-      "charging_axis": null,
-      "tail_history": [
-        {
-          "date": "2026-12-04",
-          "val": 0.18
-        }
-      ]
-    },
-    "wwwww.000000500.xyz": {
-      "first_seen": "2026-12-04T18:43:37Z",
-      "last_ok": "2026-12-04T18:43:37Z",
-      "success_streak": 0,
-      "fail_streak": 1,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 1.1,
-      "best_tail_mbps": 0.16,
+    "tiktok.edns.space@direct": {
       "verdict": "cut_early",
-      "charging_axis": "unreliable",
-      "tail_history": [
-        {
-          "date": "2026-12-04",
-          "val": 0.16
-        }
-      ]
+      "mbps": 0.0,
+      "ok": false,
+      "samples": 6,
+      "hits": 0,
+      "domain": "tiktok.edns.space",
+      "front": "tiktok.edns.space"
     },
-    "ddddd.044444444.xyz": {
-      "first_seen": "2026-12-04T18:43:37Z",
-      "last_ok": "2026-12-04T18:43:37Z",
-      "success_streak": 1,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 0.84,
-      "best_tail_mbps": 0.37,
-      "verdict": "candidate",
-      "charging_axis": "sni_host",
-      "tail_history": [
-        {
-          "date": "2026-12-04",
-          "val": 0.37
-        }
-      ]
+    "adjust-api.food.baly.iq@direct": {
+      "verdict": "cut_early",
+      "mbps": 0.0,
+      "ok": false,
+      "samples": 6,
+      "hits": 0,
+      "domain": "adjust-api.food.baly.iq",
+      "front": "adjust-api.food.baly.iq"
     },
-    "7.02o.ccwu.cc": {
-      "first_seen": "2026-12-04T18:43:37Z",
-      "last_ok": "2026-12-04T18:43:37Z",
-      "success_streak": 0,
-      "fail_streak": 1,
-      "cut_slow_streak": 1,
-      "ports_ok": [],
-      "best_peak_mbps": 0.38,
-      "best_tail_mbps": 0.11,
-      "verdict": "cut_slow",
-      "charging_axis": null,
-      "tail_history": [
-        {
-          "date": "2026-12-04",
-          "val": 0.11
-        }
-      ]
+    "twitter.com@188.114.98.0": {
+      "verdict": "cut_early",
+      "mbps": 0.0,
+      "ok": false,
+      "samples": 6,
+      "hits": 0,
+      "domain": "twitter.com",
+      "front": "188.114.98.0"
+    },
+    "twitter.com@104.21.91.49": {
+      "verdict": "cut_early",
+      "mbps": 0.0,
+      "ok": false,
+      "samples": 6,
+      "hits": 0,
+      "domain": "twitter.com",
+      "front": "104.21.91.49"
+    },
+    "twitter.com@104.18.27.180": {
+      "verdict": "cut_early",
+      "mbps": 0.0,
+      "ok": false,
+      "samples": 6,
+      "hits": 0,
+      "domain": "twitter.com",
+      "front": "104.18.27.180"
+    },
+    "twitter.com@104.26.1.111": {
+      "verdict": "cut_early",
+      "mbps": 0.0,
+      "ok": false,
+      "samples": 6,
+      "hits": 0,
+      "domain": "twitter.com",
+      "front": "104.26.1.111"
+    },
+    "tiktok.edns.space@188.114.98.0": {
+      "verdict": "cut_early",
+      "mbps": 0.0,
+      "ok": false,
+      "samples": 6,
+      "hits": 0,
+      "domain": "tiktok.edns.space",
+      "front": "188.114.98.0"
+    },
+    "tiktok.edns.space@104.21.91.49": {
+      "verdict": "cut_early",
+      "mbps": 0.0,
+      "ok": false,
+      "samples": 6,
+      "hits": 0,
+      "domain": "tiktok.edns.space",
+      "front": "104.21.91.49"
+    },
+    "tiktok.edns.space@104.18.27.180": {
+      "verdict": "cut_early",
+      "mbps": 0.0,
+      "ok": false,
+      "samples": 6,
+      "hits": 0,
+      "domain": "tiktok.edns.space",
+      "front": "104.18.27.180"
+    },
+    "tiktok.edns.space@104.26.1.111": {
+      "verdict": "cut_early",
+      "mbps": 0.0,
+      "ok": false,
+      "samples": 6,
+      "hits": 0,
+      "domain": "tiktok.edns.space",
+      "front": "104.26.1.111"
+    },
+    "adjust-api.food.baly.iq@188.114.98.0": {
+      "verdict": "cut_early",
+      "mbps": 0.0,
+      "ok": false,
+      "samples": 6,
+      "hits": 0,
+      "domain": "adjust-api.food.baly.iq",
+      "front": "188.114.98.0"
+    },
+    "adjust-api.food.baly.iq@104.21.91.49": {
+      "verdict": "cut_early",
+      "mbps": 0.0,
+      "ok": false,
+      "samples": 6,
+      "hits": 0,
+      "domain": "adjust-api.food.baly.iq",
+      "front": "104.21.91.49"
+    },
+    "adjust-api.food.baly.iq@104.18.27.180": {
+      "verdict": "cut_early",
+      "mbps": 0.0,
+      "ok": false,
+      "samples": 6,
+      "hits": 0,
+      "domain": "adjust-api.food.baly.iq",
+      "front": "104.18.27.180"
+    },
+    "adjust-api.food.baly.iq@104.26.1.111": {
+      "verdict": "cut_early",
+      "mbps": 0.0,
+      "ok": false,
+      "samples": 6,
+      "hits": 0,
+      "domain": "adjust-api.food.baly.iq",
+      "front": "104.26.1.111"
     }
   },
-  "top_links": [
-    {
-      "link": "vless://55b3fd10-3658-40a2-8951-ec90932d1d30@104.26.1.111:8443?mode=auto&security=tls&encryption=none&insecure=0&fp=edge&type=xhttp&allowInsecure=0&sni=sinavm2.soft10.ir&host=sinavm2.soft10.ir&path=%2F",
-      "domain": "sinavm2.soft10.ir",
-      "verdict": "stable",
-      "peak_mbps": 2.42,
-      "tail_mbps": 1.81,
-      "ping": 724,
-      "charging_axis": "unreliable"
+  "domains": {
+    "twitter.com": {
+      "verdict": "cut_early",
+      "mbps": 0.0,
+      "ok": false,
+      "samples": 6,
+      "hits": 0,
+      "domain": "twitter.com",
+      "front": "188.114.98.0"
     },
-    {
-      "link": "vless://ec7b8366-7003-4363-802a-9a08494ffc40@188.114.98.105:443?encryption=none&security=tls&sni=ddddd.044444444.xyz&alpn=h3&type=xhttp&host=ddddd.044444444.xyz&path=%2FBDKFvykLiPDbBzKme3BbUWOxeu2O&mode=auto",
-      "domain": "ddddd.044444444.xyz",
-      "verdict": "stable",
-      "peak_mbps": 0.84,
-      "tail_mbps": 0.37,
-      "ping": 661,
-      "charging_axis": "sni_host"
+    "tiktok.edns.space": {
+      "verdict": "cut_early",
+      "mbps": 0.0,
+      "ok": false,
+      "samples": 6,
+      "hits": 0,
+      "domain": "tiktok.edns.space",
+      "front": "188.114.98.0"
     },
-    {
-      "link": "vless://55b3fd10-3658-40a2-8951-ec90932d1d30@104.17.222.25:8443?mode=auto&security=tls&encryption=none&insecure=0&fp=edge&type=xhttp&allowInsecure=0&sni=sinavm2.soft10.ir&host=sinavm2.soft10.ir&path=%2F",
-      "domain": "sinavm2.soft10.ir",
-      "verdict": "cut_slow",
-      "peak_mbps": 7.89,
-      "tail_mbps": 1.98,
-      "ping": 1254,
-      "charging_axis": "unreliable"
-    },
-    {
-      "link": "vless://55b3fd10-3658-40a2-8951-ec90932d1d30@104.21.91.49:8443?security=tls&encryption=none&insecure=0&fp=chrome&type=xhttp&allowInsecure=0&sni=sinavm2.soft10.ir&host=sinavm2.soft10.ir&path=%2F",
-      "domain": "sinavm2.soft10.ir",
-      "verdict": "cut_slow",
-      "peak_mbps": 6.88,
-      "tail_mbps": 1.16,
-      "ping": 643,
-      "charging_axis": "unreliable"
-    },
-    {
-      "link": "vless://ec7b8366-7003-4363-802a-9a08494ffc40@188.114.98.105:443?encryption=none&security=tls&sni=7.02o.ccwu.cc&alpn=h3&type=xhttp&host=7.02o.ccwu.cc&path=%2FBDKFvykLiPDbBzKme3BbUWOxeu2O&mode=auto",
-      "domain": "7.02o.ccwu.cc",
-      "verdict": "cut_slow",
-      "peak_mbps": 0.38,
-      "tail_mbps": 0.11,
-      "ping": 1555,
-      "charging_axis": null
+    "adjust-api.food.baly.iq": {
+      "verdict": "cut_early",
+      "mbps": 0.0,
+      "ok": false,
+      "samples": 6,
+      "hits": 0,
+      "domain": "adjust-api.food.baly.iq",
+      "front": "188.114.98.0"
     }
-  ],
-  "stats": {
-    "raw_links": 23349,
-    "candidates": 400,
-    "xray_pass": 11,
-    "sustained_pass": 6
   }
 }
