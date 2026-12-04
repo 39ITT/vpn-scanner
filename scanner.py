@@ -24,9 +24,9 @@ CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
 
 CPU_COUNT = os.cpu_count() or 2
-MAX_PARALLEL = CPU_COUNT * 4   # 8 on 2-vCPU GitHub runner (overridden to 3 on Northflank)
-CHUNK_SIZE = CPU_COUNT * 8     # 16
-WALL_BUDGET = 480              # 8 minutes hard stop
+MAX_PARALLEL = CPU_COUNT * 4
+CHUNK_SIZE = CPU_COUNT * 8
+WALL_BUDGET = 480
 
 FRONT_DOMAINS_FILE = "front_domains.json"
 CF_POOL_FILE = "cf_pool.json"
@@ -34,7 +34,6 @@ STATS_FILE = "stats.json"
 SOURCES_HEALTH_FILE = "sources_health.json"
 SUB_DIR = "sub"
 
-# دومينات أودي المفضلة لديك
 MY_OODI_DOMAINS = [
     "fastpay.iq",
     "tiktok.edns.space",
@@ -96,9 +95,7 @@ CF_RANGES = [
     "173.245.48.0/20",
 ]
 
-# 100 مصدر متنوع مرتبة حسب الجودة والموثوقية
 CONFIG_SOURCES = [
-    # --- Top Tier Sources (1 - 20) ---
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/splitted/vless.txt",
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
@@ -119,7 +116,6 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list_raw.txt",
     "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt",
     "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/vless.txt",
-    # --- GitHub Raw Extended (21 - 75) ---
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge_base64.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_base64_Sub.txt",
     "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt",
@@ -175,7 +171,6 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/Rayan-Config/C-Sub/main/configs/proxy.txt",
     "https://raw.githubusercontent.com/irkids/v2ray/main/sub.txt",
     "https://raw.githubusercontent.com/Surfboardv2ray/v2ray-worker-sub/master/Eternity",
-    # --- خارج GitHub: GitLab, Codeberg, Bitbucket, Cloudflare Workers/Pages, jsDelivr (76 - 100) ---
     "https://gitlab.com/free9999/ipupdate/-/raw/master/v2ray/config.txt",
     "https://gitlab.com/univstar1/v2ray/-/raw/main/sub.txt",
     "https://gitlab.com/mfuu/v2ray/-/raw/master/v2ray",
@@ -339,7 +334,6 @@ async def resolves_to_cf(domain, timeout=2.5):
 
 
 async def discover_fronts(front_state):
-    """اكتشاف دومينات جديدة تمر عبر Cloudflare وتحديث front_domains.json."""
     start_t = time.time()
     raw_domains = set(SEED_FRONT_DOMAINS)
     ignored_apple = ("apple.com", "mzstatic.com", "itunes.apple.com", "apps.apple.com")
@@ -442,7 +436,6 @@ async def discover_fronts(front_state):
 
 
 async def refresh_cf_pool(cf_pool_data):
-    """بناء وتحديث مجمّع IPs Cloudflare النشطة ديناميكياً."""
     existing = cf_pool_data.get("ips", [])
     if not existing:
         existing = [ip for _, ip in OODI_CLEAN_IPS]
@@ -475,7 +468,6 @@ async def refresh_cf_pool(cf_pool_data):
 
 
 def extract_vless_meta(link):
-    """استخراج بيانات الرابط الأساسية والتحقق من صلاحيته للعمل عبر Cloudflare."""
     try:
         link = normalize_link_scheme(link)
         if not link.startswith("vless://"):
@@ -524,7 +516,6 @@ def extract_vless_meta(link):
 
 
 async def filter_cf_backed_links(raw_links, max_domains=900):
-    """فلترة الروابط للإبقاء فقط على السيرفرات المستضافة فعلياً خلف شبكة Cloudflare."""
     valid_metas = []
     unique_domains = set()
     seen_core = set()
@@ -573,7 +564,6 @@ async def filter_cf_backed_links(raw_links, max_domains=900):
 
 
 def build_front_candidate_from_meta(meta, front_address):
-    """توجيه الاتصال عبر الدومين الأمامي أو IP النظيف مع الحفاظ على host و sni الأصليين."""
     try:
         parsed = meta["parsed"]
         query = {k: list(v) for k, v in meta["query"].items()}
@@ -711,7 +701,7 @@ async def test_ping_only(link, local_port, semaphore):
         host = parsed.hostname or ""
         port = int(parsed.port or 443)
 
-        if not await tcp_reachable(host, port, timeout=3.0):
+        if not await tcp_reachable(host, port, timeout=2.5):
             return None
 
         outbound = parse_vless_to_outbound(link)
@@ -745,54 +735,44 @@ async def test_ping_only(link, local_port, semaphore):
             stderr=subprocess.DEVNULL,
         )
 
-        test_urls = [
-            "http://cp.cloudflare.com/generate_204",
-            "https://1.1.1.1/cdn-cgi/trace",
-        ]
-
         try:
-            ready = await wait_local_port(local_port, timeout=2.5)
+            ready = await wait_local_port(local_port, timeout=2.0)
             if not ready or proc.returncode is not None:
                 return None
 
-            for t_url in test_urls:
-                curl_proc = await asyncio.create_subprocess_exec(
-                    "curl",
-                    "-s",
-                    "-k",
-                    "-L",
-                    "-o",
-                    "/dev/null",
-                    "-w",
-                    "%{http_code}:%{time_starttransfer}",
-                    "--socks5-hostname",
-                    f"127.0.0.1:{local_port}",
-                    "--connect-timeout",
-                    "4",
-                    "--max-time",
-                    "6",
-                    t_url,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.DEVNULL,
-                )
-                stdout, _ = await curl_proc.communicate()
-                out = stdout.decode().strip()
+            curl_proc = await asyncio.create_subprocess_exec(
+                "curl",
+                "-s",
+                "-k",
+                "-o",
+                "/dev/null",
+                "-w",
+                "%{http_code}:%{time_starttransfer}",
+                "--socks5",
+                f"127.0.0.1:{local_port}",
+                "--connect-timeout",
+                "3",
+                "--max-time",
+                "4",
+                "http://cp.cloudflare.com/generate_204",
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+            )
+            stdout, _ = await curl_proc.communicate()
+            out = stdout.decode().strip()
 
-                if ":" in out:
-                    code, ttfb_str = out.split(":", 1)
-                    if code in ("200", "204"):
-                        try:
-                            ping = max(1, int(float(ttfb_str) * 1000))
-                        except ValueError:
-                            ping = 500
-                        return {
-                            "config": link,
-                            "ping": ping,
-                            "net": get_link_net_type(link),
-                            "front": host,
-                            "port": port,
-                            "tcp_ok": True,
-                        }
+            if ":" in out:
+                code, ttfb_str = out.split(":", 1)
+                if code in ("200", "204"):
+                    ping = int(float(ttfb_str) * 1000)
+                    return {
+                        "config": link,
+                        "ping": ping,
+                        "net": get_link_net_type(link),
+                        "front": host,
+                        "port": port,
+                        "tcp_ok": True,
+                    }
         except Exception:
             pass
         finally:
@@ -826,7 +806,6 @@ async def scan_pool_unlimited(pool, max_seconds=180):
 
 
 async def sustained_test(item, local_port, semaphore):
-    """اختبار استدامة لمدة 60 ثانية (12 عينة × 5 ثوانٍ) لقياس الثبات الحقيقي وتجنب الخنق."""
     async with semaphore:
         link = item["config"]
         outbound = parse_vless_to_outbound(link)
@@ -864,7 +843,7 @@ async def sustained_test(item, local_port, semaphore):
         bytes_mb = 0.0
 
         try:
-            ready = await wait_local_port(local_port, timeout=2.5)
+            ready = await wait_local_port(local_port, timeout=2.0)
             if not ready or proc.returncode is not None:
                 return None
 
@@ -878,7 +857,7 @@ async def sustained_test(item, local_port, semaphore):
                     "/dev/null",
                     "-w",
                     "%{http_code}:%{size_download}:%{speed_download}",
-                    "--socks5-hostname",
+                    "--socks5",
                     f"127.0.0.1:{local_port}",
                     "--connect-timeout",
                     "3",
@@ -957,7 +936,6 @@ def composite_score(item):
 
 
 def decode_vless_only(text):
-    """استخراج روابط VLESS من النصوص العادية أو Base64 أو صفحات HTML/Markdown."""
     lines = set()
     stripped = text.strip()
     if "://" not in stripped[:80]:
@@ -978,7 +956,6 @@ def decode_vless_only(text):
 
 
 async def fetch_all_sources():
-    """جلب الروابط من 100 مصدر بالتوازي مع عزل المصادر المعطلة تلقائياً في sources_health.json."""
     ordered_links = []
     seen = set()
     sources_ok = 0
@@ -1084,7 +1061,6 @@ async def run_scanner():
         entry.setdefault("charging_axis", "sni_host")
         entry.setdefault("tail_history", [])
 
-    # 1. الاكتشاف التلقائي للدومينات وتحديث مجمّع CF وجلب الروابط من 100 مصدر
     new_domains_count = await discover_fronts(front_state)
     cf_ips = await refresh_cf_pool(cf_pool_data)
 
@@ -1093,13 +1069,11 @@ async def run_scanner():
         await send_telegram_arabic("⚠️ تعذر جلب روابط VLESS من المصادر حالياً.")
         return
 
-    # 2. فلترة السيرفرات المستضافة فعلياً خلف شبكة Cloudflare وإزالة التكرار
     cf_metas = await filter_cf_backed_links(raw_links, max_domains=900)
     if not cf_metas:
         await send_telegram_arabic("⚠️ لم يتم العثور على روابط مستضافة على Cloudflare في المصادر الحالية.")
         return
 
-    # 3. التحقق المسبق السريع من أن السيرفر الخلفي نفسه حيّ ويعمل
     probe_metas = [m for m in cf_metas if m["net_type"] == "xhttp"][:180] + [
         m for m in cf_metas if m["net_type"] != "xhttp"
     ][:120]
@@ -1123,7 +1097,6 @@ async def run_scanner():
     if not verified_metas:
         verified_metas = probe_metas
 
-    # 4. تحديد الأهداف حسب وضع التشغيل
     active_fronts = []
     if SCAN_MODE == "custom_ip" and CUSTOM_IP and is_valid_public_host(CUSTOM_IP):
         active_fronts = [CUSTOM_IP]
@@ -1196,7 +1169,6 @@ async def run_scanner():
         )
         active_fronts.extend(extra_fronts[:5])
 
-    # 5. توليد المرشحين من السيرفرات الحية + دومينات أودي
     seen_links = set()
     priority_xhttp = []
     priority_other = []
@@ -1226,7 +1198,6 @@ async def run_scanner():
         await send_telegram_arabic("⚠️ لم يتم العثور على روابط VLESS + TLS مرشحة في المصادر.")
         return
 
-    # 6. الفحص السريع على دومينات أودي ضمن ميزانية الوقت
     ping_budget = max(75, min(160, int(WALL_BUDGET - (time.time() - start_time) - 180)))
     alive_links, scanned_count = await scan_pool_unlimited(candidates, max_seconds=ping_budget)
 
@@ -1255,7 +1226,6 @@ async def run_scanner():
     ]
     sustained_results = [r for r in await asyncio.gather(*sus_tasks) if r is not None]
 
-    # 7. تحديث حالة front_domains.json
     verdict_rank = {
         "unlimited": 5,
         "stable": 4,
@@ -1354,7 +1324,6 @@ async def run_scanner():
         )
     )
 
-    # 8. توليد ملفات الاشتراك في مجلد sub/
     os.makedirs(SUB_DIR, exist_ok=True)
     ranked_plain = []
     top_links_json = []
@@ -1420,7 +1389,6 @@ async def run_scanner():
     save_json_file(STATS_FILE, stats_data)
     save_json_file(os.path.join(SUB_DIR, "report.json"), report_payload)
 
-    # 9. إرسال التقرير أولاً ثم الإحصائيات مرفقة بالأزرار لتبقى ظاهرة أسفل المحادثة
     top_display = ranked_plain[:5]
     msg_lines = [
         f"✅ <b>أسرع {len(top_display)} روابط ({mode_title}) — تشغيل #{run_number}:</b>\n"
