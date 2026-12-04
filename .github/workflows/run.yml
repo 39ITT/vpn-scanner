@@ -65,12 +65,13 @@ jobs:
         env:
           PUSH_TOKEN: ${{ secrets.GH_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
+          rm -f xray Xray-linux-64.zip
           git config user.name "scanner-bot"
           git config user.email "bot@local"
           git remote set-url origin "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git pull --rebase origin main || true
           git add -A
           if ! git diff --staged --quiet; then
             git commit -m "Update scanner state and subscriptions [skip ci]"
-            git push origin HEAD:main
           fi
+          git pull --rebase --autostash origin main || true
+          git push origin HEAD:main
