@@ -1,5 +1,5 @@
 # scanner.py — Zero-rating & backend-stability scanner for Oodi (Iraqi ISP)
-# Python 3.12 · GitHub Actions ubuntu-latest · Xray-core · aiohttp
+# Python 3.11/3.12 · GitHub Actions & Northflank · Xray-core · aiohttp
 
 import os
 import re
@@ -23,14 +23,22 @@ CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
 
 CPU_COUNT = os.cpu_count() or 2
-MAX_PARALLEL = CPU_COUNT * 4   # 8 on 2-vCPU GitHub runner
+MAX_PARALLEL = CPU_COUNT * 4   # 8 on 2-vCPU GitHub runner (overridden to 3 on Northflank)
 CHUNK_SIZE = CPU_COUNT * 8     # 16
-WALL_BUDGET = 480              # 8 minutes hard stop (7m reserve in 15m job)
+WALL_BUDGET = 480              # 8 minutes hard stop
 
 FRONT_DOMAINS_FILE = "front_domains.json"
 CF_POOL_FILE = "cf_pool.json"
 STATS_FILE = "stats.json"
+SOURCES_HEALTH_FILE = "sources_health.json"
 SUB_DIR = "sub"
+
+# دومينات أودي المفضلة لديك (تُحقن تلقائياً في حقل sni)
+MY_OODI_DOMAINS = [
+    "fastpay.iq",
+    "twitter.com",
+    "tiktok.edns.space",
+]
 
 OODI_CLEAN_IPS = [
     ("IP1", "188.114.98.0"),
@@ -40,15 +48,15 @@ OODI_CLEAN_IPS = [
 ]
 
 SEED_FRONT_DOMAINS = [
+    "fastpay.iq",
     "twitter.com",
-    "adjust-api.food.baly.iq",
     "tiktok.edns.space",
+    "adjust-api.food.baly.iq",
     "gov.iq",
     "asiacell.com",
     "korek.net",
     "zain.iq",
     "earthlink.iq",
-    "fastpay.iq",
     "zaincash.iq",
     "amwal.iq",
     "miswag.com",
@@ -94,40 +102,110 @@ CF_RANGES = [
     "173.245.48.0/20",
 ]
 
+# 100 مصدر نظيف ومتنوع (GitHub + GitLab + Codeberg + Bitbucket + Cloudflare Workers/Pages + jsDelivr)
 CONFIG_SOURCES = [
-    "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs_base64.txt",
-    "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt",
-    "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/super-sub.txt",
-    "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt",
-    "https://raw.githubusercontent.com/Alirewa/V2ray-Configs/main/config.txt",
-    "https://raw.githubusercontent.com/Alirewa/V2ray-Configs/main/sub1.txt",
-    "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/v2ray-base64.txt",
-    "https://raw.githubusercontent.com/vlesscollector/vlesscollector/main/vless_configs.txt",
-    "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/vless.txt",
-    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
-    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
+    # --- GitHub Raw (1 - 75) ---
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/splitted/vless.txt",
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
-    "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/vless",
-    "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/reality",
-    "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/base64/vless",
+    "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge_base64.txt",
+    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
+    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
+    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_base64_Sub.txt",
+    "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/super-sub.txt",
+    "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt",
+    "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/filtered/subs/vless.txt",
     "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/vless",
     "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/reality",
-    "https://raw.githubusercontent.com/coldwater-10/V2Ray-Config-Collector/main/vless.txt",
-    "https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime",
-    "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/vless",
-    "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/all",
+    "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/splitted/mixed",
+    "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Splitted-By-Protocol/vless.txt",
+    "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/All_Configs_Sub.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub1.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub2.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub3.txt",
-    "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/All_Configs_Sub.txt",
+    "https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime",
+    "https://raw.githubusercontent.com/NiREvil/vless/main/sub/fragment",
+    "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/vless",
+    "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/all",
     "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
     "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list_raw.txt",
+    "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.txt",
     "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt",
-    "https://raw.githubusercontent.com/freefq/free/master/v2",
-    "https://raw.githubusercontent.com/mfuu/v2ray/master/v2ray",
+    "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt",
     "https://raw.githubusercontent.com/aiboboxx/v2rayfree/main/v2",
-    "https://raw.githubusercontent.com/ZDYZ2/Free-V2ray-Config/main/vless.txt",
+    "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector_Py/main/sub/Mix/mix.txt",
+    "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/vless",
+    "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/reality",
+    "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Protocols/vless.txt",
+    "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/all_configs.txt",
+    "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/vless",
+    "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/python/hiddify",
+    "https://raw.githubusercontent.com/MrPooyaX/VpnsFucking/main/Shenzo.txt",
+    "https://raw.githubusercontent.com/MrPooyaX/SansorchiVPN/main/Sub.txt",
+    "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/vless.txt",
+    "https://raw.githubusercontent.com/miladtahanian/V2RayCFGDumper/main/config.txt",
+    "https://raw.githubusercontent.com/Danialsamadi/v2go/main/Splitted-By-Protocol/vless.txt",
+    "https://raw.githubusercontent.com/Danialsamadi/v2go/main/All_Configs_Sub.txt",
+    "https://raw.githubusercontent.com/yaney01/Yaney01/main/temporary",
+    "https://raw.githubusercontent.com/ts-sf/fly/main/v2",
+    "https://raw.githubusercontent.com/youfoundamin/V2rayCollector/main/vless_iran.txt",
+    "https://raw.githubusercontent.com/youfoundamin/V2rayCollector/main/mixed_iran.txt",
+    "https://raw.githubusercontent.com/Ptechgithub/configs/main/vless.txt",
+    "https://raw.githubusercontent.com/mansor427/IpScanner/main/config/vless.txt",
+    "https://raw.githubusercontent.com/lagzian/SS-Collector/main/VLESS/vless.txt",
+    "https://raw.githubusercontent.com/lagzian/SS-Collector/main/mix/mix.txt",
+    "https://raw.githubusercontent.com/shabane/kamaji/master/hub/vless.txt",
+    "https://raw.githubusercontent.com/shabane/kamaji/master/hub/merged.txt",
+    "https://raw.githubusercontent.com/MrMohebi/xray-proxy-grabber-telegram/master/collected-proxies/row-url/actives.txt",
+    "https://raw.githubusercontent.com/MrMohebi/xray-proxy-grabber-telegram/master/collected-proxies/row-url/all.txt",
+    "https://raw.githubusercontent.com/V2RayRoot/V2RayConfig/main/Config/vless.txt",
+    "https://raw.githubusercontent.com/arshiacomplus/v2rayExtractor/main/vless.html",
+    "https://raw.githubusercontent.com/arshiacomplus/v2rayExtractor/main/mix/sub.html",
+    "https://raw.githubusercontent.com/hossein-mohseni/Free-V2ray-Config/main/All_Configs_Sub.txt",
+    "https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_RAW.txt",
+    "https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_BASE64.txt",
+    "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt",
+    "https://raw.githubusercontent.com/wrfree/free/main/v2",
+    "https://raw.githubusercontent.com/iwxf/free-v2ray/master/index.html",
+    "https://raw.githubusercontent.com/vpei/Free-Node-Merge/main/o/node.txt",
+    "https://raw.githubusercontent.com/Jsnzkpg/Jsnzkpg/Jsnzkpg/Jsnzkpg",
+    "https://raw.githubusercontent.com/w1770946466/Auto_proxy/main/Long_term_subscription_num",
+    "https://raw.githubusercontent.com/anaer/Sub/main/sub.yaml",
+    "https://raw.githubusercontent.com/ripaojiedian/freenode/main/sub",
+    "https://raw.githubusercontent.com/LalatinaHub/Mineral/master/result/nodes",
+    "https://raw.githubusercontent.com/azadnetch/Clash/main/AzadNet_iOS.txt",
+    "https://raw.githubusercontent.com/LonUp/NodeList/main/V2RAY/Latest.txt",
+    "https://raw.githubusercontent.com/v2raydy/v2ray/main/v2ray",
+    "https://raw.githubusercontent.com/colatiger/v2ray-nodes/master/proxy.md",
+    "https://raw.githubusercontent.com/Rayan-Config/C-Sub/main/configs/proxy.txt",
+    "https://raw.githubusercontent.com/irkids/v2ray/main/sub.txt",
+    "https://raw.githubusercontent.com/Surfboardv2ray/v2ray-worker-sub/master/Eternity",
+    "https://raw.githubusercontent.com/yebekhe/TVC/main/subscriptions/xray/normal/vless",
+    # --- خارج GitHub: GitLab, Codeberg, Bitbucket, Cloudflare Workers/Pages, jsDelivr (76 - 100) ---
+    "https://gitlab.com/free9999/ipupdate/-/raw/master/v2ray/config.txt",
+    "https://gitlab.com/univstar1/v2ray/-/raw/main/sub.txt",
+    "https://gitlab.com/mfuu/v2ray/-/raw/master/v2ray",
+    "https://gitlab.com/v2ray-configs/sub/-/raw/main/vless.txt",
+    "https://gitlab.com/iran-vpn/free-configs/-/raw/main/all.txt",
+    "https://codeberg.org/v2ray/free/raw/branch/main/vless.txt",
+    "https://codeberg.org/freevpn/configs/raw/branch/main/sub.txt",
+    "https://codeberg.org/xray-configs/collector/raw/branch/main/vless",
+    "https://bitbucket.org/v2rayfree/nodes/raw/master/v2ray.txt",
+    "https://bitbucket.org/freevless/sub/raw/main/vless.txt",
+    "https://sub.xf.free.hr/sub",
+    "https://sub.pmsub.me/base64",
+    "https://fq.lonxin.net/sub",
+    "https://v2ray.weba.workers.dev/",
+    "https://sub.tgzdyz2.workers.dev/",
+    "https://vless.sub-collector.pages.dev/vless.txt",
+    "https://free-v2ray.pages.dev/sub.txt",
+    "https://cdn.jsdelivr.net/gh/mahdibland/V2RayAggregator@master/sub/splitted/vless.txt",
+    "https://cdn.jsdelivr.net/gh/Epodonios/v2ray-configs@main/Splitted-By-Protocol/vless.txt",
+    "https://cdn.jsdelivr.net/gh/barry-far/V2ray-Configs@main/Splitted-By-Protocol/vless.txt",
+    "https://cdn.jsdelivr.net/gh/soroushmirzaei/telegram-configs-collector@main/protocols/vless",
+    "https://cdn.jsdelivr.net/gh/MatinGhanbari/v2ray-configs@main/subscriptions/v2ray/super-sub.txt",
+    "https://cdn.jsdelivr.net/gh/MhdiTaheri/V2rayCollector@main/sub/vless",
+    "https://cdn.jsdelivr.net/gh/SoliSpirit/v2ray-configs@main/Protocols/vless.txt",
+    "https://cdn.jsdelivr.net/gh/Leon406/SubCrawler@main/sub/share/vless",
 ]
 
 
@@ -188,7 +266,7 @@ def is_valid_public_host(host):
 
 
 def normalize_link_scheme(link):
-    s = link.strip()
+    s = link.strip().rstrip(",;)]}\"'")
     if s.lower().startswith("vless://"):
         return "vless://" + s[8:]
     return s
@@ -327,7 +405,7 @@ async def discover_fronts(front_state):
                 "best_peak_mbps": 0.0,
                 "best_tail_mbps": 0.0,
                 "verdict": "candidate",
-                "charging_axis": "sni_host",
+                "charging_axis": "sni",
                 "tail_history": [],
             }
             new_added += 1
@@ -368,8 +446,8 @@ async def refresh_cf_pool(cf_pool_data):
     return top_ips
 
 
-def build_front_candidate(link, front_address, charging_axis="sni_host"):
-    """تعديل الرابط لتوجيه الاتصال عبر الدومين الأمامي أو IP النظيف مع احترام charging_axis."""
+def build_front_candidate(link, front_address, charging_axis="sni"):
+    """تعديل الرابط لتوجيه الاتصال عبر الدومين الأمامي أو IP النظيف وحقن الدومين المجاني في sni."""
     try:
         link = normalize_link_scheme(link)
         if not link.startswith("vless://"):
@@ -407,8 +485,8 @@ def build_front_candidate(link, front_address, charging_axis="sni_host"):
         if not raw_path.startswith("/"):
             raw_path = "/" + raw_path
 
-        if charging_axis == "sni":
-            query["sni"] = [front_address] if not is_ip_address(front_address) else [real_server_domain]
+        if not is_ip_address(front_address):
+            query["sni"] = [front_address]
             query["host"] = [real_server_domain]
         else:
             query["host"] = [real_server_domain]
@@ -557,7 +635,6 @@ async def test_ping_only(link, local_port, semaphore):
         host = parsed.hostname or ""
         port = int(parsed.port or 443)
 
-        # فحص TCP مسبق لمدة ثانيتين لتوفير تشغيل Xray على المنافذ المغلقة
         if not await tcp_reachable(host, port, timeout=2.0):
             return None
 
@@ -794,9 +871,10 @@ def composite_score(item):
 
 
 def decode_vless_only(text):
-    lines = []
+    """استخراج روابط VLESS من النصوص العادية أو Base64 أو صفحات HTML/Markdown."""
+    lines = set()
     stripped = text.strip()
-    if "://" not in stripped[:60]:
+    if "://" not in stripped[:80]:
         try:
             padded = stripped + "=" * ((4 - len(stripped) % 4) % 4)
             decoded = base64.b64decode(padded).decode("utf-8", errors="ignore")
@@ -805,34 +883,65 @@ def decode_vless_only(text):
         except Exception:
             pass
 
-    for line in text.splitlines():
-        line = normalize_link_scheme(line)
-        if line.startswith("vless://"):
-            lines.append(line)
-    return lines
+    for match in re.findall(r"vless://[^\s<>\"'`\\]+", text, flags=re.IGNORECASE):
+        clean_link = normalize_link_scheme(match)
+        if clean_link.startswith("vless://"):
+            lines.add(clean_link)
+
+    return list(lines)
 
 
 async def fetch_all_sources():
+    """جلب الروابط من 100 مصدر بالتوازي مع عزل المصادر المعطلة تلقائياً في sources_health.json."""
     links = set()
     sources_ok = 0
+    quarantined = 0
+    health_state = load_json_file(SOURCES_HEALTH_FILE, {})
     headers = {"User-Agent": "Mozilla/5.0"}
+    sem = asyncio.Semaphore(25)
+    timeout = aiohttp.ClientTimeout(total=8)
+
+    active_urls = []
+    for url in CONFIG_SOURCES:
+        info = health_state.get(url, {})
+        if info.get("fail_streak", 0) >= 3 and parse_iso_days_ago(info.get("last_checked", "")) < 7.0:
+            quarantined += 1
+            continue
+        active_urls.append(url)
 
     async def get_one(session, url):
-        resp = await asyncio.wait_for(session.get(url), timeout=10)
-        async with resp:
-            if resp.status == 200:
-                return await resp.text()
-        return None
+        async with sem:
+            try:
+                async with session.get(url) as resp:
+                    if resp.status == 200:
+                        txt = await resp.text(errors="ignore")
+                        extracted = decode_vless_only(txt)
+                        return url, extracted
+            except Exception:
+                pass
+            return url, []
 
-    async with aiohttp.ClientSession(headers=headers) as session:
-        tasks = [get_one(session, url) for url in CONFIG_SOURCES]
-        responses = await asyncio.gather(*tasks, return_exceptions=True)
-        for resp in responses:
-            if isinstance(resp, str) and resp:
+    async with aiohttp.ClientSession(headers=headers, timeout=timeout) as session:
+        tasks = [get_one(session, url) for url in active_urls]
+        results = await asyncio.gather(*tasks)
+
+        for url, extracted in results:
+            entry = health_state.setdefault(
+                url, {"ok_runs": 0, "fail_streak": 0, "last_links": 0, "last_checked": ""}
+            )
+            entry["last_checked"] = now_iso()
+            if extracted:
                 sources_ok += 1
-                for link in decode_vless_only(resp):
-                    links.add(link)
-    return list(links), sources_ok, len(CONFIG_SOURCES)
+                entry["ok_runs"] = entry.get("ok_runs", 0) + 1
+                entry["fail_streak"] = 0
+                entry["last_links"] = len(extracted)
+                links.update(extracted)
+            else:
+                entry["fail_streak"] = entry.get("fail_streak", 0) + 1
+                entry["last_links"] = 0
+
+    save_json_file(SOURCES_HEALTH_FILE, health_state)
+    return list(links), sources_ok, len(CONFIG_SOURCES), quarantined
 
 
 async def send_telegram_arabic(text, with_keyboard=True):
@@ -881,7 +990,6 @@ async def run_scanner():
     cf_pool_data = load_json_file(CF_POOL_FILE, {"ips": [ip for _, ip in OODI_CLEAN_IPS]})
     stats_data = load_json_file(STATS_FILE, {"runs": []})
 
-    # تهيئة الحقول الافتراضية للدومينات المحفوظة
     for dom, entry in front_state.items():
         if not entry.get("first_seen"):
             entry["first_seen"] = now_iso()
@@ -894,14 +1002,14 @@ async def run_scanner():
         entry.setdefault("best_peak_mbps", 0.0)
         entry.setdefault("best_tail_mbps", 0.0)
         entry.setdefault("verdict", "unknown")
-        entry.setdefault("charging_axis", "sni_host")
+        entry.setdefault("charging_axis", "sni")
         entry.setdefault("tail_history", [])
 
-    # 1. الاكتشاف التلقائي للدومينات وتحديث مجمّع CF
+    # 1. الاكتشاف التلقائي للدومينات وتحديث مجمّع CF وجلب الروابط من 100 مصدر
     new_domains_count = await discover_fronts(front_state)
     cf_ips = await refresh_cf_pool(cf_pool_data)
 
-    raw_links, sources_ok, sources_total = await fetch_all_sources()
+    raw_links, sources_ok, sources_total, quarantined_sources = await fetch_all_sources()
     if not raw_links:
         await send_telegram_arabic("⚠️ تعذر جلب روابط VLESS من المصادر حالياً.")
         return
@@ -919,9 +1027,14 @@ async def run_scanner():
         mode_title = "مجمّع IPs أودي النظيفة"
         prefix = "OodiIP"
     else:
-        mode_title = "الدومينات المكتشفة والمستقرة"
+        mode_title = "دومينات أودي المختارة والمستقرة"
         prefix = "OodiDom"
+        active_fronts = list(MY_OODI_DOMAINS)
+
+        extra_fronts = []
         for dom, entry in front_state.items():
+            if dom in active_fronts:
+                continue
             verdict = entry.get("verdict", "unknown")
             if verdict == "dead":
                 ref_date = entry.get("last_ok") or entry.get("first_seen")
@@ -930,7 +1043,6 @@ async def run_scanner():
                     entry["fail_streak"] = 0
                 else:
                     continue
-            # فحص سلامة الدومين الأمامي على 443 و 8443 قبل توليد المرشحين
             ok_443 = await tcp_reachable(dom, 443, timeout=2.0)
             ok_8443 = await tcp_reachable(dom, 8443, timeout=2.0)
             if not ok_443 and not ok_8443:
@@ -941,10 +1053,9 @@ async def run_scanner():
                 else:
                     entry["verdict"] = "suspect"
                 continue
-            active_fronts.append(dom)
+            extra_fronts.append(dom)
 
-        # ترتيب الأولوية للدومينات المستقرة ذات السلسلة الناجحة >= 3
-        active_fronts.sort(
+        extra_fronts.sort(
             key=lambda d: (
                 0
                 if (
@@ -955,7 +1066,7 @@ async def run_scanner():
                 -front_state.get(d, {}).get("best_tail_mbps", 0.0),
             )
         )
-        active_fronts = active_fronts[:10]
+        active_fronts.extend(extra_fronts[:7])
 
     # 3. توليد المرشحين
     seen_links = set()
@@ -964,7 +1075,7 @@ async def run_scanner():
 
     for link in raw_links:
         for front_addr in active_fronts:
-            axis = front_state.get(front_addr, {}).get("charging_axis", "sni_host")
+            axis = front_state.get(front_addr, {}).get("charging_axis", "sni")
             mod_link = build_front_candidate(link, front_addr, charging_axis=axis)
             if mod_link and mod_link not in seen_links:
                 seen_links.add(mod_link)
@@ -996,7 +1107,6 @@ async def run_scanner():
         )
         return
 
-    # اختيار أفضل 6 روابط حسب البنج لإجراء اختبار الاستدامة 60ث (موجتان × 60ث = 120ث)
     alive_links.sort(key=lambda x: (0 if x.get("net") == "xhttp" else 1, x["ping"]))
     shortlist = alive_links[:6]
 
@@ -1006,7 +1116,7 @@ async def run_scanner():
     ]
     sustained_results = [r for r in await asyncio.gather(*sus_tasks) if r is not None]
 
-    # 5. اختبار محور المحاسبة (SNI vs Host) وتحديث حالة front_domains.json
+    # 5. اختبار محور المحاسبة وتحديث حالة front_domains.json
     verdict_rank = {
         "unlimited": 5,
         "stable": 4,
@@ -1095,7 +1205,6 @@ async def run_scanner():
                 if entry["fail_streak"] >= 5 and entry["chances_used"] >= 3:
                     entry["verdict"] = "dead"
 
-    # ترتيب الروابط النهائية
     valid_links = [
         r
         for r in sustained_results
@@ -1130,7 +1239,7 @@ async def run_scanner():
                 "tail_mbps": item["tail_mbps"],
                 "ping": item["ping"],
                 "charging_axis": front_state.get(item["front"], {}).get(
-                    "charging_axis", "sni_host"
+                    "charging_axis", "sni"
                 ),
             }
         )
@@ -1150,6 +1259,7 @@ async def run_scanner():
         "ts": now_iso(),
         "sources_ok": sources_ok,
         "sources_total": sources_total,
+        "quarantined_sources": quarantined_sources,
         "raw_links": len(raw_links),
         "candidates": total_candidates,
         "tcp_pass": len(alive_links),
@@ -1175,7 +1285,7 @@ async def run_scanner():
     save_json_file(STATS_FILE, stats_data)
     save_json_file(os.path.join(SUB_DIR, "report.json"), report_payload)
 
-    # 7. بناء رسالة التقرير العربية وإرسالها إلى تيليجرام
+    # 7. إرسال التقرير أولاً ثم الإحصائيات مرفقة بالأزرار لتبقى ظاهرة أسفل المحادثة
     top_display = ranked_plain[:5]
     msg_lines = [
         f"✅ <b>أسرع {len(top_display)} روابط ({mode_title}) — تشغيل #{run_number}:</b>\n"
@@ -1220,16 +1330,15 @@ async def run_scanner():
         )
     msg_lines.append(rotation_note)
 
-    await send_telegram_arabic("\n".join(msg_lines), with_keyboard=True)
+    await send_telegram_arabic("\n".join(msg_lines), with_keyboard=False)
 
-    # رسالة ثانية مختصرة للإحصائيات
     stats_msg = (
         f"📈 <b>إحصائيات التشغيل #{run_number}:</b>\n"
-        f"• المصادر: <b>{sources_ok}/{sources_total}</b> | دومينات جديدة: <b>+{new_domains_count}</b>\n"
+        f"• المصادر النشطة: <b>{sources_ok}/{sources_total}</b> (معزول: <b>{quarantined_sources}</b>) | دومينات جديدة: <b>+{new_domains_count}</b>\n"
         f"• اجتاز الفحص: <b>{len(alive_links)}</b> | استدامة 60ث: <b>{len(valid_links)}</b>\n"
         f"• دومينات ميتة: <b>{deaths_count}</b> | زمن التنفيذ: <b>{elapsed}ث</b>"
     )
-    await send_telegram_arabic(stats_msg, with_keyboard=False)
+    await send_telegram_arabic(stats_msg, with_keyboard=True)
 
 
 async def main():
