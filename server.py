@@ -1,5 +1,6 @@
 import os
 import stat
+import time
 import json
 import asyncio
 import subprocess
@@ -7,6 +8,7 @@ import aiohttp
 from aiohttp import web
 
 IS_RUNNING = False
+SCAN_STARTED_AT = 0.0
 USER_UUID = os.environ.get("VPN_UUID", "d342d11e-d424-4583-b36e-524ab1f0af2f")
 TUNNEL_PATH = "/oodi-ws"
 
@@ -97,27 +99,40 @@ async def proxy_to_xray(request):
 
 
 async def background_scan(mode, custom_ip):
-    global IS_RUNNING
+    global IS_RUNNING, SCAN_STARTED_AT
     try:
+        print(f"Starting background scan: mode={mode}", flush=True)
         resolve_xray_binary()
         import scanner
+        # تقليل التوازي وميزانية الوقت لتناسب ذاكرة 256MB ومعالج 0.1 vCPU
+        scanner.MAX_PARALLEL = 3
+        scanner.CHUNK_SIZE = 6
+        scanner.WALL_BUDGET = 220
         scanner.SCAN_MODE = mode
         scanner.CUSTOM_IP = custom_ip
         await scanner.run_scanner()
+        print("Background scan finished successfully.", flush=True)
     except Exception as e:
         print(f"Background scan error: {e}", flush=True)
+        try:
+            import scanner
+            await scanner.send_telegram_arabic(f"❌ خطأ أثناء الفحص على Northflank:\n<code>{e}</code>")
+        except Exception:
+            pass
     finally:
         IS_RUNNING = False
+        SCAN_STARTED_AT = 0.0
 
 
 async def handle_trigger(request):
-    global IS_RUNNING
+    global IS_RUNNING, SCAN_STARTED_AT
     secret = request.headers.get("X-Secret-Key", "")
     expected_secret = os.environ.get("TRIGGER_SECRET", "")
     if not expected_secret or secret != expected_secret:
         return web.json_response({"ok": False, "error": "Unauthorized"}, status=401)
 
-    if IS_RUNNING:
+    # تحرير القفل تلقائياً إذا تجاوز الفحص السابق 10 دقائق
+    if IS_RUNNING and (time.time() - SCAN_STARTED_AT) < 600:
         return web.json_response({"ok": False, "busy": True, "message": "فحص آخر قيد التنفيذ حالياً."})
 
     try:
@@ -129,6 +144,7 @@ async def handle_trigger(request):
     custom_ip = (data.get("custom_ip") or "").strip()
 
     IS_RUNNING = True
+    SCAN_STARTED_AT = time.time()
     asyncio.create_task(background_scan(mode, custom_ip))
     return web.json_response({"ok": True, "started": True}, status=200)
 
