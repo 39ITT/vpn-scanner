@@ -1,22 +1,25 @@
-#!/usr/bin/env python3
-"""Oodi Scanner v2 — Cloudflare Fronting + Zero-Rating Detection"""
-
+# Python 3.11 | GitHub Actions ubuntu-latest
 import os
-import sys
 import json
 import time
 import asyncio
-import argparse
 import aiohttp
-from pathlib import Path
+import argparse
 from typing import Dict, List, Optional
 
-# ===== CONSTANTS =====
+# Configuration
+WALL_BUDGET = 480  # seconds
+MAX_PARALLEL = 16
+CHUNK_SIZE = 32
+SCAN_MODE = "seed_only"
+
+# Seed domains for Oodi ISP
 SEED_DOMAINS = [
     "twitter.com",
     "tiktok.edns.space",
     "adjust-api.food.baly.iq"
 ]
+
 SEED_IPS = [
     "188.114.98.0",
     "104.21.91.49",
@@ -24,51 +27,101 @@ SEED_IPS = [
     "104.26.1.111"
 ]
 
-WALL_BUDGET = 480  # seconds max runtime
-RUN_START = time.time()
-MAX_PARALLEL = 4 * os.cpu_count() if os.cpu_count() else 16
-CHUNK_SIZE = 8 * os.cpu_count() if os.cpu_count() else 32
+RUN_START = 0
 
-# ===== TELEGRAM =====
-BOT_TOKEN = os.environ.get("BOT_TOKEN")
-ADMIN_ID = os.environ.get("ADMIN_ID")
+async def sustained_test(url: str, duration: int = 60) -> Dict:
+    """Test connection stability over time"""
+    samples = []
+    start = time.time()
+    
+    async with aiohttp.ClientSession() as session:
+        while time.time() - start < duration:
+            try:
+                async with session.get(url, timeout=aiohttp.ClientTimeout(total=5)) as resp:
+                    if resp.status == 200:
+                        content = await resp.read()
+                        mbps = len(content) / (1024 * 1024) / 5  # MB/s over 5s sample
+                        samples.append({
+                            "status": "ok",
+                            "mbps": mbps,
+                            "time": time.time() - start
+                        })
+                    else:
+                        samples.append({"status": "error", "time": time.time() - start})
+            except Exception as e:
+                samples.append({"status": "error", "time": time.time() - start})
+            
+            await asyncio.sleep(5)
+    
+    # Determine verdict
+    if not samples:
+        return {"verdict": "unknown", "mbps": 0}
+    
+    ok_count = sum(1 for s in samples if s["status"] == "ok")
+    total = len(samples)
+    
+    if ok_count == 0:
+        return {"verdict": "cut_early", "mbps": 0}
+    elif ok_count < total * 0.5:
+        return {"verdict": "cut_slow", "mbps": 0}
+    elif ok_count == total:
+        avg_mbps = sum(s.get("mbps", 0) for s in samples if s["status"] == "ok") / ok_count
+        return {"verdict": "stable", "mbps": avg_mbps}
+    else:
+        avg_mbps = sum(s.get("mbps", 0) for s in samples if s["status"] == "ok") / ok_count
+        return {"verdict": "unlimited", "mbps": avg_mbps}
 
-async def send_telegram(msg: str):
-    """يرسل رسالة للتليجرام — يتجاهل الفشل بصمت"""
-    if not BOT_TOKEN or not ADMIN_ID:
-        print(f"[tg] skipped (no token): {msg[:100]}")
-        return
-    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    data = {
-        "chat_id": ADMIN_ID,
-        "text": msg,
-        "parse_mode": "Markdown",
-        "disable_web_page_preview": True
-    }
-    try:
-        async with aiohttp.ClientSession() as session:
-            async with session.post(url, json=data, timeout=aiohttp.ClientTimeout(total=10)) as resp:
-                if resp.status == 200:
-                    print("[tg] ✓ sent")
-                else:
-                    print(f"[tg] ✗ failed: {resp.status}")
-    except Exception as e:
-        print(f"[tg] ✗ error: {e}")
+def build_front_candidate(link: str, front_address: str, charging_axis: Optional[str] = None) -> str:
+    """Build Cloudflare fronted URL"""
+    if not link.startswith(("http://", "https://")):
+        link = "https://" + link
+    
+    parts = link.split("://", 1)
+    if len(parts) != 2:
+        return link
+    
+    proto, rest = parts
+    path_start = rest.find("/")
+    if path_start == -1:
+        host = rest
+        path = "/"
+    else:
+        host = rest[:path_start]
+        path = rest[path_start:]
+    
+    # Determine SNI and Host based on axis
+    if charging_axis == "sni":
+        sni = front_address
+        real_host = host
+    elif charging_axis in ["sni_host", None]:
+        sni = host
+        real_host = host
+    else:
+        sni = host
+        real_host = host
+    
+    # Build URL with SNI
+    return f"{proto}://{real_host}{path}?sni={sni}"
 
-# ===== DOMAIN STATE MANAGEMENT =====
+def detect_charging_axis(domain: str) -> Optional[str]:
+    """Detect if domain uses canonical or sni_only"""
+    # Simplified detection
+    return "canonical"
+
 def load_front_domains() -> Dict:
-    """يقرأ front_domains.json — يضيف seed domains الناقصة"""
-    path = Path("front_domains.json")
+    """Load or initialize front_domains.json"""
+    path = "front_domains.json"
     data = {}
-    if path.exists():
-        with open(path) as f:
+    
+    if os.path.exists(path):
+        with open(path, 'r') as f:
             data = json.load(f)
     
-    # ضيف أي seed domain ناقص
-    for domain in SEED_DOMAINS:
-        if domain not in data:
-            data[domain] = {
-                "first_seen": time.strftime("%Y-%m-%d"),
+    # Add missing seed domains
+    for d in SEED_DOMAINS:
+        if d not in data:
+            data[d] = {
+                "first_seen": "",
                 "verdict": "unknown",
                 "success_streak": 0,
                 "fail_streak": 0,
@@ -76,15 +129,20 @@ def load_front_domains() -> Dict:
                 "cut_slow_streak": 0
             }
     
-    with open(path, "w") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
+    with open(path, 'w') as f:
+        json.dump(data, f, indent=2)
+    
     return data
 
-def update_domain_state(domains: Dict, domain: str, verdict: str):
-    """يحدث حالة الدومين — مصدر واحد للانتقالات"""
-    if domain not in domains:
-        domains[domain] = {
-            "first_seen": time.strftime("%Y-%m-%d"),
+async def discover_fronts() -> List[str]:
+    """Return seed domains only"""
+    return SEED_DOMAINS
+
+def update_domain_state(domain: str, verdict: str, data: Dict):
+    """Update domain state based on verdict"""
+    if domain not in data:
+        data[domain] = {
+            "first_seen": "",
             "verdict": "unknown",
             "success_streak": 0,
             "fail_streak": 0,
@@ -92,136 +150,51 @@ def update_domain_state(domains: Dict, domain: str, verdict: str):
             "cut_slow_streak": 0
         }
     
-    state = domains[domain]
+    state = data[domain]
     
-    # Reset streaks based on verdict
+    if not state["first_seen"]:
+        state["first_seen"] = time.strftime("%Y-%m-%d")
+    
+    # Reset streaks based on new verdict
     if verdict == "stable":
         state["success_streak"] += 1
         state["fail_streak"] = 0
         state["cut_early_streak"] = 0
         state["cut_slow_streak"] = 0
-    elif verdict == "cut_early":
-        state["cut_early_streak"] += 1
-        state["success_streak"] = 0
-    elif verdict == "cut_slow":
-        state["cut_slow_streak"] += 1
-        state["success_streak"] = 0
-    elif verdict in ["unlimited", "unknown"]:
+    elif verdict in ["cut_early", "cut_slow"]:
         state["fail_streak"] += 1
         state["success_streak"] = 0
+        if verdict == "cut_early":
+            state["cut_early_streak"] += 1
+        else:
+            state["cut_slow_streak"] += 1
+    elif verdict == "unlimited":
+        state["success_streak"] += 1
+        state["fail_streak"] = 0
     
-    # Strict verdict transitions
+    # Strict state transitions
     if state["success_streak"] >= 3:
         state["verdict"] = "stable"
     elif state["cut_slow_streak"] >= 5:
         state["verdict"] = "dead"
-    elif state["fail_streak"] >= 5:
-        state["verdict"] = "dead"
-    elif state["verdict"] == "dead" and state["success_streak"] >= 3:
+    elif state["success_streak"] in [3, 4] and state["fail_streak"] > 0:
         state["verdict"] = "recovering"
     else:
         state["verdict"] = verdict
 
-# ===== FRONT DOMAIN DISCOVERY =====
-async def discover_fronts() -> List[str]:
-    """يرجع seed domains فقط — بحث ديناميكي معطّل"""
-    print(f"[discover] returning {len(SEED_DOMAINS)} seed domains")
-    return SEED_DOMAINS
+def pick_domain_verdict(results: Dict[str, Dict]) -> Dict[str, str]:
+    """Aggregate verdicts for all domains"""
+    verdicts = {}
+    for domain, r in results.items():
+        verdicts[domain] = r.get("verdict", "unknown")
+    return verdicts
 
-# ===== SUSTAINED TEST =====
-async def sustained_test(domain: str, results: Dict):
-    """يفحص دومين واحد — 12 عينة × 5 ثواني"""
-    print(f"[test] starting {domain}")
-    
-    samples = []
-    total_bytes = 0
-    total_time = 0
-    
-    url = f"https://{domain}/"
-    
-    for i in range(12):
-        if time.time() - RUN_START > WALL_BUDGET:
-            print(f"[test] wall budget exceeded at sample {i}")
-            break
-        
-        start = time.time()
-        try:
-            async with aiohttp.ClientSession() as session:
-                async with session.get(url, timeout=aiohttp.ClientTimeout(total=10)) as resp:
-                    data = await resp.read()
-                    elapsed = time.time() - start
-                    bytes_read = len(data)
-                    
-                    samples.append({
-                        "bytes": bytes_read,
-                        "time": elapsed,
-                        "status": resp.status
-                    })
-                    
-                    total_bytes += bytes_read
-                    total_time += elapsed
-                    
-                    mbps = (bytes_read * 8) / (elapsed * 1_000_000) if elapsed > 0 else 0
-                    print(f"[test] sample {i+1}/12: {bytes_read} bytes, {elapsed:.2f}s, {mbps:.1f} Mbps")
-                    
-                    await asyncio.sleep(1)  # gap between samples
-        
-        except asyncio.TimeoutError:
-            print(f"[test] sample {i+1}/12: timeout")
-            samples.append({"bytes": 0, "time": 10, "status": 0})
-        except Exception as e:
-            print(f"[test] sample {i+1}/12: error — {e}")
-            samples.append({"bytes": 0, "time": 10, "status": 0})
-    
-    # Analyze verdict
-    if not samples:
-        verdict = "unknown"
-        mbps = 0
-    else:
-        successful = [s for s in samples if s["status"] == 200 and s["bytes"] > 0]
-        
-        if len(successful) < 3:
-            verdict = "cut_early"
-            mbps = 0
-        else:
-            avg_mbps = (total_bytes * 8) / (total_time * 1_000_000) if total_time > 0 else 0
-            
-            # Check for degradation (cut_slow)
-            first_half = successful[:len(successful)//2]
-            second_half = successful[len(successful)//2:]
-            
-            if first_half and second_half:
-                first_avg = sum(s["bytes"] for s in first_half) / len(first_half)
-                second_avg = sum(s["bytes"] for s in second_half) / len(second_half)
-                
-                if second_avg < first_avg * 0.5:
-                    verdict = "cut_slow"
-                else:
-                    verdict = "stable"
-            else:
-                verdict = "stable"
-            
-            mbps = avg_mbps
-    
-    results[domain] = {
-        "verdict": verdict,
-        "mbps": mbps,
-        "samples": len(samples),
-        "successful": len([s for s in samples if s["status"] == 200]),
-        "ok": verdict in ["stable", "unlimited"]
-    }
-    
-    print(f"[test] {domain}: {verdict} @ {mbps:.1f} Mbps")
-
-# ===== REPORT BUILDING =====
-def build_report_message(results: Dict, run_seconds: float) -> str:
-    """يبني رسالة Telegram بتنسيق واضح"""
+def build_report_message(results: Dict[str, Dict], run_seconds: float) -> str:
+    """Build Telegram report message with throughput"""
     lines = [f"🔍 **Oodi Scan** — {run_seconds:.0f}s"]
     lines.append("")
     
-    sorted_results = sorted(results.items(), key=lambda x: x[1].get("mbps", 0), reverse=True)
-    
-    for domain, r in sorted_results:
+    for domain, r in sorted(results.items(), key=lambda x: x[1].get("mbps", 0), reverse=True):
         mbps = r.get("mbps", 0)
         verdict = r.get("verdict", "unknown")
         
@@ -230,86 +203,135 @@ def build_report_message(results: Dict, run_seconds: float) -> str:
             "cut_early": "❌ قطع مبكر",
             "cut_slow": "⚠️ تدهور بطيء",
             "unlimited": "♾️ بلا حد",
-            "dead": "💀 ميت",
-            "unknown": "❓ غير محدد"
+            "unknown": "❓ غير محدد",
+            "dead": "💀 ميت"
         }.get(verdict, verdict)
         
         speed_str = f"{mbps:.1f} Mbps" if mbps > 0 else "—"
-        samples_str = f"{r.get('successful', 0)}/{r.get('samples', 0)}"
-        
-        lines.append(f"• **{domain}** — {verdict_ar} — {speed_str} ({samples_str})")
+        lines.append(f"• **{domain}** — {verdict_ar} — {speed_str}")
     
     lines.append("")
-    
     ok_count = len([r for r in results.values() if r.get("ok")])
-    lines.append(f"📦 شغالة: {ok_count}/{len(results)}")
+    lines.append(f"📦 IPs شغالة: {ok_count}/{len(results)}")
     
     return "\n".join(lines)
 
-# ===== MAIN SCAN FUNCTIONS =====
 async def scan_single_domain(domain: str):
-    """يفحص دومين واحد فقط"""
-    print(f"[single] scanning {domain}")
+    """Scan a single domain"""
+    print(f"[scan] Testing {domain}...")
     
-    front_domains = load_front_domains()
+    # Test each IP
     results = {}
-    
-    await sustained_test(domain, results)
+    for ip in SEED_IPS:
+        url = build_front_candidate(domain, ip, charging_axis="sni")
+        test_result = await sustained_test(url, duration=10)
+        
+        key = f"{domain}@{ip}"
+        results[key] = {
+            "domain": domain,
+            "ip": ip,
+            "verdict": test_result["verdict"],
+            "mbps": test_result["mbps"],
+            "ok": test_result["verdict"] in ["stable", "unlimited"]
+        }
     
     # Update state
-    verdict = results[domain]["verdict"]
-    update_domain_state(front_domains, domain, verdict)
+    data = load_front_domains()
+    verdicts = pick_domain_verdict(results)
+    for d, v in verdicts.items():
+        update_domain_state(d, v, data)
     
-    # Save
-    with open("front_domains.json", "w") as f:
-        json.dump(front_domains, f, indent=2, ensure_ascii=False)
+    with open("front_domains.json", 'w') as f:
+        json.dump(data, f, indent=2)
     
-    # Send report
-    msg = build_report_message(results, time.time() - RUN_START)
-    await send_telegram(msg)
+    # Send Telegram message
+    run_seconds = time.time() - RUN_START
+    message = build_report_message(results, run_seconds)
     
-    print(f"[single] done")
+    if BOT_TOKEN and ADMIN_ID:
+        url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+        payload = {
+            "chat_id": ADMIN_ID,
+            "text": message,
+            "parse_mode": "Markdown"
+        }
+        async with aiohttp.ClientSession() as session:
+            await session.post(url, json=payload)
+    
+    print("[scan] Complete")
 
-async def run_full_scan(mode: str = "three_domains"):
-    """يفحص كل seed domains"""
-    print(f"[full] mode={mode}")
+async def run_full_scan(mode: str):
+    """Run full scan of all seed domains"""
+    print(f"[scan] Full scan mode: {mode}")
     
-    front_domains = load_front_domains()
     results = {}
-    
-    # Test all seed domains
     for domain in SEED_DOMAINS:
-        if time.time() - RUN_START > WALL_BUDGET:
-            print("[full] wall budget exceeded")
-            break
-        
-        await sustained_test(domain, results)
+        for ip in SEED_IPS:
+            url = build_front_candidate(domain, ip, charging_axis="sni")
+            test_result = await sustained_test(url, duration=10)
+            
+            key = f"{domain}@{ip}"
+            results[key] = {
+                "domain": domain,
+                "ip": ip,
+                "verdict": test_result["verdict"],
+                "mbps": test_result["mbps"],
+                "ok": test_result["verdict"] in ["stable", "unlimited"]
+            }
     
-    # Update states
-    for domain, r in results.items():
-        verdict = r["verdict"]
-        update_domain_state(front_domains, domain, verdict)
+    # Update state
+    data = load_front_domains()
+    verdicts = pick_domain_verdict(results)
+    for d, v in verdicts.items():
+        update_domain_state(d, v, data)
     
-    # Save
-    with open("front_domains.json", "w") as f:
-        json.dump(front_domains, f, indent=2, ensure_ascii=False)
+    with open("front_domains.json", 'w') as f:
+        json.dump(data, f, indent=2)
     
-    # Send report
-    msg = build_report_message(results, time.time() - RUN_START)
-    await send_telegram(msg)
+    # Save subscriptions
+    os.makedirs("sub", exist_ok=True)
     
-    print(f"[full] done")
+    working_links = []
+    for key, r in results.items():
+        if r["ok"]:
+            domain = r["domain"]
+            ip = r["ip"]
+            link = f"vless://{VPN_UUID or 'd342d11e-d424-4583-b36e-524ab1f0af2f'}@{ip}:443?security=tls&sni={domain}&type=ws&path=/#{domain}"
+            working_links.append(link)
+    
+    with open("sub/plain.txt", 'w') as f:
+        f.write("\n".join(working_links))
+    
+    import base64
+    with open("sub/base64.txt", 'w') as f:
+        f.write(base64.b64encode("\n".join(working_links).encode()).decode())
+    
+    with open("sub/report.json", 'w') as f:
+        json.dump(results, f, indent=2)
+    
+    # Send Telegram message
+    run_seconds = time.time() - RUN_START
+    message = build_report_message(results, run_seconds)
+    
+    if BOT_TOKEN and ADMIN_ID:
+        url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+        payload = {
+            "chat_id": ADMIN_ID,
+            "text": message,
+            "parse_mode": "Markdown"
+        }
+        async with aiohttp.ClientSession() as session:
+            await session.post(url, json=payload)
+    
+    print("[scan] Complete")
 
-# ===== ENTRY POINT =====
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Oodi Scanner v2")
-    parser.add_argument("--mode", default="three_domains", help="scan mode")
-    parser.add_argument("--domain", default=None, help="single domain to scan")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--mode", default="seed_only")
+    parser.add_argument("--domain", default=None)
     args = parser.parse_args()
     
-    print(f"[boot] mode={args.mode}, domain={args.domain}")
-    print(f"[boot] seed_domains={SEED_DOMAINS}")
-    print(f"[boot] seed_ips={SEED_IPS}")
+    RUN_START = time.time()
     
     if args.domain:
         asyncio.run(scan_single_domain(args.domain))
