@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T09:01:05Z",
+  "generated_at": "2026-12-04T09:01:08Z",
   "run_number": 5,
   "domains": {
     "twitter.com": {
@@ -30,19 +30,24 @@
     },
     "adjust-api.food.baly.iq": {
       "first_seen": "2026-12-04T07:48:57Z",
-      "verdict": "unknown",
+      "verdict": "cut_early",
       "last_ok": "",
       "success_streak": 0,
-      "fail_streak": 2,
+      "fail_streak": 3,
       "cut_slow_streak": 0,
-      "chances_used": 2,
+      "chances_used": 3,
       "ports_ok": [
-        443
+        443,
+        2087
       ],
       "best_peak_mbps": 0.0,
       "best_tail_mbps": 0.0,
       "charging_axis": "sni_host",
       "tail_history": [
+        {
+          "date": "2026-12-04",
+          "val": 0.0
+        },
         {
           "date": "2026-12-04",
           "val": 0.0
@@ -91,16 +96,17 @@
       "first_seen": "2026-12-04T07:49:08Z",
       "last_ok": "2026-12-04T07:50:50Z",
       "success_streak": 0,
-      "fail_streak": 0,
+      "fail_streak": 1,
       "cut_slow_streak": 2,
-      "chances_used": 3,
+      "chances_used": 4,
       "ports_ok": [
         2087,
-        8443
+        8443,
+        443
       ],
       "best_peak_mbps": 103.87,
       "best_tail_mbps": 84.76,
-      "verdict": "cut_slow",
+      "verdict": "cut_early",
       "charging_axis": "unreliable",
       "tail_history": [
         {
@@ -114,12 +120,16 @@
         {
           "date": "2026-12-04",
           "val": 1.83
+        },
+        {
+          "date": "2026-12-04",
+          "val": 0.0
         }
       ],
       "deprecation_alert": {
-        "date": "2026-12-04T08:36:26Z",
+        "date": "2026-12-04T09:01:08Z",
         "from_mbps": 84.76,
-        "to_mbps": 1.83
+        "to_mbps": 0.0
       }
     },
     "zaincash.iq": {
@@ -138,30 +148,45 @@
     },
     "earthlink.iq": {
       "first_seen": "2026-12-04T07:49:08Z",
-      "last_ok": "",
+      "last_ok": "2026-12-04T09:01:08Z",
       "success_streak": 0,
       "fail_streak": 1,
       "cut_slow_streak": 0,
-      "chances_used": 1,
-      "ports_ok": [],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "verdict": "candidate",
-      "charging_axis": "sni_host",
+      "chances_used": 3,
+      "ports_ok": [
+        443
+      ],
+      "best_peak_mbps": 30.63,
+      "best_tail_mbps": 29.71,
+      "verdict": "unlimited",
+      "charging_axis": "unreliable",
       "tail_history": [
         {
           "date": "2026-12-04",
           "val": 0.0
+        },
+        {
+          "date": "2026-12-04",
+          "val": 29.71
+        },
+        {
+          "date": "2026-12-04",
+          "val": 0.0
         }
-      ]
+      ],
+      "deprecation_alert": {
+        "date": "2026-12-04T09:01:08Z",
+        "from_mbps": 29.71,
+        "to_mbps": 0.0
+      }
     },
     "shafaq.com": {
       "first_seen": "2026-12-04T07:49:08Z",
       "last_ok": "2026-12-04T08:25:31Z",
       "success_streak": 0,
-      "fail_streak": 1,
+      "fail_streak": 3,
       "cut_slow_streak": 1,
-      "chances_used": 4,
+      "chances_used": 6,
       "ports_ok": [
         443,
         8443
@@ -186,55 +211,63 @@
         {
           "date": "2026-12-04",
           "val": 1.44
+        },
+        {
+          "date": "2026-12-04",
+          "val": 0.0
+        },
+        {
+          "date": "2026-12-04",
+          "val": 0.0
         }
       ],
       "deprecation_alert": {
-        "date": "2026-12-04T08:36:26Z",
+        "date": "2026-12-04T09:01:08Z",
         "from_mbps": 18.95,
-        "to_mbps": 1.44
+        "to_mbps": 0.0
       }
     }
   },
   "top_links": [
     {
-      "link": "vless://148f88dc-dcba-d224-6d5f-475f50f9294d@188.114.99.184:2087?alpn=h2%2Chttp%2F1.1&fp=chrome&type=xhttp&sni=demsnp.welnax.ir&mode=auto&path=%2F945746c7d0&security=tls&fragment=10-30%2C5-15%2Ctlshello&encryption=none&extra=%7B%22xPaddingBytes%22%3A%22100-1000%22%7D&insecure=0&host=demsnp.welnax.ir&allowInsecure=0#OodiIP_188_114_99_184_0.0Mbps_193ms",
-      "domain": "188.114.99.184",
+      "link": "vless://c00e621e-4292-4800-a9e4-a0e6c3e32534@earthlink.iq:443?security=tls&fp=chrome&alpn=h3%2Ch2%2Chttp%2F1.1&sni=mama147.baklajann.ru&type=xhttp&host=mama147.baklajann.ru&path=%2F&encryption=none#OodiDom_earthlink_iq_29.71Mbps_286ms",
+      "domain": "earthlink.iq",
+      "verdict": "unlimited",
+      "peak_mbps": 30.63,
+      "tail_mbps": 29.71,
+      "ping": 286,
+      "charging_axis": "unreliable"
+    },
+    {
+      "link": "vless://6e19662f-5f17-187a-5675-3d09fd6e2d21@adjust-api.food.baly.iq:2087?security=tls&type=xhttp&path=%2F945746c7d0&host=demsnp.welnax.ir&mode=auto&extra=%7B%22xPaddingBytes%22%3A%22100-1000%22%7D&sni=demsnp.welnax.ir&fp=chrome&alpn=h2%2Chttp%2F1.1&fragment=10-30%2C5-15%2Ctlshello&encryption=none#OodiDom_adjust-api_food_baly_iq_0.0Mbps_194ms",
+      "domain": "adjust-api.food.baly.iq",
       "verdict": "cut_early",
-      "peak_mbps": 4.1,
+      "peak_mbps": 26.93,
       "tail_mbps": 0.0,
-      "ping": 193,
+      "ping": 194,
       "charging_axis": "sni_host"
     },
     {
-      "link": "vless://ec7b8366-7003-4363-802a-9a08494ffc40@188.114.99.36:443?encryption=none&security=tls&sni=6.02o.ccwu.cc&alpn=h3&type=xhttp&host=6.02o.ccwu.cc&path=%2FBDKFvykLiPDbBzKme3BbUWOxeu2O&mode=auto#OodiIP_188_114_99_36_0.0Mbps_2920ms",
-      "domain": "188.114.99.36",
+      "link": "vless://ec7b8366-7003-4363-802a-9a08494ffc40@fastpay.iq:443?encryption=none&security=tls&sni=f.02o.ccwu.cc&alpn=h3&type=xhttp&host=f.02o.ccwu.cc&path=%2FpuYU12DyuzVYKBoomq&mode=auto#OodiDom_fastpay_iq_0.0Mbps_2297ms",
+      "domain": "fastpay.iq",
       "verdict": "cut_early",
-      "peak_mbps": 0.94,
+      "peak_mbps": 0.3,
       "tail_mbps": 0.0,
-      "ping": 2920,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://ec7b8366-7003-4363-802a-9a08494ffc40@188.114.99.179:443?encryption=none&security=tls&sni=7.02o.ccwu.cc&alpn=h3&type=xhttp&host=7.02o.ccwu.cc&path=%2FBDKFvykLiPDbBzKme3BbUWOxeu2O&mode=auto#OodiIP_188_114_99_179_0.0Mbps_3588ms",
-      "domain": "188.114.99.179",
-      "verdict": "cut_early",
-      "peak_mbps": 0.07,
-      "tail_mbps": 0.0,
-      "ping": 3588,
-      "charging_axis": "sni_host"
+      "ping": 2297,
+      "charging_axis": "unreliable"
     }
   ],
   "stats": {
-    "ts": "2026-12-04T09:01:05Z",
+    "ts": "2026-12-04T09:01:08Z",
     "sources_ok": 16,
     "sources_total": 33,
     "raw_links": 23280,
     "candidates": 450,
-    "tcp_pass": 4,
-    "xray_pass": 4,
+    "tcp_pass": 8,
+    "xray_pass": 8,
     "sustained_pass": 3,
     "new_domains": 0,
     "deaths_this_week": 0,
-    "wall_seconds": 156
+    "wall_seconds": 155
   }
 }

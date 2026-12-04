@@ -27,19 +27,24 @@
   },
   "adjust-api.food.baly.iq": {
     "first_seen": "2026-12-04T07:48:57Z",
-    "verdict": "unknown",
+    "verdict": "cut_early",
     "last_ok": "",
     "success_streak": 0,
-    "fail_streak": 2,
+    "fail_streak": 3,
     "cut_slow_streak": 0,
-    "chances_used": 2,
+    "chances_used": 3,
     "ports_ok": [
-      443
+      443,
+      2087
     ],
     "best_peak_mbps": 0.0,
     "best_tail_mbps": 0.0,
     "charging_axis": "sni_host",
     "tail_history": [
+      {
+        "date": "2026-12-04",
+        "val": 0.0
+      },
       {
         "date": "2026-12-04",
         "val": 0.0
@@ -88,16 +93,17 @@
     "first_seen": "2026-12-04T07:49:08Z",
     "last_ok": "2026-12-04T07:50:50Z",
     "success_streak": 0,
-    "fail_streak": 0,
+    "fail_streak": 1,
     "cut_slow_streak": 2,
-    "chances_used": 3,
+    "chances_used": 4,
     "ports_ok": [
       2087,
-      8443
+      8443,
+      443
     ],
     "best_peak_mbps": 103.87,
     "best_tail_mbps": 84.76,
-    "verdict": "cut_slow",
+    "verdict": "cut_early",
     "charging_axis": "unreliable",
     "tail_history": [
       {
@@ -111,12 +117,16 @@
       {
         "date": "2026-12-04",
         "val": 1.83
+      },
+      {
+        "date": "2026-12-04",
+        "val": 0.0
       }
     ],
     "deprecation_alert": {
-      "date": "2026-12-04T08:36:26Z",
+      "date": "2026-12-04T09:01:08Z",
       "from_mbps": 84.76,
-      "to_mbps": 1.83
+      "to_mbps": 0.0
     }
   },
   "zaincash.iq": {
@@ -135,30 +145,45 @@
   },
   "earthlink.iq": {
     "first_seen": "2026-12-04T07:49:08Z",
-    "last_ok": "",
+    "last_ok": "2026-12-04T09:01:08Z",
     "success_streak": 0,
     "fail_streak": 1,
     "cut_slow_streak": 0,
-    "chances_used": 1,
-    "ports_ok": [],
-    "best_peak_mbps": 0.0,
-    "best_tail_mbps": 0.0,
-    "verdict": "candidate",
-    "charging_axis": "sni_host",
+    "chances_used": 3,
+    "ports_ok": [
+      443
+    ],
+    "best_peak_mbps": 30.63,
+    "best_tail_mbps": 29.71,
+    "verdict": "unlimited",
+    "charging_axis": "unreliable",
     "tail_history": [
       {
         "date": "2026-12-04",
         "val": 0.0
+      },
+      {
+        "date": "2026-12-04",
+        "val": 29.71
+      },
+      {
+        "date": "2026-12-04",
+        "val": 0.0
       }
-    ]
+    ],
+    "deprecation_alert": {
+      "date": "2026-12-04T09:01:08Z",
+      "from_mbps": 29.71,
+      "to_mbps": 0.0
+    }
   },
   "shafaq.com": {
     "first_seen": "2026-12-04T07:49:08Z",
     "last_ok": "2026-12-04T08:25:31Z",
     "success_streak": 0,
-    "fail_streak": 1,
+    "fail_streak": 3,
     "cut_slow_streak": 1,
-    "chances_used": 4,
+    "chances_used": 6,
     "ports_ok": [
       443,
       8443
@@ -183,12 +208,20 @@
       {
         "date": "2026-12-04",
         "val": 1.44
+      },
+      {
+        "date": "2026-12-04",
+        "val": 0.0
+      },
+      {
+        "date": "2026-12-04",
+        "val": 0.0
       }
     ],
     "deprecation_alert": {
-      "date": "2026-12-04T08:36:26Z",
+      "date": "2026-12-04T09:01:08Z",
       "from_mbps": 18.95,
-      "to_mbps": 1.44
+      "to_mbps": 0.0
     }
   }
 }
