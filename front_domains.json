@@ -4,14 +4,21 @@
     "verdict": "unknown",
     "last_ok": "",
     "success_streak": 0,
-    "fail_streak": 0,
+    "fail_streak": 1,
     "cut_slow_streak": 0,
-    "chances_used": 0,
-    "ports_ok": [],
+    "chances_used": 1,
+    "ports_ok": [
+      2087
+    ],
     "best_peak_mbps": 0.0,
     "best_tail_mbps": 0.0,
     "charging_axis": "sni_host",
-    "tail_history": []
+    "tail_history": [
+      {
+        "date": "2026-12-04",
+        "val": 0.0
+      }
+    ]
   },
   "adjust-api.food.baly.iq": {
     "first_seen": "2026-12-04T07:48:57Z",
@@ -29,14 +36,15 @@
   },
   "tiktok.edns.space": {
     "first_seen": "2026-12-04T07:48:57Z",
-    "verdict": "stable",
+    "verdict": "cut_slow",
     "last_ok": "2026-12-04T07:50:51Z",
-    "success_streak": 1,
+    "success_streak": 0,
     "fail_streak": 0,
-    "cut_slow_streak": 0,
-    "chances_used": 1,
+    "cut_slow_streak": 1,
+    "chances_used": 2,
     "ports_ok": [
-      2087
+      2087,
+      443
     ],
     "best_peak_mbps": 104.29,
     "best_tail_mbps": 60.06,
@@ -45,8 +53,17 @@
       {
         "date": "2026-12-04",
         "val": 60.06
+      },
+      {
+        "date": "2026-12-04",
+        "val": 3.06
       }
-    ]
+    ],
+    "deprecation_alert": {
+      "date": "2026-12-04T08:03:22Z",
+      "from_mbps": 60.06,
+      "to_mbps": 3.06
+    }
   },
   "fastpay.iq": {
     "first_seen": "2026-12-04T07:49:08Z",
@@ -87,15 +104,22 @@
     "first_seen": "2026-12-04T07:49:08Z",
     "last_ok": "",
     "success_streak": 0,
-    "fail_streak": 0,
+    "fail_streak": 1,
     "cut_slow_streak": 0,
-    "chances_used": 0,
-    "ports_ok": [],
+    "chances_used": 1,
+    "ports_ok": [
+      8443
+    ],
     "best_peak_mbps": 0.0,
     "best_tail_mbps": 0.0,
     "verdict": "candidate",
     "charging_axis": "sni_host",
-    "tail_history": []
+    "tail_history": [
+      {
+        "date": "2026-12-04",
+        "val": 0.0
+      }
+    ]
   },
   "shafaq.com": {
     "first_seen": "2026-12-04T07:49:08Z",
