@@ -21,6 +21,9 @@ ADMIN_ID = os.environ.get("ADMIN_ID", "")
 XRAY_URL = os.environ.get("XRAY_URL", "http://127.0.0.1:10000")
 
 scanner_busy = False
+busy_since = 0.0
+BUSY_TIMEOUT = 900                      # watchdog: فحص عالق أكثر من 15 دقيقة ينفتح القفل
+BACKGROUND_TASKS = set()                # مراجع قوية — بدونها المهمة تنكبّس والـ busy يعلق
 
 
 async def push_state_to_github():
@@ -69,12 +72,16 @@ async def run_scan_bg(mode: str, domain: Optional[str]):
 
 
 async def scan_handler(request):
-    global scanner_busy
+    global scanner_busy, busy_since
     secret = request.headers.get("X-Secret-Key") or request.headers.get("X-Tunnel-Token")
     if not TRIGGER_SECRET or secret != TRIGGER_SECRET:
         return web.json_response({"ok": False, "error": "bad secret"}, status=403)
     if scanner_busy:
-        return web.json_response({"ok": False, "error": "busy"}, status=429)
+        if time.time() - busy_since > BUSY_TIMEOUT:
+            print("[watchdog] freeing stuck busy lock")
+            scanner_busy = False
+        else:
+            return web.json_response({"ok": False, "error": "busy"}, status=429)
     body = {}
     try:
         body = await request.json()
@@ -83,7 +90,10 @@ async def scan_handler(request):
     mode = body.get("mode", "seed_only")
     domain = body.get("domain")
     scanner_busy = True
-    asyncio.create_task(run_scan_bg(mode, domain))
+    busy_since = time.time()
+    task = asyncio.create_task(run_scan_bg(mode, domain))
+    BACKGROUND_TASKS.add(task)
+    task.add_done_callback(BACKGROUND_TASKS.discard)
     return web.json_response({"ok": True, "started": True, "mode": mode, "domain": domain})
 
 
@@ -135,6 +145,8 @@ app = web.Application()
 app.router.add_post("/scan", scan_handler)
 app.router.add_get("/oodi-ws", oodi_ws_handler)
 app.router.add_get("/health", health_handler)
+app.router.add_get("/healthz", health_handler)
+app.router.add_get("/", health_handler)
 
 if __name__ == "__main__":
     if not TRIGGER_SECRET:
