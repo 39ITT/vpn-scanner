@@ -27,7 +27,7 @@
       "wall_seconds": 138
     },
     {
-      "ts": "2026-12-04T08:25:28Z",
+      "ts": "2026-12-04T08:25:31Z",
       "sources_ok": 16,
       "sources_total": 33,
       "raw_links": 23178,
@@ -37,7 +37,7 @@
       "sustained_pass": 6,
       "new_domains": 0,
       "deaths_this_week": 0,
-      "wall_seconds": 178
+      "wall_seconds": 185
     }
   ]
 }
