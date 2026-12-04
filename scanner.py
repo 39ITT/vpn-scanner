@@ -3,6 +3,7 @@
 
 import os
 import re
+import stat
 import json
 import time
 import random
@@ -33,11 +34,11 @@ STATS_FILE = "stats.json"
 SOURCES_HEALTH_FILE = "sources_health.json"
 SUB_DIR = "sub"
 
-# دومينات أودي المفضلة لديك (تُحقن تلقائياً في حقل sni)
+# دومينات أودي المفضلة لديك (تُستخدم كعنوان اتصال أمامي @domain:port عبر شبكة Cloudflare)
 MY_OODI_DOMAINS = [
     "fastpay.iq",
-    "twitter.com",
     "tiktok.edns.space",
+    "shafaq.com",
 ]
 
 OODI_CLEAN_IPS = [
@@ -49,8 +50,8 @@ OODI_CLEAN_IPS = [
 
 SEED_FRONT_DOMAINS = [
     "fastpay.iq",
-    "twitter.com",
     "tiktok.edns.space",
+    "shafaq.com",
     "adjust-api.food.baly.iq",
     "gov.iq",
     "asiacell.com",
@@ -64,13 +65,6 @@ SEED_FRONT_DOMAINS = [
     "foodpanda.iq",
     "rudaw.net",
     "algardenia.com",
-    "shafaq.com",
-    "youtube.com",
-    "instagram.com",
-    "facebook.com",
-    "whatsapp.com",
-    "snapchat.com",
-    "tiktok.com",
 ]
 
 CF_NETS = [
@@ -209,6 +203,30 @@ CONFIG_SOURCES = [
 ]
 
 
+def resolve_xray_binary():
+    candidates = ["./xray", "/xray/xray", "/usr/local/bin/xray"]
+    for path in candidates:
+        if os.path.isfile(path):
+            try:
+                st = os.stat(path)
+                os.chmod(path, st.st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+            except OSError:
+                pass
+            if path != "./xray":
+                if os.path.islink("./xray"):
+                    try:
+                        os.unlink("./xray")
+                    except OSError:
+                        pass
+                if not os.path.exists("./xray"):
+                    try:
+                        os.symlink(path, "./xray")
+                    except OSError:
+                        pass
+            return "./xray" if os.path.isfile("./xray") else path
+    return None
+
+
 def now_iso():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -294,7 +312,7 @@ async def tcp_reachable(host, port, timeout=2.0):
         return False
 
 
-async def resolves_to_cf(domain, timeout=3.0):
+async def resolves_to_cf(domain, timeout=2.5):
     try:
         loop = asyncio.get_running_loop()
         infos = await asyncio.wait_for(
@@ -387,7 +405,7 @@ async def discover_fronts(front_state):
         if (time.time() - start_t) > 25:
             return None
         async with sem:
-            if await resolves_to_cf(dom, timeout=3.0):
+            if await resolves_to_cf(dom, timeout=2.5):
                 return dom
         return None
 
@@ -405,7 +423,7 @@ async def discover_fronts(front_state):
                 "best_peak_mbps": 0.0,
                 "best_tail_mbps": 0.0,
                 "verdict": "candidate",
-                "charging_axis": "sni",
+                "charging_axis": "sni_host",
                 "tail_history": [],
             }
             new_added += 1
@@ -446,8 +464,8 @@ async def refresh_cf_pool(cf_pool_data):
     return top_ips
 
 
-def build_front_candidate(link, front_address, charging_axis="sni"):
-    """تعديل الرابط لتوجيه الاتصال عبر الدومين الأمامي أو IP النظيف وحقن الدومين المجاني في sni."""
+def extract_vless_meta(link):
+    """استخراج بيانات الرابط الأساسية والتحقق من صلاحيته للعمل عبر Cloudflare."""
     try:
         link = normalize_link_scheme(link)
         if not link.startswith("vless://"):
@@ -481,17 +499,72 @@ def build_front_candidate(link, front_address, charging_axis="sni"):
         ):
             return None
 
+        return {
+            "link": link,
+            "parsed": parsed,
+            "query": query,
+            "port": port,
+            "net_type": net_type,
+            "real_server_domain": real_server_domain.lower(),
+        }
+    except Exception:
+        return None
+
+
+async def filter_cf_backed_links(raw_links, max_domains=700):
+    """فلترة الروابط للإبقاء فقط على السيرفرات المستضافة فعلياً خلف شبكة Cloudflare."""
+    valid_metas = []
+    unique_domains = set()
+
+    for lk in raw_links:
+        meta = extract_vless_meta(lk)
+        if meta:
+            valid_metas.append(meta)
+            unique_domains.add(meta["real_server_domain"])
+
+    domain_list = list(unique_domains)
+    random.shuffle(domain_list)
+    # إعطاء أولوية لنطاقات Workers و Pages و dpdns المعروفة باستضافتها على Cloudflare
+    domain_list.sort(
+        key=lambda d: 0
+        if d.endswith((".workers.dev", ".pages.dev", ".dpdns.org", ".trycloudflare.com"))
+        else 1
+    )
+    domain_list = domain_list[:max_domains]
+
+    cf_domains = set()
+    sem = asyncio.Semaphore(35)
+
+    async def check_dom(d):
+        async with sem:
+            if await resolves_to_cf(d, timeout=2.0):
+                return d
+        return None
+
+    results = await asyncio.gather(*(check_dom(d) for d in domain_list))
+    for r in results:
+        if r:
+            cf_domains.add(r)
+
+    return [m for m in valid_metas if m["real_server_domain"] in cf_domains]
+
+
+def build_front_candidate_from_meta(meta, front_address):
+    """توجيه الاتصال عبر الدومين الأمامي أو IP النظيف مع إبقاء sni و host على السيرفر الحقيقي."""
+    try:
+        parsed = meta["parsed"]
+        query = {k: list(v) for k, v in meta["query"].items()}
+        port = meta["port"]
+        net_type = meta["net_type"]
+        real_server_domain = meta["real_server_domain"]
+
         raw_path = urllib.parse.unquote(query.get("path", ["/"])[0] or "/")
         if not raw_path.startswith("/"):
             raw_path = "/" + raw_path
 
-        if not is_ip_address(front_address):
-            query["sni"] = [front_address]
-            query["host"] = [real_server_domain]
-        else:
-            query["host"] = [real_server_domain]
-            query["sni"] = [real_server_domain]
-
+        # إبقاء sni و host على السيرفر الحقيقي لكي يقبل Cloudflare توجيه الجلسة إلى الوجهة الصحيحة
+        query["host"] = [real_server_domain]
+        query["sni"] = [real_server_domain]
         query["path"] = [raw_path]
         query["encryption"] = ["none"]
         if net_type == "grpc" and "alpn" not in query:
@@ -504,29 +577,6 @@ def build_front_candidate(link, front_address, charging_axis="sni"):
         )
     except Exception:
         return None
-
-
-def build_sni_variants(link, front_domain):
-    """بناء متغيرات SNI/Host الممكنة فيزيائياً لاختبار محور المحاسبة."""
-    parsed = urllib.parse.urlparse(link)
-    query = urllib.parse.parse_qs(parsed.query)
-
-    q_canonical = dict(query)
-    q_canonical["sni"] = [front_domain]
-    q_canonical["host"] = [front_domain]
-
-    q_sni_only = dict(query)
-    q_sni_only["sni"] = [front_domain]
-    q_sni_only["host"] = ["random.example.com"]
-
-    return {
-        "canonical": urllib.parse.urlunparse(
-            parsed._replace(query=urllib.parse.urlencode(q_canonical, doseq=True), fragment="")
-        ),
-        "sni_only": urllib.parse.urlunparse(
-            parsed._replace(query=urllib.parse.urlencode(q_sni_only, doseq=True), fragment="")
-        ),
-    }
 
 
 def build_stream_settings(
@@ -968,22 +1018,10 @@ async def send_telegram_arabic(text, with_keyboard=True):
         await session.post(url, json=payload)
 
 
-async def detect_charging_axis(working_link, front_domain, port_num):
-    variants = build_sni_variants(working_link, front_domain)
-    sem = asyncio.Semaphore(2)
-    r_can = await test_ping_only(variants["canonical"], port_num, sem)
-    r_sni = await test_ping_only(variants["sni_only"], port_num + 1, sem)
-    if r_can and r_sni:
-        return "sni"
-    if r_can:
-        return "sni_host"
-    return "unreliable"
-
-
 async def run_scanner():
     start_time = time.time()
-    if not os.path.exists("./xray"):
-        await send_telegram_arabic("❌ ملف <code>./xray</code> غير موجود!")
+    if not resolve_xray_binary():
+        await send_telegram_arabic("❌ ملف <code>xray</code> غير موجود!")
         return
 
     front_state = load_json_file(FRONT_DOMAINS_FILE, {})
@@ -1002,7 +1040,7 @@ async def run_scanner():
         entry.setdefault("best_peak_mbps", 0.0)
         entry.setdefault("best_tail_mbps", 0.0)
         entry.setdefault("verdict", "unknown")
-        entry.setdefault("charging_axis", "sni")
+        entry.setdefault("charging_axis", "sni_host")
         entry.setdefault("tail_history", [])
 
     # 1. الاكتشاف التلقائي للدومينات وتحديث مجمّع CF وجلب الروابط من 100 مصدر
@@ -1014,9 +1052,13 @@ async def run_scanner():
         await send_telegram_arabic("⚠️ تعذر جلب روابط VLESS من المصادر حالياً.")
         return
 
-    random.shuffle(raw_links)
+    # 2. فلترة السيرفرات المستضافة فعلياً خلف شبكة Cloudflare
+    cf_metas = await filter_cf_backed_links(raw_links, max_domains=750)
+    if not cf_metas:
+        await send_telegram_arabic("⚠️ لم يتم العثور على روابط مستضافة على Cloudflare في المصادر الحالية.")
+        return
 
-    # 2. تحديد الأهداف حسب وضع التشغيل
+    # 3. تحديد الأهداف حسب وضع التشغيل مع التحقق من مرور الدومين عبر Cloudflare
     active_fronts = []
     if SCAN_MODE == "custom_ip" and CUSTOM_IP and is_valid_public_host(CUSTOM_IP):
         active_fronts = [CUSTOM_IP]
@@ -1029,7 +1071,26 @@ async def run_scanner():
     else:
         mode_title = "دومينات أودي المختارة والمستقرة"
         prefix = "OodiDom"
-        active_fronts = list(MY_OODI_DOMAINS)
+        for dom in MY_OODI_DOMAINS:
+            if await resolves_to_cf(dom, timeout=2.5):
+                active_fronts.append(dom)
+                front_state.setdefault(
+                    dom,
+                    {
+                        "first_seen": now_iso(),
+                        "last_ok": "",
+                        "success_streak": 0,
+                        "fail_streak": 0,
+                        "cut_slow_streak": 0,
+                        "chances_used": 0,
+                        "ports_ok": [],
+                        "best_peak_mbps": 0.0,
+                        "best_tail_mbps": 0.0,
+                        "verdict": "candidate",
+                        "charging_axis": "sni_host",
+                        "tail_history": [],
+                    },
+                )
 
         extra_fronts = []
         for dom, entry in front_state.items():
@@ -1043,6 +1104,8 @@ async def run_scanner():
                     entry["fail_streak"] = 0
                 else:
                     continue
+            if not await resolves_to_cf(dom, timeout=2.0):
+                continue
             ok_443 = await tcp_reachable(dom, 443, timeout=2.0)
             ok_8443 = await tcp_reachable(dom, 8443, timeout=2.0)
             if not ok_443 and not ok_8443:
@@ -1066,34 +1129,40 @@ async def run_scanner():
                 -front_state.get(d, {}).get("best_tail_mbps", 0.0),
             )
         )
-        active_fronts.extend(extra_fronts[:7])
+        active_fronts.extend(extra_fronts[:5])
 
-    # 3. توليد المرشحين
+    # 4. توليد المرشحين مع إعطاء أولوية لدوميناتك المختارة وبروتوكول xhttp
     seen_links = set()
-    xhttp_candidates = []
-    other_candidates = []
+    priority_xhttp = []
+    priority_other = []
+    extra_xhttp = []
+    extra_other = []
 
-    for link in raw_links:
+    random.shuffle(cf_metas)
+    for meta in cf_metas:
         for front_addr in active_fronts:
-            axis = front_state.get(front_addr, {}).get("charging_axis", "sni")
-            mod_link = build_front_candidate(link, front_addr, charging_axis=axis)
+            mod_link = build_front_candidate_from_meta(meta, front_addr)
             if mod_link and mod_link not in seen_links:
                 seen_links.add(mod_link)
-                if get_link_net_type(mod_link) == "xhttp":
-                    xhttp_candidates.append(mod_link)
+                is_my_dom = front_addr in MY_OODI_DOMAINS
+                is_xh = meta["net_type"] == "xhttp"
+                if is_my_dom and is_xh:
+                    priority_xhttp.append(mod_link)
+                elif is_my_dom:
+                    priority_other.append(mod_link)
+                elif is_xh:
+                    extra_xhttp.append(mod_link)
                 else:
-                    other_candidates.append(mod_link)
+                    extra_other.append(mod_link)
 
-    random.shuffle(xhttp_candidates)
-    random.shuffle(other_candidates)
-    candidates = (xhttp_candidates + other_candidates)[:450]
+    candidates = (priority_xhttp + priority_other + extra_xhttp + extra_other)[:450]
     total_candidates = len(candidates)
 
     if not candidates:
         await send_telegram_arabic("⚠️ لم يتم العثور على روابط VLESS + TLS مرشحة في المصادر.")
         return
 
-    # 4. الفحص السريع (TCP + Ping) ضمن ميزانية الوقت
+    # 5. الفحص السريع (TCP + Ping) ضمن ميزانية الوقت
     ping_budget = max(90, min(210, int(WALL_BUDGET - (time.time() - start_time) - 180)))
     alive_links, scanned_count = await scan_pool_unlimited(candidates, max_seconds=ping_budget)
 
@@ -1102,12 +1171,18 @@ async def run_scanner():
         save_json_file(CF_POOL_FILE, cf_pool_data)
         await send_telegram_arabic(
             f"⚠️ <b>تقرير ({mode_title}):</b>\n"
-            f"• الإجمالي: <b>{len(raw_links)}</b> | المرشحة: <b>{total_candidates}</b>\n"
+            f"• الإجمالي: <b>{len(raw_links)}</b> | سيرفرات CF: <b>{len(cf_metas)}</b> | المرشحة: <b>{total_candidates}</b>\n"
             f"• المفحوصة فعلياً: <b>{scanned_count}</b> | الشغال: <b>0</b>"
         )
         return
 
-    alive_links.sort(key=lambda x: (0 if x.get("net") == "xhttp" else 1, x["ping"]))
+    alive_links.sort(
+        key=lambda x: (
+            0 if x.get("front") in MY_OODI_DOMAINS else 1,
+            0 if x.get("net") == "xhttp" else 1,
+            x["ping"],
+        )
+    )
     shortlist = alive_links[:6]
 
     sus_sem = asyncio.Semaphore(3)
@@ -1116,7 +1191,7 @@ async def run_scanner():
     ]
     sustained_results = [r for r in await asyncio.gather(*sus_tasks) if r is not None]
 
-    # 5. اختبار محور المحاسبة وتحديث حالة front_domains.json
+    # 6. تحديث حالة front_domains.json
     verdict_rank = {
         "unlimited": 5,
         "stable": 4,
@@ -1128,7 +1203,7 @@ async def run_scanner():
     domain_agg = {}
     deprecation_alerts = []
 
-    for idx, res in enumerate(sustained_results):
+    for res in sustained_results:
         f_dom = res["front"]
         res["suspicious"] = is_suspicious(res)
 
@@ -1155,10 +1230,6 @@ async def run_scanner():
             entry["chances_used"] = entry.get("chances_used", 0) + 1
             if res["port"] not in entry["ports_ok"] and res["verdict"] != "dead":
                 entry["ports_ok"].append(res["port"])
-
-            if res["verdict"] in ("stable", "unlimited") and not is_ip_address(f_dom):
-                axis = await detect_charging_axis(res["config"], f_dom, 25000 + idx * 2)
-                entry["charging_axis"] = axis
 
             prev_tail = entry.get("best_tail_mbps", 0.0)
             if prev_tail > 5.0 and res["tail_mbps"] < (prev_tail * 0.30):
@@ -1219,7 +1290,7 @@ async def run_scanner():
         )
     )
 
-    # 6. توليد ملفات الاشتراك في مجلد sub/
+    # 7. توليد ملفات الاشتراك في مجلد sub/
     os.makedirs(SUB_DIR, exist_ok=True)
     ranked_plain = []
     top_links_json = []
@@ -1238,9 +1309,7 @@ async def run_scanner():
                 "peak_mbps": item["peak_mbps"],
                 "tail_mbps": item["tail_mbps"],
                 "ping": item["ping"],
-                "charging_axis": front_state.get(item["front"], {}).get(
-                    "charging_axis", "sni"
-                ),
+                "charging_axis": "sni_host",
             }
         )
 
@@ -1261,6 +1330,7 @@ async def run_scanner():
         "sources_total": sources_total,
         "quarantined_sources": quarantined_sources,
         "raw_links": len(raw_links),
+        "cf_backed_links": len(cf_metas),
         "candidates": total_candidates,
         "tcp_pass": len(alive_links),
         "xray_pass": len(alive_links),
@@ -1285,11 +1355,11 @@ async def run_scanner():
     save_json_file(STATS_FILE, stats_data)
     save_json_file(os.path.join(SUB_DIR, "report.json"), report_payload)
 
-    # 7. إرسال التقرير أولاً ثم الإحصائيات مرفقة بالأزرار لتبقى ظاهرة أسفل المحادثة
+    # 8. إرسال التقرير أولاً ثم الإحصائيات مرفقة بالأزرار لتبقى ظاهرة أسفل المحادثة
     top_display = ranked_plain[:5]
     msg_lines = [
         f"✅ <b>أسرع {len(top_display)} روابط ({mode_title}) — تشغيل #{run_number}:</b>\n"
-        f"📊 الإجمالي: <b>{len(raw_links)}</b> | فُحص: <b>{scanned_count}/{total_candidates}</b> | الشغال: <b>{len(alive_links)}</b> ({elapsed}ث)\n"
+        f"📊 الإجمالي: <b>{len(raw_links)}</b> | سيرفرات CF: <b>{len(cf_metas)}</b> | فُحص: <b>{scanned_count}/{total_candidates}</b> | الشغال: <b>{len(alive_links)}</b> ({elapsed}ث)\n"
     ]
 
     if deprecation_alerts:
