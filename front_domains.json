@@ -1,19 +1,19 @@
 {
   "twitter.com": {
     "first_seen": "2026-12-04T07:48:57Z",
-    "verdict": "cut_slow",
-    "last_ok": "",
-    "success_streak": 0,
-    "fail_streak": 1,
-    "cut_slow_streak": 1,
-    "chances_used": 2,
+    "verdict": "unlimited",
+    "last_ok": "2026-12-04T13:10:12Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "chances_used": 3,
     "ports_ok": [
       8443,
       443
     ],
-    "best_peak_mbps": 0.0,
-    "best_tail_mbps": 0.0,
-    "charging_axis": "sni_host",
+    "best_peak_mbps": 53.59,
+    "best_tail_mbps": 33.25,
+    "charging_axis": "unreliable",
     "tail_history": [
       {
         "date": "2026-12-04",
@@ -22,6 +22,10 @@
       {
         "date": "2026-12-04",
         "val": 0.0
+      },
+      {
+        "date": "2026-12-04",
+        "val": 33.25
       }
     ]
   },
@@ -91,11 +95,11 @@
   },
   "fastpay.iq": {
     "first_seen": "2026-12-04T07:49:08Z",
-    "last_ok": "2026-12-04T07:50:50Z",
-    "success_streak": 0,
-    "fail_streak": 1,
-    "cut_slow_streak": 2,
-    "chances_used": 4,
+    "last_ok": "2026-12-04T13:10:14Z",
+    "success_streak": 2,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "chances_used": 6,
     "ports_ok": [
       2087,
       8443,
@@ -103,7 +107,7 @@
     ],
     "best_peak_mbps": 103.87,
     "best_tail_mbps": 84.76,
-    "verdict": "cut_early",
+    "verdict": "stable",
     "charging_axis": "unreliable",
     "tail_history": [
       {
@@ -121,12 +125,20 @@
       {
         "date": "2026-12-04",
         "val": 0.0
+      },
+      {
+        "date": "2026-12-04",
+        "val": 34.98
+      },
+      {
+        "date": "2026-12-04",
+        "val": 0.22
       }
     ],
     "deprecation_alert": {
-      "date": "2026-12-04T09:01:08Z",
+      "date": "2026-12-04T13:10:14Z",
       "from_mbps": 84.76,
-      "to_mbps": 0.0
+      "to_mbps": 0.22
     }
   },
   "zaincash.iq": {
@@ -179,18 +191,18 @@
   },
   "shafaq.com": {
     "first_seen": "2026-12-04T07:49:08Z",
-    "last_ok": "2026-12-04T08:25:31Z",
-    "success_streak": 0,
-    "fail_streak": 3,
-    "cut_slow_streak": 1,
-    "chances_used": 6,
+    "last_ok": "2026-12-04T13:10:10Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "chances_used": 7,
     "ports_ok": [
       443,
       8443
     ],
-    "best_peak_mbps": 28.99,
-    "best_tail_mbps": 18.95,
-    "verdict": "cut_slow",
+    "best_peak_mbps": 52.63,
+    "best_tail_mbps": 43.65,
+    "verdict": "stable",
     "charging_axis": "unreliable",
     "tail_history": [
       {
@@ -216,6 +228,10 @@
       {
         "date": "2026-12-04",
         "val": 0.0
+      },
+      {
+        "date": "2026-12-04",
+        "val": 43.65
       }
     ],
     "deprecation_alert": {
@@ -242,15 +258,22 @@
     "first_seen": "2026-12-04T11:07:59Z",
     "last_ok": "",
     "success_streak": 0,
-    "fail_streak": 0,
+    "fail_streak": 1,
     "cut_slow_streak": 0,
-    "chances_used": 0,
-    "ports_ok": [],
+    "chances_used": 1,
+    "ports_ok": [
+      8443
+    ],
     "best_peak_mbps": 0.0,
     "best_tail_mbps": 0.0,
     "verdict": "candidate",
     "charging_axis": "sni_host",
-    "tail_history": []
+    "tail_history": [
+      {
+        "date": "2026-12-04",
+        "val": 0.0
+      }
+    ]
   },
   "www.presidency.iq": {
     "first_seen": "2026-12-04T11:07:59Z",

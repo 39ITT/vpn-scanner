@@ -1,22 +1,22 @@
 {
-  "generated_at": "2026-12-04T09:54:30Z",
-  "run_number": 7,
+  "generated_at": "2026-12-04T13:10:14Z",
+  "run_number": 8,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-04T07:48:57Z",
-      "verdict": "cut_slow",
-      "last_ok": "",
-      "success_streak": 0,
-      "fail_streak": 1,
-      "cut_slow_streak": 1,
-      "chances_used": 2,
+      "verdict": "unlimited",
+      "last_ok": "2026-12-04T13:10:12Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "chances_used": 3,
       "ports_ok": [
         8443,
         443
       ],
-      "best_peak_mbps": 0.0,
-      "best_tail_mbps": 0.0,
-      "charging_axis": "sni_host",
+      "best_peak_mbps": 53.59,
+      "best_tail_mbps": 33.25,
+      "charging_axis": "unreliable",
       "tail_history": [
         {
           "date": "2026-12-04",
@@ -25,6 +25,10 @@
         {
           "date": "2026-12-04",
           "val": 0.0
+        },
+        {
+          "date": "2026-12-04",
+          "val": 33.25
         }
       ]
     },
@@ -94,11 +98,11 @@
     },
     "fastpay.iq": {
       "first_seen": "2026-12-04T07:49:08Z",
-      "last_ok": "2026-12-04T07:50:50Z",
-      "success_streak": 0,
-      "fail_streak": 1,
-      "cut_slow_streak": 2,
-      "chances_used": 4,
+      "last_ok": "2026-12-04T13:10:14Z",
+      "success_streak": 2,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "chances_used": 6,
       "ports_ok": [
         2087,
         8443,
@@ -106,7 +110,7 @@
       ],
       "best_peak_mbps": 103.87,
       "best_tail_mbps": 84.76,
-      "verdict": "cut_early",
+      "verdict": "stable",
       "charging_axis": "unreliable",
       "tail_history": [
         {
@@ -124,12 +128,20 @@
         {
           "date": "2026-12-04",
           "val": 0.0
+        },
+        {
+          "date": "2026-12-04",
+          "val": 34.98
+        },
+        {
+          "date": "2026-12-04",
+          "val": 0.22
         }
       ],
       "deprecation_alert": {
-        "date": "2026-12-04T09:01:08Z",
+        "date": "2026-12-04T13:10:14Z",
         "from_mbps": 84.76,
-        "to_mbps": 0.0
+        "to_mbps": 0.22
       }
     },
     "zaincash.iq": {
@@ -182,18 +194,18 @@
     },
     "shafaq.com": {
       "first_seen": "2026-12-04T07:49:08Z",
-      "last_ok": "2026-12-04T08:25:31Z",
-      "success_streak": 0,
-      "fail_streak": 3,
-      "cut_slow_streak": 1,
-      "chances_used": 6,
+      "last_ok": "2026-12-04T13:10:10Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "chances_used": 7,
       "ports_ok": [
         443,
         8443
       ],
-      "best_peak_mbps": 28.99,
-      "best_tail_mbps": 18.95,
-      "verdict": "cut_slow",
+      "best_peak_mbps": 52.63,
+      "best_tail_mbps": 43.65,
+      "verdict": "stable",
       "charging_axis": "unreliable",
       "tail_history": [
         {
@@ -219,6 +231,10 @@
         {
           "date": "2026-12-04",
           "val": 0.0
+        },
+        {
+          "date": "2026-12-04",
+          "val": 43.65
         }
       ],
       "deprecation_alert": {
@@ -226,33 +242,157 @@
         "from_mbps": 18.95,
         "to_mbps": 0.0
       }
+    },
+    "iqacademy.ac.za": {
+      "first_seen": "2026-12-04T11:07:59Z",
+      "last_ok": "",
+      "success_streak": 0,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "chances_used": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 0.0,
+      "best_tail_mbps": 0.0,
+      "verdict": "candidate",
+      "charging_axis": "sni_host",
+      "tail_history": []
+    },
+    "scbaghdad.edu.iq": {
+      "first_seen": "2026-12-04T11:07:59Z",
+      "last_ok": "",
+      "success_streak": 0,
+      "fail_streak": 1,
+      "cut_slow_streak": 0,
+      "chances_used": 1,
+      "ports_ok": [
+        8443
+      ],
+      "best_peak_mbps": 0.0,
+      "best_tail_mbps": 0.0,
+      "verdict": "candidate",
+      "charging_axis": "sni_host",
+      "tail_history": [
+        {
+          "date": "2026-12-04",
+          "val": 0.0
+        }
+      ]
+    },
+    "www.presidency.iq": {
+      "first_seen": "2026-12-04T11:07:59Z",
+      "last_ok": "",
+      "success_streak": 0,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "chances_used": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 0.0,
+      "best_tail_mbps": 0.0,
+      "verdict": "candidate",
+      "charging_axis": "sni_host",
+      "tail_history": []
+    },
+    "www.scbaghdad.edu.iq": {
+      "first_seen": "2026-12-04T11:07:59Z",
+      "last_ok": "",
+      "success_streak": 0,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "chances_used": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 0.0,
+      "best_tail_mbps": 0.0,
+      "verdict": "candidate",
+      "charging_axis": "sni_host",
+      "tail_history": []
+    },
+    "med-iq.com": {
+      "first_seen": "2026-12-04T11:07:59Z",
+      "last_ok": "",
+      "success_streak": 0,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "chances_used": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 0.0,
+      "best_tail_mbps": 0.0,
+      "verdict": "candidate",
+      "charging_axis": "sni_host",
+      "tail_history": []
+    },
+    "presidency.iq": {
+      "first_seen": "2026-12-04T11:07:59Z",
+      "last_ok": "",
+      "success_streak": 0,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "chances_used": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 0.0,
+      "best_tail_mbps": 0.0,
+      "verdict": "candidate",
+      "charging_axis": "sni_host",
+      "tail_history": []
     }
   },
   "top_links": [
     {
-      "link": "vless://419032d7-2247-49c9-85c8-cc454b7c11d6@188.114.99.179:443?encryption=none&security=tls&type=ws&host=tiffany-capability-very-apartments.trycloudflare.com&path=%2Fvl-419032d7&sni=tiffany-capability-very-apartments.trycloudflare.com&alpn=http%2F1.1&fp=unsafe&cs=TLS_AES_256_GCM_SHA384%3ATLS_CHACHA20_POLY1305_SHA256%3ATLS_AES_128_GCM_SHA256%3ATLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384%3ATLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384%3ATLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256%3ATLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256%3ATLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256%3ATLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256%3ATLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA%3ATLS_ECDHE_RSA_WITH_AES_256_CBC_SHA%3ATLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256%3ATLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22fragment%22%2C+%22settings%22%3A+%7B%22packets%22%3A+%22tlshello%22%2C+%22lengths%22%3A+%5B%220%22%2C+%22104%22%2C+%221%22%5D%2C+%22delays%22%3A+%5B%220%22%5D%2C+%22maxSplit%22%3A+%220%22%7D%7D%2C%7B%22type%22%3A+%22fragment%22%2C+%22settings%22%3A+%7B%22packets%22%3A+%221-1%22%2C+%22lengths%22%3A+%5B%22114%22%2C+%221%22%5D%2C+%22delays%22%3A+%5B%221%22%5D%2C+%22maxSplit%22%3A+%2211%22%7D%7D%5D%7D#OodiIP_188_114_99_179_0.0Mbps_2365ms",
-      "domain": "188.114.99.179",
+      "link": "vless://e58384f2-76ba-400b-ae0a-8271b4c9c310@fastpay.iq:443?security=tls&type=xhttp&path=%2Fapi%2Fv1%2Fstream&host=crm.dpdns.org&packetEncoding=xudp&alpn=h2%2Chttp%2F1.1&sni=crm.dpdns.org&fp=unsafe&mode=auto&encryption=none#OodiDom_fastpay_iq_34.98Mbps_213ms",
+      "domain": "fastpay.iq",
+      "verdict": "unlimited",
+      "peak_mbps": 55.15,
+      "tail_mbps": 34.98,
+      "ping": 213,
+      "charging_axis": "unreliable"
+    },
+    {
+      "link": "vless://e58384f2-76ba-400b-ae0a-8271b4c9c310@twitter.com:443?security=tls&type=xhttp&path=%2Fapi%2Fv1%2Fstream&host=crm.dpdns.org&packetEncoding=xudp&alpn=h2%2Chttp%2F1.1&sni=crm.dpdns.org&fp=unsafe&mode=auto&encryption=none#OodiDom_twitter_com_33.25Mbps_240ms",
+      "domain": "twitter.com",
+      "verdict": "unlimited",
+      "peak_mbps": 53.59,
+      "tail_mbps": 33.25,
+      "ping": 240,
+      "charging_axis": "unreliable"
+    },
+    {
+      "link": "vless://e58384f2-76ba-400b-ae0a-8271b4c9c310@shafaq.com:443?security=tls&type=xhttp&path=%2Fapi%2Fv1%2Fstream&host=crm.dpdns.org&packetEncoding=xudp&alpn=h2%2Chttp%2F1.1&sni=crm.dpdns.org&fp=unsafe&mode=auto&encryption=none#OodiDom_shafaq_com_43.65Mbps_206ms",
+      "domain": "shafaq.com",
+      "verdict": "stable",
+      "peak_mbps": 52.63,
+      "tail_mbps": 43.65,
+      "ping": 206,
+      "charging_axis": "unreliable"
+    },
+    {
+      "link": "vless://33275620-4a54-4c21-b7e2-4297f07ee92d@fastpay.iq:443?encryption=none&security=tls&sni=ccc.88-02.kdns.fr&alpn=h3&type=xhttp&host=ccc.88-02.kdns.fr&path=%2FnD2OP0o6gTVDnxlb&mode=auto#OodiDom_fastpay_iq_0.22Mbps_3363ms",
+      "domain": "fastpay.iq",
+      "verdict": "stable",
+      "peak_mbps": 0.44,
+      "tail_mbps": 0.22,
+      "ping": 3363,
+      "charging_axis": "unreliable"
+    },
+    {
+      "link": "vless://55b3fd10-3658-40a2-8951-ec90932d1d30@scbaghdad.edu.iq:8443?mode=auto&security=tls&encryption=none&insecure=0&fp=chrome&type=xhttp&allowInsecure=0&sni=sinavm2.soft10.ir&host=sinavm2.soft10.ir&path=%2F#OodiDom_scbaghdad_edu_iq_0.0Mbps_723ms",
+      "domain": "scbaghdad.edu.iq",
       "verdict": "cut_early",
-      "peak_mbps": 24.3,
+      "peak_mbps": 1.74,
       "tail_mbps": 0.0,
-      "ping": 2365,
+      "ping": 723,
       "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "ts": "2026-12-04T09:54:30Z",
-    "sources_ok": 35,
-    "sources_total": 100,
-    "quarantined_sources": 0,
-    "raw_links": 85519,
-    "cf_backed_links": 978,
-    "alive_backends": 1,
-    "candidates": 12,
-    "tcp_pass": 1,
-    "xray_pass": 1,
-    "sustained_pass": 1,
+    "ts": "2026-12-04T13:10:14Z",
+    "sources_ok": 16,
+    "sources_total": 33,
+    "raw_links": 23403,
+    "candidates": 450,
+    "tcp_pass": 5,
+    "xray_pass": 5,
+    "sustained_pass": 5,
     "new_domains": 0,
     "deaths_this_week": 0,
-    "wall_seconds": 82
+    "wall_seconds": 159
   }
 }
