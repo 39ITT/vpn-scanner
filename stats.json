@@ -208,6 +208,16 @@
         "tiktok.edns.space": "cf_reject",
         "adjust-api.food.baly.iq": "cf_reject"
       }
+    },
+    {
+      "ts": 1796413913,
+      "mode": "seed_only",
+      "seconds": 38.8,
+      "domains": {
+        "twitter.com": "cut_early",
+        "tiktok.edns.space": "cf_reject",
+        "adjust-api.food.baly.iq": "cf_reject"
+      }
     }
   ]
 }
