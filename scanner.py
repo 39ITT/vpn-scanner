@@ -34,7 +34,7 @@ STATS_FILE = "stats.json"
 SOURCES_HEALTH_FILE = "sources_health.json"
 SUB_DIR = "sub"
 
-# دومينات أودي المفضلة لديك (تُستخدم كعنوان اتصال أمامي @domain:port عبر شبكة Cloudflare)
+# دومينات أودي المفضلة لديك
 MY_OODI_DOMAINS = [
     "fastpay.iq",
     "tiktok.edns.space",
@@ -96,46 +96,48 @@ CF_RANGES = [
     "173.245.48.0/20",
 ]
 
-# 100 مصدر نظيف ومتنوع (GitHub + GitLab + Codeberg + Bitbucket + Cloudflare Workers/Pages + jsDelivr)
+# 100 مصدر متنوع مرتبة حسب الجودة والموثوقية
 CONFIG_SOURCES = [
-    # --- GitHub Raw (1 - 75) ---
+    # --- Top Tier Sources (1 - 20) ---
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/splitted/vless.txt",
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
-    "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge_base64.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
-    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_base64_Sub.txt",
-    "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/super-sub.txt",
-    "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt",
-    "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/filtered/subs/vless.txt",
-    "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/vless",
-    "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/reality",
-    "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/splitted/mixed",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Splitted-By-Protocol/vless.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/All_Configs_Sub.txt",
+    "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/super-sub.txt",
+    "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/filtered/subs/vless.txt",
+    "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/vless",
+    "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/splitted/mixed",
+    "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/vless",
+    "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Protocols/vless.txt",
+    "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/vless",
+    "https://raw.githubusercontent.com/yebekhe/TVC/main/subscriptions/xray/normal/vless",
+    "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/vless",
+    "https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime",
+    "https://raw.githubusercontent.com/NiREvil/vless/main/sub/fragment",
+    "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list_raw.txt",
+    "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt",
+    "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/vless.txt",
+    # --- GitHub Raw Extended (21 - 75) ---
+    "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge_base64.txt",
+    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_base64_Sub.txt",
+    "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt",
+    "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/reality",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub1.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub2.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub3.txt",
-    "https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime",
-    "https://raw.githubusercontent.com/NiREvil/vless/main/sub/fragment",
-    "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/vless",
     "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/all",
     "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
-    "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list_raw.txt",
     "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.txt",
-    "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt",
     "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt",
     "https://raw.githubusercontent.com/aiboboxx/v2rayfree/main/v2",
     "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector_Py/main/sub/Mix/mix.txt",
-    "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/vless",
     "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/reality",
-    "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Protocols/vless.txt",
     "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/all_configs.txt",
-    "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/vless",
     "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/python/hiddify",
     "https://raw.githubusercontent.com/MrPooyaX/VpnsFucking/main/Shenzo.txt",
     "https://raw.githubusercontent.com/MrPooyaX/SansorchiVPN/main/Sub.txt",
-    "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/vless.txt",
     "https://raw.githubusercontent.com/miladtahanian/V2RayCFGDumper/main/config.txt",
     "https://raw.githubusercontent.com/Danialsamadi/v2go/main/Splitted-By-Protocol/vless.txt",
     "https://raw.githubusercontent.com/Danialsamadi/v2go/main/All_Configs_Sub.txt",
@@ -173,7 +175,6 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/Rayan-Config/C-Sub/main/configs/proxy.txt",
     "https://raw.githubusercontent.com/irkids/v2ray/main/sub.txt",
     "https://raw.githubusercontent.com/Surfboardv2ray/v2ray-worker-sub/master/Eternity",
-    "https://raw.githubusercontent.com/yebekhe/TVC/main/subscriptions/xray/normal/vless",
     # --- خارج GitHub: GitLab, Codeberg, Bitbucket, Cloudflare Workers/Pages, jsDelivr (76 - 100) ---
     "https://gitlab.com/free9999/ipupdate/-/raw/master/v2ray/config.txt",
     "https://gitlab.com/univstar1/v2ray/-/raw/main/sub.txt",
@@ -506,25 +507,39 @@ def extract_vless_meta(link):
             "port": port,
             "net_type": net_type,
             "real_server_domain": real_server_domain.lower(),
+            "host_val": host_val or real_server_domain,
+            "sni_val": sni_val or host_val or real_server_domain,
         }
     except Exception:
         return None
 
 
-async def filter_cf_backed_links(raw_links, max_domains=700):
+async def filter_cf_backed_links(raw_links, max_domains=750):
     """فلترة الروابط للإبقاء فقط على السيرفرات المستضافة فعلياً خلف شبكة Cloudflare."""
     valid_metas = []
     unique_domains = set()
+    seen_core = set()
 
     for lk in raw_links:
         meta = extract_vless_meta(lk)
-        if meta:
-            valid_metas.append(meta)
-            unique_domains.add(meta["real_server_domain"])
+        if not meta:
+            continue
+        # إزالة التكرار لنفس السيرفر و UUID والمسار
+        core_key = (
+            meta["parsed"].username,
+            meta["real_server_domain"],
+            meta["port"],
+            meta["net_type"],
+            meta["query"].get("path", ["/"])[0],
+        )
+        if core_key in seen_core:
+            continue
+        seen_core.add(core_key)
+        valid_metas.append(meta)
+        unique_domains.add(meta["real_server_domain"])
 
     domain_list = list(unique_domains)
     random.shuffle(domain_list)
-    # إعطاء أولوية لنطاقات Workers و Pages و dpdns المعروفة باستضافتها على Cloudflare
     domain_list.sort(
         key=lambda d: 0
         if d.endswith((".workers.dev", ".pages.dev", ".dpdns.org", ".trycloudflare.com"))
@@ -550,21 +565,19 @@ async def filter_cf_backed_links(raw_links, max_domains=700):
 
 
 def build_front_candidate_from_meta(meta, front_address):
-    """توجيه الاتصال عبر الدومين الأمامي أو IP النظيف مع إبقاء sni و host على السيرفر الحقيقي."""
+    """توجيه الاتصال عبر الدومين الأمامي أو IP النظيف مع الحفاظ على host و sni الأصليين."""
     try:
         parsed = meta["parsed"]
         query = {k: list(v) for k, v in meta["query"].items()}
         port = meta["port"]
         net_type = meta["net_type"]
-        real_server_domain = meta["real_server_domain"]
 
         raw_path = urllib.parse.unquote(query.get("path", ["/"])[0] or "/")
         if not raw_path.startswith("/"):
             raw_path = "/" + raw_path
 
-        # إبقاء sni و host على السيرفر الحقيقي لكي يقبل Cloudflare توجيه الجلسة إلى الوجهة الصحيحة
-        query["host"] = [real_server_domain]
-        query["sni"] = [real_server_domain]
+        query["host"] = [meta["host_val"]]
+        query["sni"] = [meta["sni_val"]]
         query["path"] = [raw_path]
         query["encryption"] = ["none"]
         if net_type == "grpc" and "alpn" not in query:
@@ -771,7 +784,7 @@ async def test_ping_only(link, local_port, semaphore):
         return None
 
 
-async def scan_pool_unlimited(pool, max_seconds=210):
+async def scan_pool_unlimited(pool, max_seconds=180):
     alive = []
     scanned = 0
     start_t = time.time()
@@ -943,7 +956,8 @@ def decode_vless_only(text):
 
 async def fetch_all_sources():
     """جلب الروابط من 100 مصدر بالتوازي مع عزل المصادر المعطلة تلقائياً في sources_health.json."""
-    links = set()
+    ordered_links = []
+    seen = set()
     sources_ok = 0
     quarantined = 0
     health_state = load_json_file(SOURCES_HEALTH_FILE, {})
@@ -952,30 +966,31 @@ async def fetch_all_sources():
     timeout = aiohttp.ClientTimeout(total=8)
 
     active_urls = []
-    for url in CONFIG_SOURCES:
+    for idx, url in enumerate(CONFIG_SOURCES):
         info = health_state.get(url, {})
         if info.get("fail_streak", 0) >= 3 and parse_iso_days_ago(info.get("last_checked", "")) < 7.0:
             quarantined += 1
             continue
-        active_urls.append(url)
+        active_urls.append((idx, url))
 
-    async def get_one(session, url):
+    async def get_one(session, idx, url):
         async with sem:
             try:
                 async with session.get(url) as resp:
                     if resp.status == 200:
                         txt = await resp.text(errors="ignore")
                         extracted = decode_vless_only(txt)
-                        return url, extracted
+                        return idx, url, extracted
             except Exception:
                 pass
-            return url, []
+            return idx, url, []
 
     async with aiohttp.ClientSession(headers=headers, timeout=timeout) as session:
-        tasks = [get_one(session, url) for url in active_urls]
+        tasks = [get_one(session, idx, url) for idx, url in active_urls]
         results = await asyncio.gather(*tasks)
+        results.sort(key=lambda r: r[0])
 
-        for url, extracted in results:
+        for _, url, extracted in results:
             entry = health_state.setdefault(
                 url, {"ok_runs": 0, "fail_streak": 0, "last_links": 0, "last_checked": ""}
             )
@@ -985,13 +1000,16 @@ async def fetch_all_sources():
                 entry["ok_runs"] = entry.get("ok_runs", 0) + 1
                 entry["fail_streak"] = 0
                 entry["last_links"] = len(extracted)
-                links.update(extracted)
+                for lk in extracted:
+                    if lk not in seen:
+                        seen.add(lk)
+                        ordered_links.append(lk)
             else:
                 entry["fail_streak"] = entry.get("fail_streak", 0) + 1
                 entry["last_links"] = 0
 
     save_json_file(SOURCES_HEALTH_FILE, health_state)
-    return list(links), sources_ok, len(CONFIG_SOURCES), quarantined
+    return ordered_links, sources_ok, len(CONFIG_SOURCES), quarantined
 
 
 async def send_telegram_arabic(text, with_keyboard=True):
@@ -1052,13 +1070,38 @@ async def run_scanner():
         await send_telegram_arabic("⚠️ تعذر جلب روابط VLESS من المصادر حالياً.")
         return
 
-    # 2. فلترة السيرفرات المستضافة فعلياً خلف شبكة Cloudflare
-    cf_metas = await filter_cf_backed_links(raw_links, max_domains=750)
+    # 2. فلترة السيرفرات المستضافة فعلياً خلف شبكة Cloudflare وإزالة التكرار
+    cf_metas = await filter_cf_backed_links(raw_links, max_domains=800)
     if not cf_metas:
         await send_telegram_arabic("⚠️ لم يتم العثور على روابط مستضافة على Cloudflare في المصادر الحالية.")
         return
 
-    # 3. تحديد الأهداف حسب وضع التشغيل مع التحقق من مرور الدومين عبر Cloudflare
+    # 3. التحقق المسبق السريع من أن السيرفر الخلفي نفسه حيّ ويعمل قبل تركيب دومينات أودي عليه
+    probe_metas = [m for m in cf_metas if m["net_type"] == "xhttp"][:180] + [
+        m for m in cf_metas if m["net_type"] != "xhttp"
+    ][:120]
+    probe_links = [build_front_candidate_from_meta(m, m["real_server_domain"]) for m in probe_metas]
+    probe_links = [lk for lk in probe_links if lk]
+
+    alive_backends, _ = await scan_pool_unlimited(probe_links, max_seconds=65)
+    alive_backend_keys = set()
+    for item in alive_backends:
+        p = urllib.parse.urlparse(item["config"])
+        q = urllib.parse.parse_qs(p.query)
+        alive_backend_keys.add(
+            (p.username, p.port or 443, q.get("path", ["/"])[0])
+        )
+
+    verified_metas = [
+        m
+        for m in cf_metas
+        if (m["parsed"].username, m["port"], m["query"].get("path", ["/"])[0]) in alive_backend_keys
+    ]
+    # في حال لم ينجح التحقق المباشر لأي سبب، نستخدم العينة ذات الأولوية كاحتياط
+    if not verified_metas:
+        verified_metas = probe_metas
+
+    # 4. تحديد الأهداف حسب وضع التشغيل
     active_fronts = []
     if SCAN_MODE == "custom_ip" and CUSTOM_IP and is_valid_public_host(CUSTOM_IP):
         active_fronts = [CUSTOM_IP]
@@ -1131,15 +1174,14 @@ async def run_scanner():
         )
         active_fronts.extend(extra_fronts[:5])
 
-    # 4. توليد المرشحين مع إعطاء أولوية لدوميناتك المختارة وبروتوكول xhttp
+    # 5. توليد المرشحين من السيرفرات الحية + دومينات أودي
     seen_links = set()
     priority_xhttp = []
     priority_other = []
     extra_xhttp = []
     extra_other = []
 
-    random.shuffle(cf_metas)
-    for meta in cf_metas:
+    for meta in verified_metas:
         for front_addr in active_fronts:
             mod_link = build_front_candidate_from_meta(meta, front_addr)
             if mod_link and mod_link not in seen_links:
@@ -1155,15 +1197,15 @@ async def run_scanner():
                 else:
                     extra_other.append(mod_link)
 
-    candidates = (priority_xhttp + priority_other + extra_xhttp + extra_other)[:450]
+    candidates = (priority_xhttp + priority_other + extra_xhttp + extra_other)[:350]
     total_candidates = len(candidates)
 
     if not candidates:
         await send_telegram_arabic("⚠️ لم يتم العثور على روابط VLESS + TLS مرشحة في المصادر.")
         return
 
-    # 5. الفحص السريع (TCP + Ping) ضمن ميزانية الوقت
-    ping_budget = max(90, min(210, int(WALL_BUDGET - (time.time() - start_time) - 180)))
+    # 6. الفحص السريع على دومينات أودي ضمن ميزانية الوقت
+    ping_budget = max(75, min(160, int(WALL_BUDGET - (time.time() - start_time) - 180)))
     alive_links, scanned_count = await scan_pool_unlimited(candidates, max_seconds=ping_budget)
 
     if not alive_links:
@@ -1171,8 +1213,8 @@ async def run_scanner():
         save_json_file(CF_POOL_FILE, cf_pool_data)
         await send_telegram_arabic(
             f"⚠️ <b>تقرير ({mode_title}):</b>\n"
-            f"• الإجمالي: <b>{len(raw_links)}</b> | سيرفرات CF: <b>{len(cf_metas)}</b> | المرشحة: <b>{total_candidates}</b>\n"
-            f"• المفحوصة فعلياً: <b>{scanned_count}</b> | الشغال: <b>0</b>"
+            f"• الإجمالي: <b>{len(raw_links)}</b> | سيرفرات CF: <b>{len(cf_metas)}</b> | الحية: <b>{len(alive_backends)}</b>\n"
+            f"• المرشحة: <b>{total_candidates}</b> | المفحوصة: <b>{scanned_count}</b> | الشغال: <b>0</b>"
         )
         return
 
@@ -1191,7 +1233,7 @@ async def run_scanner():
     ]
     sustained_results = [r for r in await asyncio.gather(*sus_tasks) if r is not None]
 
-    # 6. تحديث حالة front_domains.json
+    # 7. تحديث حالة front_domains.json
     verdict_rank = {
         "unlimited": 5,
         "stable": 4,
@@ -1290,7 +1332,7 @@ async def run_scanner():
         )
     )
 
-    # 7. توليد ملفات الاشتراك في مجلد sub/
+    # 8. توليد ملفات الاشتراك في مجلد sub/
     os.makedirs(SUB_DIR, exist_ok=True)
     ranked_plain = []
     top_links_json = []
@@ -1331,6 +1373,7 @@ async def run_scanner():
         "quarantined_sources": quarantined_sources,
         "raw_links": len(raw_links),
         "cf_backed_links": len(cf_metas),
+        "alive_backends": len(alive_backends),
         "candidates": total_candidates,
         "tcp_pass": len(alive_links),
         "xray_pass": len(alive_links),
@@ -1355,7 +1398,7 @@ async def run_scanner():
     save_json_file(STATS_FILE, stats_data)
     save_json_file(os.path.join(SUB_DIR, "report.json"), report_payload)
 
-    # 8. إرسال التقرير أولاً ثم الإحصائيات مرفقة بالأزرار لتبقى ظاهرة أسفل المحادثة
+    # 9. إرسال التقرير أولاً ثم الإحصائيات مرفقة بالأزرار لتبقى ظاهرة أسفل المحادثة
     top_display = ranked_plain[:5]
     msg_lines = [
         f"✅ <b>أسرع {len(top_display)} روابط ({mode_title}) — تشغيل #{run_number}:</b>\n"
@@ -1405,7 +1448,7 @@ async def run_scanner():
     stats_msg = (
         f"📈 <b>إحصائيات التشغيل #{run_number}:</b>\n"
         f"• المصادر النشطة: <b>{sources_ok}/{sources_total}</b> (معزول: <b>{quarantined_sources}</b>) | دومينات جديدة: <b>+{new_domains_count}</b>\n"
-        f"• اجتاز الفحص: <b>{len(alive_links)}</b> | استدامة 60ث: <b>{len(valid_links)}</b>\n"
+        f"• سيرفرات حية: <b>{len(alive_backends)}</b> | اجتاز الدومينات: <b>{len(alive_links)}</b> | استدامة 60ث: <b>{len(valid_links)}</b>\n"
         f"• دومينات ميتة: <b>{deaths_count}</b> | زمن التنفيذ: <b>{elapsed}ث</b>"
     )
     await send_telegram_arabic(stats_msg, with_keyboard=True)
