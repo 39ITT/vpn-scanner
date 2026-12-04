@@ -313,7 +313,7 @@ async def tcp_reachable(host, port, timeout=2.5):
         return False
 
 
-async def wait_local_port(port, timeout=2.0):
+async def wait_local_port(port, timeout=2.5):
     deadline = time.time() + timeout
     while time.time() < deadline:
         if await tcp_reachable("127.0.0.1", port, timeout=0.25):
@@ -711,7 +711,7 @@ async def test_ping_only(link, local_port, semaphore):
         host = parsed.hostname or ""
         port = int(parsed.port or 443)
 
-        if not await tcp_reachable(host, port, timeout=2.5):
+        if not await tcp_reachable(host, port, timeout=3.0):
             return None
 
         outbound = parse_vless_to_outbound(link)
@@ -745,44 +745,54 @@ async def test_ping_only(link, local_port, semaphore):
             stderr=subprocess.DEVNULL,
         )
 
+        test_urls = [
+            "http://cp.cloudflare.com/generate_204",
+            "https://1.1.1.1/cdn-cgi/trace",
+        ]
+
         try:
-            ready = await wait_local_port(local_port, timeout=2.0)
+            ready = await wait_local_port(local_port, timeout=2.5)
             if not ready or proc.returncode is not None:
                 return None
 
-            curl_proc = await asyncio.create_subprocess_exec(
-                "curl",
-                "-s",
-                "-k",
-                "-o",
-                "/dev/null",
-                "-w",
-                "%{http_code}:%{time_starttransfer}",
-                "--socks5",
-                f"127.0.0.1:{local_port}",
-                "--connect-timeout",
-                "4",
-                "--max-time",
-                "6",
-                "http://cp.cloudflare.com/generate_204",
-                stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
-            )
-            stdout, _ = await curl_proc.communicate()
-            out = stdout.decode().strip()
+            for t_url in test_urls:
+                curl_proc = await asyncio.create_subprocess_exec(
+                    "curl",
+                    "-s",
+                    "-k",
+                    "-L",
+                    "-o",
+                    "/dev/null",
+                    "-w",
+                    "%{http_code}:%{time_starttransfer}",
+                    "--socks5-hostname",
+                    f"127.0.0.1:{local_port}",
+                    "--connect-timeout",
+                    "4",
+                    "--max-time",
+                    "6",
+                    t_url,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.DEVNULL,
+                )
+                stdout, _ = await curl_proc.communicate()
+                out = stdout.decode().strip()
 
-            if ":" in out:
-                code, ttfb_str = out.split(":", 1)
-                if code in ("200", "204"):
-                    ping = int(float(ttfb_str) * 1000)
-                    return {
-                        "config": link,
-                        "ping": ping,
-                        "net": get_link_net_type(link),
-                        "front": host,
-                        "port": port,
-                        "tcp_ok": True,
-                    }
+                if ":" in out:
+                    code, ttfb_str = out.split(":", 1)
+                    if code in ("200", "204"):
+                        try:
+                            ping = max(1, int(float(ttfb_str) * 1000))
+                        except ValueError:
+                            ping = 500
+                        return {
+                            "config": link,
+                            "ping": ping,
+                            "net": get_link_net_type(link),
+                            "front": host,
+                            "port": port,
+                            "tcp_ok": True,
+                        }
         except Exception:
             pass
         finally:
@@ -854,7 +864,7 @@ async def sustained_test(item, local_port, semaphore):
         bytes_mb = 0.0
 
         try:
-            ready = await wait_local_port(local_port, timeout=2.0)
+            ready = await wait_local_port(local_port, timeout=2.5)
             if not ready or proc.returncode is not None:
                 return None
 
@@ -868,7 +878,7 @@ async def sustained_test(item, local_port, semaphore):
                     "/dev/null",
                     "-w",
                     "%{http_code}:%{size_download}:%{speed_download}",
-                    "--socks5",
+                    "--socks5-hostname",
                     f"127.0.0.1:{local_port}",
                     "--connect-timeout",
                     "3",
