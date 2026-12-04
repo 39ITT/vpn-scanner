@@ -1,5 +1,5 @@
 # scanner.py — Zero-rating & backend-stability scanner for Oodi (Iraqi ISP)
-# Python 3.11/3.12 · GitHub Actions & Northflank · Xray-core · aiohttp
+# Python 3.11/3.12 · GitHub Actions & Northflank · Xray-core v26 · aiohttp
 
 import os
 import re
@@ -299,7 +299,7 @@ def get_link_net_type(link):
         return "ws"
 
 
-async def tcp_reachable(host, port, timeout=2.0):
+async def tcp_reachable(host, port, timeout=2.5):
     try:
         conn = asyncio.open_connection(host, int(port))
         reader, writer = await asyncio.wait_for(conn, timeout=timeout)
@@ -311,6 +311,15 @@ async def tcp_reachable(host, port, timeout=2.0):
         return True
     except Exception:
         return False
+
+
+async def wait_local_port(port, timeout=2.0):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if await tcp_reachable("127.0.0.1", port, timeout=0.25):
+            return True
+        await asyncio.sleep(0.08)
+    return False
 
 
 async def resolves_to_cf(domain, timeout=2.5):
@@ -480,8 +489,8 @@ def extract_vless_meta(link):
             return None
 
         query = urllib.parse.parse_qs(parsed.query)
-        net_type = (query.get("type", [""])[0]).lower()
-        security = (query.get("security", [""])[0]).lower()
+        net_type = (query.get("type", ["ws"])[0] or "ws").lower()
+        security = (query.get("security", ["tls"])[0] or "tls").lower()
 
         if net_type not in ("xhttp", "ws", "grpc", "httpupgrade") or security != "tls":
             return None
@@ -514,7 +523,7 @@ def extract_vless_meta(link):
         return None
 
 
-async def filter_cf_backed_links(raw_links, max_domains=750):
+async def filter_cf_backed_links(raw_links, max_domains=900):
     """فلترة الروابط للإبقاء فقط على السيرفرات المستضافة فعلياً خلف شبكة Cloudflare."""
     valid_metas = []
     unique_domains = set()
@@ -524,7 +533,6 @@ async def filter_cf_backed_links(raw_links, max_domains=750):
         meta = extract_vless_meta(lk)
         if not meta:
             continue
-        # إزالة التكرار لنفس السيرفر و UUID والمسار
         core_key = (
             meta["parsed"].username,
             meta["real_server_domain"],
@@ -601,7 +609,7 @@ def build_stream_settings(
     service_name="",
     fp="chrome",
     alpn=None,
-    allow_insecure=False,
+    allow_insecure=True,
     mode="auto",
 ):
     if net not in ("xhttp", "ws", "grpc", "httpupgrade") or security != "tls":
@@ -609,7 +617,11 @@ def build_stream_settings(
 
     stream = {"network": net}
     if net == "xhttp":
-        xh_cfg = {"path": path or "/", "mode": mode or "auto"}
+        xh_cfg = {"path": path or "/"}
+        if mode in ("auto", "packet-up", "stream-up", "stream-one"):
+            xh_cfg["mode"] = mode
+        else:
+            xh_cfg["mode"] = "auto"
         if host_hdr:
             xh_cfg["host"] = host_hdr
         stream["xhttpSettings"] = xh_cfg
@@ -630,8 +642,10 @@ def build_stream_settings(
         "serverName": sni or host_hdr,
         "allowInsecure": bool(allow_insecure),
     }
-    if fp:
+    if fp and fp != "unsafe":
         tls_cfg["fingerprint"] = fp
+    else:
+        tls_cfg["fingerprint"] = "chrome"
     if alpn:
         tls_cfg["alpn"] = alpn
     stream["security"] = "tls"
@@ -660,7 +674,6 @@ def parse_vless_to_outbound(link):
         service_name = urllib.parse.unquote(query.get("serviceName", [""])[0])
         fp = query.get("fp", ["chrome"])[0]
         mode = query.get("mode", ["auto"])[0]
-        allow_insecure = query.get("allowInsecure", ["0"])[0] in ("1", "true", "True")
         alpn_raw = query.get("alpn", [""])[0]
         alpn = (
             [a.strip() for a in urllib.parse.unquote(alpn_raw).split(",") if a.strip()]
@@ -669,7 +682,7 @@ def parse_vless_to_outbound(link):
         )
 
         stream = build_stream_settings(
-            net, security, host_hdr, sni, path, service_name, fp, alpn, allow_insecure, mode
+            net, security, host_hdr, sni, path, service_name, fp, alpn, True, mode
         )
         if not stream:
             return None
@@ -698,7 +711,7 @@ async def test_ping_only(link, local_port, semaphore):
         host = parsed.hostname or ""
         port = int(parsed.port or 443)
 
-        if not await tcp_reachable(host, port, timeout=2.0):
+        if not await tcp_reachable(host, port, timeout=2.5):
             return None
 
         outbound = parse_vless_to_outbound(link)
@@ -733,8 +746,8 @@ async def test_ping_only(link, local_port, semaphore):
         )
 
         try:
-            await asyncio.sleep(0.35)
-            if proc.returncode is not None:
+            ready = await wait_local_port(local_port, timeout=2.0)
+            if not ready or proc.returncode is not None:
                 return None
 
             curl_proc = await asyncio.create_subprocess_exec(
@@ -748,9 +761,9 @@ async def test_ping_only(link, local_port, semaphore):
                 "--socks5",
                 f"127.0.0.1:{local_port}",
                 "--connect-timeout",
-                "3",
-                "--max-time",
                 "4",
+                "--max-time",
+                "6",
                 "http://cp.cloudflare.com/generate_204",
                 stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL,
@@ -841,8 +854,8 @@ async def sustained_test(item, local_port, semaphore):
         bytes_mb = 0.0
 
         try:
-            await asyncio.sleep(0.4)
-            if proc.returncode is not None:
+            ready = await wait_local_port(local_port, timeout=2.0)
+            if not ready or proc.returncode is not None:
                 return None
 
             for _ in range(12):
@@ -1071,19 +1084,19 @@ async def run_scanner():
         return
 
     # 2. فلترة السيرفرات المستضافة فعلياً خلف شبكة Cloudflare وإزالة التكرار
-    cf_metas = await filter_cf_backed_links(raw_links, max_domains=800)
+    cf_metas = await filter_cf_backed_links(raw_links, max_domains=900)
     if not cf_metas:
         await send_telegram_arabic("⚠️ لم يتم العثور على روابط مستضافة على Cloudflare في المصادر الحالية.")
         return
 
-    # 3. التحقق المسبق السريع من أن السيرفر الخلفي نفسه حيّ ويعمل قبل تركيب دومينات أودي عليه
+    # 3. التحقق المسبق السريع من أن السيرفر الخلفي نفسه حيّ ويعمل
     probe_metas = [m for m in cf_metas if m["net_type"] == "xhttp"][:180] + [
         m for m in cf_metas if m["net_type"] != "xhttp"
     ][:120]
     probe_links = [build_front_candidate_from_meta(m, m["real_server_domain"]) for m in probe_metas]
     probe_links = [lk for lk in probe_links if lk]
 
-    alive_backends, _ = await scan_pool_unlimited(probe_links, max_seconds=65)
+    alive_backends, _ = await scan_pool_unlimited(probe_links, max_seconds=80)
     alive_backend_keys = set()
     for item in alive_backends:
         p = urllib.parse.urlparse(item["config"])
@@ -1097,7 +1110,6 @@ async def run_scanner():
         for m in cf_metas
         if (m["parsed"].username, m["port"], m["query"].get("path", ["/"])[0]) in alive_backend_keys
     ]
-    # في حال لم ينجح التحقق المباشر لأي سبب، نستخدم العينة ذات الأولوية كاحتياط
     if not verified_metas:
         verified_metas = probe_metas
 
@@ -1402,7 +1414,7 @@ async def run_scanner():
     top_display = ranked_plain[:5]
     msg_lines = [
         f"✅ <b>أسرع {len(top_display)} روابط ({mode_title}) — تشغيل #{run_number}:</b>\n"
-        f"📊 الإجمالي: <b>{len(raw_links)}</b> | سيرفرات CF: <b>{len(cf_metas)}</b> | فُحص: <b>{scanned_count}/{total_candidates}</b> | الشغال: <b>{len(alive_links)}</b> ({elapsed}ث)\n"
+        f"📊 الإجمالي: <b>{len(raw_links)}</b> | سيرفرات CF: <b>{len(cf_metas)}</b> | الحية: <b>{len(alive_backends)}</b> | الشغال: <b>{len(alive_links)}</b> ({elapsed}ث)\n"
     ]
 
     if deprecation_alerts:
