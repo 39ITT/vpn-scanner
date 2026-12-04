@@ -1,9 +1,9 @@
 {
   "raw": {
     "twitter.com@direct": {
-      "verdict": "cut_slow",
-      "mbps": 0.33,
-      "ok": false,
+      "verdict": "stable",
+      "mbps": 0.11,
+      "ok": true,
       "samples": 6,
       "hits": 6,
       "http_hits": 6,
@@ -31,21 +31,21 @@
       "front": "adjust-api.food.baly.iq"
     },
     "twitter.com@188.114.98.0": {
-      "verdict": "cut_early",
+      "verdict": "cut_slow",
       "mbps": 0.0,
       "ok": false,
       "samples": 6,
-      "hits": 0,
+      "hits": 2,
       "http_hits": 0,
       "domain": "twitter.com",
       "front": "188.114.98.0"
     },
     "twitter.com@104.21.91.49": {
-      "verdict": "cut_slow",
+      "verdict": "cut_early",
       "mbps": 0.0,
       "ok": false,
       "samples": 6,
-      "hits": 1,
+      "hits": 0,
       "http_hits": 0,
       "domain": "twitter.com",
       "front": "104.21.91.49"
@@ -153,11 +153,11 @@
   },
   "domains": {
     "twitter.com": {
-      "verdict": "cut_early",
+      "verdict": "cut_slow",
       "mbps": 0.0,
       "ok": false,
       "samples": 6,
-      "hits": 0,
+      "hits": 2,
       "http_hits": 0,
       "domain": "twitter.com",
       "front": "188.114.98.0"

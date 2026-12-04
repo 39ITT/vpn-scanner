@@ -1,24 +1,24 @@
 {
   "twitter.com": {
     "first_seen": "2026-12-04T17:27:16Z",
-    "verdict": "cut_early",
+    "verdict": "cut_slow",
     "last_ok": null,
     "success_streak": 0,
-    "fail_streak": 6,
-    "cut_slow_streak": 0,
+    "fail_streak": 7,
+    "cut_slow_streak": 1,
     "ports_ok": [],
     "best_peak_mbps": 0.0,
     "best_tail_mbps": 0.0,
     "charging_axis": null,
     "tail_history": [],
-    "cut_early_streak": 2
+    "cut_early_streak": 0
   },
   "adjust-api.food.baly.iq": {
     "first_seen": "2026-12-04T17:27:16Z",
     "verdict": "cf_reject",
     "last_ok": null,
     "success_streak": 0,
-    "fail_streak": 6,
+    "fail_streak": 7,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 0.0,
@@ -32,7 +32,7 @@
     "verdict": "cf_reject",
     "last_ok": null,
     "success_streak": 0,
-    "fail_streak": 6,
+    "fail_streak": 7,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 0.0,
