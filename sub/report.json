@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-04T17:29:46Z",
-  "run_number": 10,
+  "generated_at": "2026-12-04T17:34:37Z",
+  "run_number": 11,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-04T17:27:16Z",
@@ -164,59 +164,149 @@
           "val": 0.29
         }
       ]
+    },
+    "sinavm2.soft10.ir": {
+      "first_seen": "2026-12-04T17:34:00Z",
+      "last_ok": "2026-12-04T17:34:00Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 3.59,
+      "best_tail_mbps": 1.54,
+      "verdict": "candidate",
+      "charging_axis": "sni_host",
+      "tail_history": [
+        {
+          "date": "2026-12-04",
+          "val": 1.54
+        }
+      ]
+    },
+    "eee.oooo-2.ccwu.cc": {
+      "first_seen": "2026-12-04T17:34:00Z",
+      "last_ok": "2026-12-04T17:34:00Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 0.35,
+      "best_tail_mbps": 0.22,
+      "verdict": "candidate",
+      "charging_axis": "unreliable",
+      "tail_history": [
+        {
+          "date": "2026-12-04",
+          "val": 0.22
+        }
+      ]
+    },
+    "d.044444444.xyz": {
+      "first_seen": "2026-12-04T17:34:00Z",
+      "last_ok": "2026-12-04T17:34:00Z",
+      "success_streak": 0,
+      "fail_streak": 1,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 0.0,
+      "best_tail_mbps": 0.0,
+      "verdict": "cut_early",
+      "charging_axis": "unreliable",
+      "tail_history": [
+        {
+          "date": "2026-12-04",
+          "val": 0.0
+        }
+      ]
+    },
+    "7.02o.ccwu.cc": {
+      "first_seen": "2026-12-04T17:34:00Z",
+      "last_ok": "2026-12-04T17:34:00Z",
+      "success_streak": 0,
+      "fail_streak": 1,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 0.0,
+      "best_tail_mbps": 0.0,
+      "verdict": "cut_early",
+      "charging_axis": null,
+      "tail_history": [
+        {
+          "date": "2026-12-04",
+          "val": 0.0
+        }
+      ]
+    },
+    "ttttt.000000500.xyz": {
+      "first_seen": "2026-12-04T17:34:00Z",
+      "last_ok": "2026-12-04T17:34:00Z",
+      "success_streak": 0,
+      "fail_streak": 1,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 0.0,
+      "best_tail_mbps": 0.0,
+      "verdict": "cut_early",
+      "charging_axis": null,
+      "tail_history": [
+        {
+          "date": "2026-12-04",
+          "val": 0.0
+        }
+      ]
     }
   },
   "top_links": [
     {
-      "link": "vless://6e19662f-5f17-187a-5675-3d09fd6e2d21@twitter.com:2087?security=tls&type=xhttp&path=%2F945746c7d0&host=demsnp.welnax.ir&mode=auto&extra=%7B%22xPaddingBytes%22%3A%22100-1000%22%7D&sni=demsnp.welnax.ir&fp=chrome&alpn=h2%2Chttp%2F1.1&fragment=10-30%2C5-15%2Ctlshello&encryption=none",
-      "domain": "demsnp.welnax.ir",
-      "verdict": "unlimited",
-      "peak_mbps": 63.41,
-      "tail_mbps": 43.29,
-      "ping": 277,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://6e19662f-5f17-187a-5675-3d09fd6e2d21@tiktok.edns.space:2087?security=tls&type=xhttp&path=%2F945746c7d0&host=demsnp.welnax.ir&mode=auto&extra=%7B%22xPaddingBytes%22%3A%22100-1000%22%7D&sni=demsnp.welnax.ir&fp=chrome&alpn=h2%2Chttp%2F1.1&fragment=10-30%2C5-15%2Ctlshello&encryption=none",
-      "domain": "demsnp.welnax.ir",
-      "verdict": "unlimited",
-      "peak_mbps": 58.32,
-      "tail_mbps": 42.07,
-      "ping": 258,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://31824124-1c4b-fa74-1498-d265bc34eb18@earthlink.iq:2087?security=tls&type=xhttp&path=%2F945746c7d0&host=demsnp.welnax.ir&mode=auto&extra=%7B%22xPaddingBytes%22%3A%22100-1000%22%7D&sni=demsnp.welnax.ir&fp=chrome&alpn=h2%2Chttp%2F1.1&fragment=10-30%2C5-15%2Ctlshello&encryption=none",
-      "domain": "demsnp.welnax.ir",
-      "verdict": "unlimited",
-      "peak_mbps": 53.82,
-      "tail_mbps": 41.18,
-      "ping": 254,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://ec7b8366-7003-4363-802a-9a08494ffc40@shafaq.com:443?encryption=none&security=tls&sni=a.02o.ccwu.cc&fp=chrome&alpn=h2&type=xhttp&host=a.02o.ccwu.cc&path=%2FCbgYuEbptjRJU2GgeGP7I&mode=auto",
-      "domain": "a.02o.ccwu.cc",
+      "link": "vless://55b3fd10-3658-40a2-8951-ec90932d1d30@188.114.98.177:8443?security=tls&fp=chrome&sni=sinavm2.soft10.ir&type=xhttp&host=sinavm2.soft10.ir&path=%2F&encryption=none",
+      "domain": "sinavm2.soft10.ir",
       "verdict": "stable",
-      "peak_mbps": 0.54,
-      "tail_mbps": 0.37,
-      "ping": 1230,
+      "peak_mbps": 3.59,
+      "tail_mbps": 1.54,
+      "ping": 996,
       "charging_axis": "sni_host"
     },
     {
-      "link": "vless://ec7b8366-7003-4363-802a-9a08494ffc40@fastpay.iq:443?encryption=none&security=tls&sni=3.02o.ccwu.cc&alpn=h3&type=xhttp&host=3.02o.ccwu.cc&path=%2FBDKFvykLiPDbBzKme3BbUWOxeu2O&mode=auto",
-      "domain": "3.02o.ccwu.cc",
+      "link": "vless://ec7b8366-7003-4363-802a-9a08494ffc40@188.114.98.0:443?encryption=none&security=tls&sni=eee.oooo-2.ccwu.cc&alpn=h3&type=xhttp&host=eee.oooo-2.ccwu.cc&path=%2FBDKFvykLiPDbBzKme3BbUWOxeu2O&mode=auto",
+      "domain": "eee.oooo-2.ccwu.cc",
+      "verdict": "stable",
+      "peak_mbps": 0.35,
+      "tail_mbps": 0.22,
+      "ping": 704,
+      "charging_axis": "unreliable"
+    },
+    {
+      "link": "vless://55b3fd10-3658-40a2-8951-ec90932d1d30@172.66.207.30:8443?security=tls&type=xhttp&path=%2F&packetEncoding=xudp&alpn=http%2F1.1%2Ch2%2Ch3&sni=sinavm2.soft10.ir&fp=chrome&mode=auto&extra=%7B%22xPaddingBytes%22%3A%22100-1000%22%7D&encryption=none&host=sinavm2.soft10.ir",
+      "domain": "sinavm2.soft10.ir",
       "verdict": "cut_slow",
-      "peak_mbps": 0.89,
-      "tail_mbps": 0.29,
-      "ping": 2579,
+      "peak_mbps": 1.91,
+      "tail_mbps": 0.45,
+      "ping": 678,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://ec7b8366-7003-4363-802a-9a08494ffc40@162.159.157.235:443?encryption=none&security=tls&sni=d.044444444.xyz&fp=chrome&alpn=h2&type=xhttp&host=d.044444444.xyz&path=%2FBVWRU7lOr7NKhiOBSVT4CB1STf&mode=auto",
+      "domain": "d.044444444.xyz",
+      "verdict": "dead",
+      "peak_mbps": 0.0,
+      "tail_mbps": 0.0,
+      "ping": 1338,
+      "charging_axis": "unreliable"
+    },
+    {
+      "link": "vless://ec7b8366-7003-4363-802a-9a08494ffc40@104.21.91.49:443?encryption=none&security=tls&sni=7.02o.ccwu.cc&alpn=h3&type=xhttp&host=7.02o.ccwu.cc&path=%2FBDKFvykLiPDbBzKme3BbUWOxeu2O&mode=auto",
+      "domain": "7.02o.ccwu.cc",
+      "verdict": "dead",
+      "peak_mbps": 0.0,
+      "tail_mbps": 0.0,
+      "ping": 1352,
       "charging_axis": null
     }
   ],
   "stats": {
-    "raw_links": 23398,
+    "raw_links": 23401,
     "candidates": 400,
-    "xray_pass": 8,
+    "xray_pass": 12,
     "sustained_pass": 6
   }
 }
