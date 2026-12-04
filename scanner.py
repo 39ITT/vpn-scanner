@@ -16,7 +16,6 @@ CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
 
-# 1. أيبيات أودي النظيفة الأربعة
 OODI_CLEAN_IPS = [
     ("IP1", "188.114.98.0"),
     ("IP2", "104.21.91.49"),
@@ -24,7 +23,6 @@ OODI_CLEAN_IPS = [
     ("IP4", "104.18.27.180"),
 ]
 
-# 2. دومينات أودي الثلاثة المعزولة
 TARGET_FRONT_DOMAINS = [
     ("Twitter", "twitter.com"),
     ("Baly", "adjust-api.food.baly.iq"),
@@ -99,7 +97,6 @@ def get_link_net_type(link):
 
 
 def build_front_candidate(link, front_address):
-    """يضع الـ IP النظيف أو دومين الباقة كـ Target Server ويُبقي دومين السيرفر الحقيقي في SNI و Host"""
     try:
         link = normalize_link_scheme(link)
         if not link.startswith("vless://"):
@@ -252,24 +249,28 @@ async def test_ping_only(link, local_port, semaphore):
         )
 
         try:
-            await asyncio.sleep(0.5)
+            await asyncio.sleep(0.35)
             if proc.returncode is not None:
                 return None
 
-            start = time.perf_counter()
+            # قياس زمن الاستجابة الفعلي داخل curl نفسه بدلاً من زمن تشغيل العملية
             curl_proc = await asyncio.create_subprocess_exec(
-                "curl", "-s", "-k", "-o", "/dev/null", "-w", "%{http_code}",
+                "curl", "-s", "-k", "-o", "/dev/null",
+                "-w", "%{http_code}:%{time_starttransfer}",
                 "--socks5", f"127.0.0.1:{local_port}",
-                "--max-time", "3",
+                "--connect-timeout", "3",
+                "--max-time", "4",
                 "http://cp.cloudflare.com/generate_204",
                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
             )
             stdout, _ = await curl_proc.communicate()
-            code = stdout.decode().strip()
+            out = stdout.decode().strip()
 
-            if code in ("200", "204"):
-                ping = int((time.perf_counter() - start) * 1000)
-                return {"config": link, "ping": ping, "net": get_link_net_type(link)}
+            if ":" in out:
+                code, ttfb_str = out.split(":", 1)
+                if code in ("200", "204"):
+                    ping = int(float(ttfb_str) * 1000)
+                    return {"config": link, "ping": ping, "net": get_link_net_type(link)}
         except Exception:
             pass
         finally:
@@ -284,14 +285,14 @@ async def test_ping_only(link, local_port, semaphore):
         return None
 
 
-async def scan_pool_unlimited(pool, max_seconds=255):
+async def scan_pool_unlimited(pool, max_seconds=240):
     alive = []
     scanned = 0
     start_t = time.time()
-    # تزامن متوازن يناسب كلاً من Render (512MB RAM) و GitHub Actions
     is_render = bool(os.environ.get("RENDER") or os.environ.get("PORT"))
-    sem = asyncio.Semaphore(6 if is_render else 16)
-    chunk_size = 24 if is_render else 64
+    # تقليل التزامن لمنع اختناق الشبكة وارتفاع البنج الوهمي
+    sem = asyncio.Semaphore(5 if is_render else 10)
+    chunk_size = 20 if is_render else 40
 
     for i in range(0, len(pool), chunk_size):
         if (time.time() - start_t) > max_seconds:
@@ -305,70 +306,74 @@ async def scan_pool_unlimited(pool, max_seconds=255):
     return alive, scanned
 
 
-async def test_download_speed(item, local_port, semaphore):
-    async with semaphore:
-        link = item["config"]
-        outbound = parse_vless_to_outbound(link)
-        if not outbound:
+async def test_download_speed(item, local_port):
+    """فحص السرعة بشكل تسلسلي (واحد تلو الآخر) للحصول على سرعة تنزيل حقيقية 100%"""
+    link = item["config"]
+    outbound = parse_vless_to_outbound(link)
+    if not outbound:
+        return None
+
+    config_path = f"/tmp/xray_dl_{local_port}.json"
+    xray_cfg = {
+        "log": {"loglevel": "none"},
+        "inbounds": [{
+            "tag": "socks-in",
+            "port": local_port,
+            "listen": "127.0.0.1",
+            "protocol": "socks",
+            "settings": {"udp": False}
+        }],
+        "outbounds": [outbound],
+    }
+
+    with open(config_path, "w") as f:
+        json.dump(xray_cfg, f)
+
+    proc = await asyncio.create_subprocess_exec(
+        "./xray", "run", "-config", config_path,
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+    )
+
+    try:
+        await asyncio.sleep(0.4)
+        if proc.returncode is not None:
             return None
 
-        config_path = f"/tmp/xray_dl_{local_port}.json"
-        xray_cfg = {
-            "log": {"loglevel": "none"},
-            "inbounds": [{
-                "tag": "socks-in",
-                "port": local_port,
-                "listen": "127.0.0.1",
-                "protocol": "socks",
-                "settings": {"udp": False}
-            }],
-            "outbounds": [outbound],
-        }
-
-        with open(config_path, "w") as f:
-            json.dump(xray_cfg, f)
-
-        proc = await asyncio.create_subprocess_exec(
-            "./xray", "run", "-config", config_path,
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        # استخدام -L لتتبع التحويلات وزيادة المهلة إلى 8 ثوانٍ لملف 1MB
+        curl_proc = await asyncio.create_subprocess_exec(
+            "curl", "-s", "-L", "-k", "-o", "/dev/null",
+            "-w", "%{http_code}:%{speed_download}:%{size_download}",
+            "--socks5", f"127.0.0.1:{local_port}",
+            "--connect-timeout", "4",
+            "--max-time", "8",
+            "https://speed.cloudflare.com/__down?bytes=1000000",
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
         )
+        stdout, _ = await curl_proc.communicate()
+        output = stdout.decode().strip()
 
+        if output.count(":") == 2:
+            code, speed_str, size_str = output.split(":", 2)
+            speed_bps = float(speed_str)
+            downloaded_bytes = float(size_str)
+            speed_mbps = round((speed_bps * 8) / 1_000_000, 2)
+            # قبول النتيجة حتى لو اكتمل جزء معتبر من التحميل قبل انتهاء الـ 8 ثوانٍ
+            if (code == "200" or downloaded_bytes > 50000) and speed_mbps > 0.05:
+                item["speed_mbps"] = speed_mbps
+                return item
+    except Exception:
+        pass
+    finally:
         try:
-            await asyncio.sleep(0.5)
-            if proc.returncode is not None:
-                return None
-
-            curl_proc = await asyncio.create_subprocess_exec(
-                "curl", "-s", "-k", "-o", "/dev/null",
-                "-w", "%{http_code}:%{speed_download}",
-                "--socks5", f"127.0.0.1:{local_port}",
-                "--max-time", "5",
-                "https://speed.cloudflare.com/__down?bytes=1500000",
-                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
-            )
-            stdout, _ = await curl_proc.communicate()
-            output = stdout.decode().strip()
-
-            if ":" in output:
-                code, speed_str = output.split(":", 1)
-                speed_bps = float(speed_str)
-                speed_mbps = round((speed_bps * 8) / 1_000_000, 2)
-                if code == "200" and speed_mbps > 0.1:
-                    item["speed_mbps"] = speed_mbps
-                    return item
+            proc.terminate()
+            await proc.wait()
         except Exception:
             pass
-        finally:
-            try:
-                proc.terminate()
-                await proc.wait()
-            except Exception:
-                pass
-            if os.path.exists(config_path):
-                os.remove(config_path)
+        if os.path.exists(config_path):
+            os.remove(config_path)
 
-        item["speed_mbps"] = 0.0
-        return item
+    item["speed_mbps"] = 0.0
+    return item
 
 
 def decode_vless_only(text):
@@ -411,19 +416,13 @@ async def send_telegram_arabic(text):
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
     keyboard = {
         "inline_keyboard": [
-            [
-                {"text": "🎯 فحص IPs أودي (4 فقط) [GitHub]", "callback_data": "run_clean_ips"},
-            ],
-            [
-                {"text": "🌐 فحص الدومينات الثلاثة [GitHub]", "callback_data": "run_domains"},
-            ],
+            [{"text": "🎯 فحص IPs أودي (4 فقط) [GitHub]", "callback_data": "run_clean_ips"}],
+            [{"text": "🌐 فحص الدومينات الثلاثة [GitHub]", "callback_data": "run_domains"}],
             [
                 {"text": "⚡ فحص IPs [Render]", "callback_data": "render_ips"},
                 {"text": "🔥 فحص الدومينات [Render]", "callback_data": "render_domains"},
             ],
-            [
-                {"text": "📊 حالة البوت", "callback_data": "check_status"},
-            ]
+            [{"text": "📊 حالة البوت", "callback_data": "check_status"}],
         ]
     }
     payload = {
@@ -489,7 +488,7 @@ async def run_scanner():
         await send_telegram_arabic("⚠️ لم يتم العثور على روابط VLESS + TLS مرشحة في المصادر.")
         return
 
-    alive_links, scanned_count = await scan_pool_unlimited(candidates, max_seconds=255)
+    alive_links, scanned_count = await scan_pool_unlimited(candidates, max_seconds=240)
 
     if not alive_links:
         await send_telegram_arabic(
@@ -500,13 +499,18 @@ async def run_scanner():
         )
         return
 
+    # ترتيب حسب أقل بنج فعلي أولاً
     alive_links.sort(key=lambda x: (0 if x.get("net") == "xhttp" else 1, x["ping"]))
-    shortlist = alive_links[:12]
+    shortlist = alive_links[:8]
 
-    dl_sem = asyncio.Semaphore(3 if host_env == "Render" else 4)
-    dl_tasks = [test_download_speed(item, 24000 + i, dl_sem) for i, item in enumerate(shortlist)]
-    tested_links = [r for r in await asyncio.gather(*dl_tasks) if r is not None]
-    tested_links.sort(key=lambda x: (0 if x.get("net") == "xhttp" else 1, -x.get("speed_mbps", 0.0), x["ping"]))
+    # فحص سرعة التحميل واحداً تلو الآخر لمنع تقاسم الباندويث
+    tested_links = []
+    for i, item in enumerate(shortlist):
+        res = await test_download_speed(item, 24000 + i)
+        if res is not None:
+            tested_links.append(res)
+
+    tested_links.sort(key=lambda x: (-x.get("speed_mbps", 0.0), x["ping"]))
 
     unique_top = []
     seen_real_hosts = set()
