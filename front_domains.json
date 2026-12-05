@@ -403,5 +403,41 @@
         "val": 0.1
       }
     ]
+  },
+  "pub.plumstatic.com": {
+    "first_seen": "2026-12-05T19:11:38Z",
+    "last_ok": "2026-12-05T19:11:38Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 1,
+    "ports_ok": [],
+    "best_peak_mbps": 17.98,
+    "best_tail_mbps": 6.37,
+    "verdict": "cut_slow",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 6.37
+      }
+    ]
+  },
+  "cdn.crackerbinam.org": {
+    "first_seen": "2026-12-05T19:11:38Z",
+    "last_ok": "2026-12-05T19:11:38Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 15.95,
+    "best_tail_mbps": 8.11,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 8.11
+      }
+    ]
   }
 }

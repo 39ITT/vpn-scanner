@@ -1,2 +1,2 @@
-vless://71748931-046a-4b26-a61f-81f87950fda5@twitter.com:2087?security=tls&fp=chrome&sni=vpn.parsvisit.org&type=ws&headerType=none&host=vpn.parsvisit.org&path=%2F&encryption=none#OodiDom_vpn_parsvisit_org_0.41Mbps_664ms
-vless://ec7b8366-7003-4363-802a-9a08494ffc40@tiktok.edns.space:443?encryption=none&security=tls&sni=ee.oooo-2.ccwu.cc&alpn=h3&type=xhttp&host=ee.oooo-2.ccwu.cc&path=%2FBDKFvykLiPDbBzKme3BbUWOxeu2O&mode=auto#OodiDom_ee_oooo-2_ccwu_cc_0.1Mbps_2264ms
+vless://47525ee4-b128-444a-bcc6-95917b5e2053@tiktok.edns.space:2083?fp=chrome&host=cdn.crackerbinam.org&path=%2Fconnect-a7b2&security=tls&sni=cdn.crackerbinam.org&type=ws&encryption=none#OodiDom_cdn_crackerbinam_org_8.11Mbps_685ms
+vless://c9c0a897-3a9a-461d-9185-50654ed88180@tiktok.edns.space:443?path=%2Fws&security=tls&encryption=none&insecure=0&type=ws&allowInsecure=0&sni=pub.plumstatic.com&host=pub.plumstatic.com#OodiDom_pub_plumstatic_com_6.37Mbps_447ms
