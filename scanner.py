@@ -1,18 +1,5 @@
 # scanner.py — Zero-rating & backend-stability scanner for Oodi (Iraqi ISP)
-# Python 3.12 · GitHub Actions ubuntu-latest · Xray-core · aiohttp
-
-import os
-import re
-import json
-import time
-import random
-import base64
-import socket
-import ipaddress
-import asyncio
-import subprocess
-import urllib.parse
-import aiohttp
+import os, re, json, time, random, base64, socket, ipaddress, asyncio, subprocess, urllib.parse, aiohttp
 from datetime import datetime, timezone
 
 BOT_TOKEN = os.environ["BOT_TOKEN"]
@@ -39,10 +26,9 @@ VERDICT_RANK = {"unlimited": 0, "stable": 1, "candidate": 2, "recovering": 3,
                 "cut_slow": 4, "cut_early": 5, "unknown": 6, "dead": 7}
 
 CF_NETS = [ipaddress.ip_network(n) for n in (
-    "104.16.0.0/13", "172.64.0.0/13", "162.158.0.0/15",
-    "188.114.96.0/22", "173.245.48.0/20", "103.21.244.0/22",
-    "103.22.200.0/22", "103.31.4.0/22", "141.101.64.0/18",
-    "108.162.192.0/18", "190.93.240.0/20", "197.234.240.0/22",
+    "104.16.0.0/13", "172.64.0.0/13", "162.158.0.0/15", "188.114.96.0/22",
+    "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22",
+    "141.101.64.0/18", "108.162.192.0/18", "190.93.240.0/20", "197.234.240.0/22",
     "198.41.128.0/17", "131.0.72.0/22",
 )]
 
@@ -53,11 +39,9 @@ CF_RANGES = [
 
 SEED_FRONT_DOMAINS = [
     "gov.iq", "asiacell.com", "korek.net", "zain.iq", "earthlink.iq",
-    "fastpay.iq", "zaincash.iq", "amwal.iq",
-    "miswag.com", "toters.iq", "foodpanda.iq",
-    "rudaw.net", "algardenia.com", "shafaq.com",
-    "youtube.com", "instagram.com", "facebook.com",
-    "whatsapp.com", "snapchat.com", "tiktok.com",
+    "fastpay.iq", "zaincash.iq", "amwal.iq", "miswag.com", "toters.iq",
+    "foodpanda.iq", "rudaw.net", "algardenia.com", "shafaq.com",
+    "youtube.com", "instagram.com", "facebook.com", "whatsapp.com", "snapchat.com", "tiktok.com",
 ]
 
 OODI_CLEAN_IPS_DEFAULT = [
@@ -99,44 +83,44 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/mfuu/v2ray/master/v2ray",
     "https://raw.githubusercontent.com/aiboboxx/v2rayfree/main/v2",
     "https://raw.githubusercontent.com/ZDYZ2/Free-V2ray-Config/main/vless.txt",
+    "https://raw.githubusercontent.com/MrPooyaX/VpnsFucking/main/Shenzo.txt",
+    "https://raw.githubusercontent.com/MrPooyaX/SansorchiVPN/main/Sub.txt",
+    "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/vless",
+    "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/all_configs.txt",
+    "https://raw.githubusercontent.com/youfoundamin/V2rayCollector/main/vless_iran.txt",
+    "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/filtered/subs/vless.txt",
+    "https://raw.githubusercontent.com/shabane/kamaji/master/hub/vless.txt",
+    "https://raw.githubusercontent.com/ripaojiedian/freenode/main/sub",
+    "https://raw.githubusercontent.com/LalatinaHub/Mineral/master/result/nodes",
 ]
 
-def remaining():
-    return WALL_BUDGET - (time.time() - RUN_START)
-
-def now_iso():
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-def is_ip_address(host):
-    return bool(re.match(r"^(\d{1,3}\.){3}\d{1,3}$", host or ""))
+def remaining(): return WALL_BUDGET - (time.time() - RUN_START)
+def now_iso(): return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+def is_ip_address(host): return bool(re.match(r"^(\d{1,3}\.){3}\d{1,3}$", host or ""))
 
 def is_valid_public_host(host):
     if not host: return False
     h = host.lower().strip()
     if len(h) > 120 or "@" in h or "/" in h or "?" in h: return False
-    if h in ("127.0.0.1", "0.0.0.0", "localhost") or h.startswith("127.") or h.startswith("192.168.") or h.startswith("10."):
-        return False
+    if h in ("127.0.0.1", "0.0.0.0", "localhost") or h.startswith("127.") or h.startswith("192.168.") or h.startswith("10."): return False
     return "." in h
 
 def normalize_link_scheme(link):
     s = link.strip()
-    if s.lower().startswith("vless://"):
-        return "vless://" + s[8:]
+    if s.lower().startswith("vless://"): return "vless://" + s[8:]
     return s
 
 def get_link_net_type(link):
     try:
         q = urllib.parse.parse_qs(urllib.parse.urlparse(link).query)
         return (q.get("type", ["ws"])[0] or "ws").lower()
-    except Exception:
-        return "ws"
+    except Exception: return "ws"
 
 def link_domain(link):
     try:
         q = urllib.parse.parse_qs(urllib.parse.urlparse(link).query)
         return q.get("sni", [""])[0] or q.get("host", [""])[0] or ""
-    except Exception:
-        return ""
+    except Exception: return ""
 
 def load_json(path, default):
     try:
@@ -164,29 +148,20 @@ def load_front_domains():
 
 def ensure_front_domain(fd, domain):
     if domain not in fd:
-        fd[domain] = {
-            "first_seen": now_iso(), "last_ok": None,
-            "success_streak": 0, "fail_streak": 0, "cut_slow_streak": 0,
-            "ports_ok": [], "best_peak_mbps": 0.0, "best_tail_mbps": 0.0,
-            "verdict": "unknown", "charging_axis": None, "tail_history": [],
-        }
-    elif not fd[domain].get("first_seen"):
-        fd[domain]["first_seen"] = now_iso()
+        fd[domain] = {"first_seen": now_iso(), "last_ok": None, "success_streak": 0, "fail_streak": 0, "cut_slow_streak": 0, "ports_ok": [], "best_peak_mbps": 0.0, "best_tail_mbps": 0.0, "verdict": "unknown", "charging_axis": None, "tail_history": []}
+    elif not fd[domain].get("first_seen"): fd[domain]["first_seen"] = now_iso()
 
 def load_cf_pool():
     data = load_json(CF_POOL_PATH, None)
-    if not data or not isinstance(data, list) or len(data) < 4:
-        return [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]
+    if not data or not isinstance(data, list) or len(data) < 4: return [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]
     return data
 
 def sample_cf_ips(n=20):
-    picks = []
-    per_range = max(1, n // len(CF_RANGES))
+    picks = []; per_range = max(1, n // len(CF_RANGES))
     for cidr in CF_RANGES:
         try:
             net = ipaddress.ip_network(cidr)
-            for _ in range(per_range):
-                picks.append(str(net[random.randint(1, net.num_addresses - 2)]))
+            for _ in range(per_range): picks.append(str(net[random.randint(1, net.num_addresses - 2)]))
         except Exception: pass
     return picks
 
@@ -206,17 +181,12 @@ def update_domain_state(entry, run_verdict, peak_mbps, tail_mbps):
     entry["best_peak_mbps"] = round(max(entry.get("best_peak_mbps", 0.0), peak_mbps), 2)
     entry["best_tail_mbps"] = round(max(entry.get("best_tail_mbps", 0.0), tail_mbps), 2)
     if prev_tail and prev_tail > 0 and tail_mbps < prev_tail * 0.3:
-        entry["deprecation_alert"] = {
-            "date": now_iso(), "from_mbps": round(prev_tail, 2),
-            "to_mbps": round(tail_mbps, 2), "delta_pct": round((1 - tail_mbps / prev_tail) * 100, 1),
-        }
-    else:
-        entry.pop("deprecation_alert", None)
+        entry["deprecation_alert"] = {"date": now_iso(), "from_mbps": round(prev_tail, 2), "to_mbps": round(tail_mbps, 2), "delta_pct": round((1 - tail_mbps / prev_tail) * 100, 1)}
+    else: entry.pop("deprecation_alert", None)
     if run_verdict in ("stable", "unlimited"):
         entry["success_streak"] = entry.get("success_streak", 0) + 1
         entry["fail_streak"] = 0; entry["cut_slow_streak"] = 0
-        if entry["success_streak"] >= 3:
-            entry["verdict"] = "unlimited" if run_verdict == "unlimited" else "stable"
+        if entry["success_streak"] >= 3: entry["verdict"] = "unlimited" if run_verdict == "unlimited" else "stable"
         else: entry["verdict"] = "candidate"
     elif run_verdict == "cut_slow":
         entry["fail_streak"] = entry.get("fail_streak", 0) + 1
@@ -254,21 +224,16 @@ async def resolves_to_cf(domain, timeout=3):
     return False
 
 async def discover_fronts(front_domains):
-    candidates = set(SEED_FRONT_DOMAINS)
-    headers = {"User-Agent": "Mozilla/5.0"}
+    candidates = set(SEED_FRONT_DOMAINS); headers = {"User-Agent": "Mozilla/5.0"}
     budget = max(5, min(25, remaining() - 300))
     try:
         async with aiohttp.ClientSession(headers=headers) as session:
-            tasks = [
-                asyncio.wait_for(fetch_itunes_domains(session), budget),
-                asyncio.wait_for(fetch_crtsh_domains(session), budget),
-            ]
+            tasks = [asyncio.wait_for(fetch_itunes_domains(session), budget), asyncio.wait_for(fetch_crtsh_domains(session), budget)]
             results = await asyncio.gather(*tasks, return_exceptions=True)
             for res in results:
                 if isinstance(res, set): candidates |= res
     except Exception: pass
-    cf_domains = []
-    sem = asyncio.Semaphore(15)
+    cf_domains = []; sem = asyncio.Semaphore(15)
     async def check(d):
         async with sem:
             if await resolves_to_cf(d): cf_domains.append(d)
@@ -285,11 +250,9 @@ def build_front_candidate(link, front_address, charging_axis=None):
         port = int(parsed.port or 443)
         if port not in CF_TLS_PORTS: return None
         query = urllib.parse.parse_qs(parsed.query)
-        net_type = (query.get("type", [""])[0]).lower()
-        security = (query.get("security", [""])[0]).lower()
+        net_type = (query.get("type", [""])[0]).lower(); security = (query.get("security", [""])[0]).lower()
         if net_type not in ("xhttp", "ws", "grpc", "httpupgrade") or security != "tls": return None
-        host_val = urllib.parse.unquote(query.get("host", [""])[0]).strip()
-        sni_val = urllib.parse.unquote(query.get("sni", [""])[0]).strip()
+        host_val = urllib.parse.unquote(query.get("host", [""])[0]).strip(); sni_val = urllib.parse.unquote(query.get("sni", [""])[0]).strip()
         orig_host = parsed.hostname or ""
         real = host_val or sni_val or (orig_host if not is_ip_address(orig_host) else "")
         if not real or is_ip_address(real) or not is_valid_public_host(real): return None
@@ -298,12 +261,9 @@ def build_front_candidate(link, front_address, charging_axis=None):
         if is_ip_address(front_address):
             query["host"] = [real]; query["sni"] = [real]
         else:
-            if charging_axis == "sni":
-                query["host"] = [real]; query["sni"] = [front_address]
-            else:
-                query["host"] = [real]; query["sni"] = [real]
-        query["path"] = [raw_path]
-        query["encryption"] = ["none"]
+            if charging_axis == "sni": query["host"] = [real]; query["sni"] = [front_address]
+            else: query["host"] = [real]; query["sni"] = [real]
+        query["path"] = [raw_path]; query["encryption"] = ["none"]
         if net_type == "grpc" and "alpn" not in query: query["alpn"] = ["h2"]
         return urllib.parse.urlunparse(parsed._replace(netloc=f"{parsed.username}@{front_address}:{port}", query=urllib.parse.urlencode(query, doseq=True), fragment=""))
     except Exception: return None
@@ -332,22 +292,15 @@ def build_stream_settings(net, security, host_hdr, sni, path, service_name="", f
 
 def parse_vless_to_outbound(link):
     try:
-        link = normalize_link_scheme(link)
-        parsed = urllib.parse.urlparse(link)
+        link = normalize_link_scheme(link); parsed = urllib.parse.urlparse(link)
         if parsed.scheme != "vless" or not is_valid_public_host(parsed.hostname) or not parsed.username: return None
         q = urllib.parse.parse_qs(parsed.query)
-        net = (q.get("type", ["ws"])[0] or "ws").lower()
-        sec = (q.get("security", ["tls"])[0] or "tls").lower()
-        host_hdr = urllib.parse.unquote(q.get("host", [""])[0])
-        sni = urllib.parse.unquote(q.get("sni", [host_hdr])[0])
-        path_raw = urllib.parse.unquote(q.get("path", ["/"])[0] or "/")
-        path = path_raw if path_raw.startswith("/") else "/" + path_raw
-        service_name = urllib.parse.unquote(q.get("serviceName", [""])[0])
-        fp = q.get("fp", ["chrome"])[0]
-        mode = q.get("mode", ["auto"])[0]
+        net = (q.get("type", ["ws"])[0] or "ws").lower(); sec = (q.get("security", ["tls"])[0] or "tls").lower()
+        host_hdr = urllib.parse.unquote(q.get("host", [""])[0]); sni = urllib.parse.unquote(q.get("sni", [host_hdr])[0])
+        path_raw = urllib.parse.unquote(q.get("path", ["/"])[0] or "/"); path = path_raw if path_raw.startswith("/") else "/" + path_raw
+        service_name = urllib.parse.unquote(q.get("serviceName", [""])[0]); fp = q.get("fp", ["chrome"])[0]; mode = q.get("mode", ["auto"])[0]
         allow_insecure = q.get("allowInsecure", ["0"])[0] in ("1", "true", "True")
-        alpn_raw = q.get("alpn", [""])[0]
-        alpn = [a.strip() for a in urllib.parse.unquote(alpn_raw).split(",") if a.strip()] if alpn_raw else None
+        alpn_raw = q.get("alpn", [""])[0]; alpn = [a.strip() for a in urllib.parse.unquote(alpn_raw).split(",") if a.strip()] if alpn_raw else None
         stream = build_stream_settings(net, sec, host_hdr, sni, path, service_name, fp, alpn, allow_insecure, mode)
         if not stream: return None
         return {"tag": "proxy", "protocol": "vless", "settings": {"vnext": [{"address": parsed.hostname, "port": int(parsed.port or 443), "users": [{"id": parsed.username, "encryption": "none"}]}]}, "streamSettings": stream}
@@ -392,9 +345,7 @@ async def sustained_test(link, local_port, semaphore):
                 out, _ = await curl.communicate()
                 parts = out.decode().strip().split(":")
                 if len(parts) == 3 and parts[0] == "200":
-                    try:
-                        bytes_mb += float(parts[1]) / 1_000_000
-                        samples.append(round(float(parts[2]) * 8 / 1_000_000, 2))
+                    try: bytes_mb += float(parts[1]) / 1_000_000; samples.append(round(float(parts[2]) * 8 / 1_000_000, 2))
                     except ValueError: pass
         except Exception: pass
         finally:
@@ -414,14 +365,12 @@ async def sustained_test(link, local_port, semaphore):
 
 async def scan_pool_unlimited(pool, max_seconds=None):
     if max_seconds is None: max_seconds = min(240, max(60, remaining() - 180))
-    alive = []; scanned = 0; start_t = time.time()
-    sem = asyncio.Semaphore(MAX_PARALLEL)
+    alive = []; scanned = 0; start_t = time.time(); sem = asyncio.Semaphore(MAX_PARALLEL)
     for i in range(0, len(pool), CHUNK_SIZE):
         if (time.time() - start_t) > max_seconds or remaining() < 180: break
         chunk = pool[i:i + CHUNK_SIZE]
         results = await asyncio.gather(*[test_ping_only(cfg, 20000 + idx, sem) for idx, cfg in enumerate(chunk)])
-        alive.extend([r for r in results if r is not None])
-        scanned += len(chunk)
+        alive.extend([r for r in results if r is not None]); scanned += len(chunk)
     return alive, scanned
 
 async def measure_jitter(link, local_port):
@@ -433,8 +382,7 @@ async def measure_jitter(link, local_port):
 
 def strip_sni_host(link):
     try:
-        p = urllib.parse.urlparse(link)
-        q = urllib.parse.parse_qs(p.query, keep_blank_values=True)
+        p = urllib.parse.urlparse(link); q = urllib.parse.parse_qs(p.query, keep_blank_values=True)
         q.pop("sni", None); q.pop("host", None)
         return urllib.parse.urlunparse(p._replace(query=urllib.parse.urlencode(q, doseq=True)))
     except Exception: return link
@@ -452,8 +400,7 @@ def decode_vless_only(text):
     lines = []; stripped = text.strip()
     if "://" not in stripped[:60]:
         try:
-            padded = stripped + "=" * ((4 - len(stripped) % 4) % 4)
-            decoded = base64.b64decode(padded).decode("utf-8", errors="ignore")
+            padded = stripped + "=" * ((4 - len(stripped) % 4) % 4); decoded = base64.b64decode(padded).decode("utf-8", errors="ignore")
             if "://" in decoded: text = decoded
         except Exception: pass
     for line in text.splitlines():
@@ -476,7 +423,7 @@ async def fetch_all_sources():
 
 async def send_telegram_arabic(text):
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    keyboard = {"inline_keyboard": [[{"text": "🎯 فحص IPs أودي [GitHub v2]", "callback_data": "gh_clean_ips"}], [{"text": "🌐 فحص الدومينات (60ث) [GitHub v2]", "callback_data": "gh_domains"}], [{"text": "⚡ فحص IPs [Northflank]", "callback_data": "nf_ips"}, {"text": "🔥 فحص الدومينات [Northflank]", "callback_data": "nf_domains"}], [{"text": "📊 حالة البوت", "callback_data": "check_status"}]]}
+    keyboard = {"inline_keyboard": [[{"text": "🎯 فحص IPs (4 أيبيات) [GitHub]", "callback_data": "gh_clean_ips"}], [{"text": "🌐 فحص الدومينات (3 دومينات) [GitHub]", "callback_data": "gh_domains"}], [{"text": "⚡ فحص IPs [Northflank]", "callback_data": "nf_ips"}, {"text": "🔥 فحص الدومينات [Northflank]", "callback_data": "nf_domains"}], [{"text": "📊 حالة البوت", "callback_data": "check_status"}]]}
     payload = {"chat_id": ADMIN_ID, "text": text, "parse_mode": "HTML", "reply_markup": keyboard, "disable_web_page_preview": True}
     try:
         async with aiohttp.ClientSession() as session: await session.post(url, json=payload, timeout=aiohttp.ClientTimeout(total=15))
@@ -493,66 +440,50 @@ async def refresh_cf_pool():
     return merged
 
 async def run_scanner():
-    front_domains = load_front_domains()
-    stats = load_json(STATS_PATH, {"runs": []})
-
-    discovered = await discover_fronts(front_domains)
-    new_domains = len(discovered)
+    front_domains = load_front_domains(); stats = load_json(STATS_PATH, {"runs": []})
+    discovered = await discover_fronts(front_domains); new_domains = len(discovered)
     cf_pool = await refresh_cf_pool() if SCAN_MODE == "clean_ip" else load_cf_pool()
 
-    if not os.path.exists("./xray"):
-        await send_telegram_arabic("❌ ملف <code>./xray</code> غير موجود!"); return
-
+    if not os.path.exists("./xray"): await send_telegram_arabic("❌ ملف <code>./xray</code> غير موجود!"); return
     raw_links, sources_ok = await fetch_all_sources()
-    if not raw_links:
-        await send_telegram_arabic("⚠️ تعذر جلب روابط VLESS من المصادر حالياً."); save_json(FRONT_DOMAINS_PATH, front_domains); return
+    if not raw_links: await send_telegram_arabic("⚠️ تعذر جلب روابط VLESS."); save_json(FRONT_DOMAINS_PATH, front_domains); return
     random.shuffle(raw_links)
 
-    # ── Target selection ──────────────────────────────────────────
+    # Strict 4 IPs or 3 Domains Target selection
     if SCAN_MODE == "custom_ip" and CUSTOM_IP and is_valid_public_host(CUSTOM_IP):
         targets = [CUSTOM_IP]; mode_title = f"المخصص ({CUSTOM_IP})"; prefix = "OodiCustom"
     elif SCAN_MODE in ("domain_exploit", "three_domains"):
-        targets = []
-        for t in BASE_TARGETS:
-            if front_domains.get(t, {}).get("verdict") == "dead":
-                # إعادة تعيين الحالة للسماح بإعادة الاختبار
-                front_domains[t]["verdict"] = "unknown"; front_domains[t]["fail_streak"] = 0; front_domains[t]["cut_slow_streak"] = 0
-            targets.append(t)
-        # إضافة أفضل 3 دومينات مكتشفة (بدون الأساسية)
-        alive = [(d, e) for d, e in front_domains.items() if d not in BASE_TARGETS and e.get("verdict") != "dead" and e.get("best_tail_mbps", 0) > 0]
-        alive.sort(key=lambda x: -x[1].get("best_tail_mbps", 0))
-        targets.extend([d for d, _ in alive[:3]])
-        mode_title = "الدومينات (الأساسية + المكتشفة)"; prefix = "OodiDom"
+        targets = list(BASE_TARGETS); mode_title = "الدومينات (3 دومينات)"; prefix = "OodiDom"
     else:
-        targets = cf_pool; mode_title = "IPs أودي (ديناميكي)"; prefix = "OodiIP"
+        targets = [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]; mode_title = "IPs أودي (4 أيبيات)"; prefix = "OodiIP"
 
     live_targets = []
     for t in targets:
         if await tcp_reachable(t, 443, 2) or await tcp_reachable(t, 8443, 2): live_targets.append(t)
         elif t in front_domains: front_domains[t]["suspect_round"] = now_iso()
     targets = live_targets
-    if not targets:
-        await send_telegram_arabic("⚠️ لا توجد بوابات فعّالة. تم إنهاء الفحص."); save_json(FRONT_DOMAINS_PATH, front_domains); return
 
-    seen = set(); xhttp_c = []; other_c = []
+    if not targets: await send_telegram_arabic("⚠️ لا توجد بوابات فعّالة."); save_json(FRONT_DOMAINS_PATH, front_domains); return
+
+    # Mix ALL protocols equally (ws, xhttp, grpc, httpupgrade)
+    seen = set()
     for link in raw_links:
         for front in targets:
             axis = front_domains.get(front, {}).get("charging_axis")
             mod = build_front_candidate(link, front, charging_axis=axis)
-            if mod and mod not in seen:
-                seen.add(mod)
-                (xhttp_c if get_link_net_type(mod) == "xhttp" else other_c).append(mod)
-    random.shuffle(xhttp_c); random.shuffle(other_c)
-    candidates = (xhttp_c + other_c)[:400]; total_candidates = len(candidates)
-    if not candidates:
-        await send_telegram_arabic("⚠️ لم يتم العثور على روابط VLESS + TLS مرشحة."); save_json(FRONT_DOMAINS_PATH, front_domains); return
+            if mod: seen.add(mod)
+    
+    candidates = list(seen)
+    random.shuffle(candidates)
+    candidates = candidates[:400]; total_candidates = len(candidates)
+
+    if not candidates: await send_telegram_arabic("⚠️ لم يتم العثور على روابط."); save_json(FRONT_DOMAINS_PATH, front_domains); return
 
     alive_links, _ = await scan_pool_unlimited(candidates); xray_pass = len(alive_links)
     if not alive_links:
         await send_telegram_arabic(f"⚠️ <b>تقرير ({mode_title}):</b>\n• الإجمالي: <b>{len(raw_links)}</b> | بوابات: <b>{len(targets)}</b>\n• مرشحين: <b>{total_candidates}</b> | Xray: <b>0</b>"); save_json(FRONT_DOMAINS_PATH, front_domains); return
 
-    alive_links.sort(key=lambda x: x["ping"]); shortlist = alive_links[:6]
-    sus_sem = asyncio.Semaphore(3)
+    alive_links.sort(key=lambda x: x["ping"]); shortlist = alive_links[:6]; sus_sem = asyncio.Semaphore(3)
     sus_results = await asyncio.gather(*[sustained_test(item["config"], 24000 + i, sus_sem) for i, item in enumerate(shortlist)])
 
     tested = []
@@ -569,12 +500,9 @@ async def run_scanner():
         bucket = domain_results.setdefault(domain, {"tested": 0, "alive": 0, "peak": 0.0, "tail": 0.0, "verdicts": {}, "pings": []})
         bucket["tested"] += 1
         if item.get("peak_mbps", 0) > 0:
-            bucket["alive"] += 1
-            bucket["peak"] = max(bucket["peak"], item["peak_mbps"])
-            bucket["tail"] = max(bucket["tail"], item["tail_mbps"])
+            bucket["alive"] += 1; bucket["peak"] = max(bucket["peak"], item["peak_mbps"]); bucket["tail"] = max(bucket["tail"], item["tail_mbps"])
             if item.get("ping"): bucket["pings"].append(item["ping"])
-        v = item.get("verdict", "dead")
-        bucket["verdicts"][v] = bucket["verdicts"].get(v, 0) + 1
+        v = item.get("verdict", "dead"); bucket["verdicts"][v] = bucket["verdicts"].get(v, 0) + 1
 
     for domain, agg in domain_results.items():
         ensure_front_domain(front_domains, domain)
@@ -592,8 +520,7 @@ async def run_scanner():
     if remaining() > 90:
         for i, item in enumerate(tested[:3]):
             try:
-                j = await measure_jitter(item["config"], 28000 + i)
-                item["jitter_ms"] = j
+                j = await measure_jitter(item["config"], 28000 + i); item["jitter_ms"] = j
                 if j == 0: item["suspicious"] = True
             except Exception: pass
 
@@ -630,7 +557,7 @@ async def run_scanner():
         tag = f"{prefix}_{domain.replace('.', '_')}_{item.get('tail_mbps', 0)}Mbps_{item.get('ping', 0)}ms"
         lines.append(f"{flag} <code>{base}#{tag}</code>")
 
-    lines.append("\n📊 <b>حالة الدومينات (60ث):</b>")
+    lines.append("\n📊 <b>حالة البوابات (60ث):</b>")
     for d, b in sorted(domain_results.items(), key=lambda x: -x[1]["tail"]):
         worst = max(b["verdicts"].keys(), key=lambda v: VERDICT_RANK.get(v, 9)) if b["verdicts"] else "?"
         emoji = "✅" if worst in ("stable", "unlimited") else ("🔸" if worst == "recovering" else "⚠️")
@@ -641,15 +568,16 @@ async def run_scanner():
     stable_doms = [d for d, e in front_domains.items() if e.get("verdict") in ("stable", "unlimited")]
     if stable_doms:
         best = max(stable_doms, key=lambda d: front_domains[d].get("best_tail_mbps", 0))
-        lines.append(f"🔄 توصية الاستخدام: هذا الأسبوع استخدم <b>{best}</b> — أفضل tail {front_domains[best].get('best_tail_mbps', 0)}Mbps. بدّل بين الروابط الثلاثة الأولى يومياً.")
+        lines.append(f"🔄 توصية الاستخدام: هذا الأسبوع استخدم <b>{best}</b> — أفضل tail {front_domains[best].get('best_tail_mbps', 0)}Mbps.")
     else:
-        lines.append("🔄 توصية الاستخدام: كل الدومينات الحالية تحاسب تدريجياً. استخدم للتصفح الخفيف فقط، وبدّل بين الروابط الثلاثة الأولى يومياً.")
+        lines.append("🔄 توصية الاستخدام: كل البوابات الحالية تحاسب تدريجياً. استخدم للتصفح الخفيف فقط.")
+    
     await send_telegram_arabic("\n".join(lines))
 
 async def main():
     try: await run_scanner()
     except Exception as e:
-        try: await send_telegram_arabic(f"❌ حدث خطأ أثناء تشغيل الفحص:\n<code>{str(e)}</code>")
+        try: await send_telegram_arabic(f"❌ حدث خطأ:\n<code>{str(e)}</code>")
         except Exception: pass
 
 if __name__ == "__main__":
