@@ -280,19 +280,23 @@
   },
   "sinavm2.soft10.ir": {
     "first_seen": "2026-12-05T18:08:10Z",
-    "last_ok": "2026-12-05T18:08:10Z",
-    "success_streak": 1,
-    "fail_streak": 0,
-    "cut_slow_streak": 0,
+    "last_ok": "2026-12-05T21:47:42Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 1,
     "ports_ok": [],
-    "best_peak_mbps": 3.3,
-    "best_tail_mbps": 1.96,
-    "verdict": "candidate",
+    "best_peak_mbps": 9.24,
+    "best_tail_mbps": 3.59,
+    "verdict": "cut_slow",
     "charging_axis": "unreliable",
     "tail_history": [
       {
         "date": "2026-12-05",
         "val": 1.96
+      },
+      {
+        "date": "2026-12-05",
+        "val": 3.59
       }
     ]
   },
@@ -437,6 +441,60 @@
       {
         "date": "2026-12-05",
         "val": 8.11
+      }
+    ]
+  },
+  "site.check-looks.space": {
+    "first_seen": "2026-12-05T21:47:42Z",
+    "last_ok": "2026-12-05T21:47:42Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 49.9,
+    "best_tail_mbps": 49.41,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 49.41
+      }
+    ]
+  },
+  "cloudzy.tvbs747.eu.cc": {
+    "first_seen": "2026-12-05T21:47:42Z",
+    "last_ok": "2026-12-05T21:47:42Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 27.77,
+    "best_tail_mbps": 26.29,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 26.29
+      }
+    ]
+  },
+  "cdn.plumstatic.com": {
+    "first_seen": "2026-12-05T21:47:42Z",
+    "last_ok": "2026-12-05T21:47:42Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 21.73,
+    "best_tail_mbps": 19.84,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 19.84
       }
     ]
   }
