@@ -7,7 +7,7 @@ ADMIN_ID = os.environ["ADMIN_ID"]
 SCAN_MODE = (os.environ.get("SCAN_MODE") or "three_domains").strip()
 CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 
-# --- الفلتر: 1 ميجا (لكي لا يعود فارغاً)، مع تحذير إذا كان أقل من 10 ---
+# --- فلتر السرعة: 1 ميجا ---
 MIN_SPEED_MBPS = 1.0      
 WALL_BUDGET = 480
 RUN_START = time.time()
@@ -22,18 +22,21 @@ CF_POOL_PATH = "cf_pool.json"
 STATS_PATH = "stats.json"
 SUB_DIR = "sub"
 
-# --- الدومينات العشرة المعتمدة ---
+# --- الدومينات المرتبة حسب الأولوية والأداء (بناءً على اختبارك في تيرمكس) ---
 BASE_TARGETS = [
-    "twitter.com",
-    "adjust-api.food.baly.iq",
-    "tiktok.edns.space",
-    "zaincash.iq",
+    # المستوى الأول: تطبيقات محلية (أعلى احتمالية للزيرو ريتينج)
+    "baly.iq",
     "fastpay.iq",
-    "uokufa.edu.iq",
+    "zaincash.iq",
     "earthlink.iq",
     "switch.iq",
-    "alsumaria.tv",
-    "shafaq.com",
+    "parliament.iq",
+    
+    # المستوى الثاني: تطبيقات ترفيه وتواصل تعمل على كلاودفلير (سرعة عالية)
+    "twitter.com",
+    "anghami.com",
+    "weyyak.com",
+    "edx.org",
 ]
 
 VERDICT_RANK = {"unlimited": 0, "stable": 1, "candidate": 2, "recovering": 3,
@@ -55,12 +58,12 @@ SEED_FRONT_DOMAINS = [
     "youtube.com", "instagram.com", "facebook.com", "whatsapp.com", "snapchat.com", "tiktok.com",
 ]
 
-# --- تم تحديث الأيبيات بناءً على اختبارك الحقيقي ---
+# --- الأيبيات الذهبية (أفضل نتائج اختبار تيرمكس) ---
 OODI_CLEAN_IPS_DEFAULT = [
-    ("IP1", "104.16.0.1"),     # أفضل بينج (83ms)
-    ("IP2", "108.162.192.1"),  # أعلى سرعة (11.8 Mbps)
-    ("IP3", "188.114.99.86"),  # سرعة ممتازة (10.9 Mbps)
-    ("IP4", "173.245.59.114"), # مستقر (7.6 Mbps)
+    ("IP1", "188.114.98.0"),    # سرعة ممتازة (57ms)
+    ("IP2", "173.245.59.114"),  # استقرار ممتاز (69ms)
+    ("IP3", "108.162.192.1"),   # سرعة عالية (74ms)
+    ("IP4", "104.16.0.1"),      # أداء عام جيد (78ms)
 ]
 
 CONFIG_SOURCES = [
@@ -430,35 +433,24 @@ async def send_telegram_arabic(text):
         async with aiohttp.ClientSession() as session: await session.post(url, json=payload, timeout=aiohttp.ClientTimeout(total=15))
     except Exception: pass
 
-# --- تحديث دالة مجمع الأيبيات لتكون أذكى ---
 async def refresh_cf_pool():
-    candidates = sample_cf_ips(50)
-    live_ips = []
-    sem = asyncio.Semaphore(20)
-
+    candidates = sample_cf_ips(50); live_ips = []; sem = asyncio.Semaphore(20)
     async def check_latency(ip):
         async with sem:
             start = time.perf_counter()
             if await tcp_reachable(ip, 443, 2):
                 ping = (time.perf_counter() - start) * 1000
                 live_ips.append((ip, ping))
-
     await asyncio.gather(*[check_latency(ip) for ip in candidates])
     live_ips.sort(key=lambda x: x[1])
     best_ips = [ip for ip, ping in live_ips[:20]]
-    
-    if not best_ips:
-        best_ips = load_cf_pool()
-        
+    if not best_ips: best_ips = load_cf_pool()
     save_json(CF_POOL_PATH, best_ips)
-    print(f"[cf_pool] Updated with {len(best_ips)} live IPs based on lowest ping.", flush=True)
     return best_ips
 
 async def run_scanner():
     front_domains = load_front_domains(); stats = load_json(STATS_PATH, {"runs": []})
     discovered = await discover_fronts(front_domains); new_domains = len(discovered)
-    
-    # استخدام المجمع المحدث
     cf_pool = await refresh_cf_pool() if SCAN_MODE == "clean_ip" else load_cf_pool()
 
     if not os.path.exists("./xray"): await send_telegram_arabic("❌ ملف <code>./xray</code> غير موجود!"); return
@@ -469,9 +461,9 @@ async def run_scanner():
     if SCAN_MODE == "custom_ip" and CUSTOM_IP and is_valid_public_host(CUSTOM_IP):
         targets = [CUSTOM_IP]; mode_title = f"المخصص ({CUSTOM_IP})"; prefix = "OodiCustom"
     elif SCAN_MODE in ("domain_exploit", "three_domains"):
-        # دمج الأيبيات الأربعة والدومينات العشرة في جولة واحدة
+        # دمج الأيبيات والدومينات في جولة واحدة
         targets = list(BASE_TARGETS) + [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]
-        targets = list(dict.fromkeys(targets)) # إزالة التكرار إن وجد
+        targets = list(dict.fromkeys(targets))
         mode_title = f"الشبكة الموحدة ({len(targets)} بوابة)"; prefix = "Mix"
     else:
         targets = [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]; mode_title = "IPs أودي (4 أيبيات)"; prefix = "OodiIP"
@@ -493,7 +485,6 @@ async def run_scanner():
     
     candidates = list(seen)
     random.shuffle(candidates)
-    # 900 مرشح لكي يأخذ كل دومين و IP حقه
     candidates = candidates[:900]; total_candidates = len(candidates)
 
     if not candidates: await send_telegram_arabic("⚠️ لم يتم العثور على روابط."); save_json(FRONT_DOMAINS_PATH, front_domains); return
