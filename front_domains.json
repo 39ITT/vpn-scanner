@@ -1,6 +1,6 @@
 {
   "twitter.com": {
-    "first_seen": "",
+    "first_seen": "2026-12-05T17:47:09Z",
     "verdict": "unknown",
     "last_ok": null,
     "success_streak": 0,
@@ -13,7 +13,7 @@
     "tail_history": []
   },
   "adjust-api.food.baly.iq": {
-    "first_seen": "",
+    "first_seen": "2026-12-05T17:47:09Z",
     "verdict": "unknown",
     "last_ok": null,
     "success_streak": 0,
@@ -26,7 +26,7 @@
     "tail_history": []
   },
   "tiktok.edns.space": {
-    "first_seen": "",
+    "first_seen": "2026-12-05T17:47:09Z",
     "verdict": "unknown",
     "last_ok": null,
     "success_streak": 0,
@@ -37,5 +37,129 @@
     "best_tail_mbps": 0.0,
     "charging_axis": null,
     "tail_history": []
+  },
+  "zaincash.iq": {
+    "first_seen": "2026-12-05T17:47:20Z",
+    "last_ok": null,
+    "success_streak": 0,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 0.0,
+    "best_tail_mbps": 0.0,
+    "verdict": "unknown",
+    "charging_axis": null,
+    "tail_history": []
+  },
+  "fastpay.iq": {
+    "first_seen": "2026-12-05T17:47:20Z",
+    "last_ok": null,
+    "success_streak": 0,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 0.0,
+    "best_tail_mbps": 0.0,
+    "verdict": "unknown",
+    "charging_axis": null,
+    "tail_history": []
+  },
+  "earthlink.iq": {
+    "first_seen": "2026-12-05T17:47:20Z",
+    "last_ok": null,
+    "success_streak": 0,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 0.0,
+    "best_tail_mbps": 0.0,
+    "verdict": "unknown",
+    "charging_axis": null,
+    "tail_history": []
+  },
+  "shafaq.com": {
+    "first_seen": "2026-12-05T17:47:20Z",
+    "last_ok": null,
+    "success_streak": 0,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 0.0,
+    "best_tail_mbps": 0.0,
+    "verdict": "unknown",
+    "charging_axis": null,
+    "tail_history": []
+  },
+  "aaa.02o.ccwu.cc": {
+    "first_seen": "2026-12-05T17:50:19Z",
+    "last_ok": "2026-12-05T17:50:19Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 1,
+    "ports_ok": [],
+    "best_peak_mbps": 0.58,
+    "best_tail_mbps": 0.14,
+    "verdict": "cut_slow",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 0.14
+      }
+    ]
+  },
+  "a.02o.ccwu.cc": {
+    "first_seen": "2026-12-05T17:50:19Z",
+    "last_ok": "2026-12-05T17:50:19Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 1,
+    "ports_ok": [],
+    "best_peak_mbps": 0.54,
+    "best_tail_mbps": 0.11,
+    "verdict": "cut_slow",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 0.11
+      }
+    ]
+  },
+  "eeeeeeee.oooo-2.ccwu.cc": {
+    "first_seen": "2026-12-05T17:50:19Z",
+    "last_ok": "2026-12-05T17:50:19Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 0.41,
+    "best_tail_mbps": 0.02,
+    "verdict": "cut_early",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 0.02
+      }
+    ]
+  },
+  "wwwww.000000500.xyz": {
+    "first_seen": "2026-12-05T17:50:19Z",
+    "last_ok": "2026-12-05T17:50:19Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 1,
+    "ports_ok": [],
+    "best_peak_mbps": 0.66,
+    "best_tail_mbps": 0.11,
+    "verdict": "cut_slow",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 0.11
+      }
+    ]
   }
 }
