@@ -1,2 +1,1 @@
-vless://47525ee4-b128-444a-bcc6-95917b5e2053@tiktok.edns.space:2083?fp=chrome&host=cdn.crackerbinam.org&path=%2Fconnect-a7b2&security=tls&sni=cdn.crackerbinam.org&type=ws&encryption=none#OodiDom_cdn_crackerbinam_org_8.11Mbps_685ms
-vless://c9c0a897-3a9a-461d-9185-50654ed88180@tiktok.edns.space:443?path=%2Fws&security=tls&encryption=none&insecure=0&type=ws&allowInsecure=0&sni=pub.plumstatic.com&host=pub.plumstatic.com#OodiDom_pub_plumstatic_com_6.37Mbps_447ms
+vless://b19c62cc-f2c2-4895-aee1-978a0f58f8c8@104.21.91.49:443?security=tls&fp=chrome&sni=matrix.phonicsindia.mobi&type=ws&headerType=none&host=matrix.phonicsindia.mobi&path=%2F&encryption=none#OodiIP_matrix_phonicsindia_mobi_1.15Mbps_1494ms
