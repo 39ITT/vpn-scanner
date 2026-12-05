@@ -1,17 +1,21 @@
 FROM python:3.11-slim
 
-RUN apt-get update && apt-get install -y curl unzip ca-certificates && rm -rf /var/lib/apt/lists/*
-
 WORKDIR /app
 
-RUN mkdir -p /xray \
-    && curl -L -o /xray/xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip \
-    && unzip /xray/xray.zip -d /xray \
-    && chmod +x /xray/xray \
-    && rm /xray/xray.zip
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    wget unzip ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
 
-RUN pip install --no-cache-dir aiohttp==3.10.11
+RUN mkdir -p /xray && \
+    wget -q https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip -O /tmp/xray.zip && \
+    unzip -q /tmp/xray.zip -d /xray && \
+    rm /tmp/xray.zip && \
+    chmod +x /xray/xray
 
-COPY . .
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
+COPY scanner.py server.py ./
+
+EXPOSE 8080
 CMD ["python", "server.py"]
