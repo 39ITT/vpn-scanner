@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T22:04:29Z",
-  "run_number": 20,
+  "generated_at": "2026-12-05T22:31:26Z",
+  "run_number": 21,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -381,14 +381,14 @@
     },
     "vpn.parsvisit.org": {
       "first_seen": "2026-12-05T18:43:45Z",
-      "last_ok": "2026-12-05T22:04:17Z",
-      "success_streak": 2,
+      "last_ok": "2026-12-05T22:31:15Z",
+      "success_streak": 3,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
       "best_peak_mbps": 31.1,
       "best_tail_mbps": 30.83,
-      "verdict": "candidate",
+      "verdict": "stable",
       "charging_axis": "sni_host",
       "tail_history": [
         {
@@ -398,8 +398,18 @@
         {
           "date": "2026-12-05",
           "val": 30.83
+        },
+        {
+          "date": "2026-12-05",
+          "val": 1.49
         }
-      ]
+      ],
+      "deprecation_alert": {
+        "date": "2026-12-05T22:31:15Z",
+        "from_mbps": 30.83,
+        "to_mbps": 1.49,
+        "delta_pct": 95.2
+      }
     },
     "ee.oooo-2.ccwu.cc": {
       "first_seen": "2026-12-05T18:43:45Z",
@@ -421,19 +431,23 @@
     },
     "pub.plumstatic.com": {
       "first_seen": "2026-12-05T19:11:38Z",
-      "last_ok": "2026-12-05T19:11:38Z",
-      "success_streak": 0,
-      "fail_streak": 1,
-      "cut_slow_streak": 1,
+      "last_ok": "2026-12-05T22:31:15Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
       "ports_ok": [],
-      "best_peak_mbps": 17.98,
-      "best_tail_mbps": 6.37,
-      "verdict": "cut_slow",
+      "best_peak_mbps": 48.2,
+      "best_tail_mbps": 45.25,
+      "verdict": "candidate",
       "charging_axis": "sni_host",
       "tail_history": [
         {
           "date": "2026-12-05",
           "val": 6.37
+        },
+        {
+          "date": "2026-12-05",
+          "val": 45.25
         }
       ]
     },
@@ -511,19 +525,23 @@
     },
     "thumbs.plumstatic.com": {
       "first_seen": "2026-12-05T21:59:22Z",
-      "last_ok": "2026-12-05T21:59:22Z",
-      "success_streak": 1,
+      "last_ok": "2026-12-05T22:31:15Z",
+      "success_streak": 2,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
-      "best_peak_mbps": 29.62,
-      "best_tail_mbps": 28.87,
+      "best_peak_mbps": 36.03,
+      "best_tail_mbps": 33.09,
       "verdict": "candidate",
       "charging_axis": "sni_host",
       "tail_history": [
         {
           "date": "2026-12-05",
           "val": 28.87
+        },
+        {
+          "date": "2026-12-05",
+          "val": 33.09
         }
       ]
     },
@@ -548,28 +566,37 @@
   },
   "top_links": [
     {
-      "link": "vless://71748931-046a-4b26-a61f-81f87950fda5@104.18.27.180:2087?path=%2F%3FTELEGRAM--i10VPN%3Fed&security=tls&alpn=http%2F1.1%2Ch3%2Ch2&encryption=none&insecure=0&host=vpn.parsvisit.org&fp=chrome&type=ws&allowInsecure=0&sni=vpn.parsvisit.org",
-      "domain": "vpn.parsvisit.org",
-      "verdict": "stable",
-      "peak_mbps": 31.1,
-      "tail_mbps": 30.83,
-      "ping": 919,
+      "link": "vless://c9c0a897-3a9a-461d-9185-50654ed88180@188.114.99.86:443?path=%2Fws&security=tls&encryption=none&insecure=0&type=ws&allowInsecure=0&sni=pub.plumstatic.com&host=pub.plumstatic.com",
+      "domain": "pub.plumstatic.com",
+      "verdict": "unlimited",
+      "peak_mbps": 48.2,
+      "tail_mbps": 45.25,
+      "ping": 582,
       "charging_axis": "sni_host"
     },
     {
-      "link": "vless://c9c0a897-3a9a-461d-9185-50654ed88180@104.26.1.111:443?path=%2Fws&security=tls&encryption=none&insecure=0&type=ws&allowInsecure=0&sni=assets2.plumstatic.com&host=assets2.plumstatic.com",
-      "domain": "assets2.plumstatic.com",
+      "link": "vless://c9c0a897-3a9a-461d-9185-50654ed88180@uokufa.edu.iq:443?path=%2Fws&security=tls&encryption=none&insecure=0&type=ws&allowInsecure=0&sni=thumbs.plumstatic.com&host=thumbs.plumstatic.com",
+      "domain": "thumbs.plumstatic.com",
+      "verdict": "unlimited",
+      "peak_mbps": 36.03,
+      "tail_mbps": 33.09,
+      "ping": 738,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://71748931-046a-4b26-a61f-81f87950fda5@fastpay.iq:2087?security=tls&fp=chrome&sni=vpn.parsvisit.org&type=ws&headerType=none&host=vpn.parsvisit.org&path=%2F&encryption=none",
+      "domain": "vpn.parsvisit.org",
       "verdict": "stable",
-      "peak_mbps": 19.08,
-      "tail_mbps": 11.64,
-      "ping": 792,
+      "peak_mbps": 3.49,
+      "tail_mbps": 1.49,
+      "ping": 787,
       "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 44171,
-    "candidates": 600,
-    "xray_pass": 10,
-    "sustained_pass": 2
+    "raw_links": 46029,
+    "candidates": 900,
+    "xray_pass": 9,
+    "sustained_pass": 3
   }
 }

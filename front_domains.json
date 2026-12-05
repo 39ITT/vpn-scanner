@@ -378,14 +378,14 @@
   },
   "vpn.parsvisit.org": {
     "first_seen": "2026-12-05T18:43:45Z",
-    "last_ok": "2026-12-05T22:04:17Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-05T22:31:15Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 31.1,
     "best_tail_mbps": 30.83,
-    "verdict": "candidate",
+    "verdict": "stable",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -395,8 +395,18 @@
       {
         "date": "2026-12-05",
         "val": 30.83
+      },
+      {
+        "date": "2026-12-05",
+        "val": 1.49
       }
-    ]
+    ],
+    "deprecation_alert": {
+      "date": "2026-12-05T22:31:15Z",
+      "from_mbps": 30.83,
+      "to_mbps": 1.49,
+      "delta_pct": 95.2
+    }
   },
   "ee.oooo-2.ccwu.cc": {
     "first_seen": "2026-12-05T18:43:45Z",
@@ -418,19 +428,23 @@
   },
   "pub.plumstatic.com": {
     "first_seen": "2026-12-05T19:11:38Z",
-    "last_ok": "2026-12-05T19:11:38Z",
-    "success_streak": 0,
-    "fail_streak": 1,
-    "cut_slow_streak": 1,
+    "last_ok": "2026-12-05T22:31:15Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 17.98,
-    "best_tail_mbps": 6.37,
-    "verdict": "cut_slow",
+    "best_peak_mbps": 48.2,
+    "best_tail_mbps": 45.25,
+    "verdict": "candidate",
     "charging_axis": "sni_host",
     "tail_history": [
       {
         "date": "2026-12-05",
         "val": 6.37
+      },
+      {
+        "date": "2026-12-05",
+        "val": 45.25
       }
     ]
   },
@@ -508,19 +522,23 @@
   },
   "thumbs.plumstatic.com": {
     "first_seen": "2026-12-05T21:59:22Z",
-    "last_ok": "2026-12-05T21:59:22Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-05T22:31:15Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 29.62,
-    "best_tail_mbps": 28.87,
+    "best_peak_mbps": 36.03,
+    "best_tail_mbps": 33.09,
     "verdict": "candidate",
     "charging_axis": "sni_host",
     "tail_history": [
       {
         "date": "2026-12-05",
         "val": 28.87
+      },
+      {
+        "date": "2026-12-05",
+        "val": 33.09
       }
     ]
   },
