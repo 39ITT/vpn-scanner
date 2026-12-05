@@ -7,7 +7,7 @@ ADMIN_ID = os.environ["ADMIN_ID"]
 SCAN_MODE = (os.environ.get("SCAN_MODE") or "three_domains").strip()
 CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 
-# --- الفلتر: 1 ميجا (لكي لا يعود فارغاً)، مع تحذير إذا كان أقل من 10 ---
+# --- الفلتر: 1 ميجا ---
 MIN_SPEED_MBPS = 1.0      
 WALL_BUDGET = 480
 RUN_START = time.time()
@@ -57,7 +57,7 @@ SEED_FRONT_DOMAINS = [
 
 OODI_CLEAN_IPS_DEFAULT = [("IP1", "188.114.98.0"), ("IP2", "104.21.91.49"), ("IP3", "104.26.1.111"), ("IP4", "104.18.27.180")]
 
-# --- المصادر الجديدة المضاعفة (مختبرة وأقوى) ---
+# --- المصادر المعتمدة والمضافة حديثاً ---
 CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt",
     "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs_base64.txt",
@@ -86,6 +86,11 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
     "https://raw.githubusercontent.com/mfuu/v2ray/master/v2ray",
     "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/vless",
+    # --- المصادر الإضافية الجديدة ---
+    "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt",
+    "https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_RAW.txt",
+    "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/vless.txt",
+    "https://raw.githubusercontent.com/miladtahanian/V2RayCFGDumper/main/config.txt",
 ]
 
 def remaining(): return WALL_BUDGET - (time.time() - RUN_START)
@@ -415,7 +420,7 @@ async def fetch_all_sources():
 
 async def send_telegram_arabic(text):
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    keyboard = {"inline_keyboard": [[{"text": "🎯 فحص IPs (4 أيبيات)", "callback_data": "gh_clean_ips"}], [{"text": "🌐 فحص الدومينات (10 دومينات)", "callback_data": "gh_domains"}], [{"text": "📊 حالة البوت", "callback_data": "check_status"}]]}
+    keyboard = {"inline_keyboard": [[{"text": "🎯 فحص الشبكة (Mix)", "callback_data": "gh_domains"}], [{"text": "📊 حالة البوت", "callback_data": "check_status"}]]}
     payload = {"chat_id": ADMIN_ID, "text": text, "parse_mode": "HTML", "reply_markup": keyboard, "disable_web_page_preview": True}
     try:
         async with aiohttp.ClientSession() as session: await session.post(url, json=payload, timeout=aiohttp.ClientTimeout(total=15))
@@ -444,7 +449,10 @@ async def run_scanner():
     if SCAN_MODE == "custom_ip" and CUSTOM_IP and is_valid_public_host(CUSTOM_IP):
         targets = [CUSTOM_IP]; mode_title = f"المخصص ({CUSTOM_IP})"; prefix = "OodiCustom"
     elif SCAN_MODE in ("domain_exploit", "three_domains"):
-        targets = list(BASE_TARGETS); mode_title = f"الدومينات ({len(targets)} دومينات)"; prefix = "OodiDom"
+        # دمج الأيبيات الأربعة والدومينات العشرة في جولة واحدة
+        targets = list(BASE_TARGETS) + [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]
+        targets = list(dict.fromkeys(targets)) # إزالة التكرار إن وجد
+        mode_title = f"الشبكة الموحدة ({len(targets)} بوابة)"; prefix = "Mix"
     else:
         targets = [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]; mode_title = "IPs أودي (4 أيبيات)"; prefix = "OodiIP"
 
@@ -465,8 +473,8 @@ async def run_scanner():
     
     candidates = list(seen)
     random.shuffle(candidates)
-    # رفعنا العدد إلى 600 لكي يأخذ كل دومين من الدومينات العشرة حقه في الفحص
-    candidates = candidates[:600]; total_candidates = len(candidates)
+    # رفعنا العدد إلى 900 لكي يأخذ كل دومين و IP من البوابات الـ 14 حقه في الفحص
+    candidates = candidates[:900]; total_candidates = len(candidates)
 
     if not candidates: await send_telegram_arabic("⚠️ لم يتم العثور على روابط."); save_json(FRONT_DOMAINS_PATH, front_domains); return
 
@@ -545,7 +553,7 @@ async def run_scanner():
 
     max_tail = max([item.get("tail_mbps", 0) for item in top]) if top else 0
     if max_tail < 10.0:
-        lines.append(f"⚠️ <b>تنبيه:</b> أفضل سيرفر حالياً سرعته {max_tail}Mbps فقط. المصادر العامة تعاني حالياً (معظمها إيراني).\n")
+        lines.append(f"⚠️ <b>تنبيه:</b> أفضل سيرفر حالياً سرعته {max_tail}Mbps فقط. المصادر العامة تعاني حالياً.\n")
 
     lines.append(f"✅ <b>أسرع {len(top)} روابط ({mode_title}):</b>")
     lines.append(f"📊 مرشحين: <b>{total_candidates}</b> | Xray: <b>{xray_pass}</b> | مقبول: <b>{len(tested)}</b> ({int(time.time() - RUN_START)}ث)\n")
