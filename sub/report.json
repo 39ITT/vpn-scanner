@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T19:14:57Z",
-  "run_number": 18,
+  "generated_at": "2026-12-05T19:11:53Z",
+  "run_number": 17,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -442,41 +442,32 @@
           "val": 8.11
         }
       ]
-    },
-    "matrix.phonicsindia.mobi": {
-      "first_seen": "2026-12-05T19:14:47Z",
-      "last_ok": "2026-12-05T19:14:47Z",
-      "success_streak": 1,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 1.32,
-      "best_tail_mbps": 1.15,
-      "verdict": "candidate",
-      "charging_axis": "sni_host",
-      "tail_history": [
-        {
-          "date": "2026-12-05",
-          "val": 1.15
-        }
-      ]
     }
   },
   "top_links": [
     {
-      "link": "vless://b19c62cc-f2c2-4895-aee1-978a0f58f8c8@104.21.91.49:443?security=tls&fp=chrome&sni=matrix.phonicsindia.mobi&type=ws&headerType=none&host=matrix.phonicsindia.mobi&path=%2F&encryption=none",
-      "domain": "matrix.phonicsindia.mobi",
+      "link": "vless://47525ee4-b128-444a-bcc6-95917b5e2053@tiktok.edns.space:2083?fp=chrome&host=cdn.crackerbinam.org&path=%2Fconnect-a7b2&security=tls&sni=cdn.crackerbinam.org&type=ws&encryption=none",
+      "domain": "cdn.crackerbinam.org",
       "verdict": "stable",
-      "peak_mbps": 1.32,
-      "tail_mbps": 1.15,
-      "ping": 1494,
+      "peak_mbps": 15.95,
+      "tail_mbps": 8.11,
+      "ping": 685,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://c9c0a897-3a9a-461d-9185-50654ed88180@tiktok.edns.space:443?path=%2Fws&security=tls&encryption=none&insecure=0&type=ws&allowInsecure=0&sni=pub.plumstatic.com&host=pub.plumstatic.com",
+      "domain": "pub.plumstatic.com",
+      "verdict": "cut_slow",
+      "peak_mbps": 17.98,
+      "tail_mbps": 6.37,
+      "ping": 447,
       "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 43735,
+    "raw_links": 43734,
     "candidates": 400,
-    "xray_pass": 1,
-    "sustained_pass": 1
+    "xray_pass": 4,
+    "sustained_pass": 2
   }
 }
