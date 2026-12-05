@@ -2,7 +2,7 @@ name: Run Oodi Scanner
 
 on:
   schedule:
-  - cron: "0 */2 * * *"
+    - cron: "0 */2 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -86,4 +86,4 @@ jobs:
             exit 0
           fi
           git commit -m "Update scanner state and subscriptions [skip ci]"
-          git push origin HEAD:main || git push --force-with-lease origin HEAD:main
+          git push origin HEAD:main || git push --force-with-lease origin main
