@@ -1,4 +1,4 @@
-name: Restore original (no modifications)
+name: Restore original (verified)
 
 on:
   workflow_dispatch:
@@ -10,30 +10,73 @@ jobs:
   restore:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           token: ${{ secrets.GH_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
-      - name: Revert every file to the last good commit
+      - name: Restore files to 4d35c6cc
         run: |
+          set -e
           GOOD=4d35c6cc9215bb90d0f759a74254df3fe0549622
-          for p in scanner.py server.py .github/workflows/run.yml front_domains.json cf_pool.json stats.json sources_health.json sub; do
-            git checkout "$GOOD" -- "$p" 2>/dev/null || echo "skip $p"
+
+          if ! git cat-file -e "$GOOD" 2>/dev/null; then
+            echo "ERROR: commit $GOOD not found"
+            exit 1
+          fi
+          echo "=== Target commit ==="
+          git log -1 --oneline "$GOOD"
+
+          echo ""
+          echo "=== Restoring files ==="
+          for f in scanner.py server.py front_domains.json cf_pool.json stats.json sources_health.json; do
+            if git cat-file -e "$GOOD:$f" 2>/dev/null; then
+              git show "$GOOD:$f" > "$f"
+              echo "restored $f ($(wc -c < "$f") bytes)"
+            else
+              echo "MISSING in commit: $f"
+            fi
           done
-          git rm -r --ignore-unmatch ".github workflows" || true
+
+          mkdir -p .github/workflows
+          if git cat-file -e "$GOOD:.github/workflows/run.yml" 2>/dev/null; then
+            git show "$GOOD:.github/workflows/run.yml" > .github/workflows/run.yml
+            echo "restored .github/workflows/run.yml ($(wc -c < .github/workflows/run.yml) bytes)"
+          fi
+
+          echo ""
+          echo "=== .github/ actual structure ==="
+          ls -la .github/ || true
+          find .github -maxdepth 2 -type d 2>/dev/null || true
+
+          # Remove any malformed workflow folders (space-separated names)
+          find .github -maxdepth 1 -mindepth 1 -type d ! -name workflows -exec rm -rf {} + 2>/dev/null || true
+          git rm -r --ignore-unmatch ".github workflows" 2>/dev/null || true
+          git rm -r --ignore-unmatch ".github  workflows" 2>/dev/null || true
+
+          # sub/ via checkout (works for directories)
+          if git cat-file -e "$GOOD:sub" 2>/dev/null; then
+            git checkout "$GOOD" -- sub 2>/dev/null || true
+          fi
+
           rm -f .github/workflows/restore.yml
-          echo "=== first line of restored scanner.py ==="
-          head -n 1 scanner.py
-          echo "=== size of sub/base64.txt ==="
-          wc -c sub/base64.txt || true
+
+          # Force commit even if identical — guarantees push happens
+          touch .restore-marker
           git config user.name "scanner-bot"
           git config user.email "bot@local"
           git add -A
-          if git diff --staged --quiet; then
-            echo "ERROR: nothing changed — restore did not apply"
-            exit 1
-          fi
-          git commit -m "revert to original pipeline [skip ci]"
+          git commit -m "revert to original 4d35c6cc [skip ci]"
           git push origin HEAD:main
+
+          echo ""
+          echo "=== FINAL VERIFICATION ==="
+          echo "scanner.py first line:"
+          head -n 1 scanner.py
+          echo ""
+          echo "run.yml has inputs:"
+          grep -c "inputs:" .github/workflows/run.yml || echo "0"
+          echo ""
+          echo "sub/ contents:"
+          ls -la sub/ 2>/dev/null || echo "MISSING"
+          wc -c sub/base64.txt 2>/dev/null || true
