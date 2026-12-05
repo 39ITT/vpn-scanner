@@ -1,5 +1,6 @@
 # server.py — Northflank control node + Subscription provider for Oodi scanner
 import os
+import stat
 import time
 import json
 import asyncio
@@ -20,8 +21,26 @@ SCAN_STARTED_AT = 0.0
 SUB_CACHE = {"data": None, "timestamp": 0}
 CACHE_TTL = 300  # 5 minutes cache
 
+# --- دالة تأمين وجود Xray ---
+def ensure_xray_binary():
+    if os.path.exists("./xray"):
+        return
+    candidates = ["/xray/xray", "/usr/local/bin/xray"]
+    for path in candidates:
+        if os.path.isfile(path):
+            try:
+                st = os.stat(path)
+                os.chmod(path, st.st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+                os.symlink(path, "./xray")
+                print(f"[boot] symlinked {path} -> ./xray", flush=True)
+                return
+            except Exception as e:
+                print(f"[boot] failed to link {path}: {e}", flush=True)
+    print("[boot] WARNING: xray binary not found in /xray/ or /usr/local/bin/", flush=True)
+
+# --- الويب هوكس ---
+
 async def handle_sub(request):
-    """Serve the latest base64 subscription file to v2rayNG."""
     now = time.time()
     if SUB_CACHE["data"] is None or (now - SUB_CACHE["timestamp"]) > CACHE_TTL:
         try:
@@ -65,6 +84,7 @@ async def handle_scan(request):
 async def background_scan(mode, custom_ip):
     global IS_RUNNING, SCAN_STARTED_AT
     try:
+        ensure_xray_binary() # تأكد من وجود Xray قبل الفحص
         import scanner
         scanner.MAX_PARALLEL = 3
         scanner.CHUNK_SIZE = 6
@@ -99,6 +119,7 @@ def build_app():
 app = build_app()
 
 if __name__ == "__main__":
+    ensure_xray_binary() # تشغيلها عند بدء السيرفر
     port = int(os.environ.get("PORT", 8080))
     print(f"Starting server on 0.0.0.0:{port}", flush=True)
     web.run_app(app, host="0.0.0.0", port=port)
