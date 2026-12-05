@@ -150,19 +150,23 @@
   },
   "wwwww.000000500.xyz": {
     "first_seen": "2026-12-05T17:50:19Z",
-    "last_ok": "2026-12-05T17:50:19Z",
+    "last_ok": "2026-12-05T18:08:10Z",
     "success_streak": 0,
-    "fail_streak": 1,
-    "cut_slow_streak": 1,
+    "fail_streak": 2,
+    "cut_slow_streak": 2,
     "ports_ok": [],
     "best_peak_mbps": 0.66,
-    "best_tail_mbps": 0.11,
+    "best_tail_mbps": 0.13,
     "verdict": "cut_slow",
-    "charging_axis": null,
+    "charging_axis": "unreliable",
     "tail_history": [
       {
         "date": "2026-12-05",
         "val": 0.11
+      },
+      {
+        "date": "2026-12-05",
+        "val": 0.13
       }
     ]
   },
@@ -274,39 +278,93 @@
       }
     ]
   },
-  "vasya.lockaway.top": {
-    "first_seen": "2026-12-05T18:04:21Z",
-    "last_ok": "2026-12-05T18:04:21Z",
+  "sinavm2.soft10.ir": {
+    "first_seen": "2026-12-05T18:08:10Z",
+    "last_ok": "2026-12-05T18:08:10Z",
     "success_streak": 1,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 31.38,
-    "best_tail_mbps": 28.74,
+    "best_peak_mbps": 3.3,
+    "best_tail_mbps": 1.96,
     "verdict": "candidate",
-    "charging_axis": "sni_host",
+    "charging_axis": "unreliable",
     "tail_history": [
       {
         "date": "2026-12-05",
-        "val": 28.74
+        "val": 1.96
+      }
+    ]
+  },
+  "f.02o.ccwu.cc": {
+    "first_seen": "2026-12-05T18:08:10Z",
+    "last_ok": "2026-12-05T18:08:10Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 1,
+    "ports_ok": [],
+    "best_peak_mbps": 0.46,
+    "best_tail_mbps": 0.09,
+    "verdict": "cut_slow",
+    "charging_axis": "unreliable",
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 0.09
+      }
+    ]
+  },
+  "1.02o.ccwu.cc": {
+    "first_seen": "2026-12-05T18:08:10Z",
+    "last_ok": "2026-12-05T18:08:10Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 1,
+    "ports_ok": [],
+    "best_peak_mbps": 0.62,
+    "best_tail_mbps": 0.21,
+    "verdict": "cut_slow",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 0.21
+      }
+    ]
+  },
+  "d.044444444.xyz": {
+    "first_seen": "2026-12-05T18:08:10Z",
+    "last_ok": "2026-12-05T18:08:10Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 1,
+    "ports_ok": [],
+    "best_peak_mbps": 0.46,
+    "best_tail_mbps": 0.13,
+    "verdict": "cut_slow",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 0.13
       }
     ]
   },
   "ccc.88-02.kdns.fr": {
-    "first_seen": "2026-12-05T18:04:21Z",
-    "last_ok": "2026-12-05T18:04:21Z",
+    "first_seen": "2026-12-05T18:08:10Z",
+    "last_ok": "2026-12-05T18:08:10Z",
     "success_streak": 1,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 1.32,
-    "best_tail_mbps": 0.82,
+    "best_peak_mbps": 1.78,
+    "best_tail_mbps": 0.95,
     "verdict": "candidate",
-    "charging_axis": "sni_host",
+    "charging_axis": null,
     "tail_history": [
       {
         "date": "2026-12-05",
-        "val": 0.82
+        "val": 0.95
       }
     ]
   }
