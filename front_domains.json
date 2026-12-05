@@ -273,5 +273,41 @@
         "val": 0.13
       }
     ]
+  },
+  "vasya.lockaway.top": {
+    "first_seen": "2026-12-05T18:04:21Z",
+    "last_ok": "2026-12-05T18:04:21Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 31.38,
+    "best_tail_mbps": 28.74,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 28.74
+      }
+    ]
+  },
+  "ccc.88-02.kdns.fr": {
+    "first_seen": "2026-12-05T18:04:21Z",
+    "last_ok": "2026-12-05T18:04:21Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 1.32,
+    "best_tail_mbps": 0.82,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 0.82
+      }
+    ]
   }
 }
