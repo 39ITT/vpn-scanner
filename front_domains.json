@@ -370,23 +370,19 @@
   },
   "vpn.parsvisit.org": {
     "first_seen": "2026-12-05T18:43:45Z",
-    "last_ok": "2026-12-05T19:36:31Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-05T18:43:45Z",
+    "success_streak": 1,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 3.66,
-    "best_tail_mbps": 3.08,
+    "best_peak_mbps": 0.72,
+    "best_tail_mbps": 0.41,
     "verdict": "candidate",
     "charging_axis": "sni_host",
     "tail_history": [
       {
         "date": "2026-12-05",
         "val": 0.41
-      },
-      {
-        "date": "2026-12-05",
-        "val": 3.08
       }
     ]
   },
