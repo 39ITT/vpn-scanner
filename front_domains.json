@@ -161,5 +161,23 @@
         "val": 0.11
       }
     ]
+  },
+  "germ2-orng-hi-god-xn--fhq0la447aac5504dea701axr1g.maniyadg7shard.ir": {
+    "first_seen": "2026-12-05T17:53:54Z",
+    "last_ok": "2026-12-05T17:53:54Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 93.73,
+    "best_tail_mbps": 89.68,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 89.68
+      }
+    ]
   }
 }
