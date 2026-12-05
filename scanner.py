@@ -22,7 +22,19 @@ CF_POOL_PATH = "cf_pool.json"
 STATS_PATH = "stats.json"
 SUB_DIR = "sub"
 
-BASE_TARGETS = ["twitter.com", "adjust-api.food.baly.iq", "tiktok.edns.space"]
+# --- الدومينات العشرة المعتمدة ---
+BASE_TARGETS = [
+    "twitter.com",
+    "adjust-api.food.baly.iq",
+    "tiktok.edns.space",
+    "zaincash.iq",
+    "fastpay.iq",
+    "uokufa.edu.iq",
+    "earthlink.iq",
+    "switch.iq",
+    "alsumaria.tv",
+    "shafaq.com",
+]
 
 VERDICT_RANK = {"unlimited": 0, "stable": 1, "candidate": 2, "recovering": 3,
                 "cut_slow": 4, "cut_early": 5, "unknown": 6, "dead": 7, "rejected": 8}
@@ -403,7 +415,7 @@ async def fetch_all_sources():
 
 async def send_telegram_arabic(text):
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    keyboard = {"inline_keyboard": [[{"text": "🎯 فحص IPs (4 أيبيات)", "callback_data": "gh_clean_ips"}], [{"text": "🌐 فحص الدومينات (3 دومينات)", "callback_data": "gh_domains"}], [{"text": "📊 حالة البوت", "callback_data": "check_status"}]]}
+    keyboard = {"inline_keyboard": [[{"text": "🎯 فحص IPs (4 أيبيات)", "callback_data": "gh_clean_ips"}], [{"text": "🌐 فحص الدومينات (10 دومينات)", "callback_data": "gh_domains"}], [{"text": "📊 حالة البوت", "callback_data": "check_status"}]]}
     payload = {"chat_id": ADMIN_ID, "text": text, "parse_mode": "HTML", "reply_markup": keyboard, "disable_web_page_preview": True}
     try:
         async with aiohttp.ClientSession() as session: await session.post(url, json=payload, timeout=aiohttp.ClientTimeout(total=15))
@@ -432,7 +444,7 @@ async def run_scanner():
     if SCAN_MODE == "custom_ip" and CUSTOM_IP and is_valid_public_host(CUSTOM_IP):
         targets = [CUSTOM_IP]; mode_title = f"المخصص ({CUSTOM_IP})"; prefix = "OodiCustom"
     elif SCAN_MODE in ("domain_exploit", "three_domains"):
-        targets = list(BASE_TARGETS); mode_title = "الدومينات (3 دومينات)"; prefix = "OodiDom"
+        targets = list(BASE_TARGETS); mode_title = f"الدومينات ({len(targets)} دومينات)"; prefix = "OodiDom"
     else:
         targets = [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]; mode_title = "IPs أودي (4 أيبيات)"; prefix = "OodiIP"
 
@@ -453,7 +465,8 @@ async def run_scanner():
     
     candidates = list(seen)
     random.shuffle(candidates)
-    candidates = candidates[:400]; total_candidates = len(candidates)
+    # رفعنا العدد إلى 600 لكي يأخذ كل دومين من الدومينات العشرة حقه في الفحص
+    candidates = candidates[:600]; total_candidates = len(candidates)
 
     if not candidates: await send_telegram_arabic("⚠️ لم يتم العثور على روابط."); save_json(FRONT_DOMAINS_PATH, front_domains); return
 
