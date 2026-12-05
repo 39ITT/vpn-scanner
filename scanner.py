@@ -7,7 +7,7 @@ ADMIN_ID = os.environ["ADMIN_ID"]
 SCAN_MODE = (os.environ.get("SCAN_MODE") or "three_domains").strip()
 CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 
-# --- فلتر السرعة: 1 ميجا ---
+# --- الفلتر: 1 ميجا ---
 MIN_SPEED_MBPS = 1.0      
 WALL_BUDGET = 480
 RUN_START = time.time()
@@ -22,21 +22,18 @@ CF_POOL_PATH = "cf_pool.json"
 STATS_PATH = "stats.json"
 SUB_DIR = "sub"
 
-# --- الدومينات المرتبة حسب الأولوية والأداء (بناءً على اختبارك في تيرمكس) ---
+# --- الدومينات العشرة المعتمدة (الأقوى بناءً على فحصك) ---
 BASE_TARGETS = [
-    # المستوى الأول: تطبيقات محلية (أعلى احتمالية للزيرو ريتينج)
-    "baly.iq",
     "fastpay.iq",
+    "shafaq.com",
+    "switch.iq",
+    "adjust-api.food.baly.iq",
+    "parliament.iq",
+    "baly.iq",
     "zaincash.iq",
     "earthlink.iq",
-    "switch.iq",
-    "parliament.iq",
-    
-    # المستوى الثاني: تطبيقات ترفيه وتواصل تعمل على كلاودفلير (سرعة عالية)
     "twitter.com",
     "anghami.com",
-    "weyyak.com",
-    "edx.org",
 ]
 
 VERDICT_RANK = {"unlimited": 0, "stable": 1, "candidate": 2, "recovering": 3,
@@ -58,12 +55,12 @@ SEED_FRONT_DOMAINS = [
     "youtube.com", "instagram.com", "facebook.com", "whatsapp.com", "snapchat.com", "tiktok.com",
 ]
 
-# --- الأيبيات الذهبية (أفضل نتائج اختبار تيرمكس) ---
+# --- الأيبيات الذهبية (من اختبار تيرمكس) ---
 OODI_CLEAN_IPS_DEFAULT = [
-    ("IP1", "188.114.98.0"),    # سرعة ممتازة (57ms)
-    ("IP2", "173.245.59.114"),  # استقرار ممتاز (69ms)
-    ("IP3", "108.162.192.1"),   # سرعة عالية (74ms)
-    ("IP4", "104.16.0.1"),      # أداء عام جيد (78ms)
+    ("IP1", "104.16.0.1"),     # 78ms
+    ("IP2", "108.162.192.1"),  # 74ms
+    ("IP3", "188.114.98.0"),   # 57ms
+    ("IP4", "173.245.59.114"), # 69ms
 ]
 
 CONFIG_SOURCES = [
@@ -540,10 +537,12 @@ async def run_scanner():
     tested.sort(key=lambda x: (VERDICT_RANK.get(x.get("verdict", ""), 9), -x.get("tail_mbps", 0), x.get("ping", 999)))
     top = tested[:5]
 
+    # --- التعديل هنا: تغيير اسم الرابط بالكامل ---
     links_out = []
     for item in top:
-        base = item["config"].split("#")[0]; domain = link_domain(base) or "unknown"
-        links_out.append(f"{base}#{prefix}_{domain.replace('.', '_')}_{item.get('tail_mbps', 0)}Mbps_{item.get('ping', 0)}ms")
+        base = item["config"].split("#")[0]
+        links_out.append(f"{base}#Oodi_{item.get('ping', 0)}ms_{item.get('tail_mbps', 0)}Mbps")
+
     plain = "\n".join(links_out) + ("\n" if links_out else ""); b64 = base64.b64encode(plain.encode()).decode() if plain else ""
     os.makedirs(SUB_DIR, exist_ok=True)
     with open(os.path.join(SUB_DIR, "plain.txt"), "w") as f: f.write(plain)
@@ -569,9 +568,10 @@ async def run_scanner():
     lines.append(f"✅ <b>أسرع {len(top)} روابط ({mode_title}):</b>")
     lines.append(f"📊 مرشحين: <b>{total_candidates}</b> | Xray: <b>{xray_pass}</b> | مقبول: <b>{len(tested)}</b> ({int(time.time() - RUN_START)}ث)\n")
     for item in top:
-        base = item["config"].split("#")[0]; domain = link_domain(base) or "?"; v = item.get("verdict", "?")
+        base = item["config"].split("#")[0]; v = item.get("verdict", "?")
         flag = "⚠️" if item.get("suspicious") else ("✅" if v in ("stable", "unlimited") else "🔸")
-        tag = f"{prefix}_{domain.replace('.', '_')}_{item.get('tail_mbps', 0)}Mbps_{item.get('ping', 0)}ms"
+        # التعديل هنا أيضاً في رسالة التليجرام
+        tag = f"Oodi_{item.get('ping', 0)}ms_{item.get('tail_mbps', 0)}Mbps"
         lines.append(f"{flag} <code>{base}#{tag}</code>")
 
     lines.append("\n📊 <b>حالة البوابات:</b>")
