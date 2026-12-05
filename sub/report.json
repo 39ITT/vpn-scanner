@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T18:53:05Z",
-  "run_number": 17,
+  "generated_at": "2026-12-05T18:44:06Z",
+  "run_number": 16,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -229,23 +229,19 @@
     },
     "crm.dpdns.org": {
       "first_seen": "2026-12-05T18:01:13Z",
-      "last_ok": "2026-12-05T18:52:45Z",
-      "success_streak": 1,
-      "fail_streak": 0,
+      "last_ok": "2026-12-05T18:01:13Z",
+      "success_streak": 0,
+      "fail_streak": 1,
       "cut_slow_streak": 0,
       "ports_ok": [],
-      "best_peak_mbps": 37.93,
-      "best_tail_mbps": 24.25,
-      "verdict": "candidate",
+      "best_peak_mbps": 13.41,
+      "best_tail_mbps": 1.97,
+      "verdict": "cut_early",
       "charging_axis": "sni_host",
       "tail_history": [
         {
           "date": "2026-12-05",
           "val": 1.97
-        },
-        {
-          "date": "2026-12-05",
-          "val": 24.25
         }
       ]
     },
@@ -410,77 +406,32 @@
           "val": 0.1
         }
       ]
-    },
-    "vasya.lockaway.top": {
-      "first_seen": "2026-12-05T18:52:45Z",
-      "last_ok": "2026-12-05T18:52:45Z",
-      "success_streak": 1,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 125.76,
-      "best_tail_mbps": 100.74,
-      "verdict": "candidate",
-      "charging_axis": "sni_host",
-      "tail_history": [
-        {
-          "date": "2026-12-05",
-          "val": 100.74
-        }
-      ]
-    },
-    "cdn.plumstatic.com": {
-      "first_seen": "2026-12-05T18:52:45Z",
-      "last_ok": "2026-12-05T18:52:45Z",
-      "success_streak": 1,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
-      "ports_ok": [],
-      "best_peak_mbps": 29.86,
-      "best_tail_mbps": 25.61,
-      "verdict": "candidate",
-      "charging_axis": "sni_host",
-      "tail_history": [
-        {
-          "date": "2026-12-05",
-          "val": 25.61
-        }
-      ]
     }
   },
   "top_links": [
     {
-      "link": "vless://498caca5-db82-4aa5-aae3-2461f3985365@104.21.91.49:443?type=xhttp&security=tls&fp=edge&sni=vasya.lockaway.top&path=%2Fapi%2Fv2%2Fstream%2F&host=vasya.lockaway.top&mode=auto&extra=%7B%22xmux%22%3A%7B%22cMaxReuseTimes%22%3A0%2C%22maxConcurrency%22%3A%2216-32%22%2C%22maxConnections%22%3A0%2C%22hKeepAlivePeriod%22%3A0%2C%22hMaxRequestTimes%22%3A%22600-900%22%2C%22hMaxReusableSecs%22%3A%221800-3000%22%7D%2C%22noGRPCHeader%22%3Afalse%2C%22xPaddingBytes%22%3A%22100-1000%22%2C%22scMaxEachPostBytes%22%3A1000000%2C%22scMinPostsIntervalMs%22%3A30%2C%22scStreamUpServerSecs%22%3A%2220-80%22%7D&encryption=none",
-      "domain": "vasya.lockaway.top",
-      "verdict": "unlimited",
-      "peak_mbps": 125.76,
-      "tail_mbps": 100.74,
-      "ping": 418,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://e58384f2-76ba-400b-ae0a-8271b4c9c310@188.114.98.0:443?encryption=none&security=tls&type=xhttp&host=crm.dpdns.org&path=%2Fapi%2Fv1%2Fstream&mode=auto&sni=crm.dpdns.org&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0",
-      "domain": "crm.dpdns.org",
-      "verdict": "unlimited",
-      "peak_mbps": 37.93,
-      "tail_mbps": 24.25,
-      "ping": 753,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://c9c0a897-3a9a-461d-9185-50654ed88180@104.26.1.111:443?fp=chrome&host=cdn.plumstatic.com&path=%2Fws&security=tls&sni=cdn.plumstatic.com&type=ws&encryption=none",
-      "domain": "cdn.plumstatic.com",
+      "link": "vless://71748931-046a-4b26-a61f-81f87950fda5@twitter.com:2087?security=tls&fp=chrome&sni=vpn.parsvisit.org&type=ws&headerType=none&host=vpn.parsvisit.org&path=%2F&encryption=none",
+      "domain": "vpn.parsvisit.org",
       "verdict": "stable",
-      "peak_mbps": 29.86,
-      "tail_mbps": 25.61,
-      "ping": 1188,
+      "peak_mbps": 0.72,
+      "tail_mbps": 0.41,
+      "ping": 664,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://ec7b8366-7003-4363-802a-9a08494ffc40@tiktok.edns.space:443?encryption=none&security=tls&sni=ee.oooo-2.ccwu.cc&alpn=h3&type=xhttp&host=ee.oooo-2.ccwu.cc&path=%2FBDKFvykLiPDbBzKme3BbUWOxeu2O&mode=auto",
+      "domain": "ee.oooo-2.ccwu.cc",
+      "verdict": "stable",
+      "peak_mbps": 0.2,
+      "tail_mbps": 0.1,
+      "ping": 2264,
       "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 27255,
+    "raw_links": 61186,
     "candidates": 400,
-    "xray_pass": 6,
-    "sustained_pass": 3
+    "xray_pass": 2,
+    "sustained_pass": 2
   }
 }

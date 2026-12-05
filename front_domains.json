@@ -226,23 +226,19 @@
   },
   "crm.dpdns.org": {
     "first_seen": "2026-12-05T18:01:13Z",
-    "last_ok": "2026-12-05T18:52:45Z",
-    "success_streak": 1,
-    "fail_streak": 0,
+    "last_ok": "2026-12-05T18:01:13Z",
+    "success_streak": 0,
+    "fail_streak": 1,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 37.93,
-    "best_tail_mbps": 24.25,
-    "verdict": "candidate",
+    "best_peak_mbps": 13.41,
+    "best_tail_mbps": 1.97,
+    "verdict": "cut_early",
     "charging_axis": "sni_host",
     "tail_history": [
       {
         "date": "2026-12-05",
         "val": 1.97
-      },
-      {
-        "date": "2026-12-05",
-        "val": 24.25
       }
     ]
   },
@@ -405,42 +401,6 @@
       {
         "date": "2026-12-05",
         "val": 0.1
-      }
-    ]
-  },
-  "vasya.lockaway.top": {
-    "first_seen": "2026-12-05T18:52:45Z",
-    "last_ok": "2026-12-05T18:52:45Z",
-    "success_streak": 1,
-    "fail_streak": 0,
-    "cut_slow_streak": 0,
-    "ports_ok": [],
-    "best_peak_mbps": 125.76,
-    "best_tail_mbps": 100.74,
-    "verdict": "candidate",
-    "charging_axis": "sni_host",
-    "tail_history": [
-      {
-        "date": "2026-12-05",
-        "val": 100.74
-      }
-    ]
-  },
-  "cdn.plumstatic.com": {
-    "first_seen": "2026-12-05T18:52:45Z",
-    "last_ok": "2026-12-05T18:52:45Z",
-    "success_streak": 1,
-    "fail_streak": 0,
-    "cut_slow_streak": 0,
-    "ports_ok": [],
-    "best_peak_mbps": 29.86,
-    "best_tail_mbps": 25.61,
-    "verdict": "candidate",
-    "charging_axis": "sni_host",
-    "tail_history": [
-      {
-        "date": "2026-12-05",
-        "val": 25.61
       }
     ]
   }
