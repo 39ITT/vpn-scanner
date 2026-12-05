@@ -7,8 +7,8 @@ ADMIN_ID = os.environ["ADMIN_ID"]
 SCAN_MODE = (os.environ.get("SCAN_MODE") or "three_domains").strip()
 CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 
-# --- الفلتر الصارم: لا سيرفر أقل من 10 ميجا ---
-MIN_SPEED_MBPS = 10.0      
+# --- الفلتر: 1 ميجا (لكي لا يعود فارغاً)، مع تحذير إذا كان أقل من 10 ---
+MIN_SPEED_MBPS = 1.0      
 WALL_BUDGET = 480
 RUN_START = time.time()
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
@@ -45,19 +45,35 @@ SEED_FRONT_DOMAINS = [
 
 OODI_CLEAN_IPS_DEFAULT = [("IP1", "188.114.98.0"), ("IP2", "104.21.91.49"), ("IP3", "104.26.1.111"), ("IP4", "104.18.27.180")]
 
-# --- المصادر الجديدة المختبرة والقوية (لا مصادر إيرانية بطيئة) ---
+# --- المصادر الجديدة المضاعفة (مختبرة وأقوى) ---
 CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt",
     "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs_base64.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
+    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
     "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Protocols/vless.txt",
     "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/all_configs.txt",
-    "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/vless.txt",
     "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt",
     "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/super-sub.txt",
-    "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/vless",
-    "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/vless",
+    "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/vless.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/All_Configs_Sub.txt",
+    "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub1.txt",
+    "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub2.txt",
+    "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/splitted/vless.txt",
+    "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
+    "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/vless",
+    "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/reality",
+    "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/base64/vless",
+    "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/vless",
+    "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/all",
+    "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/vless",
+    "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/reality",
+    "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/vless",
+    "https://raw.githubusercontent.com/LalatinaHub/Mineral/master/result/nodes",
+    "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt",
+    "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
+    "https://raw.githubusercontent.com/mfuu/v2ray/master/v2ray",
+    "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/vless",
 ]
 
 def remaining(): return WALL_BUDGET - (time.time() - RUN_START)
@@ -318,7 +334,7 @@ async def sustained_test(link, local_port, semaphore):
         
         peak = max(samples); tail = sum(samples[-3:]) / min(3, len(samples))
         if peak <= 0: verdict = "dead"
-        elif tail < MIN_SPEED_MBPS: verdict = "rejected"  # الفلتر القاتل
+        elif tail < MIN_SPEED_MBPS: verdict = "rejected" 
         else:
             ratio = tail / peak
             if ratio < 0.15: verdict = "cut_early"
@@ -450,7 +466,7 @@ async def run_scanner():
 
     tested = []
     for item, sus in zip(shortlist, sus_results):
-        if sus is None or sus["verdict"] == "rejected": continue # هنا يتم طرد البطيء
+        if sus is None or sus["verdict"] == "rejected": continue
         item.update({"peak_mbps": sus["peak_mbps"], "tail_mbps": sus["tail_mbps"], "bytes_mb": sus["bytes_mb"], "verdict": sus["verdict"], "samples": sus["samples"], "jitter_ms": None})
         item["suspicious"] = item.get("ping", 999) < 5 or item.get("peak_mbps", 0) > 500
         tested.append(item)
@@ -513,6 +529,10 @@ async def run_scanner():
         al = e.get("deprecation_alert")
         if al: lines.append(f"⚠️ تنبيه: {d} انخفض tail من {al['from_mbps']}Mbps إلى {al['to_mbps']}Mbps.")
     if lines: lines.append("")
+
+    max_tail = max([item.get("tail_mbps", 0) for item in top]) if top else 0
+    if max_tail < 10.0:
+        lines.append(f"⚠️ <b>تنبيه:</b> أفضل سيرفر حالياً سرعته {max_tail}Mbps فقط. المصادر العامة تعاني حالياً (معظمها إيراني).\n")
 
     lines.append(f"✅ <b>أسرع {len(top)} روابط ({mode_title}):</b>")
     lines.append(f"📊 مرشحين: <b>{total_candidates}</b> | Xray: <b>{xray_pass}</b> | مقبول: <b>{len(tested)}</b> ({int(time.time() - RUN_START)}ث)\n")
