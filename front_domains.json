@@ -280,14 +280,14 @@
   },
   "sinavm2.soft10.ir": {
     "first_seen": "2026-12-05T18:08:10Z",
-    "last_ok": "2026-12-05T21:47:42Z",
-    "success_streak": 0,
-    "fail_streak": 1,
-    "cut_slow_streak": 1,
+    "last_ok": "2026-12-05T21:59:22Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 9.24,
     "best_tail_mbps": 3.59,
-    "verdict": "cut_slow",
+    "verdict": "candidate",
     "charging_axis": "unreliable",
     "tail_history": [
       {
@@ -297,6 +297,10 @@
       {
         "date": "2026-12-05",
         "val": 3.59
+      },
+      {
+        "date": "2026-12-05",
+        "val": 1.52
       }
     ]
   },
@@ -495,6 +499,24 @@
       {
         "date": "2026-12-05",
         "val": 19.84
+      }
+    ]
+  },
+  "thumbs.plumstatic.com": {
+    "first_seen": "2026-12-05T21:59:22Z",
+    "last_ok": "2026-12-05T21:59:22Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 29.62,
+    "best_tail_mbps": 28.87,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 28.87
       }
     ]
   }
