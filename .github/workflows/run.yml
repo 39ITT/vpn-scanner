@@ -1,9 +1,18 @@
-name: Oodi Scanner
+name: Run Oodi Scanner
 
 on:
-  workflow_dispatch:
   schedule:
     - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Scan mode (three_domains | clean_ip | custom_ip)"
+        required: false
+        default: "three_domains"
+      custom_ip:
+        description: "Custom IP or domain"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -14,38 +23,66 @@ concurrency:
 
 jobs:
   scan:
-    runs-on: ubuntu-latest
     if: ${{ !contains(github.event.head_commit.message || '', '[skip ci]') }}
-    
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
-      
-      - name: Setup Python
+        with:
+          token: ${{ secrets.GH_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-      
+          python-version: "3.12"
+
       - name: Install dependencies
-        run: pip install -r requirements.txt
-      
-      - name: Git reset
-        run: git reset --soft origin/main
-      
-      - name: Run scanner
-        run: python scanner.py --mode seed_only
+        run: |
+          python -m pip install --upgrade pip
+          pip install aiohttp==3.10.11
+
+      - name: Download and verify Xray
+        run: |
+          wget -q https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
+          unzip -o -q Xray-linux-64.zip -d xray_tmp
+          if [ -f xray_tmp/xray ]; then
+            mv xray_tmp/xray ./xray
+          else
+            find xray_tmp -type f -name "xray" -exec mv {} ./xray \;
+          fi
+          rm -rf xray_tmp Xray-linux-64.zip
+          chmod +x ./xray
+          ./xray version | head -n 2
+
+      - name: Run Scanner
         env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           ADMIN_ID: ${{ secrets.ADMIN_ID }}
-      
-      - name: Add files
+          SCAN_MODE: ${{ github.event.inputs.mode || 'three_domains' }}
+          CUSTOM_IP: ${{ github.event.inputs.custom_ip || '' }}
+        run: python scanner.py
+
+      - name: Commit and push updated state
+        if: always()
+        env:
+          PUSH_TOKEN: ${{ secrets.GH_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
-          git add front_domains.json cf_pool.json stats.json sub/ || true
-      
-      - name: Commit and push
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git commit -m "scan results [skip ci]" || echo "no changes"
-          git push || echo "push failed"
+          rm -f xray Xray-linux-64.zip
+          rm -rf xray_tmp
+          git config user.name "scanner-bot"
+          git config user.email "bot@local"
+          git remote set-url origin "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch origin main
+          git reset --soft origin/main
+          for f in front_domains.json cf_pool.json stats.json; do
+            [ -f "$f" ] && git add "$f" || true
+          done
+          [ -d sub ] && git add sub/ || true
+          if git diff --staged --quiet; then
+            echo "No state changes to commit."
+            exit 0
+          fi
+          git commit -m "Update scanner state and subscriptions [skip ci]"
+          git push origin HEAD:main || git push --force-with-lease origin HEAD:main
