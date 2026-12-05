@@ -7,7 +7,7 @@ ADMIN_ID = os.environ["ADMIN_ID"]
 SCAN_MODE = (os.environ.get("SCAN_MODE") or "three_domains").strip()
 CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 
-# --- الفلتر: 1 ميجا ---
+# --- الفلتر: 1 ميجا (لكي لا يعود فارغاً)، مع تحذير إذا كان أقل من 10 ---
 MIN_SPEED_MBPS = 1.0      
 WALL_BUDGET = 480
 RUN_START = time.time()
@@ -55,9 +55,14 @@ SEED_FRONT_DOMAINS = [
     "youtube.com", "instagram.com", "facebook.com", "whatsapp.com", "snapchat.com", "tiktok.com",
 ]
 
-OODI_CLEAN_IPS_DEFAULT = [("IP1", "188.114.98.0"), ("IP2", "104.21.91.49"), ("IP3", "104.26.1.111"), ("IP4", "104.18.27.180")]
+# --- تم تحديث الأيبيات بناءً على اختبارك الحقيقي ---
+OODI_CLEAN_IPS_DEFAULT = [
+    ("IP1", "104.16.0.1"),     # أفضل بينج (83ms)
+    ("IP2", "108.162.192.1"),  # أعلى سرعة (11.8 Mbps)
+    ("IP3", "188.114.99.86"),  # سرعة ممتازة (10.9 Mbps)
+    ("IP4", "173.245.59.114"), # مستقر (7.6 Mbps)
+]
 
-# --- المصادر المعتمدة والمضافة حديثاً ---
 CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt",
     "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs_base64.txt",
@@ -86,7 +91,6 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
     "https://raw.githubusercontent.com/mfuu/v2ray/master/v2ray",
     "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/vless",
-    # --- المصادر الإضافية الجديدة ---
     "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt",
     "https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_RAW.txt",
     "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/vless.txt",
@@ -426,19 +430,35 @@ async def send_telegram_arabic(text):
         async with aiohttp.ClientSession() as session: await session.post(url, json=payload, timeout=aiohttp.ClientTimeout(total=15))
     except Exception: pass
 
+# --- تحديث دالة مجمع الأيبيات لتكون أذكى ---
 async def refresh_cf_pool():
-    candidates = sample_cf_ips(20); live = []; sem = asyncio.Semaphore(15)
-    async def check(ip):
+    candidates = sample_cf_ips(50)
+    live_ips = []
+    sem = asyncio.Semaphore(20)
+
+    async def check_latency(ip):
         async with sem:
-            if await tcp_reachable(ip, 443, 2): live.append(ip)
-    await asyncio.gather(*[check(ip) for ip in candidates])
-    merged = list(dict.fromkeys(live + load_cf_pool()))[:20]
-    save_json(CF_POOL_PATH, merged)
-    return merged
+            start = time.perf_counter()
+            if await tcp_reachable(ip, 443, 2):
+                ping = (time.perf_counter() - start) * 1000
+                live_ips.append((ip, ping))
+
+    await asyncio.gather(*[check_latency(ip) for ip in candidates])
+    live_ips.sort(key=lambda x: x[1])
+    best_ips = [ip for ip, ping in live_ips[:20]]
+    
+    if not best_ips:
+        best_ips = load_cf_pool()
+        
+    save_json(CF_POOL_PATH, best_ips)
+    print(f"[cf_pool] Updated with {len(best_ips)} live IPs based on lowest ping.", flush=True)
+    return best_ips
 
 async def run_scanner():
     front_domains = load_front_domains(); stats = load_json(STATS_PATH, {"runs": []})
     discovered = await discover_fronts(front_domains); new_domains = len(discovered)
+    
+    # استخدام المجمع المحدث
     cf_pool = await refresh_cf_pool() if SCAN_MODE == "clean_ip" else load_cf_pool()
 
     if not os.path.exists("./xray"): await send_telegram_arabic("❌ ملف <code>./xray</code> غير موجود!"); return
@@ -473,7 +493,7 @@ async def run_scanner():
     
     candidates = list(seen)
     random.shuffle(candidates)
-    # رفعنا العدد إلى 900 لكي يأخذ كل دومين و IP من البوابات الـ 14 حقه في الفحص
+    # 900 مرشح لكي يأخذ كل دومين و IP حقه
     candidates = candidates[:900]; total_candidates = len(candidates)
 
     if not candidates: await send_telegram_arabic("⚠️ لم يتم العثور على روابط."); save_json(FRONT_DOMAINS_PATH, front_domains); return
