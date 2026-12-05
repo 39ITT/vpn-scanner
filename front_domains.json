@@ -163,20 +163,92 @@
     ]
   },
   "germ2-orng-hi-god-xn--fhq0la447aac5504dea701axr1g.maniyadg7shard.ir": {
-    "first_seen": "2026-12-05T17:53:54Z",
-    "last_ok": "2026-12-05T17:53:54Z",
+    "first_seen": "2026-12-05T17:57:28Z",
+    "last_ok": "2026-12-05T17:57:28Z",
     "success_streak": 1,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 93.73,
-    "best_tail_mbps": 89.68,
+    "best_peak_mbps": 86.04,
+    "best_tail_mbps": 82.65,
     "verdict": "candidate",
     "charging_axis": "sni_host",
     "tail_history": [
       {
         "date": "2026-12-05",
-        "val": 89.68
+        "val": 82.65
+      }
+    ]
+  },
+  "6.02o.ccwu.cc": {
+    "first_seen": "2026-12-05T17:57:28Z",
+    "last_ok": "2026-12-05T17:57:28Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 0.94,
+    "best_tail_mbps": 0.78,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 0.78
+      }
+    ]
+  },
+  "ffffffff.02o.ccwu.cc": {
+    "first_seen": "2026-12-05T17:57:28Z",
+    "last_ok": "2026-12-05T17:57:28Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 0.98,
+    "best_tail_mbps": 0.76,
+    "verdict": "candidate",
+    "charging_axis": "unreliable",
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 0.76
+      }
+    ]
+  },
+  "1.02o.ccwu.cc": {
+    "first_seen": "2026-12-05T17:57:28Z",
+    "last_ok": "2026-12-05T17:57:28Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 1,
+    "ports_ok": [],
+    "best_peak_mbps": 2.08,
+    "best_tail_mbps": 0.47,
+    "verdict": "cut_slow",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 0.47
+      }
+    ]
+  },
+  "ffff.02o.ccwu.cc": {
+    "first_seen": "2026-12-05T17:57:28Z",
+    "last_ok": "2026-12-05T17:57:28Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 1,
+    "ports_ok": [],
+    "best_peak_mbps": 1.56,
+    "best_tail_mbps": 0.61,
+    "verdict": "cut_slow",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 0.61
       }
     ]
   }

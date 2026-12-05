@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T17:53:58Z",
+  "generated_at": "2026-12-05T17:57:54Z",
   "run_number": 13,
   "domains": {
     "twitter.com": {
@@ -166,39 +166,147 @@
       ]
     },
     "germ2-orng-hi-god-xn--fhq0la447aac5504dea701axr1g.maniyadg7shard.ir": {
-      "first_seen": "2026-12-05T17:53:54Z",
-      "last_ok": "2026-12-05T17:53:54Z",
+      "first_seen": "2026-12-05T17:57:28Z",
+      "last_ok": "2026-12-05T17:57:28Z",
       "success_streak": 1,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
-      "best_peak_mbps": 93.73,
-      "best_tail_mbps": 89.68,
+      "best_peak_mbps": 86.04,
+      "best_tail_mbps": 82.65,
       "verdict": "candidate",
       "charging_axis": "sni_host",
       "tail_history": [
         {
           "date": "2026-12-05",
-          "val": 89.68
+          "val": 82.65
+        }
+      ]
+    },
+    "6.02o.ccwu.cc": {
+      "first_seen": "2026-12-05T17:57:28Z",
+      "last_ok": "2026-12-05T17:57:28Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 0.94,
+      "best_tail_mbps": 0.78,
+      "verdict": "candidate",
+      "charging_axis": "sni_host",
+      "tail_history": [
+        {
+          "date": "2026-12-05",
+          "val": 0.78
+        }
+      ]
+    },
+    "ffffffff.02o.ccwu.cc": {
+      "first_seen": "2026-12-05T17:57:28Z",
+      "last_ok": "2026-12-05T17:57:28Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 0.98,
+      "best_tail_mbps": 0.76,
+      "verdict": "candidate",
+      "charging_axis": "unreliable",
+      "tail_history": [
+        {
+          "date": "2026-12-05",
+          "val": 0.76
+        }
+      ]
+    },
+    "1.02o.ccwu.cc": {
+      "first_seen": "2026-12-05T17:57:28Z",
+      "last_ok": "2026-12-05T17:57:28Z",
+      "success_streak": 0,
+      "fail_streak": 1,
+      "cut_slow_streak": 1,
+      "ports_ok": [],
+      "best_peak_mbps": 2.08,
+      "best_tail_mbps": 0.47,
+      "verdict": "cut_slow",
+      "charging_axis": null,
+      "tail_history": [
+        {
+          "date": "2026-12-05",
+          "val": 0.47
+        }
+      ]
+    },
+    "ffff.02o.ccwu.cc": {
+      "first_seen": "2026-12-05T17:57:28Z",
+      "last_ok": "2026-12-05T17:57:28Z",
+      "success_streak": 0,
+      "fail_streak": 1,
+      "cut_slow_streak": 1,
+      "ports_ok": [],
+      "best_peak_mbps": 1.56,
+      "best_tail_mbps": 0.61,
+      "verdict": "cut_slow",
+      "charging_axis": null,
+      "tail_history": [
+        {
+          "date": "2026-12-05",
+          "val": 0.61
         }
       ]
     }
   },
   "top_links": [
     {
-      "link": "vless://ecffe5b3-14b2-4ecf-9fb5-98b9de1bcffd@104.17.222.25:443?encryption=none&security=tls&sni=germ2-orng-hi-god-xn--fhq0la447aac5504dea701axr1g.maniyadg7shard.ir&fp=chrome&type=xhttp&host=germ2-orng-hi-god-xn--fhq0la447aac5504dea701axr1g.maniyadg7shard.ir&path=%2F&mode=stream-one",
+      "link": "vless://ecffe5b3-14b2-4ecf-9fb5-98b9de1bcffd@eeeeeeee.oooo-2.ccwu.cc:443?encryption=none&security=tls&sni=germ2-orng-hi-god-xn--fhq0la447aac5504dea701axr1g.maniyadg7shard.ir&fp=chrome&type=xhttp&host=germ2-orng-hi-god-xn--fhq0la447aac5504dea701axr1g.maniyadg7shard.ir&path=%2F&mode=stream-one",
       "domain": "germ2-orng-hi-god-xn--fhq0la447aac5504dea701axr1g.maniyadg7shard.ir",
       "verdict": "stable",
-      "peak_mbps": 93.73,
-      "tail_mbps": 89.68,
-      "ping": 205,
+      "peak_mbps": 86.04,
+      "tail_mbps": 82.65,
+      "ping": 244,
       "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://ec7b8366-7003-4363-802a-9a08494ffc40@earthlink.iq:443?encryption=none&security=tls&sni=6.02o.ccwu.cc&alpn=h3&type=xhttp&host=6.02o.ccwu.cc&path=%2FBDKFvykLiPDbBzKme3BbUWOxeu2O&mode=auto",
+      "domain": "6.02o.ccwu.cc",
+      "verdict": "stable",
+      "peak_mbps": 0.94,
+      "tail_mbps": 0.78,
+      "ping": 1665,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://ec7b8366-7003-4363-802a-9a08494ffc40@aaa.02o.ccwu.cc:443?encryption=none&security=tls&sni=ffffffff.02o.ccwu.cc&alpn=h3&type=xhttp&host=ffffffff.02o.ccwu.cc&path=%2FpuYU12DyuzVYKBoomq&mode=auto",
+      "domain": "ffffffff.02o.ccwu.cc",
+      "verdict": "stable",
+      "peak_mbps": 0.98,
+      "tail_mbps": 0.76,
+      "ping": 2250,
+      "charging_axis": "unreliable"
+    },
+    {
+      "link": "vless://ec7b8366-7003-4363-802a-9a08494ffc40@aaa.02o.ccwu.cc:443?encryption=none&security=tls&sni=ffff.02o.ccwu.cc&alpn=h3&type=xhttp&host=ffff.02o.ccwu.cc&path=%2FBDKFvykLiPDbBzKme3BbUWOxeu2O&mode=auto",
+      "domain": "ffff.02o.ccwu.cc",
+      "verdict": "cut_slow",
+      "peak_mbps": 1.56,
+      "tail_mbps": 0.61,
+      "ping": 2413,
+      "charging_axis": null
+    },
+    {
+      "link": "vless://ec7b8366-7003-4363-802a-9a08494ffc40@aaa.02o.ccwu.cc:443?encryption=none&security=tls&sni=1.02o.ccwu.cc&alpn=h3&type=xhttp&host=1.02o.ccwu.cc&path=%2FBDKFvykLiPDbBzKme3BbUWOxeu2O&mode=auto",
+      "domain": "1.02o.ccwu.cc",
+      "verdict": "cut_slow",
+      "peak_mbps": 2.08,
+      "tail_mbps": 0.47,
+      "ping": 2271,
+      "charging_axis": null
     }
   ],
   "stats": {
     "raw_links": 23378,
     "candidates": 400,
-    "xray_pass": 1,
-    "sustained_pass": 1
+    "xray_pass": 8,
+    "sustained_pass": 6
   }
 }
