@@ -1,2 +1,1 @@
-vless://71748931-046a-4b26-a61f-81f87950fda5@twitter.com:2087?security=tls&fp=chrome&sni=vpn.parsvisit.org&type=ws&headerType=none&host=vpn.parsvisit.org&path=%2F&encryption=none#OodiDom_vpn_parsvisit_org_0.41Mbps_664ms
-vless://ec7b8366-7003-4363-802a-9a08494ffc40@tiktok.edns.space:443?encryption=none&security=tls&sni=ee.oooo-2.ccwu.cc&alpn=h3&type=xhttp&host=ee.oooo-2.ccwu.cc&path=%2FBDKFvykLiPDbBzKme3BbUWOxeu2O&mode=auto#OodiDom_ee_oooo-2_ccwu_cc_0.1Mbps_2264ms
+vless://b19c62cc-f2c2-4895-aee1-978a0f58f8c8@104.26.1.111:443?security=tls&fp=chrome&sni=matrix.phonicsindia.mobi&type=ws&headerType=none&host=matrix.phonicsindia.mobi&path=%2F&encryption=none#OodiIP_matrix_phonicsindia_mobi_0.4Mbps_2359ms

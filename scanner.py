@@ -7,7 +7,7 @@ ADMIN_ID = os.environ["ADMIN_ID"]
 SCAN_MODE = (os.environ.get("SCAN_MODE") or "three_domains").strip()
 CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 
-# --- الإعدادات الصارمة ---
+# --- الإعدادات الجديدة الصارمة ---
 MIN_SPEED_MBPS = 10.0      # رفض أي سيرفر أقل من 10 ميجا
 WALL_BUDGET = 480
 RUN_START = time.time()
@@ -45,30 +45,26 @@ SEED_FRONT_DOMAINS = [
 
 OODI_CLEAN_IPS_DEFAULT = [("IP1", "188.114.98.0"), ("IP2", "104.21.91.49"), ("IP3", "104.26.1.111"), ("IP4", "104.18.27.180")]
 
-# --- المصادر الجديدة المختبرة والقوية ---
+# --- المصادر الأقوى والأحدث ---
 CONFIG_SOURCES = [
-    # 1. المصدر الأول: يختبر السيرفرات ويعطيك أسرع 100 سيرفر فقط (موثوق جداً)
-    "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt",
-    "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs_base64.txt",
-    
-    # 2. مستودع ضخم يتم تحديثه كل 5 دقائق (سيرفرات حديثة جداً)
-    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
-    
-    # 3. مصدر مستقر جداً لبروتوكول VLESS فقط
-    "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Protocols/vless.txt",
     "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/all_configs.txt",
-    
-    # 4. مصدر عربي/شرق أوسطي يحدث كل 15 دقيقة
-    "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/vless.txt",
-    
-    # 5. مصدر احتياطي ضخم (7000+ سيرفر) يحدث كل 15 دقيقة
-    "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt",
+    "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Protocols/vless.txt",
+    "https://raw.githubusercontent.com/shabane/kamaji/master/hub/vless.txt",
+    "https://raw.githubusercontent.com/shabane/kamaji/master/hub/merged.txt",
+    "https://raw.githubusercontent.com/youfoundamin/V2rayCollector/main/vless_iran.txt",
+    "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/vless",
     "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/super-sub.txt",
-    
-    # 6. مستودعات إضافية مستقرة
+    "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/filtered/subs/vless.txt",
     "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/vless",
     "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/vless",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/All_Configs_Sub.txt",
+    "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
+    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
+    "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/vless",
+    "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt",
+    "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
+    "https://raw.githubusercontent.com/ripaojiedian/freenode/main/sub",
+    "https://raw.githubusercontent.com/LalatinaHub/Mineral/master/result/nodes",
 ]
 
 def remaining(): return WALL_BUDGET - (time.time() - RUN_START)
@@ -329,12 +325,12 @@ async def sustained_test(link, local_port, semaphore):
         
         peak = max(samples); tail = sum(samples[-3:]) / min(3, len(samples))
         if peak <= 0: verdict = "dead"
-        elif tail < MIN_SPEED_MBPS: verdict = "rejected"  # الفلتر: رفض السيرفرات البطيئة
+        elif tail < MIN_SPEED_MBPS: verdict = "rejected"  # الفلتر الجديد: رفض السيرفرات البطيئة
         else:
             ratio = tail / peak
             if ratio < 0.15: verdict = "cut_early"
             elif ratio < 0.40: verdict = "cut_slow"
-            elif bytes_mb > 110: verdict = "unlimited"
+            elif bytes_mb > 110: verdict = "unlimited" # 110 ميجا يعني أنه حمل الكمية كاملة
             else: verdict = "stable"
         return {"peak_mbps": round(peak, 2), "tail_mbps": round(tail, 2), "bytes_mb": round(bytes_mb, 1), "verdict": verdict, "samples": samples}
 
@@ -421,7 +417,7 @@ async def run_scanner():
 
     if not os.path.exists("./xray"): await send_telegram_arabic("❌ ملف <code>./xray</code> غير موجود!"); return
     raw_links, sources_ok = await fetch_all_sources()
-    if not raw_links: await send_telegram_arabic("⚠️ تعذر جلب روابط VLESS من المصادر الجديدة."); save_json(FRONT_DOMAINS_PATH, front_domains); return
+    if not raw_links: await send_telegram_arabic("⚠️ تعذر جلب روابط VLESS."); save_json(FRONT_DOMAINS_PATH, front_domains); return
     random.shuffle(raw_links)
 
     if SCAN_MODE == "custom_ip" and CUSTOM_IP and is_valid_public_host(CUSTOM_IP):
@@ -461,7 +457,7 @@ async def run_scanner():
 
     tested = []
     for item, sus in zip(shortlist, sus_results):
-        if sus is None or sus["verdict"] == "rejected": continue
+        if sus is None or sus["verdict"] == "rejected": continue # تجاهل السيرفرات البطيئة تماماً
         item.update({"peak_mbps": sus["peak_mbps"], "tail_mbps": sus["tail_mbps"], "bytes_mb": sus["bytes_mb"], "verdict": sus["verdict"], "samples": sus["samples"], "jitter_ms": None})
         item["suspicious"] = item.get("ping", 999) < 5 or item.get("peak_mbps", 0) > 500
         tested.append(item)

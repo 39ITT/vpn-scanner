@@ -368,39 +368,21 @@
       }
     ]
   },
-  "vpn.parsvisit.org": {
-    "first_seen": "2026-12-05T18:43:45Z",
-    "last_ok": "2026-12-05T18:43:45Z",
-    "success_streak": 1,
-    "fail_streak": 0,
+  "matrix.phonicsindia.mobi": {
+    "first_seen": "2026-12-05T18:40:51Z",
+    "last_ok": "2026-12-05T18:40:51Z",
+    "success_streak": 0,
+    "fail_streak": 1,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 0.72,
-    "best_tail_mbps": 0.41,
-    "verdict": "candidate",
+    "best_peak_mbps": 5.87,
+    "best_tail_mbps": 0.4,
+    "verdict": "cut_early",
     "charging_axis": "sni_host",
     "tail_history": [
       {
         "date": "2026-12-05",
-        "val": 0.41
-      }
-    ]
-  },
-  "ee.oooo-2.ccwu.cc": {
-    "first_seen": "2026-12-05T18:43:45Z",
-    "last_ok": "2026-12-05T18:43:45Z",
-    "success_streak": 1,
-    "fail_streak": 0,
-    "cut_slow_streak": 0,
-    "ports_ok": [],
-    "best_peak_mbps": 0.2,
-    "best_tail_mbps": 0.1,
-    "verdict": "candidate",
-    "charging_axis": "sni_host",
-    "tail_history": [
-      {
-        "date": "2026-12-05",
-        "val": 0.1
+        "val": 0.4
       }
     ]
   }
