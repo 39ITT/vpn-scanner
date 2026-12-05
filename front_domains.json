@@ -280,13 +280,13 @@
   },
   "sinavm2.soft10.ir": {
     "first_seen": "2026-12-05T18:08:10Z",
-    "last_ok": "2026-12-05T21:59:22Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-05T23:00:42Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 9.24,
-    "best_tail_mbps": 3.59,
+    "best_peak_mbps": 10.17,
+    "best_tail_mbps": 5.02,
     "verdict": "candidate",
     "charging_axis": "unreliable",
     "tail_history": [
@@ -301,6 +301,10 @@
       {
         "date": "2026-12-05",
         "val": 1.52
+      },
+      {
+        "date": "2026-12-05",
+        "val": 5.02
       }
     ]
   },
@@ -428,12 +432,12 @@
   },
   "pub.plumstatic.com": {
     "first_seen": "2026-12-05T19:11:38Z",
-    "last_ok": "2026-12-05T22:31:15Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-05T23:00:42Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 48.2,
+    "best_peak_mbps": 50.49,
     "best_tail_mbps": 45.25,
     "verdict": "candidate",
     "charging_axis": "sni_host",
@@ -445,6 +449,10 @@
       {
         "date": "2026-12-05",
         "val": 45.25
+      },
+      {
+        "date": "2026-12-05",
+        "val": 29.05
       }
     ]
   },
@@ -504,19 +512,23 @@
   },
   "cdn.plumstatic.com": {
     "first_seen": "2026-12-05T21:47:42Z",
-    "last_ok": "2026-12-05T21:47:42Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-05T23:00:42Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 21.73,
-    "best_tail_mbps": 19.84,
+    "best_peak_mbps": 23.25,
+    "best_tail_mbps": 21.84,
     "verdict": "candidate",
     "charging_axis": null,
     "tail_history": [
       {
         "date": "2026-12-05",
         "val": 19.84
+      },
+      {
+        "date": "2026-12-05",
+        "val": 21.84
       }
     ]
   },
@@ -557,6 +569,24 @@
       {
         "date": "2026-12-05",
         "val": 11.64
+      }
+    ]
+  },
+  "sync.2ml.bid": {
+    "first_seen": "2026-12-05T23:00:42Z",
+    "last_ok": "2026-12-05T23:00:42Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 66.56,
+    "best_tail_mbps": 63.29,
+    "verdict": "candidate",
+    "charging_axis": "sni",
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 63.29
       }
     ]
   }
