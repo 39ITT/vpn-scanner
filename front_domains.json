@@ -367,5 +367,23 @@
         "val": 0.95
       }
     ]
+  },
+  "matrix.phonicsindia.mobi": {
+    "first_seen": "2026-12-05T18:40:51Z",
+    "last_ok": "2026-12-05T18:40:51Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 5.87,
+    "best_tail_mbps": 0.4,
+    "verdict": "cut_early",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 0.4
+      }
+    ]
   }
 }
