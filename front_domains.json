@@ -378,19 +378,23 @@
   },
   "vpn.parsvisit.org": {
     "first_seen": "2026-12-05T18:43:45Z",
-    "last_ok": "2026-12-05T18:43:45Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-05T22:04:17Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 0.72,
-    "best_tail_mbps": 0.41,
+    "best_peak_mbps": 31.1,
+    "best_tail_mbps": 30.83,
     "verdict": "candidate",
     "charging_axis": "sni_host",
     "tail_history": [
       {
         "date": "2026-12-05",
         "val": 0.41
+      },
+      {
+        "date": "2026-12-05",
+        "val": 30.83
       }
     ]
   },
@@ -517,6 +521,24 @@
       {
         "date": "2026-12-05",
         "val": 28.87
+      }
+    ]
+  },
+  "assets2.plumstatic.com": {
+    "first_seen": "2026-12-05T22:04:17Z",
+    "last_ok": "2026-12-05T22:04:17Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 19.08,
+    "best_tail_mbps": 11.64,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-05",
+        "val": 11.64
       }
     ]
   }
