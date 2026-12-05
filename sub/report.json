@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T19:11:53Z",
-  "run_number": 17,
+  "generated_at": "2026-12-05T19:36:36Z",
+  "run_number": 18,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -373,19 +373,23 @@
     },
     "vpn.parsvisit.org": {
       "first_seen": "2026-12-05T18:43:45Z",
-      "last_ok": "2026-12-05T18:43:45Z",
-      "success_streak": 1,
+      "last_ok": "2026-12-05T19:36:31Z",
+      "success_streak": 2,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
-      "best_peak_mbps": 0.72,
-      "best_tail_mbps": 0.41,
+      "best_peak_mbps": 3.66,
+      "best_tail_mbps": 3.08,
       "verdict": "candidate",
       "charging_axis": "sni_host",
       "tail_history": [
         {
           "date": "2026-12-05",
           "val": 0.41
+        },
+        {
+          "date": "2026-12-05",
+          "val": 3.08
         }
       ]
     },
@@ -446,28 +450,19 @@
   },
   "top_links": [
     {
-      "link": "vless://47525ee4-b128-444a-bcc6-95917b5e2053@tiktok.edns.space:2083?fp=chrome&host=cdn.crackerbinam.org&path=%2Fconnect-a7b2&security=tls&sni=cdn.crackerbinam.org&type=ws&encryption=none",
-      "domain": "cdn.crackerbinam.org",
+      "link": "vless://71748931-046a-4b26-a61f-81f87950fda5@188.114.98.0:2087?security=tls&fp=chrome&sni=vpn.parsvisit.org&type=ws&headerType=none&host=vpn.parsvisit.org&path=%2F%3FTELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI%3Fed%3D2560&encryption=none",
+      "domain": "vpn.parsvisit.org",
       "verdict": "stable",
-      "peak_mbps": 15.95,
-      "tail_mbps": 8.11,
-      "ping": 685,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://c9c0a897-3a9a-461d-9185-50654ed88180@tiktok.edns.space:443?path=%2Fws&security=tls&encryption=none&insecure=0&type=ws&allowInsecure=0&sni=pub.plumstatic.com&host=pub.plumstatic.com",
-      "domain": "pub.plumstatic.com",
-      "verdict": "cut_slow",
-      "peak_mbps": 17.98,
-      "tail_mbps": 6.37,
-      "ping": 447,
+      "peak_mbps": 3.66,
+      "tail_mbps": 3.08,
+      "ping": 925,
       "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 43734,
-    "candidates": 400,
-    "xray_pass": 4,
-    "sustained_pass": 2
+    "raw_links": 43630,
+    "candidates": 600,
+    "xray_pass": 5,
+    "sustained_pass": 1
   }
 }

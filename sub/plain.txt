@@ -1,2 +1,1 @@
-vless://47525ee4-b128-444a-bcc6-95917b5e2053@tiktok.edns.space:2083?fp=chrome&host=cdn.crackerbinam.org&path=%2Fconnect-a7b2&security=tls&sni=cdn.crackerbinam.org&type=ws&encryption=none#OodiDom_cdn_crackerbinam_org_8.11Mbps_685ms
-vless://c9c0a897-3a9a-461d-9185-50654ed88180@tiktok.edns.space:443?path=%2Fws&security=tls&encryption=none&insecure=0&type=ws&allowInsecure=0&sni=pub.plumstatic.com&host=pub.plumstatic.com#OodiDom_pub_plumstatic_com_6.37Mbps_447ms
+vless://71748931-046a-4b26-a61f-81f87950fda5@188.114.98.0:2087?security=tls&fp=chrome&sni=vpn.parsvisit.org&type=ws&headerType=none&host=vpn.parsvisit.org&path=%2F%3FTELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI%3Fed%3D2560&encryption=none#OodiIP_vpn_parsvisit_org_3.08Mbps_925ms
