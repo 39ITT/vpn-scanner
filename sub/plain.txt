@@ -1,1 +1,2 @@
-vless://b19c62cc-f2c2-4895-aee1-978a0f58f8c8@parliament.iq:443?host=matrix.phonicsindia.mobi&path=%2F&security=tls&sni=matrix.phonicsindia.mobi&type=ws&encryption=none#Oodi_2038ms_3.31Mbps
+vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@baly.iq:443?security=tls&type=ws&path=%2Fws&sni=s3.plumstatic.com&fp=chrome&host=s3.plumstatic.com&encryption=none#Oodi_614ms_43.39Mbps
+vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@anghami.com:443?security=tls&type=ws&path=%2Fws&sni=files2.plumstatic.com&fp=chrome&host=files2.plumstatic.com&encryption=none#Oodi_762ms_32.34Mbps

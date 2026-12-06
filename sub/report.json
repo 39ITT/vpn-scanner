@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-06T12:33:46Z",
-  "run_number": 31,
+  "generated_at": "2026-12-06T12:50:08Z",
+  "run_number": 32,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -810,23 +810,68 @@
           "val": 13.27
         }
       ]
+    },
+    "s3.plumstatic.com": {
+      "first_seen": "2026-12-06T12:49:54Z",
+      "last_ok": "2026-12-06T12:49:54Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 46.63,
+      "best_tail_mbps": 43.39,
+      "verdict": "candidate",
+      "charging_axis": "sni_host",
+      "tail_history": [
+        {
+          "date": "2026-12-06",
+          "val": 43.39
+        }
+      ]
+    },
+    "files2.plumstatic.com": {
+      "first_seen": "2026-12-06T12:49:54Z",
+      "last_ok": "2026-12-06T12:49:54Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 33.46,
+      "best_tail_mbps": 32.34,
+      "verdict": "candidate",
+      "charging_axis": "sni_host",
+      "tail_history": [
+        {
+          "date": "2026-12-06",
+          "val": 32.34
+        }
+      ]
     }
   },
   "top_links": [
     {
-      "link": "vless://b19c62cc-f2c2-4895-aee1-978a0f58f8c8@parliament.iq:443?host=matrix.phonicsindia.mobi&path=%2F&security=tls&sni=matrix.phonicsindia.mobi&type=ws&encryption=none",
-      "domain": "matrix.phonicsindia.mobi",
-      "verdict": "cut_slow",
-      "peak_mbps": 19.03,
-      "tail_mbps": 3.31,
-      "ping": 2038,
+      "link": "vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@baly.iq:443?security=tls&type=ws&path=%2Fws&sni=s3.plumstatic.com&fp=chrome&host=s3.plumstatic.com&encryption=none",
+      "domain": "s3.plumstatic.com",
+      "verdict": "unlimited",
+      "peak_mbps": 46.63,
+      "tail_mbps": 43.39,
+      "ping": 614,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@anghami.com:443?security=tls&type=ws&path=%2Fws&sni=files2.plumstatic.com&fp=chrome&host=files2.plumstatic.com&encryption=none",
+      "domain": "files2.plumstatic.com",
+      "verdict": "unlimited",
+      "peak_mbps": 33.46,
+      "tail_mbps": 32.34,
+      "ping": 762,
       "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 47461,
+    "raw_links": 47329,
     "candidates": 900,
-    "xray_pass": 3,
-    "sustained_pass": 1
+    "xray_pass": 6,
+    "sustained_pass": 2
   }
 }
