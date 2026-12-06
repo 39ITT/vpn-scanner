@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-06T12:54:46Z",
-  "run_number": 32,
+  "generated_at": "2026-12-06T13:04:30Z",
+  "run_number": 33,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -818,32 +818,41 @@
           "val": 13.27
         }
       ]
+    },
+    "net-v.bitfabric.cam": {
+      "first_seen": "2026-12-06T13:04:23Z",
+      "last_ok": "2026-12-06T13:04:23Z",
+      "success_streak": 0,
+      "fail_streak": 1,
+      "cut_slow_streak": 1,
+      "ports_ok": [],
+      "best_peak_mbps": 13.61,
+      "best_tail_mbps": 5.26,
+      "verdict": "cut_slow",
+      "charging_axis": "sni_host",
+      "tail_history": [
+        {
+          "date": "2026-12-06",
+          "val": 5.26
+        }
+      ]
     }
   },
   "top_links": [
     {
-      "link": "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.16.0.1:2083?security=tls&type=ws&path=%2F&host=site.check-looks.space&sni=site.check-looks.space&fp=chrome&encryption=none",
-      "domain": "site.check-looks.space",
-      "verdict": "unlimited",
-      "peak_mbps": 41.27,
-      "tail_mbps": 39.51,
-      "ping": 669,
+      "link": "vless://cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2@173.245.59.114:443?security=tls&type=ws&path=%2Fc97ad0fae176&host=net-v.bitfabric.cam&alpn=http%2F1.1&sni=net-v.bitfabric.cam&fp=chrome&encryption=none",
+      "domain": "net-v.bitfabric.cam",
+      "verdict": "cut_slow",
+      "peak_mbps": 13.61,
+      "tail_mbps": 5.26,
+      "ping": 1076,
       "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://55b3fd10-3658-40a2-8951-ec90932d1d30@anghami.com:443?encryption=none&security=tls&sni=sinavm2.soft10.ir&fp=chrome&alpn=http%2F1.1&type=ws&host=sinavm2.soft10.ir&path=%2FSiNAVM-SiNAVM-SiNAVM-SiNAVM",
-      "domain": "sinavm2.soft10.ir",
-      "verdict": "stable",
-      "peak_mbps": 3.26,
-      "tail_mbps": 2.09,
-      "ping": 745,
-      "charging_axis": "unreliable"
     }
   ],
   "stats": {
-    "raw_links": 47328,
+    "raw_links": 47353,
     "candidates": 900,
     "xray_pass": 2,
-    "sustained_pass": 2
+    "sustained_pass": 1
   }
 }
