@@ -1,17 +1,17 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: anghami.com
+    server: 104.16.0.1
     port: 443
-    uuid: eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf
+    uuid: b538377e-c372-414d-bd02-becfed21852f
     tls: true
     udp: true
-    servername: img2.plumstatic.com
+    servername: shazam.wbciran.com
     network: ws
     ws-opts:
-      path: /ws
+      path: /usiHjIz
       headers:
-        Host: img2.plumstatic.com
+        Host: shazam.wbciran.com
   - name: "Oodi_2"
     type: vless
     server: shafaq.com
@@ -27,14 +27,6 @@ proxies:
         Host: dl.plumstatic.com
   - name: "Oodi_3"
     type: vless
-    server: 188.114.98.0
-    port: 443
-    uuid: 8344360f-0349-4784-a19f-33fd92e89389
-    tls: true
-    udp: true
-    servername: sync.2ml.bid
-  - name: "Oodi_4"
-    type: vless
     server: 173.245.59.114
     port: 443
     uuid: cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2
@@ -46,58 +38,27 @@ proxies:
       path: /c97ad0fae176
       headers:
         Host: net-v.bitfabric.cam
-  - name: "Oodi_5"
-    type: vless
-    server: switch.iq
-    port: 8443
-    uuid: 55b3fd10-3658-40a2-8951-ec90932d1d30
-    tls: true
-    udp: true
-    servername: sinavm2.soft10.ir
-  - name: "Oodi_6"
-    type: vless
-    server: 104.16.0.1
-    port: 443
-    uuid: b538377e-c372-414d-bd02-becfed21852f
-    tls: true
-    udp: true
-    servername: shazam.wbciran.com
-    network: ws
-    ws-opts:
-      path: /usiHjIz
-      headers:
-        Host: shazam.wbciran.com
-  - name: "Oodi_7"
-    type: vless
-    server: fastpay.iq
-    port: 443
-    uuid: eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf
-    tls: true
-    udp: true
-    servername: blob.plumstatic.com
-    network: ws
-    ws-opts:
-      path: /ws
-      headers:
-        Host: blob.plumstatic.com
-  - name: "Oodi_8"
-    type: vless
-    server: fastpay.iq
-    port: 2087
-    uuid: cc05513b-39fb-2d7c-4adb-9235906eedb8
-    tls: true
-    udp: true
-    servername: demsn.welnax.ir
-  - name: "Oodi_9"
+  - name: "Oodi_4"
     type: vless
     server: 188.114.98.0
     port: 443
-    uuid: eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf
+    uuid: 8344360f-0349-4784-a19f-33fd92e89389
     tls: true
     udp: true
-    servername: files2.plumstatic.com
-    network: ws
-    ws-opts:
-      path: /ws
-      headers:
-        Host: files2.plumstatic.com
+    servername: sync.2ml.bid
+  - name: "Oodi_5"
+    type: vless
+    server: 173.245.59.114
+    port: 443
+    uuid: 8344360f-0349-4784-a19f-33fd92e89389
+    tls: true
+    udp: true
+    servername: sync.2ml.bid
+  - name: "Oodi_6"
+    type: vless
+    server: 108.162.192.1
+    port: 443
+    uuid: 8344360f-0349-4784-a19f-33fd92e89389
+    tls: true
+    udp: true
+    servername: sync.2ml.bid
