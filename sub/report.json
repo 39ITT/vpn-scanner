@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-06T11:05:16Z",
-  "run_number": 30,
+  "generated_at": "2026-12-06T12:33:46Z",
+  "run_number": 31,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -621,14 +621,14 @@
     },
     "matrix.phonicsindia.mobi": {
       "first_seen": "2026-12-05T23:05:59Z",
-      "last_ok": "2026-12-06T09:04:28Z",
-      "success_streak": 2,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
+      "last_ok": "2026-12-06T12:33:39Z",
+      "success_streak": 0,
+      "fail_streak": 1,
+      "cut_slow_streak": 1,
       "ports_ok": [],
       "best_peak_mbps": 25.36,
       "best_tail_mbps": 15.44,
-      "verdict": "candidate",
+      "verdict": "cut_slow",
       "charging_axis": "sni_host",
       "tail_history": [
         {
@@ -646,8 +646,18 @@
         {
           "date": "2026-12-06",
           "val": 14.51
+        },
+        {
+          "date": "2026-12-06",
+          "val": 3.31
         }
-      ]
+      ],
+      "deprecation_alert": {
+        "date": "2026-12-06T12:33:39Z",
+        "from_mbps": 14.51,
+        "to_mbps": 3.31,
+        "delta_pct": 77.2
+      }
     },
     "senflarelink-node-2ott2x.pages.dev": {
       "first_seen": "2026-12-06T03:04:35Z",
@@ -804,28 +814,19 @@
   },
   "top_links": [
     {
-      "link": "vless://50414e45-4c5f-5a45-5553-17877f908191@188.114.98.0:443?path=%2Fstream%2FPANEL_ZEUS%2F17877f908191&security=tls&host=6izx53eiuuzs.sandy-canyon-9143.workers.dev&type=ws&sni=6izx53eiuuzs.sandy-canyon-9143.workers.dev&encryption=none",
-      "domain": "6izx53eiuuzs.sandy-canyon-9143.workers.dev",
-      "verdict": "unlimited",
-      "peak_mbps": 35.95,
-      "tail_mbps": 21.66,
-      "ping": 1065,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://d1d12809-0eac-4599-a7e4-120379b08991@173.245.59.114:443?security=tls&type=ws&path=%2Faae83ad1a870&host=net-v2.bitfabric.cam&alpn=http%2F1.1&sni=net-v2.bitfabric.cam&fp=chrome&encryption=none",
-      "domain": "net-v2.bitfabric.cam",
-      "verdict": "stable",
-      "peak_mbps": 22.7,
-      "tail_mbps": 13.27,
-      "ping": 1754,
+      "link": "vless://b19c62cc-f2c2-4895-aee1-978a0f58f8c8@parliament.iq:443?host=matrix.phonicsindia.mobi&path=%2F&security=tls&sni=matrix.phonicsindia.mobi&type=ws&encryption=none",
+      "domain": "matrix.phonicsindia.mobi",
+      "verdict": "cut_slow",
+      "peak_mbps": 19.03,
+      "tail_mbps": 3.31,
+      "ping": 2038,
       "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 47282,
+    "raw_links": 47461,
     "candidates": 900,
-    "xray_pass": 4,
-    "sustained_pass": 2
+    "xray_pass": 3,
+    "sustained_pass": 1
   }
 }

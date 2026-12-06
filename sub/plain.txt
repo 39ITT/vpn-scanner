@@ -1,2 +1,1 @@
-vless://50414e45-4c5f-5a45-5553-17877f908191@188.114.98.0:443?path=%2Fstream%2FPANEL_ZEUS%2F17877f908191&security=tls&host=6izx53eiuuzs.sandy-canyon-9143.workers.dev&type=ws&sni=6izx53eiuuzs.sandy-canyon-9143.workers.dev&encryption=none#Oodi_1065ms_21.66Mbps
-vless://d1d12809-0eac-4599-a7e4-120379b08991@173.245.59.114:443?security=tls&type=ws&path=%2Faae83ad1a870&host=net-v2.bitfabric.cam&alpn=http%2F1.1&sni=net-v2.bitfabric.cam&fp=chrome&encryption=none#Oodi_1754ms_13.27Mbps
+vless://b19c62cc-f2c2-4895-aee1-978a0f58f8c8@parliament.iq:443?host=matrix.phonicsindia.mobi&path=%2F&security=tls&sni=matrix.phonicsindia.mobi&type=ws&encryption=none#Oodi_2038ms_3.31Mbps

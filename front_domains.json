@@ -618,14 +618,14 @@
   },
   "matrix.phonicsindia.mobi": {
     "first_seen": "2026-12-05T23:05:59Z",
-    "last_ok": "2026-12-06T09:04:28Z",
-    "success_streak": 2,
-    "fail_streak": 0,
-    "cut_slow_streak": 0,
+    "last_ok": "2026-12-06T12:33:39Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 1,
     "ports_ok": [],
     "best_peak_mbps": 25.36,
     "best_tail_mbps": 15.44,
-    "verdict": "candidate",
+    "verdict": "cut_slow",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -643,8 +643,18 @@
       {
         "date": "2026-12-06",
         "val": 14.51
+      },
+      {
+        "date": "2026-12-06",
+        "val": 3.31
       }
-    ]
+    ],
+    "deprecation_alert": {
+      "date": "2026-12-06T12:33:39Z",
+      "from_mbps": 14.51,
+      "to_mbps": 3.31,
+      "delta_pct": 77.2
+    }
   },
   "senflarelink-node-2ott2x.pages.dev": {
     "first_seen": "2026-12-06T03:04:35Z",
