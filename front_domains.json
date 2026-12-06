@@ -626,14 +626,14 @@
   },
   "matrix.phonicsindia.mobi": {
     "first_seen": "2026-12-05T23:05:59Z",
-    "last_ok": "2026-12-06T12:33:39Z",
-    "success_streak": 0,
-    "fail_streak": 1,
-    "cut_slow_streak": 1,
+    "last_ok": "2026-12-06T21:08:35Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 25.36,
     "best_tail_mbps": 15.44,
-    "verdict": "cut_slow",
+    "verdict": "candidate",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -655,14 +655,12 @@
       {
         "date": "2026-12-06",
         "val": 3.31
+      },
+      {
+        "date": "2026-12-06",
+        "val": 9.31
       }
-    ],
-    "deprecation_alert": {
-      "date": "2026-12-06T12:33:39Z",
-      "from_mbps": 14.51,
-      "to_mbps": 3.31,
-      "delta_pct": 77.2
-    }
+    ]
   },
   "senflarelink-node-2ott2x.pages.dev": {
     "first_seen": "2026-12-06T03:04:35Z",
@@ -921,6 +919,132 @@
       {
         "date": "2026-12-06",
         "val": 21.65
+      }
+    ]
+  },
+  "content.plumstatic.com": {
+    "first_seen": "2026-12-06T21:08:35Z",
+    "last_ok": "2026-12-06T21:08:35Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 176.25,
+    "best_tail_mbps": 145.35,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-06",
+        "val": 145.35
+      }
+    ]
+  },
+  "jpa01.gg9901.uk": {
+    "first_seen": "2026-12-06T21:08:35Z",
+    "last_ok": "2026-12-06T21:08:35Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 58.45,
+    "best_tail_mbps": 56.83,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-06",
+        "val": 56.83
+      }
+    ]
+  },
+  "wallweb-a214.acq.lat": {
+    "first_seen": "2026-12-06T21:08:35Z",
+    "last_ok": "2026-12-06T21:08:35Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 81.52,
+    "best_tail_mbps": 63.83,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-06",
+        "val": 63.83
+      }
+    ]
+  },
+  "uuuuu.1126-4.kdns.fr": {
+    "first_seen": "2026-12-06T21:08:35Z",
+    "last_ok": "2026-12-06T21:08:35Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 1,
+    "ports_ok": [],
+    "best_peak_mbps": 9.37,
+    "best_tail_mbps": 3.66,
+    "verdict": "cut_slow",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-06",
+        "val": 3.66
+      }
+    ]
+  },
+  "a.66-02.kdns.fr": {
+    "first_seen": "2026-12-06T21:08:35Z",
+    "last_ok": "2026-12-06T21:08:35Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 6.51,
+    "best_tail_mbps": 4.42,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-06",
+        "val": 4.42
+      }
+    ]
+  },
+  "z.66-02.kdns.fr": {
+    "first_seen": "2026-12-06T21:08:35Z",
+    "last_ok": "2026-12-06T21:08:35Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 3.76,
+    "best_tail_mbps": 3.63,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-06",
+        "val": 3.63
+      }
+    ]
+  },
+  "static.plumstatic.com": {
+    "first_seen": "2026-12-06T21:08:35Z",
+    "last_ok": "2026-12-06T21:08:35Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 22.86,
+    "best_tail_mbps": 21.16,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-06",
+        "val": 21.16
       }
     ]
   }

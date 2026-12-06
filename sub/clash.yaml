@@ -1,30 +1,20 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: 104.16.0.1
+    server: 188.114.98.0
     port: 443
-    uuid: b538377e-c372-414d-bd02-becfed21852f
+    uuid: 8b10a8a5-3761-4e56-ada9-f1b989c47fde
     tls: true
     udp: true
-    servername: shazam.wbciran.com
-    network: ws
-    ws-opts:
-      path: /usiHjIz
-      headers:
-        Host: shazam.wbciran.com
+    servername: uuuuu.1126-4.kdns.fr
   - name: "Oodi_2"
     type: vless
-    server: shafaq.com
+    server: 188.114.98.0
     port: 443
-    uuid: eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf
+    uuid: 8344360f-0349-4784-a19f-33fd92e89389
     tls: true
     udp: true
-    servername: dl.plumstatic.com
-    network: ws
-    ws-opts:
-      path: /ws
-      headers:
-        Host: dl.plumstatic.com
+    servername: sync.2ml.bid
   - name: "Oodi_3"
     type: vless
     server: 173.245.59.114
@@ -42,11 +32,24 @@ proxies:
     type: vless
     server: 188.114.98.0
     port: 443
-    uuid: 8344360f-0349-4784-a19f-33fd92e89389
+    uuid: 8b10a8a5-3761-4e56-ada9-f1b989c47fde
     tls: true
     udp: true
-    servername: sync.2ml.bid
+    servername: a.66-02.kdns.fr
   - name: "Oodi_5"
+    type: vless
+    server: 104.16.0.1
+    port: 443
+    uuid: a214d671-56eb-4064-ae03-94f84c1ff1ea
+    tls: true
+    udp: true
+    servername: wallweb-a214.acq.lat
+    network: ws
+    ws-opts:
+      path: /vless
+      headers:
+        Host: wallweb-a214.acq.lat
+  - name: "Oodi_6"
     type: vless
     server: 173.245.59.114
     port: 443
@@ -54,11 +57,89 @@ proxies:
     tls: true
     udp: true
     servername: sync.2ml.bid
-  - name: "Oodi_6"
+  - name: "Oodi_7"
+    type: vless
+    server: 188.114.98.0
+    port: 443
+    uuid: eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf
+    tls: true
+    udp: true
+    servername: static.plumstatic.com
+    network: ws
+    ws-opts:
+      path: /ws
+      headers:
+        Host: static.plumstatic.com
+  - name: "Oodi_8"
+    type: vless
+    server: 104.16.0.1
+    port: 443
+    uuid: eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf
+    tls: true
+    udp: true
+    servername: content.plumstatic.com
+    network: ws
+    ws-opts:
+      path: /ws
+      headers:
+        Host: content.plumstatic.com
+  - name: "Oodi_9"
+    type: vless
+    server: shafaq.com
+    port: 443
+    uuid: eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf
+    tls: true
+    udp: true
+    servername: dl.plumstatic.com
+    network: ws
+    ws-opts:
+      path: /ws
+      headers:
+        Host: dl.plumstatic.com
+  - name: "Oodi_10"
+    type: vless
+    server: 104.16.0.1
+    port: 443
+    uuid: 2c366360-0333-4738-9423-6d5b378e3594
+    tls: true
+    udp: true
+    servername: jpa01.gg9901.uk
+    network: ws
+    ws-opts:
+      path: /images
+      headers:
+        Host: jpa01.gg9901.uk
+  - name: "Oodi_11"
+    type: vless
+    server: 188.114.98.0
+    port: 443
+    uuid: 8b10a8a5-3761-4e56-ada9-f1b989c47fde
+    tls: true
+    udp: true
+    servername: z.66-02.kdns.fr
+  - name: "Oodi_12"
     type: vless
     server: 108.162.192.1
     port: 443
-    uuid: 8344360f-0349-4784-a19f-33fd92e89389
+    uuid: b19c62cc-f2c2-4895-aee1-978a0f58f8c8
     tls: true
     udp: true
-    servername: sync.2ml.bid
+    servername: matrix.phonicsindia.mobi
+    network: ws
+    ws-opts:
+      path: /
+      headers:
+        Host: matrix.phonicsindia.mobi
+  - name: "Oodi_13"
+    type: vless
+    server: 104.16.0.1
+    port: 443
+    uuid: b538377e-c372-414d-bd02-becfed21852f
+    tls: true
+    udp: true
+    servername: shazam.wbciran.com
+    network: ws
+    ws-opts:
+      path: /usiHjIz
+      headers:
+        Host: shazam.wbciran.com

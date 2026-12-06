@@ -3,39 +3,25 @@
     {
       "type": "vless",
       "tag": "Oodi_1",
-      "server": "104.16.0.1",
+      "server": "188.114.98.0",
       "server_port": 443,
-      "uuid": "b538377e-c372-414d-bd02-becfed21852f",
+      "uuid": "8b10a8a5-3761-4e56-ada9-f1b989c47fde",
       "tls": {
         "enabled": true,
-        "server_name": "shazam.wbciran.com",
+        "server_name": "uuuuu.1126-4.kdns.fr",
         "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/usiHjIz",
-        "headers": {
-          "Host": "shazam.wbciran.com"
-        }
       }
     },
     {
       "type": "vless",
       "tag": "Oodi_2",
-      "server": "shafaq.com",
+      "server": "188.114.98.0",
       "server_port": 443,
-      "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
+      "uuid": "8344360f-0349-4784-a19f-33fd92e89389",
       "tls": {
         "enabled": true,
-        "server_name": "dl.plumstatic.com",
+        "server_name": "sync.2ml.bid",
         "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/ws",
-        "headers": {
-          "Host": "dl.plumstatic.com"
-        }
       }
     },
     {
@@ -62,16 +48,35 @@
       "tag": "Oodi_4",
       "server": "188.114.98.0",
       "server_port": 443,
-      "uuid": "8344360f-0349-4784-a19f-33fd92e89389",
+      "uuid": "8b10a8a5-3761-4e56-ada9-f1b989c47fde",
       "tls": {
         "enabled": true,
-        "server_name": "sync.2ml.bid",
+        "server_name": "a.66-02.kdns.fr",
         "insecure": true
       }
     },
     {
       "type": "vless",
       "tag": "Oodi_5",
+      "server": "104.16.0.1",
+      "server_port": 443,
+      "uuid": "a214d671-56eb-4064-ae03-94f84c1ff1ea",
+      "tls": {
+        "enabled": true,
+        "server_name": "wallweb-a214.acq.lat",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/vless",
+        "headers": {
+          "Host": "wallweb-a214.acq.lat"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_6",
       "server": "173.245.59.114",
       "server_port": 443,
       "uuid": "8344360f-0349-4784-a19f-33fd92e89389",
@@ -83,14 +88,128 @@
     },
     {
       "type": "vless",
-      "tag": "Oodi_6",
-      "server": "108.162.192.1",
+      "tag": "Oodi_7",
+      "server": "188.114.98.0",
       "server_port": 443,
-      "uuid": "8344360f-0349-4784-a19f-33fd92e89389",
+      "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
       "tls": {
         "enabled": true,
-        "server_name": "sync.2ml.bid",
+        "server_name": "static.plumstatic.com",
         "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "static.plumstatic.com"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_8",
+      "server": "104.16.0.1",
+      "server_port": 443,
+      "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
+      "tls": {
+        "enabled": true,
+        "server_name": "content.plumstatic.com",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "content.plumstatic.com"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_9",
+      "server": "shafaq.com",
+      "server_port": 443,
+      "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
+      "tls": {
+        "enabled": true,
+        "server_name": "dl.plumstatic.com",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "dl.plumstatic.com"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_10",
+      "server": "104.16.0.1",
+      "server_port": 443,
+      "uuid": "2c366360-0333-4738-9423-6d5b378e3594",
+      "tls": {
+        "enabled": true,
+        "server_name": "jpa01.gg9901.uk",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/images",
+        "headers": {
+          "Host": "jpa01.gg9901.uk"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_11",
+      "server": "188.114.98.0",
+      "server_port": 443,
+      "uuid": "8b10a8a5-3761-4e56-ada9-f1b989c47fde",
+      "tls": {
+        "enabled": true,
+        "server_name": "z.66-02.kdns.fr",
+        "insecure": true
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_12",
+      "server": "108.162.192.1",
+      "server_port": 443,
+      "uuid": "b19c62cc-f2c2-4895-aee1-978a0f58f8c8",
+      "tls": {
+        "enabled": true,
+        "server_name": "matrix.phonicsindia.mobi",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/",
+        "headers": {
+          "Host": "matrix.phonicsindia.mobi"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_13",
+      "server": "104.16.0.1",
+      "server_port": 443,
+      "uuid": "b538377e-c372-414d-bd02-becfed21852f",
+      "tls": {
+        "enabled": true,
+        "server_name": "shazam.wbciran.com",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/usiHjIz",
+        "headers": {
+          "Host": "shazam.wbciran.com"
+        }
       }
     }
   ]

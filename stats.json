@@ -443,6 +443,18 @@
       "new_domains": 4,
       "deaths_this_week": 0,
       "wall_seconds": 350
+    },
+    {
+      "ts": "2026-12-06T21:08:35Z",
+      "sources_ok": 18,
+      "sources_total": 34,
+      "raw_links": 31776,
+      "candidates": 1200,
+      "xray_pass": 12,
+      "sustained_pass": 8,
+      "new_domains": 4,
+      "deaths_this_week": 0,
+      "wall_seconds": 467
     }
   ]
 }
