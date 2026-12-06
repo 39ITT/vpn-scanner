@@ -7,8 +7,14 @@ ADMIN_ID = os.environ["ADMIN_ID"]
 SCAN_MODE = (os.environ.get("SCAN_MODE") or "three_domains").strip()
 CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 
-# --- الفلتر: 1 ميجا ---
-MIN_SPEED_MBPS = 1.0      
+# --- الإعدادات ---
+MIN_SPEED_MBPS = 0.5    # تم تخفيفه (كان 1.0)
+MAX_CANDIDATES = 1200   # تم توسيعه (كان 900)
+SHORTLIST_SIZE = 25     # تم توسيعه (كان 15)
+TOP_LINKS = 10          # تم توسيعه (كان 5)
+KEEP_OLD_LINKS = 5      # الاحتفاظ بالقديم
+CUSTOM_REMARK = "Oodi"  # اسمك المخصص
+
 WALL_BUDGET = 480
 RUN_START = time.time()
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
@@ -22,7 +28,6 @@ CF_POOL_PATH = "cf_pool.json"
 STATS_PATH = "stats.json"
 SUB_DIR = "sub"
 
-# --- الدومينات العشرة المعتمدة (الأقوى بناءً على فحصك) ---
 BASE_TARGETS = [
     "fastpay.iq",
     "shafaq.com",
@@ -55,46 +60,48 @@ SEED_FRONT_DOMAINS = [
     "youtube.com", "instagram.com", "facebook.com", "whatsapp.com", "snapchat.com", "tiktok.com",
 ]
 
-# --- الأيبيات الذهبية (من اختبار تيرمكس) ---
 OODI_CLEAN_IPS_DEFAULT = [
-    ("IP1", "104.16.0.1"),     # 78ms
-    ("IP2", "108.162.192.1"),  # 74ms
-    ("IP3", "188.114.98.0"),   # 57ms
-    ("IP4", "173.245.59.114"), # 69ms
+    ("IP1", "104.16.0.1"),
+    ("IP2", "108.162.192.1"),
+    ("IP3", "188.114.98.0"),
+    ("IP4", "173.245.59.114"),
 ]
 
 CONFIG_SOURCES = [
-    "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt",
     "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs_base64.txt",
+    "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
-    "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Protocols/vless.txt",
-    "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/all_configs.txt",
     "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt",
     "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/super-sub.txt",
-    "https://raw.githubusercontent.com/MustafaBaqer/VestraNet-Nodes/main/protocols/vless.txt",
+    "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/vless.txt",
+    "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/reality.txt",
+    "https://raw.githubusercontent.com/V2RayRoot/V2RayConfig/main/Config/vless.txt",
+    "https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_RAW.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/All_Configs_Sub.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub1.txt",
-    "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub2.txt",
+    "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Protocols/vless.txt",
+    "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/all_configs.txt",
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/splitted/vless.txt",
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
     "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/vless",
-    "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/reality",
     "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/base64/vless",
     "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/vless",
-    "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/all",
-    "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/vless",
-    "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/reality",
-    "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/vless",
-    "https://raw.githubusercontent.com/LalatinaHub/Mineral/master/result/nodes",
-    "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt",
+    "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt",
     "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
+    "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt",
     "https://raw.githubusercontent.com/mfuu/v2ray/master/v2ray",
     "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/vless",
-    "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt",
-    "https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_RAW.txt",
-    "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/vless.txt",
-    "https://raw.githubusercontent.com/miladtahanian/V2RayCFGDumper/main/config.txt",
+    "https://raw.githubusercontent.com/Barabama/FreeNodes/main/nodes/nodev2ray.txt",
+    "https://raw.githubusercontent.com/Barabama/FreeNodes/main/nodes/nodefree.txt",
+    "https://raw.githubusercontent.com/gfpcom/free-proxy-list/main/list/vless.txt",
+    "https://raw.githubusercontent.com/MohammadBahemmat/V2ray-Collector/main/vless_servers.txt",
+    "https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime",
+    "https://raw.githubusercontent.com/xiaoji235/airport-free/main/v2ray.txt",
+    "https://raw.githubusercontent.com/wuqb2i4f/xray-config-toolkit/main/output/vless.txt",
+    "https://raw.githubusercontent.com/swileran/v2ray-config-collector/main/output/vless.txt",
+    "https://raw.githubusercontent.com/miladtahanian/Config-Collector/main/vless.txt",
+    "https://raw.githubusercontent.com/looomix/Node-Configs/main/vless.txt",
 ]
 
 def remaining(): return WALL_BUDGET - (time.time() - RUN_START)
@@ -458,7 +465,6 @@ async def run_scanner():
     if SCAN_MODE == "custom_ip" and CUSTOM_IP and is_valid_public_host(CUSTOM_IP):
         targets = [CUSTOM_IP]; mode_title = f"المخصص ({CUSTOM_IP})"; prefix = "OodiCustom"
     elif SCAN_MODE in ("domain_exploit", "three_domains"):
-        # دمج الأيبيات والدومينات في جولة واحدة
         targets = list(BASE_TARGETS) + [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]
         targets = list(dict.fromkeys(targets))
         mode_title = f"الشبكة الموحدة ({len(targets)} بوابة)"; prefix = "Mix"
@@ -482,7 +488,7 @@ async def run_scanner():
     
     candidates = list(seen)
     random.shuffle(candidates)
-    candidates = candidates[:900]; total_candidates = len(candidates)
+    candidates = candidates[:MAX_CANDIDATES]; total_candidates = len(candidates)
 
     if not candidates: await send_telegram_arabic("⚠️ لم يتم العثور على روابط."); save_json(FRONT_DOMAINS_PATH, front_domains); return
 
@@ -490,7 +496,7 @@ async def run_scanner():
     if not alive_links:
         await send_telegram_arabic(f"⚠️ <b>تقرير ({mode_title}):</b>\n• الإجمالي: <b>{len(raw_links)}</b> | بوابات: <b>{len(targets)}</b>\n• مرشحين: <b>{total_candidates}</b> | Xray: <b>0</b>"); save_json(FRONT_DOMAINS_PATH, front_domains); return
 
-    alive_links.sort(key=lambda x: x["ping"]); shortlist = alive_links[:15]; sus_sem = asyncio.Semaphore(3)
+    alive_links.sort(key=lambda x: x["ping"]); shortlist = alive_links[:SHORTLIST_SIZE]; sus_sem = asyncio.Semaphore(3)
     sus_results = await asyncio.gather(*[sustained_test(item["config"], 24000 + i, sus_sem) for i, item in enumerate(shortlist)])
 
     tested = []
@@ -535,13 +541,23 @@ async def run_scanner():
             except Exception: pass
 
     tested.sort(key=lambda x: (VERDICT_RANK.get(x.get("verdict", ""), 9), -x.get("tail_mbps", 0), x.get("ping", 999)))
-    top = tested[:5]
+    top = tested[:TOP_LINKS]
 
-    # --- التعديل هنا: تغيير اسم الرابط بالكامل ---
+    # --- دمج الروابط القديمة مع الجديدة ---
     links_out = []
+    plain_path = os.path.join(SUB_DIR, "plain.txt")
+    old_links = []
+    if os.path.exists(plain_path):
+        with open(plain_path, "r", encoding="utf-8") as f:
+            old_links = [l.strip() for l in f if l.strip()][:KEEP_OLD_LINKS]
+    links_out.extend(old_links)
+
     for item in top:
         base = item["config"].split("#")[0]
-        links_out.append(f"{base}#Oodi_{item.get('ping', 0)}ms_{item.get('tail_mbps', 0)}Mbps")
+        new_link = f"{base}#{CUSTOM_REMARK}_{item.get('ping', 0)}ms_{item.get('tail_mbps', 0)}Mbps"
+        if not any(l.split("#")[0] == base for l in links_out):
+            links_out.append(new_link)
+        if len(links_out) >= KEEP_OLD_LINKS + TOP_LINKS: break
 
     plain = "\n".join(links_out) + ("\n" if links_out else ""); b64 = base64.b64encode(plain.encode()).decode() if plain else ""
     os.makedirs(SUB_DIR, exist_ok=True)
@@ -565,13 +581,12 @@ async def run_scanner():
     if max_tail < 10.0:
         lines.append(f"⚠️ <b>تنبيه:</b> أفضل سيرفر حالياً سرعته {max_tail}Mbps فقط. المصادر العامة تعاني حالياً.\n")
 
-    lines.append(f"✅ <b>أسرع {len(top)} روابط ({mode_title}):</b>")
-    lines.append(f"📊 مرشحين: <b>{total_candidates}</b> | Xray: <b>{xray_pass}</b> | مقبول: <b>{len(tested)}</b> ({int(time.time() - RUN_START)}ث)\n")
+    lines.append(f"✅ <b>أسرع {len(top)} روابط جديدة ({mode_title}):</b>")
+    lines.append(f"📊 مرشحين: <b>{total_candidates}</b> | Xray: <b>{xray_pass}</b> | مقبول: <b>{len(tested)}</b> | إجمالي الروابط: <b>{len(links_out)}</b> ({int(time.time() - RUN_START)}ث)\n")
     for item in top:
         base = item["config"].split("#")[0]; v = item.get("verdict", "?")
         flag = "⚠️" if item.get("suspicious") else ("✅" if v in ("stable", "unlimited") else "🔸")
-        # التعديل هنا أيضاً في رسالة التليجرام
-        tag = f"Oodi_{item.get('ping', 0)}ms_{item.get('tail_mbps', 0)}Mbps"
+        tag = f"{CUSTOM_REMARK}_{item.get('ping', 0)}ms_{item.get('tail_mbps', 0)}Mbps"
         lines.append(f"{flag} <code>{base}#{tag}</code>")
 
     lines.append("\n📊 <b>حالة البوابات:</b>")
