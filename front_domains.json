@@ -833,5 +833,41 @@
         "val": 5.26
       }
     ]
+  },
+  "storage.plumstatic.com": {
+    "first_seen": "2026-12-06T15:32:10Z",
+    "last_ok": "2026-12-06T15:32:10Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 37.39,
+    "best_tail_mbps": 32.13,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-06",
+        "val": 32.13
+      }
+    ]
+  },
+  "blob.plumstatic.com": {
+    "first_seen": "2026-12-06T15:32:10Z",
+    "last_ok": "2026-12-06T15:32:10Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 25.59,
+    "best_tail_mbps": 23.89,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-06",
+        "val": 23.89
+      }
+    ]
   }
 }

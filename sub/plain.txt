@@ -1,1 +1,2 @@
-vless://cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2@173.245.59.114:443?security=tls&type=ws&path=%2Fc97ad0fae176&host=net-v.bitfabric.cam&alpn=http%2F1.1&sni=net-v.bitfabric.cam&fp=chrome&encryption=none#Oodi_1076ms_5.26Mbps
+vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@shafaq.com:443?security=tls&type=ws&path=%2Fws&sni=blob.plumstatic.com&fp=chrome&host=blob.plumstatic.com&encryption=none#Oodi_999ms_23.89Mbps
+vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@shafaq.com:443?security=tls&type=ws&path=%2Fws&sni=storage.plumstatic.com&fp=chrome&host=storage.plumstatic.com&encryption=none#Oodi_698ms_32.13Mbps

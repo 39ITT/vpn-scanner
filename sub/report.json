@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-06T13:04:30Z",
-  "run_number": 33,
+  "generated_at": "2026-12-06T15:32:27Z",
+  "run_number": 34,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -836,23 +836,68 @@
           "val": 5.26
         }
       ]
+    },
+    "storage.plumstatic.com": {
+      "first_seen": "2026-12-06T15:32:10Z",
+      "last_ok": "2026-12-06T15:32:10Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 37.39,
+      "best_tail_mbps": 32.13,
+      "verdict": "candidate",
+      "charging_axis": "sni_host",
+      "tail_history": [
+        {
+          "date": "2026-12-06",
+          "val": 32.13
+        }
+      ]
+    },
+    "blob.plumstatic.com": {
+      "first_seen": "2026-12-06T15:32:10Z",
+      "last_ok": "2026-12-06T15:32:10Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 25.59,
+      "best_tail_mbps": 23.89,
+      "verdict": "candidate",
+      "charging_axis": "sni_host",
+      "tail_history": [
+        {
+          "date": "2026-12-06",
+          "val": 23.89
+        }
+      ]
     }
   },
   "top_links": [
     {
-      "link": "vless://cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2@173.245.59.114:443?security=tls&type=ws&path=%2Fc97ad0fae176&host=net-v.bitfabric.cam&alpn=http%2F1.1&sni=net-v.bitfabric.cam&fp=chrome&encryption=none",
-      "domain": "net-v.bitfabric.cam",
-      "verdict": "cut_slow",
-      "peak_mbps": 13.61,
-      "tail_mbps": 5.26,
-      "ping": 1076,
+      "link": "vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@shafaq.com:443?security=tls&type=ws&path=%2Fws&sni=blob.plumstatic.com&fp=chrome&host=blob.plumstatic.com&encryption=none",
+      "domain": "blob.plumstatic.com",
+      "verdict": "unlimited",
+      "peak_mbps": 25.59,
+      "tail_mbps": 23.89,
+      "ping": 999,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@shafaq.com:443?security=tls&type=ws&path=%2Fws&sni=storage.plumstatic.com&fp=chrome&host=storage.plumstatic.com&encryption=none",
+      "domain": "storage.plumstatic.com",
+      "verdict": "stable",
+      "peak_mbps": 37.39,
+      "tail_mbps": 32.13,
+      "ping": 698,
       "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 47353,
+    "raw_links": 47459,
     "candidates": 900,
-    "xray_pass": 2,
-    "sustained_pass": 1
+    "xray_pass": 3,
+    "sustained_pass": 2
   }
 }
