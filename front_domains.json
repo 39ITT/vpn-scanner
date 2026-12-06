@@ -520,19 +520,23 @@
   },
   "cdn.plumstatic.com": {
     "first_seen": "2026-12-05T21:47:42Z",
-    "last_ok": "2026-12-05T21:47:42Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-06T03:04:35Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 21.73,
-    "best_tail_mbps": 19.84,
+    "best_peak_mbps": 23.12,
+    "best_tail_mbps": 21.91,
     "verdict": "candidate",
-    "charging_axis": null,
+    "charging_axis": "sni_host",
     "tail_history": [
       {
         "date": "2026-12-05",
         "val": 19.84
+      },
+      {
+        "date": "2026-12-06",
+        "val": 21.91
       }
     ]
   },
@@ -586,19 +590,47 @@
   },
   "matrix.phonicsindia.mobi": {
     "first_seen": "2026-12-05T23:05:59Z",
-    "last_ok": "2026-12-05T23:05:59Z",
-    "success_streak": 1,
-    "fail_streak": 0,
-    "cut_slow_streak": 0,
+    "last_ok": "2026-12-06T03:04:35Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 1,
     "ports_ok": [],
     "best_peak_mbps": 25.36,
     "best_tail_mbps": 15.44,
-    "verdict": "candidate",
+    "verdict": "cut_slow",
     "charging_axis": "sni_host",
     "tail_history": [
       {
         "date": "2026-12-05",
         "val": 15.44
+      },
+      {
+        "date": "2026-12-06",
+        "val": 1.75
+      }
+    ],
+    "deprecation_alert": {
+      "date": "2026-12-06T03:04:35Z",
+      "from_mbps": 15.44,
+      "to_mbps": 1.75,
+      "delta_pct": 88.7
+    }
+  },
+  "senflarelink-node-2ott2x.pages.dev": {
+    "first_seen": "2026-12-06T03:04:35Z",
+    "last_ok": "2026-12-06T03:04:35Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 283.58,
+    "best_tail_mbps": 211.27,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-06",
+        "val": 211.27
       }
     ]
   }
