@@ -690,12 +690,12 @@
   },
   "sync.2ml.bid": {
     "first_seen": "2026-12-06T05:05:03Z",
-    "last_ok": "2026-12-06T22:40:26Z",
-    "success_streak": 3,
+    "last_ok": "2026-12-06T23:07:26Z",
+    "success_streak": 4,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 57.81,
+    "best_peak_mbps": 62.04,
     "best_tail_mbps": 49.18,
     "verdict": "unlimited",
     "charging_axis": "sni",
@@ -719,6 +719,10 @@
       {
         "date": "2026-12-06",
         "val": 49.18
+      },
+      {
+        "date": "2026-12-06",
+        "val": 39.1
       }
     ]
   },
