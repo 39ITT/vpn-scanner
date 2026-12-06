@@ -1,4 +1,4 @@
-# scanner.py — Zero-rating & backend-stability scanner for Oodi (Iraqi ISP)
+# scanner.py — Oodi Scanner v3 (Clash/Sing-box + Shuffle + ASN Filter)
 import os, re, json, time, random, base64, socket, ipaddress, asyncio, subprocess, urllib.parse, aiohttp
 from datetime import datetime, timezone
 
@@ -7,14 +7,7 @@ ADMIN_ID = os.environ["ADMIN_ID"]
 SCAN_MODE = (os.environ.get("SCAN_MODE") or "three_domains").strip()
 CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 
-# --- الإعدادات ---
-MIN_SPEED_MBPS = 0.5    # تم تخفيفه (كان 1.0)
-MAX_CANDIDATES = 1200   # تم توسيعه (كان 900)
-SHORTLIST_SIZE = 25     # تم توسيعه (كان 15)
-TOP_LINKS = 10          # تم توسيعه (كان 5)
-KEEP_OLD_LINKS = 5      # الاحتفاظ بالقديم
-CUSTOM_REMARK = "Oodi"  # اسمك المخصص
-
+MIN_SPEED_MBPS = 0.5
 WALL_BUDGET = 480
 RUN_START = time.time()
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
@@ -27,44 +20,21 @@ FRONT_DOMAINS_PATH = "front_domains.json"
 CF_POOL_PATH = "cf_pool.json"
 STATS_PATH = "stats.json"
 SUB_DIR = "sub"
+CUSTOM_REMARK = "Oodi"
+
+# --- فلترة الشركات ---
+BLOCKED_ASNS = {"58224", "16322", "24631", "12880", "44244", "31549", "197207", "57218", "48309", "39501"}
+PREFERRED_ASNS = {"24940", "16276", "20473", "14061", "16509", "15169", "63949", "31898", "51167", "60781"}
 
 BASE_TARGETS = [
-    "fastpay.iq",
-    "shafaq.com",
-    "switch.iq",
-    "adjust-api.food.baly.iq",
-    "parliament.iq",
-    "baly.iq",
-    "zaincash.iq",
-    "earthlink.iq",
-    "twitter.com",
-    "anghami.com",
-]
-
-VERDICT_RANK = {"unlimited": 0, "stable": 1, "candidate": 2, "recovering": 3,
-                "cut_slow": 4, "cut_early": 5, "unknown": 6, "dead": 7, "rejected": 8}
-
-CF_NETS = [ipaddress.ip_network(n) for n in (
-    "104.16.0.0/13", "172.64.0.0/13", "162.158.0.0/15", "188.114.96.0/22",
-    "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22",
-    "141.101.64.0/18", "108.162.192.0/18", "190.93.240.0/20", "197.234.240.0/22",
-    "198.41.128.0/17", "131.0.72.0/22",
-)]
-
-CF_RANGES = ["188.114.96.0/22", "188.114.98.0/23", "104.16.0.0/13", "172.64.0.0/13", "162.158.0.0/15", "173.245.48.0/20"]
-
-SEED_FRONT_DOMAINS = [
-    "gov.iq", "asiacell.com", "korek.net", "zain.iq", "earthlink.iq",
-    "fastpay.iq", "zaincash.iq", "amwal.iq", "miswag.com", "toters.iq",
-    "foodpanda.iq", "rudaw.net", "algardenia.com", "shafaq.com",
-    "youtube.com", "instagram.com", "facebook.com", "whatsapp.com", "snapchat.com", "tiktok.com",
+    "fastpay.iq", "shafaq.com", "switch.iq", "adjust-api.food.baly.iq",
+    "parliament.iq", "baly.iq", "zaincash.iq", "earthlink.iq",
+    "twitter.com", "anghami.com",
 ]
 
 OODI_CLEAN_IPS_DEFAULT = [
-    ("IP1", "104.16.0.1"),
-    ("IP2", "108.162.192.1"),
-    ("IP3", "188.114.98.0"),
-    ("IP4", "173.245.59.114"),
+    ("IP1", "104.16.0.1"), ("IP2", "108.162.192.1"),
+    ("IP3", "188.114.98.0"), ("IP4", "173.245.59.114"),
 ]
 
 CONFIG_SOURCES = [
@@ -102,6 +72,25 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/swileran/v2ray-config-collector/main/output/vless.txt",
     "https://raw.githubusercontent.com/miladtahanian/Config-Collector/main/vless.txt",
     "https://raw.githubusercontent.com/looomix/Node-Configs/main/vless.txt",
+]
+
+VERDICT_RANK = {"unlimited": 0, "stable": 1, "candidate": 2, "recovering": 3,
+                "cut_slow": 4, "cut_early": 5, "unknown": 6, "dead": 7, "rejected": 8}
+
+CF_NETS = [ipaddress.ip_network(n) for n in (
+    "104.16.0.0/13", "172.64.0.0/13", "162.158.0.0/15", "188.114.96.0/22",
+    "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22",
+    "141.101.64.0/18", "108.162.192.0/18", "190.93.240.0/20", "197.234.240.0/22",
+    "198.41.128.0/17", "131.0.72.0/22",
+)]
+
+CF_RANGES = ["188.114.96.0/22", "188.114.98.0/23", "104.16.0.0/13", "172.64.0.0/13", "162.158.0.0/15", "173.245.48.0/20"]
+
+SEED_FRONT_DOMAINS = [
+    "gov.iq", "asiacell.com", "korek.net", "zain.iq", "earthlink.iq",
+    "fastpay.iq", "zaincash.iq", "amwal.iq", "miswag.com", "toters.iq",
+    "foodpanda.iq", "rudaw.net", "algardenia.com", "shafaq.com",
+    "youtube.com", "instagram.com", "facebook.com", "whatsapp.com", "snapchat.com", "tiktok.com",
 ]
 
 def remaining(): return WALL_BUDGET - (time.time() - RUN_START)
@@ -227,6 +216,37 @@ async def resolves_to_cf(domain, timeout=3):
             if any(ipaddress.ip_address(info[4][0]) in net for net in CF_NETS): return True
     except Exception: pass
     return False
+
+async def fetch_itunes_domains(session):
+    url = "https://itunes.apple.com/iq/rss/topfreeapplications/limit=100/json"
+    out = set()
+    try:
+        async with session.get(url, timeout=aiohttp.ClientTimeout(total=8)) as r:
+            if r.status != 200: return out
+            data = await r.json()
+            for entry in (data.get("feed", {}).get("entry") or []):
+                for key in ("artistViewUrl", "trackViewUrl"):
+                    v = entry.get(key)
+                    if isinstance(v, dict): v = v.get("label")
+                    if isinstance(v, str):
+                        host = urllib.parse.urlparse(v).hostname
+                        if host and is_valid_public_host(host): out.add(host.lower())
+    except Exception: pass
+    return out
+
+async def fetch_crtsh_domains(session):
+    url = "https://crt.sh/?q=%25.iq&output=json"
+    out = set()
+    try:
+        async with session.get(url, timeout=aiohttp.ClientTimeout(total=8)) as r:
+            if r.status != 200: return out
+            data = await r.json()
+            for entry in data:
+                for name in (entry.get("name_value", "") or "").split("\n"):
+                    n = name.strip().lstrip("*.").lower()
+                    if is_valid_public_host(n): out.add(n)
+    except Exception: pass
+    return out
 
 async def discover_fronts(front_domains):
     candidates = set(SEED_FRONT_DOMAINS); headers = {"User-Agent": "Mozilla/5.0"}
@@ -429,6 +449,88 @@ async def fetch_all_sources():
                 except Exception: pass
     return list(links), sources_ok
 
+# --- دالة فحص ASN (الشركة المالكة) ---
+async def check_asn(host, session):
+    try:
+        ip = socket.gethostbyname(host)
+        async with session.get(f"http://ip-api.com/json/{ip}?fields=as", timeout=3) as r:
+            if r.status == 200:
+                data = await r.json()
+                asn_str = data.get("as", "")
+                match = re.search(r"AS(\d+)", asn_str)
+                if match:
+                    asn = match.group(1)
+                    if asn in BLOCKED_ASNS: return -1  # مرفوض
+                    if asn in PREFERRED_ASNS: return 1  # ممتاز
+                    return 0 # عادي
+    except Exception: pass
+    return 0
+
+# --- محولات Clash و Sing-box ---
+def generate_clash(links):
+    yaml_str = "proxies:\n"
+    for i, link in enumerate(links):
+        try:
+            p = urllib.parse.urlparse(link)
+            q = urllib.parse.parse_qs(p.query)
+            net = q.get("type", ["ws"])[0]
+            sni = q.get("sni", [""])[0] or q.get("host", [""])[0]
+            ws_path = q.get("path", ["/"])[0]
+            host = q.get("host", [""])[0]
+            uuid = p.username
+            
+            yaml_str += f"  - name: \"Oodi_{i+1}\"\n"
+            yaml_str += f"    type: vless\n"
+            yaml_str += f"    server: {p.hostname}\n"
+            yaml_str += f"    port: {p.port or 443}\n"
+            yaml_str += f"    uuid: {uuid}\n"
+            yaml_str += f"    tls: true\n"
+            yaml_str += f"    udp: true\n"
+            if sni: yaml_str += f"    servername: {sni}\n"
+            if net == "ws":
+                yaml_str += f"    network: ws\n"
+                yaml_str += f"    ws-opts:\n"
+                yaml_str += f"      path: {ws_path}\n"
+                if host:
+                    yaml_str += f"      headers:\n"
+                    yaml_str += f"        Host: {host}\n"
+        except: pass
+    return yaml_str
+
+def generate_singbox(links):
+    outbounds = []
+    for i, link in enumerate(links):
+        try:
+            p = urllib.parse.urlparse(link)
+            q = urllib.parse.parse_qs(p.query)
+            net = q.get("type", ["ws"])[0]
+            sni = q.get("sni", [""])[0] or q.get("host", [""])[0]
+            ws_path = q.get("path", ["/"])[0]
+            host = q.get("host", [""])[0]
+            uuid = p.username
+            
+            outbound = {
+                "type": "vless",
+                "tag": f"Oodi_{i+1}",
+                "server": p.hostname,
+                "server_port": int(p.port or 443),
+                "uuid": uuid,
+                "tls": {
+                    "enabled": True,
+                    "server_name": sni,
+                    "insecure": True
+                }
+            }
+            if net == "ws":
+                outbound["transport"] = {
+                    "type": "ws",
+                    "path": ws_path,
+                    "headers": {"Host": host}
+                }
+            outbounds.append(outbound)
+        except: pass
+    return json.dumps({"outbounds": outbounds}, indent=2)
+
 async def send_telegram_arabic(text):
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
     keyboard = {"inline_keyboard": [[{"text": "🎯 فحص الشبكة (Mix)", "callback_data": "gh_domains"}], [{"text": "📊 حالة البوت", "callback_data": "check_status"}]]}
@@ -479,16 +581,47 @@ async def run_scanner():
 
     if not targets: await send_telegram_arabic("⚠️ لا توجد بوابات فعّالة."); save_json(FRONT_DOMAINS_PATH, front_domains); return
 
+    # --- فلترة ASN قبل بناء المرشحين ---
+    unique_backends = set()
+    for link in raw_links:
+        try:
+            p = urllib.parse.urlparse(normalize_link_scheme(link))
+            q = urllib.parse.parse_qs(p.query)
+            backend = q.get("host", [""])[0] or q.get("sni", [""])[0] or p.hostname
+            if backend and is_valid_public_host(backend) and not is_ip_address(backend):
+                unique_backends.add(backend)
+        except: pass
+
+    bad_backends = set()
+    async with aiohttp.ClientSession() as session:
+        async def filter_backend(backend):
+            score = await check_asn(backend, session)
+            if score == -1: bad_backends.add(backend)
+        
+        sample_backends = list(unique_backends)[:500]
+        asn_sem = asyncio.Semaphore(20)
+        async def filtered_check(b):
+            async with asn_sem: await filter_backend(b)
+            
+        await asyncio.gather(*[filtered_check(b) for b in sample_backends])
+
     seen = set()
     for link in raw_links:
+        try:
+            p = urllib.parse.urlparse(normalize_link_scheme(link))
+            q = urllib.parse.parse_qs(p.query)
+            backend = q.get("host", [""])[0] or q.get("sni", [""])[0] or p.hostname
+            if backend in bad_backends: continue
+        except: pass
+        
         for front in targets:
             axis = front_domains.get(front, {}).get("charging_axis")
             mod = build_front_candidate(link, front, charging_axis=axis)
             if mod: seen.add(mod)
-    
+
     candidates = list(seen)
     random.shuffle(candidates)
-    candidates = candidates[:MAX_CANDIDATES]; total_candidates = len(candidates)
+    candidates = candidates[:1200]; total_candidates = len(candidates)
 
     if not candidates: await send_telegram_arabic("⚠️ لم يتم العثور على روابط."); save_json(FRONT_DOMAINS_PATH, front_domains); return
 
@@ -496,7 +629,7 @@ async def run_scanner():
     if not alive_links:
         await send_telegram_arabic(f"⚠️ <b>تقرير ({mode_title}):</b>\n• الإجمالي: <b>{len(raw_links)}</b> | بوابات: <b>{len(targets)}</b>\n• مرشحين: <b>{total_candidates}</b> | Xray: <b>0</b>"); save_json(FRONT_DOMAINS_PATH, front_domains); return
 
-    alive_links.sort(key=lambda x: x["ping"]); shortlist = alive_links[:SHORTLIST_SIZE]; sus_sem = asyncio.Semaphore(3)
+    alive_links.sort(key=lambda x: x["ping"]); shortlist = alive_links[:25]; sus_sem = asyncio.Semaphore(3)
     sus_results = await asyncio.gather(*[sustained_test(item["config"], 24000 + i, sus_sem) for i, item in enumerate(shortlist)])
 
     tested = []
@@ -541,28 +674,38 @@ async def run_scanner():
             except Exception: pass
 
     tested.sort(key=lambda x: (VERDICT_RANK.get(x.get("verdict", ""), 9), -x.get("tail_mbps", 0), x.get("ping", 999)))
-    top = tested[:TOP_LINKS]
+    top = tested[:10]
 
-    # --- دمج الروابط القديمة مع الجديدة ---
     links_out = []
     plain_path = os.path.join(SUB_DIR, "plain.txt")
     old_links = []
     if os.path.exists(plain_path):
         with open(plain_path, "r", encoding="utf-8") as f:
-            old_links = [l.strip() for l in f if l.strip()][:KEEP_OLD_LINKS]
+            old_links = [l.strip() for l in f if l.strip()][:5]
     links_out.extend(old_links)
 
+    counter = 1
     for item in top:
         base = item["config"].split("#")[0]
-        new_link = f"{base}#{CUSTOM_REMARK}_{item.get('ping', 0)}ms_{item.get('tail_mbps', 0)}Mbps"
+        new_link = f"{base}#{CUSTOM_REMARK}_{counter}"
         if not any(l.split("#")[0] == base for l in links_out):
             links_out.append(new_link)
-        if len(links_out) >= KEEP_OLD_LINKS + TOP_LINKS: break
+            counter += 1
+
+    # --- الخلط العشوائي ---
+    random.shuffle(links_out)
 
     plain = "\n".join(links_out) + ("\n" if links_out else ""); b64 = base64.b64encode(plain.encode()).decode() if plain else ""
     os.makedirs(SUB_DIR, exist_ok=True)
     with open(os.path.join(SUB_DIR, "plain.txt"), "w") as f: f.write(plain)
     with open(os.path.join(SUB_DIR, "base64.txt"), "w") as f: f.write(b64)
+    
+    # --- إنتاج ملفات Clash و Sing-box ---
+    clash_yaml = generate_clash(links_out)
+    with open(os.path.join(SUB_DIR, "clash.yaml"), "w") as f: f.write(clash_yaml)
+    
+    singbox_json = generate_singbox(links_out)
+    with open(os.path.join(SUB_DIR, "singbox.json"), "w") as f: f.write(singbox_json)
 
     stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(CONFIG_SOURCES), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "new_domains": new_domains, "deaths_this_week": sum(1 for e in front_domains.values() if e.get("verdict") == "dead"), "wall_seconds": int(time.time() - RUN_START)})
     run_number = len(stats["runs"]); save_json(STATS_PATH, stats)
@@ -581,12 +724,12 @@ async def run_scanner():
     if max_tail < 10.0:
         lines.append(f"⚠️ <b>تنبيه:</b> أفضل سيرفر حالياً سرعته {max_tail}Mbps فقط. المصادر العامة تعاني حالياً.\n")
 
-    lines.append(f"✅ <b>أسرع {len(top)} روابط جديدة ({mode_title}):</b>")
+    lines.append(f"✅ <b>أسرع {len(top)} روابط ({mode_title}):</b>")
     lines.append(f"📊 مرشحين: <b>{total_candidates}</b> | Xray: <b>{xray_pass}</b> | مقبول: <b>{len(tested)}</b> | إجمالي الروابط: <b>{len(links_out)}</b> ({int(time.time() - RUN_START)}ث)\n")
     for item in top:
         base = item["config"].split("#")[0]; v = item.get("verdict", "?")
         flag = "⚠️" if item.get("suspicious") else ("✅" if v in ("stable", "unlimited") else "🔸")
-        tag = f"{CUSTOM_REMARK}_{item.get('ping', 0)}ms_{item.get('tail_mbps', 0)}Mbps"
+        tag = f"{CUSTOM_REMARK}_{item.get('tail_mbps', 0)}Mbps"
         lines.append(f"{flag} <code>{base}#{tag}</code>")
 
     lines.append("\n📊 <b>حالة البوابات:</b>")
