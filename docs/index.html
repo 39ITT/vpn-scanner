@@ -1,95 +1,194 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Oodi Zero-Rating Scanner v2</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 20px; }
-    .container { max-width: 960px; margin: auto; }
-    h1, h2 { color: #38bdf8; }
-    .card { background: #1e293b; border-radius: 10px; padding: 16px; margin-bottom: 18px; }
-    .alert { background: #451a03; border: 1px solid #f59e0b; color: #fde68a; padding: 12px; border-radius: 8px; margin-bottom: 14px; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { padding: 10px; border-bottom: 1px solid #334155; text-align: right; }
-    th { color: #94a3b8; }
-    code { background: #0f172a; padding: 3px 6px; border-radius: 4px; font-size: 12px; word-break: break-all; }
-    .badge { padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: bold; }
-    .stable, .unlimited { background: #064e3b; color: #6ee7b7; }
-    .cut_slow, .recovering { background: #78350f; color: #fcd34d; }
-    .dead, .cut_early { background: #7f1d1d; color: #fca5a5; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oodi Scanner - لوحة التحكم</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --green: #10b981;
+            --red: #ef4444;
+            --yellow: #f59e0b;
+            --blue: #3b82f6;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
+        .container { max-width: 1000px; margin: auto; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #334155; padding-bottom: 15px;}
+        h1 { margin: 0; font-size: 24px; color: var(--blue); }
+        .meta { font-size: 14px; color: var(--muted); text-align: left; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .stat-card { background: var(--card); padding: 15px; border-radius: 10px; text-align: center; border: 1px solid #334155; }
+        .stat-card h3 { margin: 0 0 10px 0; font-size: 14px; color: var(--muted); }
+        .stat-card .value { font-size: 22px; font-weight: bold; color: var(--text); }
+        .card { background: var(--card); border-radius: 10px; padding: 20px; margin-bottom: 20px; border: 1px solid #334155; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; text-align: right; border-bottom: 1px solid #334155; }
+        th { color: var(--muted); font-weight: normal; font-size: 14px;}
+        .badge { padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; display: inline-block;}
+        .bg-green { background: rgba(16, 185, 129, 0.2); color: var(--green); border: 1px solid var(--green); }
+        .bg-red { background: rgba(239, 68, 68, 0.2); color: var(--red); border: 1px solid var(--red); }
+        .bg-yellow { background: rgba(245, 158, 11, 0.2); color: var(--yellow); border: 1px solid var(--yellow); }
+        .copy-btn { background: var(--blue); color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; transition: 0.2s; }
+        .copy-btn:hover { background: #2563eb; }
+        .copy-btn.copied { background: var(--green); }
+        .alert { background: rgba(239, 68, 68, 0.1); border: 1px solid var(--red); color: var(--red); padding: 15px; border-radius: 10px; margin-bottom: 20px; }
+        .domain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+        .domain-item { background: #0f172a; padding: 10px; border-radius: 8px; border: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
+        .domain-name { font-weight: bold; font-size: 14px; word-break: break-all; }
+        .loading { text-align: center; color: var(--muted); padding: 30px; }
+        .remark { color: var(--blue); font-weight: bold; }
+    </style>
 </head>
 <body>
-  <div class="container">
-    <h1>📡 لوحة متابعة فاحص أودي v2</h1>
-    <p id="meta">جاري تحميل البيانات...</p>
+<div class="container">
+    <header>
+        <h1>🛰️ Oodi Scanner</h1>
+        <div class="meta" id="meta">جاري التحميل...</div>
+    </header>
+
     <div id="alerts"></div>
 
-    <div class="card">
-      <h2>🌐 حالة الدومينات الأمامية</h2>
-      <table>
-        <thead>
-          <tr><th>الدومين</th><th>الحالة</th><th>أفضل Tail</th><th>أفضل Peak</th><th>المحور</th></tr>
-        </thead>
-        <tbody id="domains-body"></tbody>
-      </table>
+    <div class="stats-grid" id="stats">
+        <!-- Stats will load here -->
     </div>
 
     <div class="card">
-      <h2>🚀 أفضل 20 رابط شغال</h2>
-      <table>
-        <thead>
-          <tr><th>#</th><th>الدومين</th><th>Tail</th><th>Ping</th><th>الرابط</th></tr>
-        </thead>
-        <tbody id="links-body"></tbody>
-      </table>
+        <h2>🚀 أفضل الروابط الحالية</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>الاسم</th>
+                    <th>الدومين</th>
+                    <th>البينج</th>
+                    <th>السرعة</th>
+                    <th>الرابط</th>
+                </tr>
+            </thead>
+            <tbody id="links-body">
+                <tr><td colspan="5" class="loading">جاري التحميل...</td></tr>
+            </tbody>
+        </table>
     </div>
-  </div>
 
-  <script>
-    fetch('../sub/report.json?t=' + Date.now())
-      .then(r => r.json())
-      .then(data => {
-        document.getElementById('meta').textContent =
-          `آخر تحديث: ${data.generated_at || '-'} | رقم التشغيل: #${data.run_number || 0}`;
+    <div class="card">
+        <h2>🌐 حالة الدومينات (Zero-Rating)</h2>
+        <div class="domain-grid" id="domains-grid">
+            <!-- Domains will load here -->
+        </div>
+    </div>
+</div>
 
-        const alertsEl = document.getElementById('alerts');
-        const domBody = document.getElementById('domains-body');
-        Object.entries(data.domains || {}).forEach(([dom, info]) => {
-          if (info.deprecation_alert) {
-            const div = document.createElement('div');
-            div.className = 'alert';
-            div.textContent = `⚠️ تنبيه انخفاض: ${dom} (${info.deprecation_alert.from_mbps} → ${info.deprecation_alert.to_mbps} Mbps)`;
-            alertsEl.appendChild(div);
-          }
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td><code>${dom}</code></td>
-            <td><span class="badge ${info.verdict}">${info.verdict}</span></td>
-            <td>${info.best_tail_mbps || 0} Mbps</td>
-            <td>${info.best_peak_mbps || 0} Mbps</td>
-            <td>${info.charging_axis || '-'}</td>
-          `;
-          domBody.appendChild(tr);
-        });
+<script>
+    async function loadData() {
+        try {
+            // إضافة وقت للرابط لتجنب الكاش
+            const res = await fetch(`../sub/report.json?t=${new Date().getTime()}`);
+            if (!res.ok) throw new Error("لم يتم العثور على التقرير. تأكد من تشغيل البوت.");
+            const data = await res.json();
 
-        const linksBody = document.getElementById('links-body');
-        (data.top_links || []).slice(0, 20).forEach((item, i) => {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td>${i + 1}</td>
-            <td><code>${item.domain}</code></td>
-            <td>${item.tail_mbps} Mbps</td>
-            <td>${item.ping} ms</td>
-            <td><code>${item.link}</code></td>
-          `;
-          linksBody.appendChild(tr);
-        });
-      })
-      .catch(() => {
-        document.getElementById('meta').textContent = 'لم يتم توليد sub/report.json بعد.';
-      });
-  </script>
+            // معلومات التحديث
+            const dateObj = new Date(data.generated_at);
+            document.getElementById('meta').innerHTML = `
+                آخر تحديث: <b>${dateObj.toLocaleString('ar-EG')}</b><br>
+                تشغيل رقم: <b>#${data.run_number}</b>
+            `;
+
+            // التنبيهات (إذا انخفضت سرعة دومين)
+            const alertsDiv = document.getElementById('alerts');
+            let alertsHtml = '';
+            for (const [domain, info] of Object.entries(data.domains || {})) {
+                if (info.deprecation_alert) {
+                    alertsHtml += `<div class="alert">⚠️ <b>تنبيه انخفاض:</b> سرعة الدومين <b>${domain}</b> تراجعت من ${info.deprecation_alert.from_mbps}Mbps إلى ${info.deprecation_alert.to_mbps}Mbps!</div>`;
+                }
+            }
+            alertsDiv.innerHTML = alertsHtml;
+
+            // الإحصائيات
+            const stats = data.stats || {};
+            document.getElementById('stats').innerHTML = `
+                <div class="stat-card"><h3>إجمالي الروابط الخام</h3><div class="value">${stats.raw_links || 0}</div></div>
+                <div class="stat-card"><h3>عبروا Xray</h3><div class="value">${stats.xray_pass || 0}</div></div>
+                <div class="stat-card"><h3>سيرفرات مستقرة</h3><div class="value">${stats.sustained_pass || 0}</div></div>
+                <div class="stat-card"><h3>روابط صالحة</h3><div class="value">${(data.top_links || []).length}</div></div>
+            `;
+
+            // جدول الروابط
+            const tbody = document.getElementById('links-body');
+            tbody.innerHTML = '';
+            if (!data.top_links || data.top_links.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="loading">لا توجد روابط متاحة في آخر فحص.</td></tr>';
+            } else {
+                data.top_links.forEach((link, index) => {
+                    const tr = document.createElement('tr');
+                    
+                    // استخراج الاسم من الرابط إن وجد
+                    let remark = `سيرفر ${index + 1}`;
+                    if (link.link.includes('#')) {
+                        remark = decodeURIComponent(link.link.split('#')[1]);
+                    }
+
+                    const speed = link.tail_mbps || 0;
+                    const speedClass = speed > 10 ? 'bg-green' : (speed > 2 ? 'bg-yellow' : 'bg-red');
+                    const ping = link.ping || 0;
+                    const pingClass = ping < 150 ? 'bg-green' : (ping < 400 ? 'bg-yellow' : 'bg-red');
+
+                    tr.innerHTML = `
+                        <td class="remark">${remark}</td>
+                        <td dir="ltr" style="text-align:left; font-size:13px;">${link.domain || 'IP'}</td>
+                        <td><span class="badge ${pingClass}">${ping}ms</span></td>
+                        <td><span class="badge ${speedClass}">${speed} Mbps</span></td>
+                        <td><button class="copy-btn" data-link="${link.link}">نسخ</button></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                // تفعيل زر النسخ
+                document.querySelectorAll('.copy-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const link = e.target.getAttribute('data-link');
+                        navigator.clipboard.writeText(link).then(() => {
+                            e.target.textContent = 'تم النسخ ✓';
+                            e.target.classList.add('copied');
+                            setTimeout(() => {
+                                e.target.textContent = 'نسخ';
+                                e.target.classList.remove('copied');
+                            }, 2000);
+                        });
+                    });
+                });
+            }
+
+            // الدومينات
+            const grid = document.getElementById('domains-grid');
+            grid.innerHTML = '';
+            const sortedDomains = Object.entries(data.domains || {}).sort((a, b) => (b[1].best_tail_mbps || 0) - (a[1].best_tail_mbps || 0));
+            sortedDomains.forEach(([domain, info]) => {
+                const speed = info.best_tail_mbps || 0;
+                const color = info.verdict === 'stable' || info.verdict === 'unlimited' ? 'var(--green)' : (info.verdict === 'dead' ? 'var(--red)' : 'var(--yellow)');
+                
+                const div = document.createElement('div');
+                div.className = 'domain-item';
+                div.innerHTML = `
+                    <div class="domain-name" dir="ltr">${domain}</div>
+                    <div style="color: ${color}; font-weight:bold; font-size:12px;">${info.verdict} (${speed}M)</div>
+                `;
+                grid.appendChild(div);
+            });
+
+        } catch (error) {
+            document.getElementById('meta').innerHTML = `<span style="color:var(--red)">فشل التحميل: ${error.message}</span>`;
+            document.getElementById('links-body').innerHTML = `<tr><td colspan="5" class="loading" style="color:var(--red)">لم يتم العثور على ملف report.json. تأكد من أن البوت قام بتشغيل دورة واحدة على الأقل.</td></tr>`;
+        }
+    }
+
+    // تحميل البيانات فوراً عند فتح الصفحة
+    loadData();
+    // تحديث تلقائي كل 5 دقائق
+    setInterval(loadData, 5 * 60 * 1000);
+</script>
 </body>
 </html>
