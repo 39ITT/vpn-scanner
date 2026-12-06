@@ -4,49 +4,74 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oodi Scanner - لوحة التحكم</title>
+    <!-- استدعاء مكتبة Chart.js للرسم البياني -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+        
         :root {
-            --bg: #0f172a;
+            --bg: #0b1120;
             --card: #1e293b;
-            --text: #e2e8f0;
+            --text: #f8fafc;
             --muted: #94a3b8;
             --green: #10b981;
             --red: #ef4444;
             --yellow: #f59e0b;
             --blue: #3b82f6;
+            --border: #334155;
         }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
-        .container { max-width: 1000px; margin: auto; }
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #334155; padding-bottom: 15px;}
-        h1 { margin: 0; font-size: 24px; color: var(--blue); }
-        .meta { font-size: 14px; color: var(--muted); text-align: left; }
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; margin-bottom: 20px; }
-        .stat-card { background: var(--card); padding: 15px; border-radius: 10px; text-align: center; border: 1px solid #334155; }
-        .stat-card h3 { margin: 0 0 10px 0; font-size: 14px; color: var(--muted); }
-        .stat-card .value { font-size: 22px; font-weight: bold; color: var(--text); }
-        .card { background: var(--card); border-radius: 10px; padding: 20px; margin-bottom: 20px; border: 1px solid #334155; overflow-x: auto; }
+        body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
+        .container { max-width: 1100px; margin: auto; }
+        
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px; border-bottom: 2px solid var(--border); padding-bottom: 20px;}
+        h1 { margin: 0; font-size: 28px; color: var(--blue); display: flex; align-items: center; gap: 10px;}
+        .meta { font-size: 14px; color: var(--muted); background: var(--card); padding: 10px 15px; border-radius: 8px; border: 1px solid var(--border);}
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .stat-card { background: var(--card); padding: 20px; border-radius: 12px; text-align: center; border: 1px solid var(--border); box-shadow: 0 4px 6px rgba(0,0,0,0.3); transition: transform 0.2s; }
+        .stat-card:hover { transform: translateY(-3px); }
+        .stat-card h3 { margin: 0 0 10px 0; font-size: 15px; color: var(--muted); }
+        .stat-card .value { font-size: 26px; font-weight: bold; color: var(--text); }
+        
+        .card { background: var(--card); border-radius: 12px; padding: 25px; margin-bottom: 25px; border: 1px solid var(--border); box-shadow: 0 4px 6px rgba(0,0,0,0.3); overflow-x: auto; }
+        .card h2 { margin-top: 0; margin-bottom: 20px; font-size: 20px; color: var(--blue); border-bottom: 1px solid var(--border); padding-bottom: 10px;}
+        
+        /* الرسم البياني */
+        .chart-container { position: relative; height: 300px; width: 100%; }
+
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { padding: 12px; text-align: right; border-bottom: 1px solid #334155; }
+        th, td { padding: 15px 10px; text-align: right; border-bottom: 1px solid var(--border); font-size: 15px;}
         th { color: var(--muted); font-weight: normal; font-size: 14px;}
-        .badge { padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; display: inline-block;}
-        .bg-green { background: rgba(16, 185, 129, 0.2); color: var(--green); border: 1px solid var(--green); }
-        .bg-red { background: rgba(239, 68, 68, 0.2); color: var(--red); border: 1px solid var(--red); }
-        .bg-yellow { background: rgba(245, 158, 11, 0.2); color: var(--yellow); border: 1px solid var(--yellow); }
-        .copy-btn { background: var(--blue); color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; transition: 0.2s; }
+        tr:last-child td { border-bottom: none; }
+        
+        .badge { padding: 5px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; display: inline-block; text-align: center; min-width: 60px;}
+        .bg-green { background: rgba(16, 185, 129, 0.15); color: var(--green); border: 1px solid var(--green); }
+        .bg-red { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid var(--red); }
+        .bg-yellow { background: rgba(245, 158, 11, 0.15); color: var(--yellow); border: 1px solid var(--yellow); }
+        
+        .copy-btn { background: var(--blue); color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 14px; font-family: inherit; transition: 0.2s; display: flex; align-items: center; gap: 5px;}
         .copy-btn:hover { background: #2563eb; }
         .copy-btn.copied { background: var(--green); }
-        .alert { background: rgba(239, 68, 68, 0.1); border: 1px solid var(--red); color: var(--red); padding: 15px; border-radius: 10px; margin-bottom: 20px; }
-        .domain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-        .domain-item { background: #0f172a; padding: 10px; border-radius: 8px; border: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
-        .domain-name { font-weight: bold; font-size: 14px; word-break: break-all; }
+        
+        .alert { background: rgba(239, 68, 68, 0.1); border: 1px solid var(--red); color: #fca5a5; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-weight: bold;}
+        
+        .domain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; }
+        .domain-item { background: #0f172a; padding: 15px; border-radius: 10px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .domain-name { font-weight: bold; font-size: 14px; word-break: break-all; direction: ltr; text-align: left;}
         .loading { text-align: center; color: var(--muted); padding: 30px; }
-        .remark { color: var(--blue); font-weight: bold; }
+        .remark { color: var(--blue); font-weight: bold; font-size: 16px;}
+        
+        @media (max-width: 600px) {
+            th, td { padding: 10px 5px; font-size: 13px; }
+            .badge { padding: 4px 6px; font-size: 11px; min-width: 50px; }
+            .copy-btn { padding: 5px 10px; font-size: 12px;}
+        }
     </style>
 </head>
 <body>
 <div class="container">
     <header>
-        <h1>🛰️ Oodi Scanner</h1>
+        <h1><span>🛰️</span> Oodi Scanner</h1>
         <div class="meta" id="meta">جاري التحميل...</div>
     </header>
 
@@ -57,15 +82,22 @@
     </div>
 
     <div class="card">
+        <h2>📈 سجل أداء البوت (آخر 10 دورات)</h2>
+        <div class="chart-container">
+            <canvas id="speedChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card">
         <h2>🚀 أفضل الروابط الحالية</h2>
         <table>
             <thead>
                 <tr>
-                    <th>الاسم</th>
-                    <th>الدومين</th>
+                    <th>اسم السيرفر</th>
+                    <th>البوابة (الدومين)</th>
                     <th>البينج</th>
                     <th>السرعة</th>
-                    <th>الرابط</th>
+                    <th>الإجراء</th>
                 </tr>
             </thead>
             <tbody id="links-body">
@@ -83,49 +115,61 @@
 </div>
 
 <script>
+    // روابط الجلب المباشرة من GitHub الخاص بك
+    const RAW_REPORT = `https://raw.githubusercontent.com/39ITT/vpn-scanner/main/sub/report.json?t=${new Date().getTime()}`;
+    const RAW_STATS = `https://raw.githubusercontent.com/39ITT/vpn-scanner/main/stats.json?t=${new Date().getTime()}`;
+
+    let myChart = null;
+
     async function loadData() {
         try {
-            // إضافة وقت للرابط لتجنب الكاش
-            const res = await fetch(`../sub/report.json?t=${new Date().getTime()}`);
-            if (!res.ok) throw new Error("لم يتم العثور على التقرير. تأكد من تشغيل البوت.");
-            const data = await res.json();
+            // جلب البيانات من GitHub
+            const [reportRes, statsRes] = await Promise.all([
+                fetch(RAW_REPORT),
+                fetch(RAW_STATS)
+            ]);
 
-            // معلومات التحديث
-            const dateObj = new Date(data.generated_at);
+            if (!reportRes.ok) throw new Error("لم يتم العثور على report.json");
+            
+            const report = await reportRes.json();
+            let statsData = { runs: [] };
+            if (statsRes.ok) statsData = await statsRes.json();
+
+            // 1. تحديث الترويسة
+            const dateObj = new Date(report.generated_at);
             document.getElementById('meta').innerHTML = `
-                آخر تحديث: <b>${dateObj.toLocaleString('ar-EG')}</b><br>
-                تشغيل رقم: <b>#${data.run_number}</b>
+                آخر تحديث: <b>${dateObj.toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })}</b><br>
+                الدورة: <b>#${report.run_number}</b>
             `;
 
-            // التنبيهات (إذا انخفضت سرعة دومين)
+            // 2. التنبيهات
             const alertsDiv = document.getElementById('alerts');
             let alertsHtml = '';
-            for (const [domain, info] of Object.entries(data.domains || {})) {
+            for (const [domain, info] of Object.entries(report.domains || {})) {
                 if (info.deprecation_alert) {
                     alertsHtml += `<div class="alert">⚠️ <b>تنبيه انخفاض:</b> سرعة الدومين <b>${domain}</b> تراجعت من ${info.deprecation_alert.from_mbps}Mbps إلى ${info.deprecation_alert.to_mbps}Mbps!</div>`;
                 }
             }
             alertsDiv.innerHTML = alertsHtml;
 
-            // الإحصائيات
-            const stats = data.stats || {};
+            // 3. الإحصائيات
+            const st = report.stats || {};
             document.getElementById('stats').innerHTML = `
-                <div class="stat-card"><h3>إجمالي الروابط الخام</h3><div class="value">${stats.raw_links || 0}</div></div>
-                <div class="stat-card"><h3>عبروا Xray</h3><div class="value">${stats.xray_pass || 0}</div></div>
-                <div class="stat-card"><h3>سيرفرات مستقرة</h3><div class="value">${stats.sustained_pass || 0}</div></div>
-                <div class="stat-card"><h3>روابط صالحة</h3><div class="value">${(data.top_links || []).length}</div></div>
+                <div class="stat-card"><h3>إجمالي الروابط الخام</h3><div class="value">${st.raw_links?.toLocaleString() || 0}</div></div>
+                <div class="stat-card"><h3>عبروا Xray</h3><div class="value">${st.xray_pass || 0}</div></div>
+                <div class="stat-card"><h3>سيرفرات مستقرة</h3><div class="value">${st.sustained_pass || 0}</div></div>
+                <div class="stat-card"><h3>الروابط المعروضة</h3><div class="value">${(report.top_links || []).length}</div></div>
             `;
 
-            // جدول الروابط
+            // 4. جدول الروابط
             const tbody = document.getElementById('links-body');
             tbody.innerHTML = '';
-            if (!data.top_links || data.top_links.length === 0) {
+            if (!report.top_links || report.top_links.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="5" class="loading">لا توجد روابط متاحة في آخر فحص.</td></tr>';
             } else {
-                data.top_links.forEach((link, index) => {
+                report.top_links.forEach((link, index) => {
                     const tr = document.createElement('tr');
                     
-                    // استخراج الاسم من الرابط إن وجد
                     let remark = `سيرفر ${index + 1}`;
                     if (link.link.includes('#')) {
                         remark = decodeURIComponent(link.link.split('#')[1]);
@@ -134,27 +178,28 @@
                     const speed = link.tail_mbps || 0;
                     const speedClass = speed > 10 ? 'bg-green' : (speed > 2 ? 'bg-yellow' : 'bg-red');
                     const ping = link.ping || 0;
-                    const pingClass = ping < 150 ? 'bg-green' : (ping < 400 ? 'bg-yellow' : 'bg-red');
+                    // تلوين البينج (أقل من 200 أخضر، أقل من 500 أصفر، أعلى أحمر)
+                    const pingClass = ping < 200 ? 'bg-green' : (ping < 500 ? 'bg-yellow' : 'bg-red');
 
                     tr.innerHTML = `
                         <td class="remark">${remark}</td>
-                        <td dir="ltr" style="text-align:left; font-size:13px;">${link.domain || 'IP'}</td>
+                        <td dir="ltr" style="text-align:left; color:var(--muted);">${link.domain || 'IP'}</td>
                         <td><span class="badge ${pingClass}">${ping}ms</span></td>
                         <td><span class="badge ${speedClass}">${speed} Mbps</span></td>
-                        <td><button class="copy-btn" data-link="${link.link}">نسخ</button></td>
+                        <td><button class="copy-btn" data-link="${link.link}">نسخ الرابط 📋</button></td>
                     `;
                     tbody.appendChild(tr);
                 });
 
-                // تفعيل زر النسخ
+                // زر النسخ
                 document.querySelectorAll('.copy-btn').forEach(btn => {
                     btn.addEventListener('click', (e) => {
                         const link = e.target.getAttribute('data-link');
                         navigator.clipboard.writeText(link).then(() => {
-                            e.target.textContent = 'تم النسخ ✓';
+                            e.target.innerHTML = 'تم النسخ ✓';
                             e.target.classList.add('copied');
                             setTimeout(() => {
-                                e.target.textContent = 'نسخ';
+                                e.target.innerHTML = 'نسخ الرابط 📋';
                                 e.target.classList.remove('copied');
                             }, 2000);
                         });
@@ -162,10 +207,10 @@
                 });
             }
 
-            // الدومينات
+            // 5. الدومينات
             const grid = document.getElementById('domains-grid');
             grid.innerHTML = '';
-            const sortedDomains = Object.entries(data.domains || {}).sort((a, b) => (b[1].best_tail_mbps || 0) - (a[1].best_tail_mbps || 0));
+            const sortedDomains = Object.entries(report.domains || {}).sort((a, b) => (b[1].best_tail_mbps || 0) - (a[1].best_tail_mbps || 0));
             sortedDomains.forEach(([domain, info]) => {
                 const speed = info.best_tail_mbps || 0;
                 const color = info.verdict === 'stable' || info.verdict === 'unlimited' ? 'var(--green)' : (info.verdict === 'dead' ? 'var(--red)' : 'var(--yellow)');
@@ -173,19 +218,87 @@
                 const div = document.createElement('div');
                 div.className = 'domain-item';
                 div.innerHTML = `
-                    <div class="domain-name" dir="ltr">${domain}</div>
-                    <div style="color: ${color}; font-weight:bold; font-size:12px;">${info.verdict} (${speed}M)</div>
+                    <div class="domain-name">${domain}</div>
+                    <div style="color: ${color}; font-weight:bold; font-size:13px; direction:rtl">${info.verdict} (${speed}M)</div>
                 `;
                 grid.appendChild(div);
             });
 
+            // 6. رسم الرسم البياني
+            renderChart(statsData.runs || []);
+
         } catch (error) {
             document.getElementById('meta').innerHTML = `<span style="color:var(--red)">فشل التحميل: ${error.message}</span>`;
-            document.getElementById('links-body').innerHTML = `<tr><td colspan="5" class="loading" style="color:var(--red)">لم يتم العثور على ملف report.json. تأكد من أن البوت قام بتشغيل دورة واحدة على الأقل.</td></tr>`;
+            document.getElementById('links-body').innerHTML = `<tr><td colspan="5" class="loading" style="color:var(--red)">تأكد من وجود ملفات report.json و stats.json في المستودع.</td></tr>`;
         }
     }
 
-    // تحميل البيانات فوراً عند فتح الصفحة
+    function renderChart(runs) {
+        const ctx = document.getElementById('speedChart').getContext('2d');
+        
+        // نأخذ آخر 10 دورات فقط
+        const recentRuns = runs.slice(-10);
+        
+        const labels = recentRuns.map(r => {
+            // تنسيق الوقت
+            const d = new Date(r.ts);
+            return d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        });
+        
+        const dataValidLinks = recentRuns.map(r => r.sustained_pass || 0);
+        const dataXrayPass = recentRuns.map(r => r.xray_pass || 0);
+
+        if (myChart) {
+            myChart.destroy(); // مسح الرسم القديم قبل رسم الجديد
+        }
+
+        myChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'سيرفرات مستقرة (المعروضة)',
+                        data: dataValidLinks,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'تجاوزوا فحص Xray',
+                        data: dataXrayPass,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: '#f8fafc', font: { family: 'Cairo' } } }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#334155' },
+                        ticks: { color: '#94a3b8', font: { family: 'Cairo' } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#94a3b8', font: { family: 'Cairo' } }
+                    }
+                }
+            }
+        });
+    }
+
+    // تشغيل التحميل عند فتح الصفحة
     loadData();
     // تحديث تلقائي كل 5 دقائق
     setInterval(loadData, 5 * 60 * 1000);
