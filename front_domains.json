@@ -284,8 +284,8 @@
   },
   "sinavm2.soft10.ir": {
     "first_seen": "2026-12-05T18:08:10Z",
-    "last_ok": "2026-12-06T07:05:28Z",
-    "success_streak": 5,
+    "last_ok": "2026-12-06T12:54:34Z",
+    "success_streak": 6,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -321,6 +321,10 @@
       {
         "date": "2026-12-06",
         "val": 4.19
+      },
+      {
+        "date": "2026-12-06",
+        "val": 2.09
       }
     ]
   },
@@ -500,14 +504,14 @@
   },
   "site.check-looks.space": {
     "first_seen": "2026-12-05T21:47:42Z",
-    "last_ok": "2026-12-06T00:32:49Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-06T12:54:34Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 49.9,
     "best_tail_mbps": 49.41,
-    "verdict": "candidate",
+    "verdict": "unlimited",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -517,6 +521,10 @@
       {
         "date": "2026-12-06",
         "val": 39.42
+      },
+      {
+        "date": "2026-12-06",
+        "val": 39.51
       }
     ]
   },
@@ -805,42 +813,6 @@
       {
         "date": "2026-12-06",
         "val": 13.27
-      }
-    ]
-  },
-  "s3.plumstatic.com": {
-    "first_seen": "2026-12-06T12:49:54Z",
-    "last_ok": "2026-12-06T12:49:54Z",
-    "success_streak": 1,
-    "fail_streak": 0,
-    "cut_slow_streak": 0,
-    "ports_ok": [],
-    "best_peak_mbps": 46.63,
-    "best_tail_mbps": 43.39,
-    "verdict": "candidate",
-    "charging_axis": "sni_host",
-    "tail_history": [
-      {
-        "date": "2026-12-06",
-        "val": 43.39
-      }
-    ]
-  },
-  "files2.plumstatic.com": {
-    "first_seen": "2026-12-06T12:49:54Z",
-    "last_ok": "2026-12-06T12:49:54Z",
-    "success_streak": 1,
-    "fail_streak": 0,
-    "cut_slow_streak": 0,
-    "ports_ok": [],
-    "best_peak_mbps": 33.46,
-    "best_tail_mbps": 32.34,
-    "verdict": "candidate",
-    "charging_axis": "sni_host",
-    "tail_history": [
-      {
-        "date": "2026-12-06",
-        "val": 32.34
       }
     ]
   }

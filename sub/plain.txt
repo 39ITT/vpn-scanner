@@ -1,2 +1,2 @@
-vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@baly.iq:443?security=tls&type=ws&path=%2Fws&sni=s3.plumstatic.com&fp=chrome&host=s3.plumstatic.com&encryption=none#Oodi_614ms_43.39Mbps
-vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@anghami.com:443?security=tls&type=ws&path=%2Fws&sni=files2.plumstatic.com&fp=chrome&host=files2.plumstatic.com&encryption=none#Oodi_762ms_32.34Mbps
+vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.16.0.1:2083?security=tls&type=ws&path=%2F&host=site.check-looks.space&sni=site.check-looks.space&fp=chrome&encryption=none#Oodi_669ms_39.51Mbps
+vless://55b3fd10-3658-40a2-8951-ec90932d1d30@anghami.com:443?encryption=none&security=tls&sni=sinavm2.soft10.ir&fp=chrome&alpn=http%2F1.1&type=ws&host=sinavm2.soft10.ir&path=%2FSiNAVM-SiNAVM-SiNAVM-SiNAVM#Oodi_745ms_2.09Mbps
