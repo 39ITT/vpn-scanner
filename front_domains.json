@@ -284,14 +284,14 @@
   },
   "sinavm2.soft10.ir": {
     "first_seen": "2026-12-05T18:08:10Z",
-    "last_ok": "2026-12-06T01:04:17Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-06T05:05:03Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 10.17,
     "best_tail_mbps": 5.51,
-    "verdict": "candidate",
+    "verdict": "stable",
     "charging_axis": "unreliable",
     "tail_history": [
       {
@@ -309,6 +309,10 @@
       {
         "date": "2026-12-06",
         "val": 5.51
+      },
+      {
+        "date": "2026-12-06",
+        "val": 2.67
       }
     ]
   },
@@ -458,14 +462,14 @@
   },
   "cdn.crackerbinam.org": {
     "first_seen": "2026-12-05T19:11:38Z",
-    "last_ok": "2026-12-06T00:32:49Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-06T05:05:03Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 27.73,
     "best_tail_mbps": 25.71,
-    "verdict": "candidate",
+    "verdict": "unlimited",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -475,6 +479,10 @@
       {
         "date": "2026-12-06",
         "val": 25.71
+      },
+      {
+        "date": "2026-12-06",
+        "val": 17.23
       }
     ]
   },
@@ -631,6 +639,42 @@
       {
         "date": "2026-12-06",
         "val": 211.27
+      }
+    ]
+  },
+  "sync.2ml.bid": {
+    "first_seen": "2026-12-06T05:05:03Z",
+    "last_ok": "2026-12-06T05:05:03Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 57.81,
+    "best_tail_mbps": 42.84,
+    "verdict": "candidate",
+    "charging_axis": "sni",
+    "tail_history": [
+      {
+        "date": "2026-12-06",
+        "val": 42.84
+      }
+    ]
+  },
+  "parsa-panel-dy55x.railway1385-2a46.workers.dev": {
+    "first_seen": "2026-12-06T05:05:03Z",
+    "last_ok": "2026-12-06T05:05:03Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 89.86,
+    "best_tail_mbps": 68.84,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-06",
+        "val": 68.84
       }
     ]
   }
