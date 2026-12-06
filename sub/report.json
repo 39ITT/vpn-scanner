@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-06T17:31:20Z",
-  "run_number": 36,
+  "generated_at": "2026-12-06T19:04:27Z",
+  "run_number": 37,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -287,14 +287,14 @@
     },
     "sinavm2.soft10.ir": {
       "first_seen": "2026-12-05T18:08:10Z",
-      "last_ok": "2026-12-06T12:54:34Z",
-      "success_streak": 6,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
+      "last_ok": "2026-12-06T19:04:27Z",
+      "success_streak": 0,
+      "fail_streak": 1,
+      "cut_slow_streak": 1,
       "ports_ok": [],
       "best_peak_mbps": 10.17,
       "best_tail_mbps": 5.51,
-      "verdict": "stable",
+      "verdict": "cut_slow",
       "charging_axis": "unreliable",
       "tail_history": [
         {
@@ -328,6 +328,10 @@
         {
           "date": "2026-12-06",
           "val": 2.09
+        },
+        {
+          "date": "2026-12-06",
+          "val": 3.08
         }
       ]
     },
@@ -871,8 +875,8 @@
     },
     "blob.plumstatic.com": {
       "first_seen": "2026-12-06T15:32:10Z",
-      "last_ok": "2026-12-06T15:32:10Z",
-      "success_streak": 1,
+      "last_ok": "2026-12-06T19:04:27Z",
+      "success_streak": 2,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
@@ -884,6 +888,10 @@
         {
           "date": "2026-12-06",
           "val": 23.89
+        },
+        {
+          "date": "2026-12-06",
+          "val": 21.59
         }
       ]
     },
@@ -922,23 +930,113 @@
           "val": 21.65
         }
       ]
+    },
+    "files2.plumstatic.com": {
+      "first_seen": "2026-12-06T19:04:27Z",
+      "last_ok": "2026-12-06T19:04:27Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 51.21,
+      "best_tail_mbps": 48.45,
+      "verdict": "candidate",
+      "charging_axis": null,
+      "tail_history": [
+        {
+          "date": "2026-12-06",
+          "val": 48.45
+        }
+      ]
+    },
+    "demsn.welnax.ir": {
+      "first_seen": "2026-12-06T19:04:27Z",
+      "last_ok": "2026-12-06T19:04:27Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 9.99,
+      "best_tail_mbps": 7.99,
+      "verdict": "candidate",
+      "charging_axis": null,
+      "tail_history": [
+        {
+          "date": "2026-12-06",
+          "val": 7.99
+        }
+      ]
+    },
+    "img2.plumstatic.com": {
+      "first_seen": "2026-12-06T19:04:27Z",
+      "last_ok": "2026-12-06T19:04:27Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 24.52,
+      "best_tail_mbps": 23.35,
+      "verdict": "candidate",
+      "charging_axis": null,
+      "tail_history": [
+        {
+          "date": "2026-12-06",
+          "val": 23.35
+        }
+      ]
     }
   },
   "top_links": [
     {
-      "link": "vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@shafaq.com:443?security=tls&type=ws&path=%2Fws&sni=dl.plumstatic.com&fp=chrome&host=dl.plumstatic.com&encryption=none",
-      "domain": "dl.plumstatic.com",
+      "link": "vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@188.114.98.0:443?path=%2Fws&security=tls&sni=files2.plumstatic.com&type=ws&host=files2.plumstatic.com&encryption=none",
+      "domain": "files2.plumstatic.com",
       "verdict": "unlimited",
-      "peak_mbps": 30.13,
-      "tail_mbps": 21.65,
-      "ping": 830,
+      "peak_mbps": 51.21,
+      "tail_mbps": 48.45,
+      "ping": 508,
+      "charging_axis": null
+    },
+    {
+      "link": "vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@anghami.com:443?security=tls&type=ws&path=%2Fws&sni=img2.plumstatic.com&fp=chrome&host=img2.plumstatic.com&encryption=none",
+      "domain": "img2.plumstatic.com",
+      "verdict": "unlimited",
+      "peak_mbps": 24.52,
+      "tail_mbps": 23.35,
+      "ping": 1084,
+      "charging_axis": null
+    },
+    {
+      "link": "vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@fastpay.iq:443?security=tls&type=ws&path=%2Fws&sni=blob.plumstatic.com&fp=chrome&host=blob.plumstatic.com&encryption=none",
+      "domain": "blob.plumstatic.com",
+      "verdict": "unlimited",
+      "peak_mbps": 22.81,
+      "tail_mbps": 21.59,
+      "ping": 1062,
       "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://cc05513b-39fb-2d7c-4adb-9235906eedb8@fastpay.iq:2087?path=%2F945746c7d0&security=tls&alpn=h2%2Chttp%2F1.1&encryption=none&insecure=0&host=demsn.welnax.ir&fp=chrome&type=xhttp&allowInsecure=0&sni=demsn.welnax.ir",
+      "domain": "demsn.welnax.ir",
+      "verdict": "stable",
+      "peak_mbps": 9.99,
+      "tail_mbps": 7.99,
+      "ping": 582,
+      "charging_axis": null
+    },
+    {
+      "link": "vless://55b3fd10-3658-40a2-8951-ec90932d1d30@switch.iq:8443?mode=auto&path=%2F&security=tls&alpn=http%2F1.1%2Ch2%2Ch3&encryption=none&extra=%7B%22mode%22%3A%22auto%22%2C%22xPaddingBytes%22%3A%22100-1000%22%7D&insecure=0&fp=chrome&type=xhttp&allowInsecure=0&sni=sinavm2.soft10.ir&host=sinavm2.soft10.ir",
+      "domain": "sinavm2.soft10.ir",
+      "verdict": "cut_slow",
+      "peak_mbps": 9.43,
+      "tail_mbps": 3.08,
+      "ping": 978,
+      "charging_axis": "unreliable"
     }
   ],
   "stats": {
-    "raw_links": 31525,
+    "raw_links": 31521,
     "candidates": 1200,
-    "xray_pass": 7,
-    "sustained_pass": 1
+    "xray_pass": 5,
+    "sustained_pass": 5
   }
 }
