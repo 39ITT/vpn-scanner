@@ -284,8 +284,8 @@
   },
   "sinavm2.soft10.ir": {
     "first_seen": "2026-12-05T18:08:10Z",
-    "last_ok": "2026-12-06T05:05:03Z",
-    "success_streak": 3,
+    "last_ok": "2026-12-06T05:21:58Z",
+    "success_streak": 4,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -313,6 +313,10 @@
       {
         "date": "2026-12-06",
         "val": 2.67
+      },
+      {
+        "date": "2026-12-06",
+        "val": 1.08
       }
     ]
   },
@@ -626,12 +630,12 @@
   },
   "senflarelink-node-2ott2x.pages.dev": {
     "first_seen": "2026-12-06T03:04:35Z",
-    "last_ok": "2026-12-06T03:04:35Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-06T05:21:58Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 283.58,
+    "best_peak_mbps": 332.91,
     "best_tail_mbps": 211.27,
     "verdict": "candidate",
     "charging_axis": "sni_host",
@@ -639,24 +643,32 @@
       {
         "date": "2026-12-06",
         "val": 211.27
+      },
+      {
+        "date": "2026-12-06",
+        "val": 200.91
       }
     ]
   },
   "sync.2ml.bid": {
     "first_seen": "2026-12-06T05:05:03Z",
-    "last_ok": "2026-12-06T05:05:03Z",
-    "success_streak": 1,
-    "fail_streak": 0,
-    "cut_slow_streak": 0,
+    "last_ok": "2026-12-06T05:21:58Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 1,
     "ports_ok": [],
     "best_peak_mbps": 57.81,
     "best_tail_mbps": 42.84,
-    "verdict": "candidate",
+    "verdict": "cut_slow",
     "charging_axis": "sni",
     "tail_history": [
       {
         "date": "2026-12-06",
         "val": 42.84
+      },
+      {
+        "date": "2026-12-06",
+        "val": 17.15
       }
     ]
   },
@@ -675,6 +687,60 @@
       {
         "date": "2026-12-06",
         "val": 68.84
+      }
+    ]
+  },
+  "pics.plumstatic.com": {
+    "first_seen": "2026-12-06T05:21:58Z",
+    "last_ok": "2026-12-06T05:21:58Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 91.2,
+    "best_tail_mbps": 77.4,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-06",
+        "val": 77.4
+      }
+    ]
+  },
+  "razk50e1uvss.amirhoseyn-meshki.workers.dev": {
+    "first_seen": "2026-12-06T05:21:58Z",
+    "last_ok": "2026-12-06T05:21:58Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 46.43,
+    "best_tail_mbps": 34.48,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-06",
+        "val": 34.48
+      }
+    ]
+  },
+  "cdn2.plumstatic.com": {
+    "first_seen": "2026-12-06T05:21:58Z",
+    "last_ok": "2026-12-06T05:21:58Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 3.81,
+    "best_tail_mbps": 2.86,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-06",
+        "val": 2.86
       }
     ]
   }
