@@ -618,8 +618,8 @@
   },
   "matrix.phonicsindia.mobi": {
     "first_seen": "2026-12-05T23:05:59Z",
-    "last_ok": "2026-12-06T07:05:28Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-06T09:04:28Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -639,6 +639,10 @@
       {
         "date": "2026-12-06",
         "val": 1.28
+      },
+      {
+        "date": "2026-12-06",
+        "val": 14.51
       }
     ]
   },
