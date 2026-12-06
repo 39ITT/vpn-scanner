@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Scan mode (three_domains | clean_ip | custom_ip)"
+        description: "Scan mode"
         required: false
         default: "three_domains"
       custom_ip:
@@ -86,4 +86,4 @@ jobs:
             exit 0
           fi
           git commit -m "Update scanner state and subscriptions [skip ci]"
-          git push origin HEAD:main || git push --force-with-lease origin main
+          git push origin HEAD:main || git push --force-with-lease origin HEAD:main
