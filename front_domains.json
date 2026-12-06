@@ -761,5 +761,41 @@
         "val": 2.86
       }
     ]
+  },
+  "6izx53eiuuzs.sandy-canyon-9143.workers.dev": {
+    "first_seen": "2026-12-06T11:05:00Z",
+    "last_ok": "2026-12-06T11:05:00Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 35.95,
+    "best_tail_mbps": 21.66,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-06",
+        "val": 21.66
+      }
+    ]
+  },
+  "net-v2.bitfabric.cam": {
+    "first_seen": "2026-12-06T11:05:00Z",
+    "last_ok": "2026-12-06T11:05:00Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 22.7,
+    "best_tail_mbps": 13.27,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-06",
+        "val": 13.27
+      }
+    ]
   }
 }
