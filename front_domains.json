@@ -284,14 +284,14 @@
   },
   "sinavm2.soft10.ir": {
     "first_seen": "2026-12-05T18:08:10Z",
-    "last_ok": "2026-12-06T12:54:34Z",
-    "success_streak": 6,
-    "fail_streak": 0,
-    "cut_slow_streak": 0,
+    "last_ok": "2026-12-06T22:40:26Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 1,
     "ports_ok": [],
     "best_peak_mbps": 10.17,
     "best_tail_mbps": 5.51,
-    "verdict": "stable",
+    "verdict": "cut_slow",
     "charging_axis": "unreliable",
     "tail_history": [
       {
@@ -325,6 +325,10 @@
       {
         "date": "2026-12-06",
         "val": 2.09
+      },
+      {
+        "date": "2026-12-06",
+        "val": 1.68
       }
     ]
   },
@@ -686,14 +690,14 @@
   },
   "sync.2ml.bid": {
     "first_seen": "2026-12-06T05:05:03Z",
-    "last_ok": "2026-12-06T19:10:27Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-06T22:40:26Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 57.81,
-    "best_tail_mbps": 42.84,
-    "verdict": "candidate",
+    "best_tail_mbps": 49.18,
+    "verdict": "unlimited",
     "charging_axis": "sni",
     "tail_history": [
       {
@@ -711,6 +715,10 @@
       {
         "date": "2026-12-06",
         "val": 33.73
+      },
+      {
+        "date": "2026-12-06",
+        "val": 49.18
       }
     ]
   },
