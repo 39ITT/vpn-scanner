@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-06T17:05:29Z",
-  "run_number": 35,
+  "generated_at": "2026-12-06T17:31:20Z",
+  "run_number": 36,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -904,41 +904,41 @@
           "val": 23.23
         }
       ]
+    },
+    "dl.plumstatic.com": {
+      "first_seen": "2026-12-06T17:31:12Z",
+      "last_ok": "2026-12-06T17:31:12Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 30.13,
+      "best_tail_mbps": 21.65,
+      "verdict": "candidate",
+      "charging_axis": "sni_host",
+      "tail_history": [
+        {
+          "date": "2026-12-06",
+          "val": 21.65
+        }
+      ]
     }
   },
   "top_links": [
     {
-      "link": "vless://b538377e-c372-414d-bd02-becfed21852f@104.16.0.1:443?path=%2FusiHjIz&security=tls&encryption=none&insecure=0&host=shazam.wbciran.com&fp=chrome&type=ws&allowInsecure=0&sni=shazam.wbciran.com",
-      "domain": "shazam.wbciran.com",
+      "link": "vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@shafaq.com:443?security=tls&type=ws&path=%2Fws&sni=dl.plumstatic.com&fp=chrome&host=dl.plumstatic.com&encryption=none",
+      "domain": "dl.plumstatic.com",
       "verdict": "unlimited",
-      "peak_mbps": 26.45,
-      "tail_mbps": 23.23,
-      "ping": 1014,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://8344360f-0349-4784-a19f-33fd92e89389@188.114.98.0:443?mode=gun&security=tls&encryption=none&insecure=0&fp=chrome&type=grpc&serviceName=v3-direct&allowInsecure=0&sni=sync.2ml.bid&host=sync.2ml.bid&path=%2F&alpn=h2",
-      "domain": "sync.2ml.bid",
-      "verdict": "stable",
-      "peak_mbps": 52.96,
-      "tail_mbps": 34.28,
-      "ping": 1559,
-      "charging_axis": "sni"
-    },
-    {
-      "link": "vless://cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2@173.245.59.114:443?encryption=none&host=net-v.bitfabric.cam&path=%2Fc97ad0fae176&security=tls&type=ws&sni=net-v.bitfabric.cam&fp=chrome&alpn=http%2F1.1",
-      "domain": "net-v.bitfabric.cam",
-      "verdict": "cut_slow",
-      "peak_mbps": 7.66,
-      "tail_mbps": 1.33,
-      "ping": 1421,
+      "peak_mbps": 30.13,
+      "tail_mbps": 21.65,
+      "ping": 830,
       "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 44865,
-    "candidates": 900,
-    "xray_pass": 5,
-    "sustained_pass": 3
+    "raw_links": 31525,
+    "candidates": 1200,
+    "xray_pass": 7,
+    "sustained_pass": 1
   }
 }

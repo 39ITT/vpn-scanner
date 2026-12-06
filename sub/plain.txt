@@ -1,3 +1,4 @@
 vless://b538377e-c372-414d-bd02-becfed21852f@104.16.0.1:443?path=%2FusiHjIz&security=tls&encryption=none&insecure=0&host=shazam.wbciran.com&fp=chrome&type=ws&allowInsecure=0&sni=shazam.wbciran.com#Oodi_1014ms_23.23Mbps
 vless://8344360f-0349-4784-a19f-33fd92e89389@188.114.98.0:443?mode=gun&security=tls&encryption=none&insecure=0&fp=chrome&type=grpc&serviceName=v3-direct&allowInsecure=0&sni=sync.2ml.bid&host=sync.2ml.bid&path=%2F&alpn=h2#Oodi_1559ms_34.28Mbps
 vless://cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2@173.245.59.114:443?encryption=none&host=net-v.bitfabric.cam&path=%2Fc97ad0fae176&security=tls&type=ws&sni=net-v.bitfabric.cam&fp=chrome&alpn=http%2F1.1#Oodi_1421ms_1.33Mbps
+vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@shafaq.com:443?security=tls&type=ws&path=%2Fws&sni=dl.plumstatic.com&fp=chrome&host=dl.plumstatic.com&encryption=none#Oodi_830ms_21.65Mbps
