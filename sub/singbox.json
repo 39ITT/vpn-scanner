@@ -3,25 +3,6 @@
     {
       "type": "vless",
       "tag": "Oodi_1",
-      "server": "173.245.59.114",
-      "server_port": 443,
-      "uuid": "b19c62cc-f2c2-4895-aee1-978a0f58f8c8",
-      "tls": {
-        "enabled": true,
-        "server_name": "matrix.phonicsindia.mobi",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/",
-        "headers": {
-          "Host": "matrix.phonicsindia.mobi"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_2",
       "server": "188.114.98.0",
       "server_port": 443,
       "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
@@ -40,8 +21,8 @@
     },
     {
       "type": "vless",
-      "tag": "Oodi_3",
-      "server": "anghami.com",
+      "tag": "Oodi_2",
+      "server": "188.114.98.0",
       "server_port": 443,
       "uuid": "b19c62cc-f2c2-4895-aee1-978a0f58f8c8",
       "tls": {
@@ -59,7 +40,7 @@
     },
     {
       "type": "vless",
-      "tag": "Oodi_4",
+      "tag": "Oodi_3",
       "server": "108.162.192.1",
       "server_port": 443,
       "uuid": "8344360f-0349-4784-a19f-33fd92e89389",
@@ -71,7 +52,57 @@
     },
     {
       "type": "vless",
+      "tag": "Oodi_4",
+      "server": "188.114.98.0",
+      "server_port": 2087,
+      "uuid": "6e19662f-5f17-187a-5675-3d09fd6e2d21",
+      "tls": {
+        "enabled": true,
+        "server_name": "demsnp.welnax.ir",
+        "insecure": true
+      }
+    },
+    {
+      "type": "vless",
       "tag": "Oodi_5",
+      "server": "104.16.0.1",
+      "server_port": 443,
+      "uuid": "cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2",
+      "tls": {
+        "enabled": true,
+        "server_name": "net-v.bitfabric.cam",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/c97ad0fae176",
+        "headers": {
+          "Host": "net-v.bitfabric.cam"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_6",
+      "server": "188.114.98.0",
+      "server_port": 443,
+      "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
+      "tls": {
+        "enabled": true,
+        "server_name": "data.plumstatic.com",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "data.plumstatic.com"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_7",
       "server": "188.114.98.0",
       "server_port": 443,
       "uuid": "b19c62cc-f2c2-4895-aee1-978a0f58f8c8",
@@ -90,77 +121,39 @@
     },
     {
       "type": "vless",
-      "tag": "Oodi_6",
-      "server": "earthlink.iq",
-      "server_port": 443,
-      "uuid": "cb37b50d-6568-0003-a138-793bc34e02ca",
-      "tls": {
-        "enabled": true,
-        "server_name": "insightfailover.ratethatrestaurant.org",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/media/ws/",
-        "headers": {
-          "Host": "insightfailover.ratethatrestaurant.org"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_7",
-      "server": "adjust-api.food.baly.iq",
-      "server_port": 443,
-      "uuid": "b538377e-c372-414d-bd02-becfed21852f",
-      "tls": {
-        "enabled": true,
-        "server_name": "shazam.wbciran.com",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/usiHjIz",
-        "headers": {
-          "Host": "shazam.wbciran.com"
-        }
-      }
-    },
-    {
-      "type": "vless",
       "tag": "Oodi_8",
-      "server": "adjust-api.food.baly.iq",
+      "server": "173.245.59.114",
       "server_port": 443,
-      "uuid": "cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2",
+      "uuid": "b19c62cc-f2c2-4895-aee1-978a0f58f8c8",
       "tls": {
         "enabled": true,
-        "server_name": "net-v.bitfabric.cam",
+        "server_name": "matrix.phonicsindia.mobi",
         "insecure": true
       },
       "transport": {
         "type": "ws",
-        "path": "/c97ad0fae176",
+        "path": "/",
         "headers": {
-          "Host": "net-v.bitfabric.cam"
+          "Host": "matrix.phonicsindia.mobi"
         }
       }
     },
     {
       "type": "vless",
       "tag": "Oodi_9",
-      "server": "188.114.98.0",
+      "server": "anghami.com",
       "server_port": 443,
-      "uuid": "cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2",
+      "uuid": "b19c62cc-f2c2-4895-aee1-978a0f58f8c8",
       "tls": {
         "enabled": true,
-        "server_name": "net-v.bitfabric.cam",
+        "server_name": "matrix.phonicsindia.mobi",
         "insecure": true
       },
       "transport": {
         "type": "ws",
-        "path": "/c97ad0fae176",
+        "path": "/",
         "headers": {
-          "Host": "net-v.bitfabric.cam"
+          "Host": "matrix.phonicsindia.mobi"
         }
       }
     }

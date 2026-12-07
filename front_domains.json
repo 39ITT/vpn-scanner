@@ -638,14 +638,14 @@
   },
   "matrix.phonicsindia.mobi": {
     "first_seen": "2026-12-05T23:05:59Z",
-    "last_ok": "2026-12-07T08:13:06Z",
-    "success_streak": 3,
-    "fail_streak": 0,
+    "last_ok": "2026-12-07T09:06:58Z",
+    "success_streak": 0,
+    "fail_streak": 1,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 25.36,
     "best_tail_mbps": 22.29,
-    "verdict": "stable",
+    "verdict": "cut_early",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -691,8 +691,18 @@
       {
         "date": "2026-12-07",
         "val": 22.29
+      },
+      {
+        "date": "2026-12-07",
+        "val": 2.42
       }
-    ]
+    ],
+    "deprecation_alert": {
+      "date": "2026-12-07T09:06:58Z",
+      "from_mbps": 22.29,
+      "to_mbps": 2.42,
+      "delta_pct": 89.1
+    }
   },
   "senflarelink-node-2ott2x.pages.dev": {
     "first_seen": "2026-12-06T03:04:35Z",
@@ -884,14 +894,14 @@
   },
   "net-v.bitfabric.cam": {
     "first_seen": "2026-12-06T13:04:23Z",
-    "last_ok": "2026-12-07T08:13:06Z",
-    "success_streak": 0,
-    "fail_streak": 1,
-    "cut_slow_streak": 1,
+    "last_ok": "2026-12-07T09:06:58Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 15.49,
     "best_tail_mbps": 10.81,
-    "verdict": "cut_slow",
+    "verdict": "candidate",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -921,6 +931,10 @@
       {
         "date": "2026-12-07",
         "val": 1.9
+      },
+      {
+        "date": "2026-12-07",
+        "val": 2.58
       }
     ]
   },
@@ -1248,12 +1262,12 @@
   },
   "data.plumstatic.com": {
     "first_seen": "2026-12-07T05:08:15Z",
-    "last_ok": "2026-12-07T05:08:15Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-07T09:06:58Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 38.62,
+    "best_peak_mbps": 40.39,
     "best_tail_mbps": 36.64,
     "verdict": "candidate",
     "charging_axis": null,
@@ -1261,6 +1275,10 @@
       {
         "date": "2026-12-07",
         "val": 36.64
+      },
+      {
+        "date": "2026-12-07",
+        "val": 34.03
       }
     ]
   },
@@ -1333,6 +1351,24 @@
       {
         "date": "2026-12-07",
         "val": 29.68
+      }
+    ]
+  },
+  "demsnp.welnax.ir": {
+    "first_seen": "2026-12-07T09:06:58Z",
+    "last_ok": "2026-12-07T09:06:58Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 45.03,
+    "best_tail_mbps": 39.25,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-07",
+        "val": 39.25
       }
     ]
   }
