@@ -732,8 +732,8 @@
   },
   "sync.2ml.bid": {
     "first_seen": "2026-12-06T05:05:03Z",
-    "last_ok": "2026-12-07T17:06:56Z",
-    "success_streak": 8,
+    "last_ok": "2026-12-07T18:13:05Z",
+    "success_streak": 9,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -781,14 +781,12 @@
       {
         "date": "2026-12-07",
         "val": 2.94
+      },
+      {
+        "date": "2026-12-07",
+        "val": 11.02
       }
-    ],
-    "deprecation_alert": {
-      "date": "2026-12-07T17:06:56Z",
-      "from_mbps": 36.3,
-      "to_mbps": 2.94,
-      "delta_pct": 91.9
-    }
+    ]
   },
   "parsa-panel-dy55x.railway1385-2a46.workers.dev": {
     "first_seen": "2026-12-06T05:05:03Z",
@@ -1046,8 +1044,8 @@
   },
   "content.plumstatic.com": {
     "first_seen": "2026-12-06T21:08:35Z",
-    "last_ok": "2026-12-07T17:06:56Z",
-    "success_streak": 5,
+    "last_ok": "2026-12-07T18:13:05Z",
+    "success_streak": 6,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1075,6 +1073,10 @@
       {
         "date": "2026-12-07",
         "val": 79.56
+      },
+      {
+        "date": "2026-12-07",
+        "val": 102.89
       }
     ]
   },
