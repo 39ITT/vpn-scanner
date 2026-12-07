@@ -1392,14 +1392,14 @@
   },
   "demsnp.welnax.ir": {
     "first_seen": "2026-12-07T09:06:58Z",
-    "last_ok": "2026-12-07T15:06:18Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-07T19:06:31Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 94.97,
     "best_tail_mbps": 57.2,
-    "verdict": "candidate",
+    "verdict": "stable",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -1409,6 +1409,10 @@
       {
         "date": "2026-12-07",
         "val": 57.2
+      },
+      {
+        "date": "2026-12-07",
+        "val": 19.41
       }
     ]
   }
