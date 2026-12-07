@@ -1,12 +1,17 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: 188.114.98.0
+    server: 173.245.59.114
     port: 443
-    uuid: 8344360f-0349-4784-a19f-33fd92e89389
+    uuid: b19c62cc-f2c2-4895-aee1-978a0f58f8c8
     tls: true
     udp: true
-    servername: sync.2ml.bid
+    servername: matrix.phonicsindia.mobi
+    network: ws
+    ws-opts:
+      path: /?Telegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET
+      headers:
+        Host: matrix.phonicsindia.mobi
   - name: "Oodi_2"
     type: vless
     server: 104.16.0.1
@@ -23,32 +28,27 @@ proxies:
   - name: "Oodi_3"
     type: vless
     server: 188.114.98.0
-    port: 2053
-    uuid: 50414e45-4c5f-5a45-5553-9c45f3fee7fb
+    port: 443
+    uuid: 8344360f-0349-4784-a19f-33fd92e89389
     tls: true
     udp: true
-    servername: dzzxiyeku44s.mahdihonarvar5.workers.dev
-    network: ws
-    ws-opts:
-      path: /stream/PANEL_ZEUS/9c45f3fee7fb
-      headers:
-        Host: dzzxiyeku44s.mahdihonarvar5.workers.dev
+    servername: sync.2ml.bid
   - name: "Oodi_4"
     type: vless
-    server: 173.245.59.114
+    server: 108.162.192.1
     port: 443
-    uuid: b19c62cc-f2c2-4895-aee1-978a0f58f8c8
+    uuid: cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2
     tls: true
     udp: true
-    servername: matrix.phonicsindia.mobi
+    servername: net-v.bitfabric.cam
     network: ws
     ws-opts:
-      path: /?Telegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET
+      path: /c97ad0fae176
       headers:
-        Host: matrix.phonicsindia.mobi
+        Host: net-v.bitfabric.cam
   - name: "Oodi_5"
     type: vless
-    server: 104.16.0.1
+    server: 188.114.98.0
     port: 443
     uuid: b19c62cc-f2c2-4895-aee1-978a0f58f8c8
     tls: true
@@ -62,102 +62,91 @@ proxies:
   - name: "Oodi_6"
     type: vless
     server: 188.114.98.0
-    port: 2087
-    uuid: cc05513b-39fb-2d7c-4adb-9235906eedb8
-    tls: true
-    udp: true
-    servername: demsn.welnax.ir
-  - name: "Oodi_7"
-    type: vless
-    server: 188.114.98.0
-    port: 443
-    uuid: fa45096d-bed0-ad80-c773-23c30000001b
-    tls: true
-    udp: true
-    servername: xo3ubk-c97eql-n2d4a9.shoameni17.workers.dev
-    network: ws
-    ws-opts:
-      path: /sync
-      headers:
-        Host: xo3ubk-c97eql-n2d4a9.shoameni17.workers.dev
-  - name: "Oodi_8"
-    type: vless
-    server: 104.16.0.1
-    port: 2083
-    uuid: 2b8738de-1af5-4267-b101-c05707769ed4
-    tls: true
-    udp: true
-    servername: fans.liverpool.qzz.io
-    network: ws
-    ws-opts:
-      path: /eyJqdW5rIjoiY0Y0cENQUmxsNyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=?ed=2560
-      headers:
-        Host: fans.liverpool.qzz.io
-  - name: "Oodi_9"
-    type: vless
-    server: 104.16.0.1
-    port: 443
-    uuid: a214d671-56eb-4064-ae03-94f84c1ff1ea
-    tls: true
-    udp: true
-    servername: wallweb-a214.acq.lat
-    network: ws
-    ws-opts:
-      path: /vless
-      headers:
-        Host: wallweb-a214.acq.lat
-  - name: "Oodi_10"
-    type: vless
-    server: 104.16.0.1
     port: 443
     uuid: eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf
     tls: true
     udp: true
-    servername: content.plumstatic.com
+    servername: data.plumstatic.com
     network: ws
     ws-opts:
       path: /ws
       headers:
-        Host: content.plumstatic.com
+        Host: data.plumstatic.com
+  - name: "Oodi_7"
+    type: vless
+    server: 188.114.98.0
+    port: 8443
+    uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
+    tls: true
+    udp: true
+    servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
+    network: ws
+    ws-opts:
+      path: /9BozNyvQ8VdRvsYX?ed=2560fp=randomized
+      headers:
+        Host: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
+  - name: "Oodi_8"
+    type: vless
+    server: 188.114.98.0
+    port: 443
+    uuid: eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf
+    tls: true
+    udp: true
+    servername: dl.plumstatic.com
+    network: ws
+    ws-opts:
+      path: /ws
+      headers:
+        Host: dl.plumstatic.com
+  - name: "Oodi_9"
+    type: vless
+    server: 188.114.98.0
+    port: 443
+    uuid: 50414e45-4c5f-5a45-5553-5a447647929f
+    tls: true
+    udp: true
+    servername: bbz1x6eau6gs.88bahpu62r.workers.dev
+    network: ws
+    ws-opts:
+      path: /stream/PANEL_ZEUS/5a447647929f
+      headers:
+        Host: bbz1x6eau6gs.88bahpu62r.workers.dev
+  - name: "Oodi_10"
+    type: vless
+    server: 104.16.0.1
+    port: 443
+    uuid: b19c62cc-f2c2-4895-aee1-978a0f58f8c8
+    tls: true
+    udp: true
+    servername: matrix.phonicsindia.mobi
+    network: ws
+    ws-opts:
+      path: /
+      headers:
+        Host: matrix.phonicsindia.mobi
   - name: "Oodi_11"
     type: vless
     server: 188.114.98.0
     port: 443
-    uuid: 8b10a8a5-3761-4e56-ada9-f1b989c47fde
+    uuid: 3efb8794-e226-4e87-a3df-0eddf5f5b17d
     tls: true
     udp: true
-    servername: uuuuu.1126-4.kdns.fr
+    servername: cloudzy.tvbs747.eu.cc
+    network: ws
+    ws-opts:
+      path: /vless
+      headers:
+        Host: cloudzy.tvbs747.eu.cc
   - name: "Oodi_12"
     type: vless
-    server: 104.16.0.1
-    port: 8443
-    uuid: b69cf773-da16-486e-afce-a45b94f998b3
+    server: 188.114.98.0
+    port: 2053
+    uuid: 50414e45-4c5f-5a45-5553-9c45f3fee7fb
     tls: true
     udp: true
-    servername: senflarelink-node-2ott2x.pages.dev
+    servername: dzzxiyeku44s.mahdihonarvar5.workers.dev
     network: ws
     ws-opts:
-      path: /flow=
+      path: /stream/PANEL_ZEUS/9c45f3fee7fb
       headers:
-        Host: senflarelink-node-2ott2x.pages.dev
-  - name: "Oodi_13"
-    type: vless
-    server: 104.16.0.1
-    port: 443
-    uuid: cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2
-    tls: true
-    udp: true
-    servername: net-v.bitfabric.cam
-    network: ws
-    ws-opts:
-      path: /c97ad0fae176
-      headers:
-        Host: net-v.bitfabric.cam
-  - name: "Oodi_14"
-    type: vless
-    server: parliament.iq
-    port: 8443
-    uuid: 8344360f-0349-4784-a19f-33fd92e89389
-    tls: true
-    udp: true
-    servername: sync.2ml.bid
+        Host: dzzxiyeku44s.mahdihonarvar5.workers.dev

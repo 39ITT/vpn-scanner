@@ -3,13 +3,20 @@
     {
       "type": "vless",
       "tag": "Oodi_1",
-      "server": "188.114.98.0",
+      "server": "173.245.59.114",
       "server_port": 443,
-      "uuid": "8344360f-0349-4784-a19f-33fd92e89389",
+      "uuid": "b19c62cc-f2c2-4895-aee1-978a0f58f8c8",
       "tls": {
         "enabled": true,
-        "server_name": "sync.2ml.bid",
+        "server_name": "matrix.phonicsindia.mobi",
         "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/?Telegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET",
+        "headers": {
+          "Host": "matrix.phonicsindia.mobi"
+        }
       }
     },
     {
@@ -35,44 +42,37 @@
       "type": "vless",
       "tag": "Oodi_3",
       "server": "188.114.98.0",
-      "server_port": 2053,
-      "uuid": "50414e45-4c5f-5a45-5553-9c45f3fee7fb",
+      "server_port": 443,
+      "uuid": "8344360f-0349-4784-a19f-33fd92e89389",
       "tls": {
         "enabled": true,
-        "server_name": "dzzxiyeku44s.mahdihonarvar5.workers.dev",
+        "server_name": "sync.2ml.bid",
         "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/stream/PANEL_ZEUS/9c45f3fee7fb",
-        "headers": {
-          "Host": "dzzxiyeku44s.mahdihonarvar5.workers.dev"
-        }
       }
     },
     {
       "type": "vless",
       "tag": "Oodi_4",
-      "server": "173.245.59.114",
+      "server": "108.162.192.1",
       "server_port": 443,
-      "uuid": "b19c62cc-f2c2-4895-aee1-978a0f58f8c8",
+      "uuid": "cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2",
       "tls": {
         "enabled": true,
-        "server_name": "matrix.phonicsindia.mobi",
+        "server_name": "net-v.bitfabric.cam",
         "insecure": true
       },
       "transport": {
         "type": "ws",
-        "path": "/?Telegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET",
+        "path": "/c97ad0fae176",
         "headers": {
-          "Host": "matrix.phonicsindia.mobi"
+          "Host": "net-v.bitfabric.cam"
         }
       }
     },
     {
       "type": "vless",
       "tag": "Oodi_5",
-      "server": "104.16.0.1",
+      "server": "188.114.98.0",
       "server_port": 443,
       "uuid": "b19c62cc-f2c2-4895-aee1-978a0f58f8c8",
       "tls": {
@@ -92,68 +92,75 @@
       "type": "vless",
       "tag": "Oodi_6",
       "server": "188.114.98.0",
-      "server_port": 2087,
-      "uuid": "cc05513b-39fb-2d7c-4adb-9235906eedb8",
+      "server_port": 443,
+      "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
       "tls": {
         "enabled": true,
-        "server_name": "demsn.welnax.ir",
+        "server_name": "data.plumstatic.com",
         "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "data.plumstatic.com"
+        }
       }
     },
     {
       "type": "vless",
       "tag": "Oodi_7",
       "server": "188.114.98.0",
-      "server_port": 443,
-      "uuid": "fa45096d-bed0-ad80-c773-23c30000001b",
+      "server_port": 8443,
+      "uuid": "b2f2f9f2-1864-48ea-839b-22815faff1f1",
       "tls": {
         "enabled": true,
-        "server_name": "xo3ubk-c97eql-n2d4a9.shoameni17.workers.dev",
+        "server_name": "stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev",
         "insecure": true
       },
       "transport": {
         "type": "ws",
-        "path": "/sync",
+        "path": "/9BozNyvQ8VdRvsYX?ed=2560fp=randomized",
         "headers": {
-          "Host": "xo3ubk-c97eql-n2d4a9.shoameni17.workers.dev"
+          "Host": "stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev"
         }
       }
     },
     {
       "type": "vless",
       "tag": "Oodi_8",
-      "server": "104.16.0.1",
-      "server_port": 2083,
-      "uuid": "2b8738de-1af5-4267-b101-c05707769ed4",
+      "server": "188.114.98.0",
+      "server_port": 443,
+      "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
       "tls": {
         "enabled": true,
-        "server_name": "fans.liverpool.qzz.io",
+        "server_name": "dl.plumstatic.com",
         "insecure": true
       },
       "transport": {
         "type": "ws",
-        "path": "/eyJqdW5rIjoiY0Y0cENQUmxsNyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=?ed=2560",
+        "path": "/ws",
         "headers": {
-          "Host": "fans.liverpool.qzz.io"
+          "Host": "dl.plumstatic.com"
         }
       }
     },
     {
       "type": "vless",
       "tag": "Oodi_9",
-      "server": "104.16.0.1",
+      "server": "188.114.98.0",
       "server_port": 443,
-      "uuid": "a214d671-56eb-4064-ae03-94f84c1ff1ea",
+      "uuid": "50414e45-4c5f-5a45-5553-5a447647929f",
       "tls": {
         "enabled": true,
-        "server_name": "wallweb-a214.acq.lat",
+        "server_name": "bbz1x6eau6gs.88bahpu62r.workers.dev",
         "insecure": true
       },
       "transport": {
         "type": "ws",
-        "path": "/vless",
+        "path": "/stream/PANEL_ZEUS/5a447647929f",
         "headers": {
-          "Host": "wallweb-a214.acq.lat"
+          "Host": "bbz1x6eau6gs.88bahpu62r.workers.dev"
         }
       }
     },
@@ -162,17 +169,17 @@
       "tag": "Oodi_10",
       "server": "104.16.0.1",
       "server_port": 443,
-      "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
+      "uuid": "b19c62cc-f2c2-4895-aee1-978a0f58f8c8",
       "tls": {
         "enabled": true,
-        "server_name": "content.plumstatic.com",
+        "server_name": "matrix.phonicsindia.mobi",
         "insecure": true
       },
       "transport": {
         "type": "ws",
-        "path": "/ws",
+        "path": "/",
         "headers": {
-          "Host": "content.plumstatic.com"
+          "Host": "matrix.phonicsindia.mobi"
         }
       }
     },
@@ -181,61 +188,37 @@
       "tag": "Oodi_11",
       "server": "188.114.98.0",
       "server_port": 443,
-      "uuid": "8b10a8a5-3761-4e56-ada9-f1b989c47fde",
+      "uuid": "3efb8794-e226-4e87-a3df-0eddf5f5b17d",
       "tls": {
         "enabled": true,
-        "server_name": "uuuuu.1126-4.kdns.fr",
+        "server_name": "cloudzy.tvbs747.eu.cc",
         "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/vless",
+        "headers": {
+          "Host": "cloudzy.tvbs747.eu.cc"
+        }
       }
     },
     {
       "type": "vless",
       "tag": "Oodi_12",
-      "server": "104.16.0.1",
-      "server_port": 8443,
-      "uuid": "b69cf773-da16-486e-afce-a45b94f998b3",
+      "server": "188.114.98.0",
+      "server_port": 2053,
+      "uuid": "50414e45-4c5f-5a45-5553-9c45f3fee7fb",
       "tls": {
         "enabled": true,
-        "server_name": "senflarelink-node-2ott2x.pages.dev",
+        "server_name": "dzzxiyeku44s.mahdihonarvar5.workers.dev",
         "insecure": true
       },
       "transport": {
         "type": "ws",
-        "path": "/flow=",
+        "path": "/stream/PANEL_ZEUS/9c45f3fee7fb",
         "headers": {
-          "Host": "senflarelink-node-2ott2x.pages.dev"
+          "Host": "dzzxiyeku44s.mahdihonarvar5.workers.dev"
         }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_13",
-      "server": "104.16.0.1",
-      "server_port": 443,
-      "uuid": "cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2",
-      "tls": {
-        "enabled": true,
-        "server_name": "net-v.bitfabric.cam",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/c97ad0fae176",
-        "headers": {
-          "Host": "net-v.bitfabric.cam"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_14",
-      "server": "parliament.iq",
-      "server_port": 8443,
-      "uuid": "8344360f-0349-4784-a19f-33fd92e89389",
-      "tls": {
-        "enabled": true,
-        "server_name": "sync.2ml.bid",
-        "insecure": true
       }
     }
   ]

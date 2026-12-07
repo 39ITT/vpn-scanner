@@ -534,14 +534,14 @@
   },
   "cloudzy.tvbs747.eu.cc": {
     "first_seen": "2026-12-05T21:47:42Z",
-    "last_ok": "2026-12-07T01:06:52Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-07T05:08:15Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 31.86,
-    "best_tail_mbps": 30.46,
-    "verdict": "candidate",
+    "best_peak_mbps": 36.64,
+    "best_tail_mbps": 36.35,
+    "verdict": "unlimited",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -551,6 +551,10 @@
       {
         "date": "2026-12-07",
         "val": 30.46
+      },
+      {
+        "date": "2026-12-07",
+        "val": 36.35
       }
     ]
   },
@@ -634,14 +638,14 @@
   },
   "matrix.phonicsindia.mobi": {
     "first_seen": "2026-12-05T23:05:59Z",
-    "last_ok": "2026-12-07T03:08:17Z",
-    "success_streak": 2,
-    "fail_streak": 0,
-    "cut_slow_streak": 0,
+    "last_ok": "2026-12-07T05:08:15Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 1,
     "ports_ok": [],
     "best_peak_mbps": 25.36,
     "best_tail_mbps": 15.44,
-    "verdict": "candidate",
+    "verdict": "cut_slow",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -671,6 +675,10 @@
       {
         "date": "2026-12-07",
         "val": 12.05
+      },
+      {
+        "date": "2026-12-07",
+        "val": 4.67
       }
     ]
   },
@@ -702,8 +710,8 @@
   },
   "sync.2ml.bid": {
     "first_seen": "2026-12-06T05:05:03Z",
-    "last_ok": "2026-12-06T23:07:26Z",
-    "success_streak": 4,
+    "last_ok": "2026-12-07T05:08:15Z",
+    "success_streak": 5,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -735,6 +743,10 @@
       {
         "date": "2026-12-06",
         "val": 39.1
+      },
+      {
+        "date": "2026-12-07",
+        "val": 36.68
       }
     ]
   },
@@ -848,14 +860,14 @@
   },
   "net-v.bitfabric.cam": {
     "first_seen": "2026-12-06T13:04:23Z",
-    "last_ok": "2026-12-07T03:08:17Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-07T05:08:15Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 15.49,
     "best_tail_mbps": 10.81,
-    "verdict": "candidate",
+    "verdict": "stable",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -873,8 +885,18 @@
       {
         "date": "2026-12-07",
         "val": 6.45
+      },
+      {
+        "date": "2026-12-07",
+        "val": 0.91
       }
-    ]
+    ],
+    "deprecation_alert": {
+      "date": "2026-12-07T05:08:15Z",
+      "from_mbps": 6.45,
+      "to_mbps": 0.91,
+      "delta_pct": 85.9
+    }
   },
   "storage.plumstatic.com": {
     "first_seen": "2026-12-06T15:32:10Z",
@@ -932,19 +954,23 @@
   },
   "dl.plumstatic.com": {
     "first_seen": "2026-12-06T17:31:12Z",
-    "last_ok": "2026-12-06T17:31:12Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-07T05:08:15Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 30.13,
-    "best_tail_mbps": 21.65,
+    "best_peak_mbps": 32.62,
+    "best_tail_mbps": 30.72,
     "verdict": "candidate",
     "charging_axis": "sni_host",
     "tail_history": [
       {
         "date": "2026-12-06",
         "val": 21.65
+      },
+      {
+        "date": "2026-12-07",
+        "val": 30.72
       }
     ]
   },
@@ -1183,6 +1209,60 @@
       {
         "date": "2026-12-07",
         "val": 34.19
+      }
+    ]
+  },
+  "data.plumstatic.com": {
+    "first_seen": "2026-12-07T05:08:15Z",
+    "last_ok": "2026-12-07T05:08:15Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 38.62,
+    "best_tail_mbps": 36.64,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-07",
+        "val": 36.64
+      }
+    ]
+  },
+  "stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev": {
+    "first_seen": "2026-12-07T05:08:15Z",
+    "last_ok": "2026-12-07T05:08:15Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 1,
+    "ports_ok": [],
+    "best_peak_mbps": 36.47,
+    "best_tail_mbps": 12.51,
+    "verdict": "cut_slow",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-07",
+        "val": 12.51
+      }
+    ]
+  },
+  "bbz1x6eau6gs.88bahpu62r.workers.dev": {
+    "first_seen": "2026-12-07T05:08:15Z",
+    "last_ok": "2026-12-07T05:08:15Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 37.45,
+    "best_tail_mbps": 27.73,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-07",
+        "val": 27.73
       }
     ]
   }
