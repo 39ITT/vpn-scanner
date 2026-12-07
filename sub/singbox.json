@@ -3,25 +3,6 @@
     {
       "type": "vless",
       "tag": "Oodi_1",
-      "server": "fastpay.iq",
-      "server_port": 443,
-      "uuid": "55b3fd10-3658-40a2-8951-ec90932d1d30",
-      "tls": {
-        "enabled": true,
-        "server_name": "sinavm2.soft10.ir",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/SiNAVM-SiNAVM-SiNAVM-SiNAVM",
-        "headers": {
-          "Host": "sinavm2.soft10.ir"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_2",
       "server": "parliament.iq",
       "server_port": 8443,
       "uuid": "8344360f-0349-4784-a19f-33fd92e89389",
@@ -33,19 +14,26 @@
     },
     {
       "type": "vless",
-      "tag": "Oodi_3",
-      "server": "188.114.98.0",
-      "server_port": 443,
-      "uuid": "8b10a8a5-3761-4e56-ada9-f1b989c47fde",
+      "tag": "Oodi_2",
+      "server": "104.16.0.1",
+      "server_port": 8443,
+      "uuid": "b69cf773-da16-486e-afce-a45b94f998b3",
       "tls": {
         "enabled": true,
-        "server_name": "uuuuu.1126-4.kdns.fr",
+        "server_name": "senflarelink-node-2ott2x.pages.dev",
         "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/flow=",
+        "headers": {
+          "Host": "senflarelink-node-2ott2x.pages.dev"
+        }
       }
     },
     {
       "type": "vless",
-      "tag": "Oodi_4",
+      "tag": "Oodi_3",
       "server": "188.114.98.0",
       "server_port": 443,
       "uuid": "8344360f-0349-4784-a19f-33fd92e89389",
@@ -57,7 +45,7 @@
     },
     {
       "type": "vless",
-      "tag": "Oodi_5",
+      "tag": "Oodi_4",
       "server": "104.16.0.1",
       "server_port": 443,
       "uuid": "a214d671-56eb-4064-ae03-94f84c1ff1ea",
@@ -76,14 +64,109 @@
     },
     {
       "type": "vless",
-      "tag": "Oodi_6",
-      "server": "104.16.0.1",
+      "tag": "Oodi_5",
+      "server": "188.114.98.0",
       "server_port": 443,
-      "uuid": "8344360f-0349-4784-a19f-33fd92e89389",
+      "uuid": "8b10a8a5-3761-4e56-ada9-f1b989c47fde",
       "tls": {
         "enabled": true,
-        "server_name": "sync.2ml.bid",
+        "server_name": "uuuuu.1126-4.kdns.fr",
         "insecure": true
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_6",
+      "server": "fastpay.iq",
+      "server_port": 443,
+      "uuid": "55b3fd10-3658-40a2-8951-ec90932d1d30",
+      "tls": {
+        "enabled": true,
+        "server_name": "sinavm2.soft10.ir",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/SiNAVM-SiNAVM-SiNAVM-SiNAVM",
+        "headers": {
+          "Host": "sinavm2.soft10.ir"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_7",
+      "server": "104.16.0.1",
+      "server_port": 443,
+      "uuid": "e73d0c47-947f-49a4-aef2-967aaa7b9e6f",
+      "tls": {
+        "enabled": true,
+        "server_name": "cf.paisp.online",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "cf.paisp.online"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_8",
+      "server": "104.16.0.1",
+      "server_port": 443,
+      "uuid": "50414e45-4c5f-5a45-5553-ccc0e8cd3a83",
+      "tls": {
+        "enabled": true,
+        "server_name": "fgzb39ezu86s.ycz7syeeu3is.workers.dev",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/stream/PANEL_ZEUS/ccc0e8cd3a83",
+        "headers": {
+          "Host": "fgzb39ezu86s.ycz7syeeu3is.workers.dev"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_9",
+      "server": "104.16.0.1",
+      "server_port": 443,
+      "uuid": "cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2",
+      "tls": {
+        "enabled": true,
+        "server_name": "net-v.bitfabric.cam",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/c97ad0fae176",
+        "headers": {
+          "Host": "net-v.bitfabric.cam"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_10",
+      "server": "104.16.0.1",
+      "server_port": 443,
+      "uuid": "3efb8794-e226-4e87-a3df-0eddf5f5b17d",
+      "tls": {
+        "enabled": true,
+        "server_name": "cloudzy.tvbs747.eu.cc",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/vless",
+        "headers": {
+          "Host": "cloudzy.tvbs747.eu.cc"
+        }
       }
     }
   ]

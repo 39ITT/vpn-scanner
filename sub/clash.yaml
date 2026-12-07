@@ -1,34 +1,26 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: fastpay.iq
-    port: 443
-    uuid: 55b3fd10-3658-40a2-8951-ec90932d1d30
-    tls: true
-    udp: true
-    servername: sinavm2.soft10.ir
-    network: ws
-    ws-opts:
-      path: /SiNAVM-SiNAVM-SiNAVM-SiNAVM
-      headers:
-        Host: sinavm2.soft10.ir
-  - name: "Oodi_2"
-    type: vless
     server: parliament.iq
     port: 8443
     uuid: 8344360f-0349-4784-a19f-33fd92e89389
     tls: true
     udp: true
     servername: sync.2ml.bid
-  - name: "Oodi_3"
+  - name: "Oodi_2"
     type: vless
-    server: 188.114.98.0
-    port: 443
-    uuid: 8b10a8a5-3761-4e56-ada9-f1b989c47fde
+    server: 104.16.0.1
+    port: 8443
+    uuid: b69cf773-da16-486e-afce-a45b94f998b3
     tls: true
     udp: true
-    servername: uuuuu.1126-4.kdns.fr
-  - name: "Oodi_4"
+    servername: senflarelink-node-2ott2x.pages.dev
+    network: ws
+    ws-opts:
+      path: /flow=
+      headers:
+        Host: senflarelink-node-2ott2x.pages.dev
+  - name: "Oodi_3"
     type: vless
     server: 188.114.98.0
     port: 443
@@ -36,7 +28,7 @@ proxies:
     tls: true
     udp: true
     servername: sync.2ml.bid
-  - name: "Oodi_5"
+  - name: "Oodi_4"
     type: vless
     server: 104.16.0.1
     port: 443
@@ -49,11 +41,76 @@ proxies:
       path: /vless
       headers:
         Host: wallweb-a214.acq.lat
+  - name: "Oodi_5"
+    type: vless
+    server: 188.114.98.0
+    port: 443
+    uuid: 8b10a8a5-3761-4e56-ada9-f1b989c47fde
+    tls: true
+    udp: true
+    servername: uuuuu.1126-4.kdns.fr
   - name: "Oodi_6"
+    type: vless
+    server: fastpay.iq
+    port: 443
+    uuid: 55b3fd10-3658-40a2-8951-ec90932d1d30
+    tls: true
+    udp: true
+    servername: sinavm2.soft10.ir
+    network: ws
+    ws-opts:
+      path: /SiNAVM-SiNAVM-SiNAVM-SiNAVM
+      headers:
+        Host: sinavm2.soft10.ir
+  - name: "Oodi_7"
     type: vless
     server: 104.16.0.1
     port: 443
-    uuid: 8344360f-0349-4784-a19f-33fd92e89389
+    uuid: e73d0c47-947f-49a4-aef2-967aaa7b9e6f
     tls: true
     udp: true
-    servername: sync.2ml.bid
+    servername: cf.paisp.online
+    network: ws
+    ws-opts:
+      path: /ws
+      headers:
+        Host: cf.paisp.online
+  - name: "Oodi_8"
+    type: vless
+    server: 104.16.0.1
+    port: 443
+    uuid: 50414e45-4c5f-5a45-5553-ccc0e8cd3a83
+    tls: true
+    udp: true
+    servername: fgzb39ezu86s.ycz7syeeu3is.workers.dev
+    network: ws
+    ws-opts:
+      path: /stream/PANEL_ZEUS/ccc0e8cd3a83
+      headers:
+        Host: fgzb39ezu86s.ycz7syeeu3is.workers.dev
+  - name: "Oodi_9"
+    type: vless
+    server: 104.16.0.1
+    port: 443
+    uuid: cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2
+    tls: true
+    udp: true
+    servername: net-v.bitfabric.cam
+    network: ws
+    ws-opts:
+      path: /c97ad0fae176
+      headers:
+        Host: net-v.bitfabric.cam
+  - name: "Oodi_10"
+    type: vless
+    server: 104.16.0.1
+    port: 443
+    uuid: 3efb8794-e226-4e87-a3df-0eddf5f5b17d
+    tls: true
+    udp: true
+    servername: cloudzy.tvbs747.eu.cc
+    network: ws
+    ws-opts:
+      path: /vless
+      headers:
+        Host: cloudzy.tvbs747.eu.cc
