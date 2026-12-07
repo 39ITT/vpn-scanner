@@ -1,5 +1,5 @@
 # scanner.py — Oodi Scanner v3 (Clash/Sing-box + Shuffle + ASN Filter)
-import os, re, json, time, random, base64, socket, ipaddress, asyncio, subprocess, urllib.parse, html, aiohttp
+import os, re, json, time, random, base64, socket, ipaddress, asyncio, subprocess, urllib.parse, html, sys, aiohttp
 from datetime import datetime, timezone
 
 BOT_TOKEN = os.environ["BOT_TOKEN"]
@@ -85,12 +85,6 @@ MIRROR_PROXIES = [
     "https://gh-proxy.com/",
     "https://ghfast.top/",
     "https://wget.la/",
-]
-TELEGRAM_CHANNELS = [
-    "VPNFreeConfig", "V2rayCollector", "V2Ray_Configs", "v2ray_configs",
-    "freev2rayconfig", "FreeV2RayConfig", "FreeV2rayConfig", "v2rayfree",
-    "V2RayNGConfig", "V2RAY_Config", "v2ray_config", "V2Ray_Config",
-    "V2rayConfigChannel", "FreeProxyConfig", "V2RayNodes", "v2ray_link",
 ]
 VLESS_RE = re.compile(r"vless://[^\s<>]+")
 B64_RE = re.compile(r"[A-Za-z0-9+/]{200,}={0,2}")
@@ -425,7 +419,8 @@ async def test_ping_only(link, local_port, semaphore):
             if os.path.exists(cfg_path): os.remove(cfg_path)
         return None
 
-async def sustained_test(link, local_port, semaphore):
+async def sustained_test(link, local_port, semaphore, samples_n=12, chunk_mb=10):
+    """قياس السرعة المستمرة + كشف حد البيانات (cap)"""
     async with semaphore:
         outbound = parse_vless_to_outbound(link)
         if not outbound: return None
@@ -433,16 +428,20 @@ async def sustained_test(link, local_port, semaphore):
         with open(cfg_path, "w") as f:
             json.dump({"log": {"loglevel": "none"}, "inbounds": [{"tag": "socks-in", "port": local_port, "listen": "127.0.0.1", "protocol": "socks", "settings": {"udp": False}}], "outbounds": [outbound]}, f)
         proc = await asyncio.create_subprocess_exec("./xray", "run", "-config", cfg_path, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        samples = []; bytes_mb = 0.0
+        speeds = []; bytes_mb = 0.0; cap_mb = None
         try:
             await asyncio.sleep(0.6)
             if proc.returncode is not None: return None
-            for _ in range(12):
-                curl = await asyncio.create_subprocess_exec("curl", "-s", "-L", "-k", "-o", "/dev/null", "-w", "%{http_code}:%{size_download}:%{speed_download}", "--socks5", f"127.0.0.1:{local_port}", "--max-time", "5", "https://speed.cloudflare.com/__down?bytes=10000000", stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            for _ in range(samples_n):
+                curl = await asyncio.create_subprocess_exec("curl", "-s", "-L", "-k", "-o", "/dev/null", "-w", "%{http_code}:%{size_download}:%{speed_download}", "--socks5", f"127.0.0.1:{local_port}", "--max-time", "8", f"https://speed.cloudflare.com/__down?bytes={chunk_mb * 1000000}", stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
                 out, _ = await curl.communicate()
                 parts = out.decode().strip().split(":")
                 if len(parts) == 3 and parts[0] == "200":
-                    try: bytes_mb += float(parts[1]) / 1_000_000; samples.append(round(float(parts[2]) * 8 / 1_000_000, 2))
+                    try:
+                        got = float(parts[1]) / 1_000_000
+                        bytes_mb += got
+                        speeds.append(round(float(parts[2]) * 8 / 1_000_000, 2))
+                        if got < chunk_mb * 0.35 and cap_mb is None: cap_mb = round(bytes_mb, 1)
                     except ValueError: pass
         except Exception: pass
         finally:
@@ -450,9 +449,9 @@ async def sustained_test(link, local_port, semaphore):
             except Exception: pass
             if os.path.exists(cfg_path): os.remove(cfg_path)
         
-        if not samples: return {"peak_mbps": 0.0, "tail_mbps": 0.0, "bytes_mb": round(bytes_mb, 1), "verdict": "rejected", "samples": []}
+        if not speeds: return {"peak_mbps": 0.0, "tail_mbps": 0.0, "bytes_mb": round(bytes_mb, 1), "verdict": "rejected", "samples": [], "cap_mb": cap_mb}
         
-        peak = max(samples); tail = sum(samples[-3:]) / min(3, len(samples))
+        peak = max(speeds); tail = sum(speeds[-3:]) / min(3, len(speeds))
         if peak <= 0: verdict = "dead"
         elif tail < MIN_SPEED_MBPS: verdict = "rejected" 
         else:
@@ -461,7 +460,11 @@ async def sustained_test(link, local_port, semaphore):
             elif ratio < 0.40: verdict = "cut_slow"
             elif bytes_mb > 110: verdict = "unlimited"
             else: verdict = "stable"
-        return {"peak_mbps": round(peak, 2), "tail_mbps": round(tail, 2), "bytes_mb": round(bytes_mb, 1), "verdict": verdict, "samples": samples}
+        return {"peak_mbps": round(peak, 2), "tail_mbps": round(tail, 2), "bytes_mb": round(bytes_mb, 1), "verdict": verdict, "samples": speeds, "cap_mb": cap_mb}
+
+async def quick_speed_test(link, local_port, semaphore):
+    """فحص سريع للسرعة (3×5MB) قبل الفحص الثقيل"""
+    return await sustained_test(link, local_port, semaphore, samples_n=3, chunk_mb=5)
 
 async def scan_pool_unlimited(pool, max_seconds=None):
     if max_seconds is None: max_seconds = min(240, max(60, remaining() - 180))
@@ -560,39 +563,160 @@ async def fetch_telegram(session, channel, pages=2):
         url = "https://t.me/s/" + channel + "?before=" + str(min(ids))
     return links
 
+# ================= محرّك المصادر v2 =================
+SOURCE_REPOS = [
+    ("0xRadikal", "Free-v2ray-Configs", "main"), ("SoliSpirit", "v2ray-configs", "main"),
+    ("xiaoji235", "airport-free", "main"), ("MatinGhanbari", "v2ray-configs", "main"),
+    ("MahanKenway", "Freedom-V2Ray", "main"), ("V2RayRoot", "V2RayConfig", "main"),
+    ("roosterkid", "openproxylist", "main"), ("ermaozi", "get_subscribe", "main"),
+    ("Leon406", "SubCrawler", "main"), ("ALIILAPRO", "v2rayNG-Config", "main"),
+    ("Barabama", "FreeNodes", "main"), ("MohammadBahemmat", "V2ray-Collector", "main"),
+    ("looomix", "Node-Configs", "main"), ("barry-far", "V2ray-Configs", "main"),
+    ("Epodonios", "v2ray-configs", "main"), ("mahdibland", "V2RayAggregator", "master"),
+    ("soroushmirzaei", "telegram-configs-collector", "main"), ("mfuu", "v2ray", "master"),
+    ("swileran", "v2ray-config-collector", "main"), ("miladtahanian", "Config-Collector", "main"),
+    ("wuqb2i4f", "xray-config-toolkit", "main"), ("gfpcom", "free-proxy-list", "main"),
+]
+TELEGRAM_SEED = [
+    "VPNFreeConfig", "V2rayCollector", "freev2rayconfig", "v2ray_configs", "V2Ray_Configs",
+    "FreeV2RayLink", "v2rayProxy", "V2rayNodesFree", "v2raynodes", "v2rayfree", "V2RayNGConfig",
+    "V2rayConfigChannel", "FreeProxyConfig", "V2RayNodes", "v2ray_link", "V2RAY_Config",
+    "v2ray_config", "V2Ray_Config", "FreeV2rayConfig", "FreeV2RayConfig", "V2cnf", "duovpn",
+]
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0 Safari/537.36"
+CACHE_DIR = "cache"
+REPO_CACHE_PATH = os.path.join(CACHE_DIR, "repo_files.json")
+CHANNEL_CACHE_PATH = os.path.join(CACHE_DIR, "channels.json")
+REPO_CACHE_TTL = 86400
+CHANNEL_CACHE_TTL = 21600
+
+def cache_load(path, ttl):
+    try:
+        with open(path) as f: d = json.load(f)
+        if time.time() - d.get("ts", 0) < ttl: return d.get("v")
+    except Exception: pass
+    return None
+
+def cache_save(path, value):
+    try:
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        with open(path, "w") as f: json.dump({"ts": time.time(), "v": value}, f)
+    except Exception: pass
+
+async def fetch_text(session, url, timeout=25, retries=1):
+    """جلب نص مع إعادة محاولة بسيطة"""
+    for attempt in range(retries + 1):
+        try:
+            async with session.get(url, timeout=aiohttp.ClientTimeout(total=timeout)) as r:
+                if r.status == 200: return await r.text()
+        except Exception: pass
+        if attempt < retries: await asyncio.sleep(0.4 * (attempt + 1))
+    return None
+
+def _pick_repo_file(f, size=0):
+    low = f.lower(); base = low.rsplit("/", 1)[-1]
+    if base.startswith(".") or "/archive/" in low or "/test" in low: return False
+    if "iraq" in low: return True                      # ملفات العراق أولاً
+    if size and size > 3_000_000 and "iraq" not in low: return False
+    if base in ("vless", "sub", "v2ray", "all", "config", "all_configs"): return True
+    if base.endswith((".txt", ".json", ".yaml", ".yml")) and any(k in low for k in ("vless", "sub", "config", "all")): return True
+    return False
+
+async def repo_file_urls(session, owner, repo, branch, limit=5):
+    """اكتشاف مسارات الملفات الحالية داخل المستودع عبر jsDelivr (يعمل حتى لو تغيّرت الأسماء)"""
+    key = f"{owner}/{repo}@{branch}"
+    cached = cache_load(REPO_CACHE_PATH, REPO_CACHE_TTL) or {}
+    files = cached.get(key)
+    if files is None:
+        txt = await fetch_text(session, f"https://data.jsdelivr.com/v1/packages/gh/{owner}/{repo}@{branch}", timeout=20)
+        files = []
+        if txt:
+            try:
+                def walk(node, prefix=""):
+                    for f in node.get("files", []):
+                        p = prefix + f.get("name", "")
+                        if f.get("type") == "directory": walk(f, p + "/")
+                        else: files.append([p, f.get("size", 0) or 0])
+                walk(json.loads(txt))
+            except Exception: pass
+        cached = cache_load(REPO_CACHE_PATH, REPO_CACHE_TTL) or {}
+        cached[key] = files; cache_save(REPO_CACHE_PATH, cached)
+    entries = []
+    for f in files:
+        if isinstance(f, (list, tuple)): entries.append((f[0], f[1] if len(f) > 1 else 0))
+        elif isinstance(f, dict): entries.append((f.get("name", ""), f.get("size", 0) or 0))
+        else: entries.append((f, 0))
+    picked = [e for e in entries if _pick_repo_file(e[0], e[1])]
+    picked.sort(key=lambda e: (0 if "iraq" in e[0].lower() else 1, e[1]))
+    urls = []
+    for path, _size in picked[:limit]:
+        enc = urllib.parse.quote(path)
+        urls.append(f"https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}/{enc}")
+        urls.append(f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{enc}")
+    return urls
+
+async def discover_channels(session, base=None, expand=40, min_links=5):
+    """القنوات الأساسية + توسيع تلقائي بقنوات مرتبطةfound من صفحاتها"""
+    base = base or TELEGRAM_SEED
+    cached = cache_load(CHANNEL_CACHE_PATH, CHANNEL_CACHE_TTL)
+    if cached: return cached
+    known = set(base); pages = []
+    async def page(ch):
+        t = await fetch_text(session, "https://t.me/s/" + ch, timeout=15)
+        if not t: return None
+        pages.append((ch, t)); return t
+    await asyncio.gather(*[page(c) for c in base], return_exceptions=True)
+    sibs = set()
+    for ch, t in pages:
+        for m in re.findall(r'(?:https?://)?t\.me/(?![+])(\w{4,32})', html.unescape(t)):
+            if m.lower() != ch.lower() and not m.lower().endswith("bot"): sibs.add(m)
+    sibs = [s for s in sibs if s.lower() not in {b.lower() for b in base}][:expand]
+    async def count(ch):
+        t = await fetch_text(session, "https://t.me/s/" + ch, timeout=15)
+        if not t: return ch, 0
+        return ch, len(re.findall(r"vless://", html.unescape(t)))
+    found = []
+    for ch, n in await asyncio.gather(*[count(c) for c in sibs]):
+        if n >= min_links: found.append(ch)
+    channels = sorted(set(list(base) + found))
+    cache_save(CHANNEL_CACHE_PATH, channels)
+    return channels
+
 async def fetch_all_sources():
-    links = set(); sources_ok = 0
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0 Safari/537.36"}
-    sem = asyncio.Semaphore(30)
+    """محرّك المصادر v2: روابط مباشرة + اكتشاف تلقائي لملفات المستودعات + قنوات تيليجرام (+توسّع)"""
+    links = set(); sources_ok = 0; per_source = {}
+    headers = {"User-Agent": UA}
+    sem = asyncio.Semaphore(24)
     async with aiohttp.ClientSession(headers=headers) as session:
         async def get_links(url):
-            try:
-                async with sem:
-                    async with session.get(url, timeout=aiohttp.ClientTimeout(total=15)) as r:
-                        if r.status != 200: return None
-                        text = await r.text()
-            except Exception:
-                return None
-            if is_html(text): return extract_vless(text)
-            found = decode_vless_only(text)
-            return found if found else extract_vless(text)
+            async with sem:
+                txt = await fetch_text(session, url, timeout=30)
+            if txt is None: return None
+            if is_html(txt): return extract_vless(txt)
+            found = decode_vless_only(txt)
+            return found if found else extract_vless(txt)
 
-        # 1) المصادر الأساسية (GitHub raw)
+        # 1) المصادر المباشرة (GitHub raw)
         results = await asyncio.gather(*[get_links(u) for u in CONFIG_SOURCES], return_exceptions=True)
-        failed = []
+        failed = []; dead_repos = set()
         for url, res in zip(CONFIG_SOURCES, results):
             if isinstance(res, list) and res:
                 links.update(res); sources_ok += 1
+                per_source[url.rsplit("/", 1)[-1]] = len(res)
             else:
                 failed.append(url)
+                m = re.match(r"https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/", url)
+                if m: dead_repos.add((m.group(1), m.group(2)))
 
-        # 2) مصادر خارج GitHub: قنوات تيليجرام العامة
-        tg = await asyncio.gather(*[fetch_telegram(session, c) for c in TELEGRAM_CHANNELS], return_exceptions=True)
-        for res in tg:
+        # 2) قنوات تيليجرام (+ التوسع التلقائي)
+        channels = await discover_channels(session)
+        tg = await asyncio.gather(*[fetch_telegram(session, c) for c in channels], return_exceptions=True)
+        for c, res in zip(channels, tg):
             if isinstance(res, set) and res:
                 links.update(res); sources_ok += 1
+                per_source["tg:" + c] = len(res)
 
-        # 3) مرايا خارجية للمصادر التي فشلت
+        # 3) مرايا خارجية للمصادر المباشرة الفاشلة
         jobs = []
         for u in failed:
             for m in mirror_urls(u): jobs.append((u, m))
@@ -604,7 +728,20 @@ async def fetch_all_sources():
                 if isinstance(r, list) and r:
                     links.update(r); sources_ok += 1; done.add(orig)
 
-    return list(links), sources_ok
+        # 4) اكتشاف تلقائي لملفات المستودعات الميتة (jsDelivr + raw) — يتخطى لو الوقت ضاق
+        repo_urls = []
+        if remaining() > 240:
+            for owner, repo, branch in SOURCE_REPOS:
+                if (owner, repo) not in dead_repos: continue
+                repo_urls += await repo_file_urls(session, owner, repo, branch)
+        if repo_urls:
+            res3 = await asyncio.gather(*[get_links(u) for u in repo_urls], return_exceptions=True)
+            for u, r in zip(repo_urls, res3):
+                if isinstance(r, list) and r:
+                    links.update(r); sources_ok += 1
+                    per_source[u.rsplit("/", 1)[-1]] = len(r)
+
+    return list(links), sources_ok, per_source
 
 # --- دالة فحص ASN (الشركة المالكة) ---
 # --- فحص ASN بالدفعات: ip-api batch يقبل 100 IP بطلب واحد (يتفادى حد 45/دقيقة) ---
@@ -739,7 +876,7 @@ async def run_scanner():
     cf_pool = await refresh_cf_pool() if SCAN_MODE == "clean_ip" else load_cf_pool()
 
     if not os.path.exists("./xray"): await send_telegram_arabic("❌ ملف <code>./xray</code> غير موجود!"); return
-    raw_links, sources_ok = await fetch_all_sources()
+    raw_links, sources_ok, per_source = await fetch_all_sources()
     if not raw_links: await send_telegram_arabic("⚠️ تعذر جلب روابط VLESS."); save_json(FRONT_DOMAINS_PATH, front_domains); return
     random.shuffle(raw_links)
 
@@ -748,6 +885,9 @@ async def run_scanner():
     elif SCAN_MODE in ("domain_exploit", "three_domains"):
         targets = list(BASE_TARGETS) + [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]
         targets = list(dict.fromkeys(targets))
+        # بوابات جديدة مكتشفة (دومينات عراقية ورا Cloudflare) مرتبة بالأحكام السابقة
+        extra_fronts = sorted(discovered, key=lambda d: VERDICT_PRIOR.get(front_domains.get(d, {}).get("verdict", "unknown"), 2))[:6]
+        targets = list(dict.fromkeys(targets + extra_fronts))
         mode_title = f"الشبكة الموحدة ({len(targets)} بوابة)"; prefix = "Mix"
     else:
         targets = [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]; mode_title = "IPs أودي (4 أيبيات)"; prefix = "OodiIP"
@@ -801,12 +941,20 @@ async def run_scanner():
 
     alive_links = [x for x in alive_links if x["ping"] <= 350] or alive_links[:2]
     alive_links.sort(key=lambda x: x["ping"]); shortlist = alive_links[:25]; sus_sem = asyncio.Semaphore(3)
-    sus_results = await asyncio.gather(*[sustained_test(item["config"], 24000 + i, sus_sem) for i, item in enumerate(shortlist)])
+
+    # مرحلة 1: فحص سريع (3×5MB) لترتيب المرشحين بالسرعة الفعلية
+    quick = await asyncio.gather(*[quick_speed_test(item["config"], 24000 + i, sus_sem) for i, item in enumerate(shortlist)], return_exceptions=True)
+    ranked = [(q, it) for q, it in zip(quick, shortlist) if isinstance(q, dict) and q.get("tail_mbps", 0) >= 1.0]
+    ranked.sort(key=lambda x: -x[0]["tail_mbps"])
+    final = [it for _, it in ranked[:12]]
+
+    # مرحلة 2: فحص ثقيل (12×10MB) لكشف حد البيانات والزيرو ريتينج
+    sus_results = await asyncio.gather(*[sustained_test(item["config"], 25000 + i, sus_sem) for i, item in enumerate(final)], return_exceptions=True)
 
     tested = []
-    for item, sus in zip(shortlist, sus_results):
-        if sus is None or sus["verdict"] == "rejected": continue
-        item.update({"peak_mbps": sus["peak_mbps"], "tail_mbps": sus["tail_mbps"], "bytes_mb": sus["bytes_mb"], "verdict": sus["verdict"], "samples": sus["samples"], "jitter_ms": None})
+    for item, sus in zip(final, sus_results):
+        if not isinstance(sus, dict) or sus["verdict"] == "rejected": continue
+        item.update({"peak_mbps": sus["peak_mbps"], "tail_mbps": sus["tail_mbps"], "bytes_mb": sus["bytes_mb"], "verdict": sus["verdict"], "samples": sus["samples"], "cap_mb": sus.get("cap_mb"), "jitter_ms": None})
         item["suspicious"] = item.get("ping", 999) < 5 or item.get("peak_mbps", 0) > 500
         tested.append(item)
 
@@ -827,6 +975,18 @@ async def run_scanner():
     for domain, agg in domain_results.items():
         ensure_front_domain(front_domains, domain)
         update_domain_state(front_domains[domain], pick_domain_verdict(agg["verdicts"]), agg["peak"], agg["tail"])
+
+    # --- ملخص البوابات (الفرونت) مع علامة الزيرو ريتينج ---
+    gate_results = {}
+    for item in tested:
+        gate = urllib.parse.urlparse(item["config"]).hostname or "?"
+        b = gate_results.setdefault(gate, {"tested": 0, "alive": 0, "best_tail": 0.0, "unlimited": 0, "verdicts": {}})
+        b["tested"] += 1
+        if item.get("peak_mbps", 0) > 0:
+            b["alive"] += 1
+            b["best_tail"] = max(b["best_tail"], item.get("tail_mbps", 0))
+            if item.get("verdict") == "unlimited": b["unlimited"] += 1
+        v = item.get("verdict", "dead"); b["verdicts"][v] = b["verdicts"].get(v, 0) + 1
 
     if remaining() > 120:
         for domain in list(domain_results.keys())[:3]:
@@ -880,10 +1040,10 @@ async def run_scanner():
         with open(os.path.join(SUB_DIR, "singbox.json"), "w") as f: f.write(singbox_json)
 
     new_bar = max(prev_bar, best_tail) if publish else prev_bar
-    stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(CONFIG_SOURCES) + len(TELEGRAM_CHANNELS), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "new_domains": new_domains, "deaths_this_week": sum(1 for e in front_domains.values() if e.get("verdict") == "dead"), "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": round(best_tail, 2), "published": publish, "published_best_tail_mbps": round(new_bar, 2)})
+    stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(CONFIG_SOURCES) + sum(1 for k in per_source if k.startswith("tg:")), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "new_domains": new_domains, "deaths_this_week": sum(1 for e in front_domains.values() if e.get("verdict") == "dead"), "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": round(best_tail, 2), "published": publish, "published_best_tail_mbps": round(new_bar, 2), "gates": {g: {"tested": b["tested"], "alive": b["alive"], "best_tail": round(b["best_tail"], 2), "unlimited": b["unlimited"]} for g, b in gate_results.items()}, "top_sources": dict(sorted(per_source.items(), key=lambda x: -x[1])[:12])})
     run_number = len(stats["runs"]); save_json(STATS_PATH, stats)
 
-    report = {"generated_at": now_iso(), "run_number": run_number, "domains": front_domains, "top_links": [{"link": it["config"], "domain": link_domain(it["config"]), "verdict": it.get("verdict", ""), "peak_mbps": it.get("peak_mbps", 0), "tail_mbps": it.get("tail_mbps", 0), "ping": it.get("ping", 0), "charging_axis": front_domains.get(link_domain(it["config"]), {}).get("charging_axis")} for it in top], "stats": {"raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "best_tail_mbps": round(best_tail, 2), "published": publish}}
+    report = {"generated_at": now_iso(), "run_number": run_number, "domains": front_domains, "top_links": [{"link": it["config"], "domain": link_domain(it["config"]), "verdict": it.get("verdict", ""), "peak_mbps": it.get("peak_mbps", 0), "tail_mbps": it.get("tail_mbps", 0), "ping": it.get("ping", 0), "charging_axis": front_domains.get(link_domain(it["config"]), {}).get("charging_axis")} for it in top], "stats": {"raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "best_tail_mbps": round(best_tail, 2), "published": publish, "sources_ok": sources_ok}, "gates": {g: {"tested": b["tested"], "alive": b["alive"], "best_tail": round(b["best_tail"], 2), "unlimited": b["unlimited"]} for g, b in gate_results.items()}, "sources": dict(sorted(per_source.items(), key=lambda x: -x[1])[:20])}
     if publish:
         with open(os.path.join(SUB_DIR, "report.json"), "w") as f: json.dump(report, f, indent=2, ensure_ascii=False)
     save_json(FRONT_DOMAINS_PATH, front_domains)
@@ -899,7 +1059,7 @@ async def run_scanner():
         lines.append(f"⚠️ <b>تنبيه:</b> أفضل سيرفر حالياً سرعته {max_tail}Mbps فقط. المصادر العامة تعاني حالياً.\n")
 
     lines.append(f"✅ <b>أسرع {len(published)} روابط ({mode_title}):</b>")
-    lines.append(f"📊 مرشحين: <b>{total_candidates}</b> | Xray: <b>{xray_pass}</b> | مقبول: <b>{len(tested)}</b> | إجمالي الروابط: <b>{len(links_out)}</b> ({int(time.time() - RUN_START)}ث)\n")
+    lines.append(f"📊 مصادر: <b>{sources_ok}</b> | روابط خام: <b>{len(raw_links)}</b> | مرشحين: <b>{total_candidates}</b> | Xray: <b>{xray_pass}</b> | مقبول: <b>{len(tested)}</b> | منشور: <b>{len(links_out)}</b> ({int(time.time() - RUN_START)}ث)\n")
     for i, (item, name) in enumerate(published):
         base = item["config"].split("#")[0]; v = item.get("verdict", "?")
         flag = "⚠️" if item.get("suspicious") else ("✅" if v in ("stable", "unlimited") else "🔸")
@@ -914,6 +1074,17 @@ async def run_scanner():
         avg_ping = int(sum(b.get("pings", [])) / len(b["pings"])) if b.get("pings") else 0
         lines.append(f"• {d} — {b['alive']}/{b['tested']} {emoji} tail {b['tail']}Mbps ping {avg_ping}ms")
 
+    zero_gates = sorted([(g, b) for g, b in gate_results.items() if b["unlimited"] > 0], key=lambda x: -x[1]["best_tail"])
+    if zero_gates:
+        lines.append("\n🔓 <b>بوابات زيرو ريتينج (unlimited):</b>")
+        for g, b in zero_gates[:5]:
+            lines.append(f"• {g} — {b['unlimited']}/{b['tested']} | أفضل {b['best_tail']}Mbps")
+    cap_links = [it for it in tested if it.get("cap_mb")]
+    if cap_links:
+        lines.append("\n🧱 <b>سيرفرات لها حد بيانات:</b>")
+        for it in cap_links[:3]:
+            lines.append(f"• {link_domain(it['config'])} — الحد ~{it['cap_mb']}MB | {it.get('tail_mbps', 0)}Mbps")
+
     lines.append("")
     stable_doms = [d for d, e in front_domains.items() if e.get("verdict") in ("stable", "unlimited")]
     if stable_doms:
@@ -923,6 +1094,16 @@ async def run_scanner():
     if publish:
         await send_telegram_arabic("\n".join(lines))
 
+async def selftest():
+    """فحص المصادر بدون فحص سيرفرات ولا رسائل: python scanner.py --selftest"""
+    print("=== فحص المصادر ===")
+    t0 = time.time()
+    links, ok, per_source = await fetch_all_sources()
+    print(f"مصادر ناجحة: {ok} | روابط VLESS: {len(links)} | {time.time() - t0:.1f}s\n")
+    for k, v in sorted(per_source.items(), key=lambda x: -x[1])[:25]:
+        print(f"  {v:7}  {k}")
+    print(f"\n{len(per_source)} مصدر مسجّل.")
+
 async def main():
     try: await run_scanner()
     except Exception as e:
@@ -930,4 +1111,5 @@ async def main():
         except Exception: pass
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    if "--selftest" in sys.argv: asyncio.run(selftest())
+    else: asyncio.run(main())
