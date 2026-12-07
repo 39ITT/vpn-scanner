@@ -732,8 +732,8 @@
   },
   "sync.2ml.bid": {
     "first_seen": "2026-12-06T05:05:03Z",
-    "last_ok": "2026-12-07T22:48:47Z",
-    "success_streak": 11,
+    "last_ok": "2026-12-07T23:08:24Z",
+    "success_streak": 12,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -793,6 +793,10 @@
       {
         "date": "2026-12-07",
         "val": 18.24
+      },
+      {
+        "date": "2026-12-07",
+        "val": 45.14
       }
     ]
   },
@@ -1052,8 +1056,8 @@
   },
   "content.plumstatic.com": {
     "first_seen": "2026-12-06T21:08:35Z",
-    "last_ok": "2026-12-07T23:02:41Z",
-    "success_streak": 10,
+    "last_ok": "2026-12-07T22:55:21Z",
+    "success_streak": 9,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1097,10 +1101,6 @@
       {
         "date": "2026-12-07",
         "val": 163.84
-      },
-      {
-        "date": "2026-12-07",
-        "val": 69.49
       }
     ]
   },
