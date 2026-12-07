@@ -3,18 +3,6 @@
     {
       "type": "vless",
       "tag": "Oodi_1",
-      "server": "188.114.98.0",
-      "server_port": 2087,
-      "uuid": "6e19662f-5f17-187a-5675-3d09fd6e2d21",
-      "tls": {
-        "enabled": true,
-        "server_name": "demsnp.welnax.ir",
-        "insecure": true
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_2",
       "server": "104.16.0.1",
       "server_port": 443,
       "uuid": "cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2",
@@ -33,19 +21,7 @@
     },
     {
       "type": "vless",
-      "tag": "Oodi_3",
-      "server": "108.162.192.1",
-      "server_port": 443,
-      "uuid": "8344360f-0349-4784-a19f-33fd92e89389",
-      "tls": {
-        "enabled": true,
-        "server_name": "sync.2ml.bid",
-        "insecure": true
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_4",
+      "tag": "Oodi_2",
       "server": "188.114.98.0",
       "server_port": 443,
       "uuid": "b19c62cc-f2c2-4895-aee1-978a0f58f8c8",
@@ -64,7 +40,105 @@
     },
     {
       "type": "vless",
+      "tag": "Oodi_3",
+      "server": "baly.iq",
+      "server_port": 443,
+      "uuid": "8344360f-0349-4784-a19f-33fd92e89389",
+      "tls": {
+        "enabled": true,
+        "server_name": "sync.2ml.bid",
+        "insecure": true
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_4",
+      "server": "108.162.192.1",
+      "server_port": 443,
+      "uuid": "8344360f-0349-4784-a19f-33fd92e89389",
+      "tls": {
+        "enabled": true,
+        "server_name": "sync.2ml.bid",
+        "insecure": true
+      }
+    },
+    {
+      "type": "vless",
       "tag": "Oodi_5",
+      "server": "switch.iq",
+      "server_port": 443,
+      "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
+      "tls": {
+        "enabled": true,
+        "server_name": "content.plumstatic.com",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws?TELEGRAM--B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub--TELEGRAM",
+        "headers": {
+          "Host": "content.plumstatic.com"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_6",
+      "server": "188.114.98.0",
+      "server_port": 443,
+      "uuid": "8344360f-0349-4784-a19f-33fd92e89389",
+      "tls": {
+        "enabled": true,
+        "server_name": "sync.2ml.bid",
+        "insecure": true
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_7",
+      "server": "shafaq.com",
+      "server_port": 443,
+      "uuid": "8344360f-0349-4784-a19f-33fd92e89389",
+      "tls": {
+        "enabled": true,
+        "server_name": "sync.2ml.bid",
+        "insecure": true
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_8",
+      "server": "fastpay.iq",
+      "server_port": 443,
+      "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
+      "tls": {
+        "enabled": true,
+        "server_name": "content.plumstatic.com",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "content.plumstatic.com"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_9",
+      "server": "188.114.98.0",
+      "server_port": 443,
+      "uuid": "8344360f-0349-4784-a19f-33fd92e89389",
+      "tls": {
+        "enabled": true,
+        "server_name": "sync.2ml.bid",
+        "insecure": true
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_10",
       "server": "188.114.98.0",
       "server_port": 443,
       "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
@@ -76,21 +150,14 @@
     },
     {
       "type": "vless",
-      "tag": "Oodi_6",
+      "tag": "Oodi_11",
       "server": "188.114.98.0",
-      "server_port": 443,
-      "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
+      "server_port": 2087,
+      "uuid": "6e19662f-5f17-187a-5675-3d09fd6e2d21",
       "tls": {
         "enabled": true,
-        "server_name": "blob.plumstatic.com",
+        "server_name": "demsnp.welnax.ir",
         "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/ws",
-        "headers": {
-          "Host": "blob.plumstatic.com"
-        }
       }
     }
   ]

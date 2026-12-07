@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-07T11:06:35Z",
-  "run_number": 48,
+  "generated_at": "2026-12-07T12:29:05Z",
+  "run_number": 49,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -735,8 +735,8 @@
     },
     "sync.2ml.bid": {
       "first_seen": "2026-12-06T05:05:03Z",
-      "last_ok": "2026-12-07T07:08:28Z",
-      "success_streak": 6,
+      "last_ok": "2026-12-07T12:28:58Z",
+      "success_streak": 7,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
@@ -776,6 +776,10 @@
         {
           "date": "2026-12-07",
           "val": 48.8
+        },
+        {
+          "date": "2026-12-07",
+          "val": 36.3
         }
       ]
     },
@@ -1031,14 +1035,14 @@
     },
     "content.plumstatic.com": {
       "first_seen": "2026-12-06T21:08:35Z",
-      "last_ok": "2026-12-07T03:08:17Z",
-      "success_streak": 2,
+      "last_ok": "2026-12-07T12:28:58Z",
+      "success_streak": 3,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
       "best_peak_mbps": 339.48,
       "best_tail_mbps": 265.33,
-      "verdict": "candidate",
+      "verdict": "unlimited",
       "charging_axis": null,
       "tail_history": [
         {
@@ -1048,6 +1052,10 @@
         {
           "date": "2026-12-07",
           "val": 265.33
+        },
+        {
+          "date": "2026-12-07",
+          "val": 144.66
         }
       ]
     },
@@ -1382,19 +1390,66 @@
   },
   "top_links": [
     {
-      "link": "vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@188.114.98.0:443?security=tls&type=xhttp&path=%2Fxh&host=pics.plumstatic.com&alpn=h2&sni=pics.plumstatic.com&fp=unsafe&mode=auto&encryption=none",
-      "domain": "pics.plumstatic.com",
+      "link": "vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@switch.iq:443?path=%2Fws%3FTELEGRAM--B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub--TELEGRAM&security=tls&encryption=none&insecure=0&fp=chrome&type=ws&allowInsecure=0&sni=content.plumstatic.com&host=content.plumstatic.com",
+      "domain": "content.plumstatic.com",
+      "verdict": "unlimited",
+      "peak_mbps": 164.51,
+      "tail_mbps": 144.66,
+      "ping": 213,
+      "charging_axis": null
+    },
+    {
+      "link": "vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@fastpay.iq:443?security=tls&type=ws&path=%2Fws&host=content.plumstatic.com&sni=content.plumstatic.com&fp=chrome&encryption=none",
+      "domain": "content.plumstatic.com",
       "verdict": "stable",
-      "peak_mbps": 116.44,
-      "tail_mbps": 61.69,
-      "ping": 194,
-      "charging_axis": "sni_host"
+      "peak_mbps": 165.7,
+      "tail_mbps": 123.2,
+      "ping": 223,
+      "charging_axis": null
+    },
+    {
+      "link": "vless://8344360f-0349-4784-a19f-33fd92e89389@shafaq.com:443?security=tls&encryption=none&insecure=0&type=grpc&serviceName=v3-direct&allowInsecure=0&sni=sync.2ml.bid&host=sync.2ml.bid&path=%2F&alpn=h2",
+      "domain": "sync.2ml.bid",
+      "verdict": "stable",
+      "peak_mbps": 36.3,
+      "tail_mbps": 36.3,
+      "ping": 239,
+      "charging_axis": "sni"
+    },
+    {
+      "link": "vless://8344360f-0349-4784-a19f-33fd92e89389@188.114.98.0:443?mode=gun&security=tls&encryption=none&insecure=0&fp=chrome&type=grpc&serviceName=v3-direct&allowInsecure=0&sni=sync.2ml.bid&host=sync.2ml.bid&path=%2F&alpn=h2",
+      "domain": "sync.2ml.bid",
+      "verdict": "unlimited",
+      "peak_mbps": 40.63,
+      "tail_mbps": 31.07,
+      "ping": 218,
+      "charging_axis": "sni"
+    },
+    {
+      "link": "vless://8344360f-0349-4784-a19f-33fd92e89389@baly.iq:443?mode=gun&security=tls&encryption=none&insecure=0&fp=chrome&type=grpc&serviceName=v3-direct&allowInsecure=0&sni=sync.2ml.bid&host=sync.2ml.bid&path=%2F&alpn=h2",
+      "domain": "sync.2ml.bid",
+      "verdict": "stable",
+      "peak_mbps": 39.84,
+      "tail_mbps": 27.69,
+      "ping": 239,
+      "charging_axis": "sni"
+    },
+    {
+      "link": "vless://8344360f-0349-4784-a19f-33fd92e89389@188.114.98.0:443?mode=gun&security=tls&encryption=none&insecure=0&fp=firefox&type=grpc&serviceName=v3-direct&allowInsecure=0&sni=sync.2ml.bid&host=sync.2ml.bid&path=%2F&alpn=h2",
+      "domain": "sync.2ml.bid",
+      "verdict": "cut_slow",
+      "peak_mbps": 50.03,
+      "tail_mbps": 14.68,
+      "ping": 221,
+      "charging_axis": "sni"
     }
   ],
   "stats": {
-    "raw_links": 38278,
+    "raw_links": 38281,
     "candidates": 1200,
-    "xray_pass": 7,
-    "sustained_pass": 1
+    "xray_pass": 293,
+    "sustained_pass": 6,
+    "best_tail_mbps": 144.66,
+    "published": true
   }
 }
