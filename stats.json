@@ -605,6 +605,21 @@
       "best_tail_mbps": 261.92,
       "published": true,
       "published_best_tail_mbps": 261.92
+    },
+    {
+      "ts": "2026-12-07T17:07:03Z",
+      "sources_ok": 33,
+      "sources_total": 49,
+      "raw_links": 38228,
+      "candidates": 1200,
+      "xray_pass": 130,
+      "sustained_pass": 6,
+      "new_domains": 4,
+      "deaths_this_week": 0,
+      "wall_seconds": 383,
+      "best_tail_mbps": 79.56,
+      "published": false,
+      "published_best_tail_mbps": 261.92
     }
   ]
 }
