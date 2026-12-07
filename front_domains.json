@@ -638,8 +638,8 @@
   },
   "matrix.phonicsindia.mobi": {
     "first_seen": "2026-12-05T23:05:59Z",
-    "last_ok": "2026-12-07T05:47:41Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-07T07:08:28Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -683,14 +683,12 @@
       {
         "date": "2026-12-07",
         "val": 0.75
+      },
+      {
+        "date": "2026-12-07",
+        "val": 2.66
       }
-    ],
-    "deprecation_alert": {
-      "date": "2026-12-07T05:47:41Z",
-      "from_mbps": 4.67,
-      "to_mbps": 0.75,
-      "delta_pct": 83.9
-    }
+    ]
   },
   "senflarelink-node-2ott2x.pages.dev": {
     "first_seen": "2026-12-06T03:04:35Z",
@@ -720,12 +718,12 @@
   },
   "sync.2ml.bid": {
     "first_seen": "2026-12-06T05:05:03Z",
-    "last_ok": "2026-12-07T05:08:15Z",
-    "success_streak": 5,
+    "last_ok": "2026-12-07T07:08:28Z",
+    "success_streak": 6,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 62.04,
+    "best_peak_mbps": 66.25,
     "best_tail_mbps": 49.18,
     "verdict": "unlimited",
     "charging_axis": "sni",
@@ -757,6 +755,10 @@
       {
         "date": "2026-12-07",
         "val": 36.68
+      },
+      {
+        "date": "2026-12-07",
+        "val": 48.8
       }
     ]
   },
@@ -798,19 +800,23 @@
   },
   "razk50e1uvss.amirhoseyn-meshki.workers.dev": {
     "first_seen": "2026-12-06T05:21:58Z",
-    "last_ok": "2026-12-06T05:21:58Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-07T07:08:28Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 46.43,
-    "best_tail_mbps": 34.48,
+    "best_peak_mbps": 70.12,
+    "best_tail_mbps": 43.27,
     "verdict": "candidate",
     "charging_axis": null,
     "tail_history": [
       {
         "date": "2026-12-06",
         "val": 34.48
+      },
+      {
+        "date": "2026-12-07",
+        "val": 43.27
       }
     ]
   },
@@ -874,8 +880,8 @@
   },
   "net-v.bitfabric.cam": {
     "first_seen": "2026-12-06T13:04:23Z",
-    "last_ok": "2026-12-07T05:08:15Z",
-    "success_streak": 3,
+    "last_ok": "2026-12-07T07:08:28Z",
+    "success_streak": 4,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -903,14 +909,12 @@
       {
         "date": "2026-12-07",
         "val": 0.91
+      },
+      {
+        "date": "2026-12-07",
+        "val": 0.73
       }
-    ],
-    "deprecation_alert": {
-      "date": "2026-12-07T05:08:15Z",
-      "from_mbps": 6.45,
-      "to_mbps": 0.91,
-      "delta_pct": 85.9
-    }
+    ]
   },
   "storage.plumstatic.com": {
     "first_seen": "2026-12-06T15:32:10Z",
@@ -932,8 +936,8 @@
   },
   "blob.plumstatic.com": {
     "first_seen": "2026-12-06T15:32:10Z",
-    "last_ok": "2026-12-06T15:32:10Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-07T07:08:28Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -945,6 +949,10 @@
       {
         "date": "2026-12-06",
         "val": 23.89
+      },
+      {
+        "date": "2026-12-07",
+        "val": 21.42
       }
     ]
   },
@@ -1277,6 +1285,24 @@
       {
         "date": "2026-12-07",
         "val": 27.73
+      }
+    ]
+  },
+  "nlv-1.optnl.com": {
+    "first_seen": "2026-12-07T07:08:28Z",
+    "last_ok": "2026-12-07T07:08:28Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 61.1,
+    "best_tail_mbps": 54.32,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-07",
+        "val": 54.32
       }
     ]
   }
