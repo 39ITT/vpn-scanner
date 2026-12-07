@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-07T07:08:28Z",
-  "run_number": 45,
+  "generated_at": "2026-12-07T08:13:06Z",
+  "run_number": 46,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -641,14 +641,14 @@
     },
     "matrix.phonicsindia.mobi": {
       "first_seen": "2026-12-05T23:05:59Z",
-      "last_ok": "2026-12-07T07:08:28Z",
-      "success_streak": 2,
+      "last_ok": "2026-12-07T08:13:06Z",
+      "success_streak": 3,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
       "best_peak_mbps": 25.36,
-      "best_tail_mbps": 15.44,
-      "verdict": "candidate",
+      "best_tail_mbps": 22.29,
+      "verdict": "stable",
       "charging_axis": "sni_host",
       "tail_history": [
         {
@@ -690,6 +690,10 @@
         {
           "date": "2026-12-07",
           "val": 2.66
+        },
+        {
+          "date": "2026-12-07",
+          "val": 22.29
         }
       ]
     },
@@ -883,14 +887,14 @@
     },
     "net-v.bitfabric.cam": {
       "first_seen": "2026-12-06T13:04:23Z",
-      "last_ok": "2026-12-07T07:08:28Z",
-      "success_streak": 4,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
+      "last_ok": "2026-12-07T08:13:06Z",
+      "success_streak": 0,
+      "fail_streak": 1,
+      "cut_slow_streak": 1,
       "ports_ok": [],
       "best_peak_mbps": 15.49,
       "best_tail_mbps": 10.81,
-      "verdict": "stable",
+      "verdict": "cut_slow",
       "charging_axis": "sni_host",
       "tail_history": [
         {
@@ -916,6 +920,10 @@
         {
           "date": "2026-12-07",
           "val": 0.73
+        },
+        {
+          "date": "2026-12-07",
+          "val": 1.9
         }
       ]
     },
@@ -961,12 +969,12 @@
     },
     "shazam.wbciran.com": {
       "first_seen": "2026-12-06T17:05:09Z",
-      "last_ok": "2026-12-06T17:05:09Z",
-      "success_streak": 1,
+      "last_ok": "2026-12-07T08:13:06Z",
+      "success_streak": 2,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
-      "best_peak_mbps": 26.45,
+      "best_peak_mbps": 26.7,
       "best_tail_mbps": 23.23,
       "verdict": "candidate",
       "charging_axis": "sni_host",
@@ -974,6 +982,10 @@
         {
           "date": "2026-12-06",
           "val": 23.23
+        },
+        {
+          "date": "2026-12-07",
+          "val": 22.7
         }
       ]
     },
@@ -1308,77 +1320,68 @@
           "val": 54.32
         }
       ]
+    },
+    "insightfailover.ratethatrestaurant.org": {
+      "first_seen": "2026-12-07T08:13:06Z",
+      "last_ok": "2026-12-07T08:13:06Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 32.08,
+      "best_tail_mbps": 29.68,
+      "verdict": "candidate",
+      "charging_axis": null,
+      "tail_history": [
+        {
+          "date": "2026-12-07",
+          "val": 29.68
+        }
+      ]
     }
   },
   "top_links": [
     {
-      "link": "vless://8344360f-0349-4784-a19f-33fd92e89389@108.162.192.1:443?security=tls&encryption=none&insecure=0&type=grpc&serviceName=v3-direct&allowInsecure=0&sni=sync.2ml.bid&host=sync.2ml.bid&path=%2F&alpn=h2",
-      "domain": "sync.2ml.bid",
+      "link": "vless://cb37b50d-6568-0003-a138-793bc34e02ca@earthlink.iq:443?encryption=none&type=ws&security=tls&sni=insightfailover.ratethatrestaurant.org&fp=firefox&path=%2Fmedia%2Fws%2F&host=insightfailover.ratethatrestaurant.org",
+      "domain": "insightfailover.ratethatrestaurant.org",
       "verdict": "unlimited",
-      "peak_mbps": 66.25,
-      "tail_mbps": 48.8,
-      "ping": 629,
-      "charging_axis": "sni"
-    },
-    {
-      "link": "vless://50414e45-4c5f-5a45-5553-7e7818beb9aa@104.16.0.1:443?sni=razk50e1uvss.amirhoseyn-meshki.workers.dev&type=ws&host=razk50e1uvss.amirhoseyn-meshki.workers.dev&path=%2Fstream%2FPANEL_ZEUS%2F7e7818beb9aafp%3Dunsafe&security=tls&encryption=none",
-      "domain": "razk50e1uvss.amirhoseyn-meshki.workers.dev",
-      "verdict": "unlimited",
-      "peak_mbps": 70.12,
-      "tail_mbps": 43.27,
-      "ping": 732,
+      "peak_mbps": 32.08,
+      "tail_mbps": 29.68,
+      "ping": 983,
       "charging_axis": null
     },
     {
-      "link": "vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@188.114.98.0:443?security=tls&type=ws&path=%2Fws&sni=blob.plumstatic.com&fp=chrome&host=blob.plumstatic.com&encryption=none",
-      "domain": "blob.plumstatic.com",
-      "verdict": "unlimited",
-      "peak_mbps": 22.31,
-      "tail_mbps": 21.42,
-      "ping": 1287,
+      "link": "vless://b538377e-c372-414d-bd02-becfed21852f@adjust-api.food.baly.iq:443?path=%2FusiHjIz&security=tls&encryption=none&insecure=0&host=shazam.wbciran.com&fp=chrome&type=ws&allowInsecure=0&sni=shazam.wbciran.com",
+      "domain": "shazam.wbciran.com",
+      "verdict": "stable",
+      "peak_mbps": 26.7,
+      "tail_mbps": 22.7,
+      "ping": 1260,
       "charging_axis": "sni_host"
     },
     {
-      "link": "vless://66a0dcda-f4f9-4ba0-8a4d-2a552e6d210d@104.16.0.1:443?security=tls&type=ws&path=%2Fvless%2Fopentunnel-taha232323&host=nlv-1.optnl.com&sni=nlv-1.optnl.com&fp=chrome&encryption=none",
-      "domain": "nlv-1.optnl.com",
-      "verdict": "stable",
-      "peak_mbps": 61.1,
-      "tail_mbps": 54.32,
-      "ping": 328,
-      "charging_axis": null
-    },
-    {
-      "link": "vless://b19c62cc-f2c2-4895-aee1-978a0f58f8c8@188.114.98.0:443?encryption=none&security=tls&type=ws&host=matrix.phonicsindia.mobi&path=%2F&sni=matrix.phonicsindia.mobi&alpn=http%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0",
+      "link": "vless://b19c62cc-f2c2-4895-aee1-978a0f58f8c8@173.245.59.114:443?encryption=none&security=tls&type=ws&host=matrix.phonicsindia.mobi&path=%2F&sni=matrix.phonicsindia.mobi&alpn=http%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0",
       "domain": "matrix.phonicsindia.mobi",
       "verdict": "stable",
-      "peak_mbps": 4.85,
-      "tail_mbps": 2.66,
-      "ping": 1565,
+      "peak_mbps": 24.93,
+      "tail_mbps": 22.29,
+      "ping": 2247,
       "charging_axis": "sni_host"
     },
     {
-      "link": "vless://b19c62cc-f2c2-4895-aee1-978a0f58f8c8@188.114.98.0:443?encryption=none&security=tls&type=ws&host=matrix.phonicsindia.mobi&path=%2F%3FTelegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET&sni=matrix.phonicsindia.mobi&alpn=http%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0",
-      "domain": "matrix.phonicsindia.mobi",
-      "verdict": "stable",
-      "peak_mbps": 2.73,
-      "tail_mbps": 1.17,
-      "ping": 2723,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2@188.114.98.0:443?encryption=none&host=net-v.bitfabric.cam&path=%2Fc97ad0fae176&security=tls&type=ws&sni=net-v.bitfabric.cam&fp=chrome&alpn=http%2F1.1",
+      "link": "vless://cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2@adjust-api.food.baly.iq:443?encryption=none&security=tls&type=ws&host=net-v.bitfabric.cam&path=%2Fc97ad0fae176&sni=net-v.bitfabric.cam&alpn=http%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0",
       "domain": "net-v.bitfabric.cam",
-      "verdict": "stable",
-      "peak_mbps": 1.3,
-      "tail_mbps": 0.73,
-      "ping": 2226,
+      "verdict": "cut_slow",
+      "peak_mbps": 6.79,
+      "tail_mbps": 1.9,
+      "ping": 2312,
       "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 31803,
+    "raw_links": 38434,
     "candidates": 1200,
-    "xray_pass": 11,
-    "sustained_pass": 7
+    "xray_pass": 6,
+    "sustained_pass": 4
   }
 }

@@ -638,14 +638,14 @@
   },
   "matrix.phonicsindia.mobi": {
     "first_seen": "2026-12-05T23:05:59Z",
-    "last_ok": "2026-12-07T07:08:28Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-07T08:13:06Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 25.36,
-    "best_tail_mbps": 15.44,
-    "verdict": "candidate",
+    "best_tail_mbps": 22.29,
+    "verdict": "stable",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -687,6 +687,10 @@
       {
         "date": "2026-12-07",
         "val": 2.66
+      },
+      {
+        "date": "2026-12-07",
+        "val": 22.29
       }
     ]
   },
@@ -880,14 +884,14 @@
   },
   "net-v.bitfabric.cam": {
     "first_seen": "2026-12-06T13:04:23Z",
-    "last_ok": "2026-12-07T07:08:28Z",
-    "success_streak": 4,
-    "fail_streak": 0,
-    "cut_slow_streak": 0,
+    "last_ok": "2026-12-07T08:13:06Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "cut_slow_streak": 1,
     "ports_ok": [],
     "best_peak_mbps": 15.49,
     "best_tail_mbps": 10.81,
-    "verdict": "stable",
+    "verdict": "cut_slow",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -913,6 +917,10 @@
       {
         "date": "2026-12-07",
         "val": 0.73
+      },
+      {
+        "date": "2026-12-07",
+        "val": 1.9
       }
     ]
   },
@@ -958,12 +966,12 @@
   },
   "shazam.wbciran.com": {
     "first_seen": "2026-12-06T17:05:09Z",
-    "last_ok": "2026-12-06T17:05:09Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-07T08:13:06Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 26.45,
+    "best_peak_mbps": 26.7,
     "best_tail_mbps": 23.23,
     "verdict": "candidate",
     "charging_axis": "sni_host",
@@ -971,6 +979,10 @@
       {
         "date": "2026-12-06",
         "val": 23.23
+      },
+      {
+        "date": "2026-12-07",
+        "val": 22.7
       }
     ]
   },
@@ -1303,6 +1315,24 @@
       {
         "date": "2026-12-07",
         "val": 54.32
+      }
+    ]
+  },
+  "insightfailover.ratethatrestaurant.org": {
+    "first_seen": "2026-12-07T08:13:06Z",
+    "last_ok": "2026-12-07T08:13:06Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 32.08,
+    "best_tail_mbps": 29.68,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-07",
+        "val": 29.68
       }
     ]
   }
