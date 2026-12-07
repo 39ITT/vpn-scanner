@@ -4,37 +4,30 @@
       "type": "vless",
       "tag": "Oodi_1",
       "server": "188.114.98.0",
-      "server_port": 443,
-      "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
+      "server_port": 2087,
+      "uuid": "6e19662f-5f17-187a-5675-3d09fd6e2d21",
       "tls": {
         "enabled": true,
-        "server_name": "blob.plumstatic.com",
+        "server_name": "demsnp.welnax.ir",
         "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/ws",
-        "headers": {
-          "Host": "blob.plumstatic.com"
-        }
       }
     },
     {
       "type": "vless",
       "tag": "Oodi_2",
-      "server": "188.114.98.0",
+      "server": "104.16.0.1",
       "server_port": 443,
-      "uuid": "b19c62cc-f2c2-4895-aee1-978a0f58f8c8",
+      "uuid": "cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2",
       "tls": {
         "enabled": true,
-        "server_name": "matrix.phonicsindia.mobi",
+        "server_name": "net-v.bitfabric.cam",
         "insecure": true
       },
       "transport": {
         "type": "ws",
-        "path": "/",
+        "path": "/c97ad0fae176",
         "headers": {
-          "Host": "matrix.phonicsindia.mobi"
+          "Host": "net-v.bitfabric.cam"
         }
       }
     },
@@ -54,31 +47,31 @@
       "type": "vless",
       "tag": "Oodi_4",
       "server": "188.114.98.0",
-      "server_port": 2087,
-      "uuid": "6e19662f-5f17-187a-5675-3d09fd6e2d21",
+      "server_port": 443,
+      "uuid": "b19c62cc-f2c2-4895-aee1-978a0f58f8c8",
       "tls": {
         "enabled": true,
-        "server_name": "demsnp.welnax.ir",
+        "server_name": "matrix.phonicsindia.mobi",
         "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/",
+        "headers": {
+          "Host": "matrix.phonicsindia.mobi"
+        }
       }
     },
     {
       "type": "vless",
       "tag": "Oodi_5",
-      "server": "104.16.0.1",
+      "server": "188.114.98.0",
       "server_port": 443,
-      "uuid": "cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2",
+      "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
       "tls": {
         "enabled": true,
-        "server_name": "net-v.bitfabric.cam",
+        "server_name": "pics.plumstatic.com",
         "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/c97ad0fae176",
-        "headers": {
-          "Host": "net-v.bitfabric.cam"
-        }
       }
     },
     {
@@ -89,71 +82,14 @@
       "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
       "tls": {
         "enabled": true,
-        "server_name": "data.plumstatic.com",
+        "server_name": "blob.plumstatic.com",
         "insecure": true
       },
       "transport": {
         "type": "ws",
         "path": "/ws",
         "headers": {
-          "Host": "data.plumstatic.com"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_7",
-      "server": "188.114.98.0",
-      "server_port": 443,
-      "uuid": "b19c62cc-f2c2-4895-aee1-978a0f58f8c8",
-      "tls": {
-        "enabled": true,
-        "server_name": "matrix.phonicsindia.mobi",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/?Telegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET",
-        "headers": {
-          "Host": "matrix.phonicsindia.mobi"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_8",
-      "server": "173.245.59.114",
-      "server_port": 443,
-      "uuid": "b19c62cc-f2c2-4895-aee1-978a0f58f8c8",
-      "tls": {
-        "enabled": true,
-        "server_name": "matrix.phonicsindia.mobi",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/",
-        "headers": {
-          "Host": "matrix.phonicsindia.mobi"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_9",
-      "server": "anghami.com",
-      "server_port": 443,
-      "uuid": "b19c62cc-f2c2-4895-aee1-978a0f58f8c8",
-      "tls": {
-        "enabled": true,
-        "server_name": "matrix.phonicsindia.mobi",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/",
-        "headers": {
-          "Host": "matrix.phonicsindia.mobi"
+          "Host": "blob.plumstatic.com"
         }
       }
     }

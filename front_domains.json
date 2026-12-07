@@ -796,12 +796,12 @@
   },
   "pics.plumstatic.com": {
     "first_seen": "2026-12-06T05:21:58Z",
-    "last_ok": "2026-12-06T05:21:58Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-07T11:06:32Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 91.2,
+    "best_peak_mbps": 116.44,
     "best_tail_mbps": 77.4,
     "verdict": "candidate",
     "charging_axis": "sni_host",
@@ -809,6 +809,10 @@
       {
         "date": "2026-12-06",
         "val": 77.4
+      },
+      {
+        "date": "2026-12-07",
+        "val": 61.69
       }
     ]
   },
