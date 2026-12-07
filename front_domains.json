@@ -1052,8 +1052,8 @@
   },
   "content.plumstatic.com": {
     "first_seen": "2026-12-06T21:08:35Z",
-    "last_ok": "2026-12-07T22:48:47Z",
-    "success_streak": 8,
+    "last_ok": "2026-12-07T22:55:21Z",
+    "success_streak": 9,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1093,6 +1093,10 @@
       {
         "date": "2026-12-07",
         "val": 71.91
+      },
+      {
+        "date": "2026-12-07",
+        "val": 163.84
       }
     ]
   },
