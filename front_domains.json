@@ -638,14 +638,14 @@
   },
   "matrix.phonicsindia.mobi": {
     "first_seen": "2026-12-05T23:05:59Z",
-    "last_ok": "2026-12-07T05:08:15Z",
-    "success_streak": 0,
-    "fail_streak": 1,
-    "cut_slow_streak": 1,
+    "last_ok": "2026-12-07T05:47:41Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 25.36,
     "best_tail_mbps": 15.44,
-    "verdict": "cut_slow",
+    "verdict": "candidate",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -679,8 +679,18 @@
       {
         "date": "2026-12-07",
         "val": 4.67
+      },
+      {
+        "date": "2026-12-07",
+        "val": 0.75
       }
-    ]
+    ],
+    "deprecation_alert": {
+      "date": "2026-12-07T05:47:41Z",
+      "from_mbps": 4.67,
+      "to_mbps": 0.75,
+      "delta_pct": 83.9
+    }
   },
   "senflarelink-node-2ott2x.pages.dev": {
     "first_seen": "2026-12-06T03:04:35Z",
@@ -824,19 +834,23 @@
   },
   "6izx53eiuuzs.sandy-canyon-9143.workers.dev": {
     "first_seen": "2026-12-06T11:05:00Z",
-    "last_ok": "2026-12-06T11:05:00Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-07T05:47:41Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 35.95,
-    "best_tail_mbps": 21.66,
+    "best_peak_mbps": 46.05,
+    "best_tail_mbps": 28.13,
     "verdict": "candidate",
     "charging_axis": "sni_host",
     "tail_history": [
       {
         "date": "2026-12-06",
         "val": 21.66
+      },
+      {
+        "date": "2026-12-07",
+        "val": 28.13
       }
     ]
   },

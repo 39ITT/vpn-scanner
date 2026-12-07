@@ -14,26 +14,39 @@ proxies:
         Host: matrix.phonicsindia.mobi
   - name: "Oodi_2"
     type: vless
-    server: 104.16.0.1
-    port: 2053
-    uuid: 50414e45-4c5f-5a45-5553-9c45f3fee7fb
-    tls: true
-    udp: true
-    servername: dzzxiyeku44s.mahdihonarvar5.workers.dev
-    network: ws
-    ws-opts:
-      path: /stream/PANEL_ZEUS/9c45f3fee7fb
-      headers:
-        Host: dzzxiyeku44s.mahdihonarvar5.workers.dev
-  - name: "Oodi_3"
-    type: vless
     server: 188.114.98.0
     port: 443
     uuid: 8344360f-0349-4784-a19f-33fd92e89389
     tls: true
     udp: true
     servername: sync.2ml.bid
+  - name: "Oodi_3"
+    type: vless
+    server: anghami.com
+    port: 443
+    uuid: b19c62cc-f2c2-4895-aee1-978a0f58f8c8
+    tls: true
+    udp: true
+    servername: matrix.phonicsindia.mobi
+    network: ws
+    ws-opts:
+      path: /
+      headers:
+        Host: matrix.phonicsindia.mobi
   - name: "Oodi_4"
+    type: vless
+    server: earthlink.iq
+    port: 443
+    uuid: 50414e45-4c5f-5a45-5553-17877f908191
+    tls: true
+    udp: true
+    servername: 6izx53eiuuzs.sandy-canyon-9143.workers.dev
+    network: ws
+    ws-opts:
+      path: /stream/PANEL_ZEUS/17877f908191
+      headers:
+        Host: 6izx53eiuuzs.sandy-canyon-9143.workers.dev
+  - name: "Oodi_5"
     type: vless
     server: 108.162.192.1
     port: 443
@@ -46,75 +59,10 @@ proxies:
       path: /c97ad0fae176
       headers:
         Host: net-v.bitfabric.cam
-  - name: "Oodi_5"
-    type: vless
-    server: 188.114.98.0
-    port: 443
-    uuid: b19c62cc-f2c2-4895-aee1-978a0f58f8c8
-    tls: true
-    udp: true
-    servername: matrix.phonicsindia.mobi
-    network: ws
-    ws-opts:
-      path: /
-      headers:
-        Host: matrix.phonicsindia.mobi
   - name: "Oodi_6"
     type: vless
     server: 188.114.98.0
     port: 443
-    uuid: eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf
-    tls: true
-    udp: true
-    servername: data.plumstatic.com
-    network: ws
-    ws-opts:
-      path: /ws
-      headers:
-        Host: data.plumstatic.com
-  - name: "Oodi_7"
-    type: vless
-    server: 188.114.98.0
-    port: 8443
-    uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
-    tls: true
-    udp: true
-    servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-    network: ws
-    ws-opts:
-      path: /9BozNyvQ8VdRvsYX?ed=2560fp=randomized
-      headers:
-        Host: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
-  - name: "Oodi_8"
-    type: vless
-    server: 188.114.98.0
-    port: 443
-    uuid: eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf
-    tls: true
-    udp: true
-    servername: dl.plumstatic.com
-    network: ws
-    ws-opts:
-      path: /ws
-      headers:
-        Host: dl.plumstatic.com
-  - name: "Oodi_9"
-    type: vless
-    server: 188.114.98.0
-    port: 443
-    uuid: 50414e45-4c5f-5a45-5553-5a447647929f
-    tls: true
-    udp: true
-    servername: bbz1x6eau6gs.88bahpu62r.workers.dev
-    network: ws
-    ws-opts:
-      path: /stream/PANEL_ZEUS/5a447647929f
-      headers:
-        Host: bbz1x6eau6gs.88bahpu62r.workers.dev
-  - name: "Oodi_10"
-    type: vless
-    server: 104.16.0.1
-    port: 443
     uuid: b19c62cc-f2c2-4895-aee1-978a0f58f8c8
     tls: true
     udp: true
@@ -124,22 +72,9 @@ proxies:
       path: /
       headers:
         Host: matrix.phonicsindia.mobi
-  - name: "Oodi_11"
+  - name: "Oodi_7"
     type: vless
-    server: 188.114.98.0
-    port: 443
-    uuid: 3efb8794-e226-4e87-a3df-0eddf5f5b17d
-    tls: true
-    udp: true
-    servername: cloudzy.tvbs747.eu.cc
-    network: ws
-    ws-opts:
-      path: /vless
-      headers:
-        Host: cloudzy.tvbs747.eu.cc
-  - name: "Oodi_12"
-    type: vless
-    server: 188.114.98.0
+    server: 104.16.0.1
     port: 2053
     uuid: 50414e45-4c5f-5a45-5553-9c45f3fee7fb
     tls: true
