@@ -1,8 +1,8 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: parliament.iq
-    port: 8443
+    server: 188.114.98.0
+    port: 443
     uuid: 8344360f-0349-4784-a19f-33fd92e89389
     tls: true
     udp: true
@@ -10,25 +10,90 @@ proxies:
   - name: "Oodi_2"
     type: vless
     server: 104.16.0.1
-    port: 8443
-    uuid: b69cf773-da16-486e-afce-a45b94f998b3
+    port: 2053
+    uuid: 50414e45-4c5f-5a45-5553-9c45f3fee7fb
     tls: true
     udp: true
-    servername: senflarelink-node-2ott2x.pages.dev
+    servername: dzzxiyeku44s.mahdihonarvar5.workers.dev
     network: ws
     ws-opts:
-      path: /flow=
+      path: /stream/PANEL_ZEUS/9c45f3fee7fb
       headers:
-        Host: senflarelink-node-2ott2x.pages.dev
+        Host: dzzxiyeku44s.mahdihonarvar5.workers.dev
   - name: "Oodi_3"
     type: vless
     server: 188.114.98.0
-    port: 443
-    uuid: 8344360f-0349-4784-a19f-33fd92e89389
+    port: 2053
+    uuid: 50414e45-4c5f-5a45-5553-9c45f3fee7fb
     tls: true
     udp: true
-    servername: sync.2ml.bid
+    servername: dzzxiyeku44s.mahdihonarvar5.workers.dev
+    network: ws
+    ws-opts:
+      path: /stream/PANEL_ZEUS/9c45f3fee7fb
+      headers:
+        Host: dzzxiyeku44s.mahdihonarvar5.workers.dev
   - name: "Oodi_4"
+    type: vless
+    server: 173.245.59.114
+    port: 443
+    uuid: b19c62cc-f2c2-4895-aee1-978a0f58f8c8
+    tls: true
+    udp: true
+    servername: matrix.phonicsindia.mobi
+    network: ws
+    ws-opts:
+      path: /?Telegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET
+      headers:
+        Host: matrix.phonicsindia.mobi
+  - name: "Oodi_5"
+    type: vless
+    server: 104.16.0.1
+    port: 443
+    uuid: b19c62cc-f2c2-4895-aee1-978a0f58f8c8
+    tls: true
+    udp: true
+    servername: matrix.phonicsindia.mobi
+    network: ws
+    ws-opts:
+      path: /
+      headers:
+        Host: matrix.phonicsindia.mobi
+  - name: "Oodi_6"
+    type: vless
+    server: 188.114.98.0
+    port: 2087
+    uuid: cc05513b-39fb-2d7c-4adb-9235906eedb8
+    tls: true
+    udp: true
+    servername: demsn.welnax.ir
+  - name: "Oodi_7"
+    type: vless
+    server: 188.114.98.0
+    port: 443
+    uuid: fa45096d-bed0-ad80-c773-23c30000001b
+    tls: true
+    udp: true
+    servername: xo3ubk-c97eql-n2d4a9.shoameni17.workers.dev
+    network: ws
+    ws-opts:
+      path: /sync
+      headers:
+        Host: xo3ubk-c97eql-n2d4a9.shoameni17.workers.dev
+  - name: "Oodi_8"
+    type: vless
+    server: 104.16.0.1
+    port: 2083
+    uuid: 2b8738de-1af5-4267-b101-c05707769ed4
+    tls: true
+    udp: true
+    servername: fans.liverpool.qzz.io
+    network: ws
+    ws-opts:
+      path: /eyJqdW5rIjoiY0Y0cENQUmxsNyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=?ed=2560
+      headers:
+        Host: fans.liverpool.qzz.io
+  - name: "Oodi_9"
     type: vless
     server: 104.16.0.1
     port: 443
@@ -41,7 +106,20 @@ proxies:
       path: /vless
       headers:
         Host: wallweb-a214.acq.lat
-  - name: "Oodi_5"
+  - name: "Oodi_10"
+    type: vless
+    server: 104.16.0.1
+    port: 443
+    uuid: eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf
+    tls: true
+    udp: true
+    servername: content.plumstatic.com
+    network: ws
+    ws-opts:
+      path: /ws
+      headers:
+        Host: content.plumstatic.com
+  - name: "Oodi_11"
     type: vless
     server: 188.114.98.0
     port: 443
@@ -49,46 +127,20 @@ proxies:
     tls: true
     udp: true
     servername: uuuuu.1126-4.kdns.fr
-  - name: "Oodi_6"
-    type: vless
-    server: fastpay.iq
-    port: 443
-    uuid: 55b3fd10-3658-40a2-8951-ec90932d1d30
-    tls: true
-    udp: true
-    servername: sinavm2.soft10.ir
-    network: ws
-    ws-opts:
-      path: /SiNAVM-SiNAVM-SiNAVM-SiNAVM
-      headers:
-        Host: sinavm2.soft10.ir
-  - name: "Oodi_7"
+  - name: "Oodi_12"
     type: vless
     server: 104.16.0.1
-    port: 443
-    uuid: e73d0c47-947f-49a4-aef2-967aaa7b9e6f
+    port: 8443
+    uuid: b69cf773-da16-486e-afce-a45b94f998b3
     tls: true
     udp: true
-    servername: cf.paisp.online
+    servername: senflarelink-node-2ott2x.pages.dev
     network: ws
     ws-opts:
-      path: /ws
+      path: /flow=
       headers:
-        Host: cf.paisp.online
-  - name: "Oodi_8"
-    type: vless
-    server: 104.16.0.1
-    port: 443
-    uuid: 50414e45-4c5f-5a45-5553-ccc0e8cd3a83
-    tls: true
-    udp: true
-    servername: fgzb39ezu86s.ycz7syeeu3is.workers.dev
-    network: ws
-    ws-opts:
-      path: /stream/PANEL_ZEUS/ccc0e8cd3a83
-      headers:
-        Host: fgzb39ezu86s.ycz7syeeu3is.workers.dev
-  - name: "Oodi_9"
+        Host: senflarelink-node-2ott2x.pages.dev
+  - name: "Oodi_13"
     type: vless
     server: 104.16.0.1
     port: 443
@@ -101,16 +153,11 @@ proxies:
       path: /c97ad0fae176
       headers:
         Host: net-v.bitfabric.cam
-  - name: "Oodi_10"
+  - name: "Oodi_14"
     type: vless
-    server: 104.16.0.1
-    port: 443
-    uuid: 3efb8794-e226-4e87-a3df-0eddf5f5b17d
+    server: parliament.iq
+    port: 8443
+    uuid: 8344360f-0349-4784-a19f-33fd92e89389
     tls: true
     udp: true
-    servername: cloudzy.tvbs747.eu.cc
-    network: ws
-    ws-opts:
-      path: /vless
-      headers:
-        Host: cloudzy.tvbs747.eu.cc
+    servername: sync.2ml.bid
