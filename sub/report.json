@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-08T11:07:31Z",
-  "run_number": 66,
+  "generated_at": "2026-12-08T15:06:00Z",
+  "run_number": 68,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -1522,56 +1522,74 @@
           "val": 22.66
         }
       ]
+    },
+    "senflarelink-node-tzwzqq.pages.dev": {
+      "first_seen": "2026-12-08T15:05:54Z",
+      "last_ok": "2026-12-08T15:05:54Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 155.65,
+      "best_tail_mbps": 127.23,
+      "verdict": "candidate",
+      "charging_axis": "sni_host",
+      "tail_history": [
+        {
+          "date": "2026-12-08",
+          "val": 127.23
+        }
+      ]
     }
   },
   "top_links": [
     {
-      "link": "vless://8344360f-0349-4784-a19f-33fd92e89389@104.16.0.1:8443?encryption=none&security=tls&type=grpc&serviceName=v3-direct&mode=gun&sni=sync.2ml.bid&fp=chrome&host=sync.2ml.bid&path=%2F&alpn=h2",
-      "domain": "sync.2ml.bid",
-      "verdict": "cut_slow",
-      "peak_mbps": 6.95,
-      "tail_mbps": 1.85,
-      "ping": 292,
-      "charging_axis": "sni"
+      "link": "vless://b789f9f2-4c24-49f5-8c8d-d023b8777f3f@188.114.98.0:443?security=tls&fp=chrome&packet-encoding=xudp&sni=senflarelink-node-tzwzqq.pages.dev&type=ws&headerType=none&host=senflarelink-node-tzwzqq.pages.dev&path=%2F&encryption=none",
+      "domain": "senflarelink-node-tzwzqq.pages.dev",
+      "verdict": "unlimited",
+      "peak_mbps": 155.65,
+      "tail_mbps": 127.23,
+      "ping": 261,
+      "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 38389,
+    "raw_links": 38364,
     "candidates": 1200,
-    "xray_pass": 38,
+    "xray_pass": 39,
     "sustained_pass": 1,
-    "best_tail_mbps": 1.85,
+    "best_tail_mbps": 127.23,
     "published": true,
     "sources_ok": 43
   },
   "gates": {
-    "104.16.0.1": {
+    "188.114.98.0": {
       "tested": 1,
       "alive": 1,
-      "best_tail": 1.85,
-      "unlimited": 0
+      "best_tail": 127.23,
+      "unlimited": 1
     }
   },
   "sources": {
     "vless": 20244,
     "all_configs.txt": 4923,
     "v2ray.txt": 4593,
-    "configs.txt": 3725,
+    "configs.txt": 3722,
     "Vless.txt": 2024,
     "vless_servers.txt": 663,
     "nodev2ray.txt": 462,
-    "sub.txt": 389,
+    "sub.txt": 391,
     "all_sub.txt": 164,
     "tg:V2rayNodesFree": 139,
     "vless.txt": 125,
-    "tg:V2cnf": 117,
+    "tg:V2cnf": 121,
     "tg:v2rayProxy": 103,
     "tg:VPNFreeConfig": 67,
-    "tg:V2rayCollector": 42,
     "tg:FreeV2RayConfig": 37,
     "tg:FreeV2rayConfig": 37,
     "tg:freev2rayconfig": 37,
-    "top100.txt": 28,
-    "tg:cpy_teeL": 19
+    "tg:V2rayCollector": 33,
+    "top100.txt": 27,
+    "V2RAY_RAW.txt": 20
   }
 }
