@@ -748,8 +748,8 @@
   },
   "sync.2ml.bid": {
     "first_seen": "2026-12-06T05:05:03Z",
-    "last_ok": "2026-12-07T23:54:24Z",
-    "success_streak": 13,
+    "last_ok": "2026-12-08T09:07:20Z",
+    "success_streak": 14,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -817,8 +817,18 @@
       {
         "date": "2026-12-07",
         "val": 47.2
+      },
+      {
+        "date": "2026-12-08",
+        "val": 12.03
       }
-    ]
+    ],
+    "deprecation_alert": {
+      "date": "2026-12-08T09:07:20Z",
+      "from_mbps": 47.2,
+      "to_mbps": 12.03,
+      "delta_pct": 74.5
+    }
   },
   "parsa-panel-dy55x.railway1385-2a46.workers.dev": {
     "first_seen": "2026-12-06T05:05:03Z",

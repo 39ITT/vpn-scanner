@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-08T06:42:56Z",
-  "run_number": 63,
+  "generated_at": "2026-12-08T09:07:20Z",
+  "run_number": 65,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -751,8 +751,8 @@
     },
     "sync.2ml.bid": {
       "first_seen": "2026-12-06T05:05:03Z",
-      "last_ok": "2026-12-07T23:54:24Z",
-      "success_streak": 13,
+      "last_ok": "2026-12-08T09:07:20Z",
+      "success_streak": 14,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
@@ -820,8 +820,18 @@
         {
           "date": "2026-12-07",
           "val": 47.2
+        },
+        {
+          "date": "2026-12-08",
+          "val": 12.03
         }
-      ]
+      ],
+      "deprecation_alert": {
+        "date": "2026-12-08T09:07:20Z",
+        "from_mbps": 47.2,
+        "to_mbps": 12.03,
+        "delta_pct": 74.5
+      }
     },
     "parsa-panel-dy55x.railway1385-2a46.workers.dev": {
       "first_seen": "2026-12-06T05:05:03Z",
@@ -1512,67 +1522,52 @@
   },
   "top_links": [
     {
-      "link": "vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@fastpay.iq:443?path=%2Fws&security=tls&sni=content.plumstatic.com&type=ws&host=content.plumstatic.com&encryption=none",
-      "domain": "content.plumstatic.com",
+      "link": "vless://8344360f-0349-4784-a19f-33fd92e89389@188.114.98.0:443?security=tls&encryption=none&insecure=0&type=grpc&serviceName=v3-direct&allowInsecure=0&sni=sync.2ml.bid&host=sync.2ml.bid&path=%2F&alpn=h2",
+      "domain": "sync.2ml.bid",
       "verdict": "stable",
-      "peak_mbps": 362.9,
-      "tail_mbps": 362.9,
-      "ping": 81,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf@baly.iq:443?path=%2Fws&security=tls&encryption=none&insecure=0&fp=chrome&type=ws&allowInsecure=0&sni=content.plumstatic.com&host=content.plumstatic.com",
-      "domain": "content.plumstatic.com",
-      "verdict": "stable",
-      "peak_mbps": 357.73,
-      "tail_mbps": 357.73,
-      "ping": 89,
-      "charging_axis": "sni_host"
+      "peak_mbps": 21.55,
+      "tail_mbps": 12.03,
+      "ping": 339,
+      "charging_axis": "sni"
     }
   ],
   "stats": {
-    "raw_links": 38297,
+    "raw_links": 38385,
     "candidates": 1200,
-    "xray_pass": 131,
-    "sustained_pass": 2,
-    "best_tail_mbps": 362.9,
+    "xray_pass": 37,
+    "sustained_pass": 1,
+    "best_tail_mbps": 12.03,
     "published": true,
     "sources_ok": 43
   },
   "gates": {
-    "baly.iq": {
+    "188.114.98.0": {
       "tested": 1,
       "alive": 1,
-      "best_tail": 357.73,
-      "unlimited": 0
-    },
-    "fastpay.iq": {
-      "tested": 1,
-      "alive": 1,
-      "best_tail": 362.9,
+      "best_tail": 12.03,
       "unlimited": 0
     }
   },
   "sources": {
-    "vless": 20114,
-    "all_configs.txt": 4913,
+    "vless": 20244,
+    "all_configs.txt": 4917,
     "v2ray.txt": 4593,
-    "configs.txt": 3755,
+    "configs.txt": 3718,
     "Vless.txt": 2024,
     "vless_servers.txt": 663,
     "nodev2ray.txt": 462,
-    "sub.txt": 388,
+    "sub.txt": 389,
     "all_sub.txt": 164,
     "tg:V2rayNodesFree": 139,
     "vless.txt": 125,
-    "tg:V2cnf": 114,
+    "tg:V2cnf": 117,
     "tg:v2rayProxy": 103,
     "tg:VPNFreeConfig": 67,
-    "tg:V2rayCollector": 45,
+    "tg:V2rayCollector": 42,
     "tg:FreeV2RayConfig": 37,
     "tg:FreeV2rayConfig": 37,
     "tg:freev2rayconfig": 37,
     "V2RAY_RAW.txt": 26,
-    "top100.txt": 21
+    "top100.txt": 25
   }
 }
