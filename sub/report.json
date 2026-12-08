@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-08T21:06:45Z",
-  "run_number": 5,
+  "generated_at": "2026-12-08T21:59:37Z",
+  "run_number": 6,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -545,8 +545,8 @@
     },
     "cloudzy.tvbs747.eu.cc": {
       "first_seen": "2026-12-05T21:47:42Z",
-      "last_ok": "2026-12-08T20:03:01Z",
-      "success_streak": 5,
+      "last_ok": "2026-12-08T21:59:25Z",
+      "success_streak": 6,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
@@ -574,6 +574,10 @@
         {
           "date": "2026-12-08",
           "val": 10.51
+        },
+        {
+          "date": "2026-12-08",
+          "val": 3.31
         }
       ]
     },
@@ -1577,75 +1581,118 @@
     },
     "res.plumstatic.com": {
       "first_seen": "2026-12-08T21:06:35Z",
-      "last_ok": "2026-12-08T21:06:35Z",
-      "success_streak": 1,
+      "last_ok": "2026-12-08T21:59:25Z",
+      "success_streak": 2,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
-      "best_peak_mbps": 136.89,
-      "best_tail_mbps": 119.84,
+      "best_peak_mbps": 184.12,
+      "best_tail_mbps": 184.12,
       "verdict": "candidate",
       "charging_axis": "sni_host",
       "tail_history": [
         {
           "date": "2026-12-08",
           "val": 119.84
+        },
+        {
+          "date": "2026-12-08",
+          "val": 184.12
         }
       ]
     }
   },
   "top_links": [
     {
-      "link": "vless://397ed0a1-5afd-472b-b3d8-3112146bceef@188.114.98.0:443?path=%2Fws&security=tls&encryption=none&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com",
+      "link": "vless://397ed0a1-5afd-472b-b3d8-3112146bceef@twitter.com:443?path=%2Fws&security=tls&encryption=none&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com",
       "domain": "res.plumstatic.com",
-      "verdict": "unlimited",
-      "peak_mbps": 136.89,
-      "tail_mbps": 119.84,
-      "ping": 285,
+      "verdict": "stable",
+      "peak_mbps": 184.12,
+      "tail_mbps": 184.12,
+      "ping": 181,
       "charging_axis": "sni_host"
     },
     {
-      "link": "vless://397ed0a1-5afd-472b-b3d8-3112146bceef@104.16.0.1:443?path=%2Fws&security=tls&encryption=none&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com",
-      "domain": "res.plumstatic.com",
+      "link": "vless://3efb8794-e226-4e87-a3df-0eddf5f5b17d@shafaq.com:443?path=%2Fvless&security=tls&sni=cloudzy.tvbs747.eu.cc&type=ws&host=cloudzy.tvbs747.eu.cc&encryption=none",
+      "domain": "cloudzy.tvbs747.eu.cc",
       "verdict": "stable",
-      "peak_mbps": 112.92,
-      "tail_mbps": 76.89,
-      "ping": 242,
+      "peak_mbps": 3.31,
+      "tail_mbps": 3.31,
+      "ping": 1418,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://3efb8794-e226-4e87-a3df-0eddf5f5b17d@188.114.98.0:443?security=tls&type=ws&host=cloudzy.tvbs747.eu.cc&path=%2Fvless&sni=cloudzy.tvbs747.eu.cc&alpn=http%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0&encryption=none",
+      "domain": "cloudzy.tvbs747.eu.cc",
+      "verdict": "stable",
+      "peak_mbps": 2.38,
+      "tail_mbps": 2.38,
+      "ping": 1173,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://3efb8794-e226-4e87-a3df-0eddf5f5b17d@anghami.com:443?security=tls&type=ws&host=cloudzy.tvbs747.eu.cc&path=%2Fvless&sni=cloudzy.tvbs747.eu.cc&alpn=http%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0&encryption=none",
+      "domain": "cloudzy.tvbs747.eu.cc",
+      "verdict": "stable",
+      "peak_mbps": 2.37,
+      "tail_mbps": 2.37,
+      "ping": 1019,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://3efb8794-e226-4e87-a3df-0eddf5f5b17d@twitter.com:443?fp=safari&host=cloudzy.tvbs747.eu.cc&path=%2Fvless&security=tls&sni=cloudzy.tvbs747.eu.cc&type=ws&encryption=none",
+      "domain": "cloudzy.tvbs747.eu.cc",
+      "verdict": "stable",
+      "peak_mbps": 1.92,
+      "tail_mbps": 1.92,
+      "ping": 1089,
       "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 38575,
-    "candidates": 1208,
-    "xray_pass": 42,
-    "sustained_pass": 2,
-    "best_tail_mbps": 119.84,
+    "raw_links": 38508,
+    "candidates": 1205,
+    "xray_pass": 193,
+    "sustained_pass": 5,
+    "best_tail_mbps": 184.12,
     "published": true,
-    "sources_ok": 45
+    "sources_ok": 44
   },
   "gates": {
+    "twitter.com": {
+      "tested": 2,
+      "alive": 2,
+      "best_tail": 184.12,
+      "unlimited": 0
+    },
+    "anghami.com": {
+      "tested": 1,
+      "alive": 1,
+      "best_tail": 2.37,
+      "unlimited": 0
+    },
     "188.114.98.0": {
       "tested": 1,
       "alive": 1,
-      "best_tail": 119.84,
-      "unlimited": 1
+      "best_tail": 2.38,
+      "unlimited": 0
     },
-    "104.16.0.1": {
+    "shafaq.com": {
       "tested": 1,
       "alive": 1,
-      "best_tail": 76.89,
+      "best_tail": 3.31,
       "unlimited": 0
     }
   },
   "sources": {
-    "vless": 20244,
+    "vless": 20170,
     "all_configs.txt": 4933,
     "v2ray.txt": 4593,
-    "configs.txt": 3751,
+    "configs.txt": 3768,
     "Vless.txt": 2024,
     "vless_servers.txt": 663,
     "nodev2ray.txt": 543,
-    "sub.txt": 388,
+    "sub.txt": 390,
     "all_sub.txt": 164,
     "tg:V2rayNodesFree": 139,
     "tg:V2cnf": 121,
@@ -1653,11 +1700,11 @@
     "tg:v2rayProxy": 103,
     "tg:VPNFreeConfig": 67,
     "tg:V2rayCollector": 48,
-    "top100.txt": 39,
     "tg:FreeV2RayConfig": 37,
     "tg:FreeV2rayConfig": 37,
     "tg:freev2rayconfig": 37,
-    "V2RAY_RAW.txt": 22
+    "V2RAY_RAW.txt": 27,
+    "top100.txt": 24
   },
   "failed_sources": [
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
