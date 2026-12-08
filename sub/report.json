@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-08T17:48:35Z",
-  "run_number": 70,
+  "generated_at": "2026-12-08T18:00:30Z",
+  "run_number": 1,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -545,14 +545,14 @@
     },
     "cloudzy.tvbs747.eu.cc": {
       "first_seen": "2026-12-05T21:47:42Z",
-      "last_ok": "2026-12-07T05:08:15Z",
-      "success_streak": 3,
+      "last_ok": "2026-12-08T18:00:30Z",
+      "success_streak": 4,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
       "best_peak_mbps": 36.64,
       "best_tail_mbps": 36.35,
-      "verdict": "unlimited",
+      "verdict": "stable",
       "charging_axis": "sni_host",
       "tail_history": [
         {
@@ -566,6 +566,10 @@
         {
           "date": "2026-12-07",
           "val": 36.35
+        },
+        {
+          "date": "2026-12-08",
+          "val": 15.28
         }
       ]
     },
@@ -1548,30 +1552,84 @@
   },
   "top_links": [
     {
-      "link": "vless://ecffe5b3-14b2-4ecf-9fb5-98b9de1bcffd@188.114.98.0:443?security=tls&type=xhttp&path=%2F&sni=germ2-orng-hi-god-xn--fhq0la447aac5504dea701axr1g.maniyadg7shard.ir&fp=chrome&mode=stream-one&encryption=none&host=germ2-orng-hi-god-xn--fhq0la447aac5504dea701axr1g.maniyadg7shard.ir",
-      "domain": "germ2-orng-hi-god-xn--fhq0la447aac5504dea701axr1g.maniyadg7shard.ir",
-      "verdict": "unlimited",
-      "peak_mbps": 124.09,
-      "tail_mbps": 61.88,
-      "ping": 301,
+      "link": "vless://3efb8794-e226-4e87-a3df-0eddf5f5b17d@anghami.com:443?security=tls&type=ws&host=cloudzy.tvbs747.eu.cc&path=%2Fvless&sni=cloudzy.tvbs747.eu.cc&alpn=http%2F1.1&fp=unsafe&cs=TLS_AES_256_GCM_SHA384%3ATLS_CHACHA20_POLY1305_SHA256%3ATLS_AES_128_GCM_SHA256%3ATLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384%3ATLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384%3ATLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256%3ATLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256%3ATLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256%3ATLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256%3ATLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA%3ATLS_ECDHE_RSA_WITH_AES_256_CBC_SHA%3ATLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256%3ATLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22fragment%22%2C+%22settings%22%3A+%7B%22packets%22%3A+%22tlshello%22%2C+%22lengths%22%3A+%5B%220%22%2C+%22104%22%2C+%221%22%5D%2C+%22delays%22%3A+%5B%220%22%5D%2C+%22maxSplit%22%3A+%220%22%7D%7D%2C%7B%22type%22%3A+%22fragment%22%2C+%22settings%22%3A+%7B%22packets%22%3A+%221-1%22%2C+%22lengths%22%3A+%5B%22114%22%2C+%221%22%5D%2C+%22delays%22%3A+%5B%221%22%5D%2C+%22maxSplit%22%3A+%2211%22%7D%7D%5D%7D&encryption=none",
+      "domain": "cloudzy.tvbs747.eu.cc",
+      "verdict": "stable",
+      "peak_mbps": 32.92,
+      "tail_mbps": 15.28,
+      "ping": 769,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://3efb8794-e226-4e87-a3df-0eddf5f5b17d@anghami.com:443?security=tls&type=ws&host=cloudzy.tvbs747.eu.cc&path=%2Fvless&sni=cloudzy.tvbs747.eu.cc&alpn=http%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0&encryption=none",
+      "domain": "cloudzy.tvbs747.eu.cc",
+      "verdict": "stable",
+      "peak_mbps": 15.26,
+      "tail_mbps": 12.46,
+      "ping": 771,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://3efb8794-e226-4e87-a3df-0eddf5f5b17d@188.114.98.0:443?security=tls&type=ws&host=cloudzy.tvbs747.eu.cc&path=%2Fvless&sni=cloudzy.tvbs747.eu.cc&alpn=http%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0&encryption=none",
+      "domain": "cloudzy.tvbs747.eu.cc",
+      "verdict": "stable",
+      "peak_mbps": 13.67,
+      "tail_mbps": 11.92,
+      "ping": 764,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://3efb8794-e226-4e87-a3df-0eddf5f5b17d@shafaq.com:443?path=%2Fvless&security=tls&sni=cloudzy.tvbs747.eu.cc&type=ws&host=cloudzy.tvbs747.eu.cc&encryption=none",
+      "domain": "cloudzy.tvbs747.eu.cc",
+      "verdict": "stable",
+      "peak_mbps": 15.05,
+      "tail_mbps": 10.95,
+      "ping": 772,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://3efb8794-e226-4e87-a3df-0eddf5f5b17d@twitter.com:443?fp=safari&host=cloudzy.tvbs747.eu.cc&path=%2Fvless&security=tls&sni=cloudzy.tvbs747.eu.cc&type=ws&encryption=none",
+      "domain": "cloudzy.tvbs747.eu.cc",
+      "verdict": "stable",
+      "peak_mbps": 8.11,
+      "tail_mbps": 6.0,
+      "ping": 773,
       "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 38473,
-    "candidates": 1200,
-    "xray_pass": 140,
-    "sustained_pass": 1,
-    "best_tail_mbps": 61.88,
+    "raw_links": 38566,
+    "candidates": 1209,
+    "xray_pass": 139,
+    "sustained_pass": 5,
+    "best_tail_mbps": 15.28,
     "published": true,
-    "sources_ok": 43
+    "sources_ok": 45
   },
   "gates": {
+    "twitter.com": {
+      "tested": 1,
+      "alive": 1,
+      "best_tail": 6.0,
+      "unlimited": 0
+    },
+    "anghami.com": {
+      "tested": 2,
+      "alive": 2,
+      "best_tail": 15.28,
+      "unlimited": 0
+    },
+    "shafaq.com": {
+      "tested": 1,
+      "alive": 1,
+      "best_tail": 10.95,
+      "unlimited": 0
+    },
     "188.114.98.0": {
       "tested": 1,
       "alive": 1,
-      "best_tail": 61.88,
-      "unlimited": 1
+      "best_tail": 11.92,
+      "unlimited": 0
     }
   },
   "sources": {
@@ -1585,15 +1643,35 @@
     "sub.txt": 388,
     "all_sub.txt": 164,
     "tg:V2rayNodesFree": 139,
-    "vless.txt": 125,
     "tg:V2cnf": 121,
+    "vless.txt": 118,
     "tg:v2rayProxy": 103,
     "tg:VPNFreeConfig": 67,
     "tg:V2rayCollector": 48,
+    "top100.txt": 44,
     "tg:FreeV2RayConfig": 37,
     "tg:FreeV2rayConfig": 37,
     "tg:freev2rayconfig": 37,
-    "top100.txt": 29,
     "V2RAY_RAW.txt": 26
-  }
+  },
+  "failed_sources": [
+    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
+    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
+    "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/reality.txt",
+    "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/All_Configs_Sub.txt",
+    "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub1.txt",
+    "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/splitted/vless.txt",
+    "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
+    "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/vless",
+    "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/base64/vless",
+    "https://raw.githubusercontent.com/mfuu/v2ray/master/v2ray",
+    "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/vless",
+    "https://raw.githubusercontent.com/Barabama/FreeNodes/main/nodes/nodefree.txt",
+    "https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime",
+    "https://raw.githubusercontent.com/wuqb2i4f/xray-config-toolkit/main/output/vless.txt",
+    "https://raw.githubusercontent.com/swileran/v2ray-config-collector/main/output/vless.txt",
+    "https://raw.githubusercontent.com/miladtahanian/Config-Collector/main/vless.txt",
+    "https://raw.githubusercontent.com/ebrasha/free-v2ray-public-list/main/vless_configs.txt",
+    "https://raw.githubusercontent.com/zengfr/free-vpn-subscribe/main/vpn_sub_vless.txt"
+  ]
 }

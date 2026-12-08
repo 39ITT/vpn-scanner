@@ -542,14 +542,14 @@
   },
   "cloudzy.tvbs747.eu.cc": {
     "first_seen": "2026-12-05T21:47:42Z",
-    "last_ok": "2026-12-07T05:08:15Z",
-    "success_streak": 3,
+    "last_ok": "2026-12-08T18:00:30Z",
+    "success_streak": 4,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 36.64,
     "best_tail_mbps": 36.35,
-    "verdict": "unlimited",
+    "verdict": "stable",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -563,6 +563,10 @@
       {
         "date": "2026-12-07",
         "val": 36.35
+      },
+      {
+        "date": "2026-12-08",
+        "val": 15.28
       }
     ]
   },
