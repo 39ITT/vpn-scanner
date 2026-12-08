@@ -1,12 +1,24 @@
-# scanner.py — Oodi Scanner v3 (Clash/Sing-box + Shuffle + ASN Filter)
+# scanner.py — Oodi Scanner v3.2 (counter fix + CF early-stop + tg escape)
 import os, re, json, time, random, base64, socket, ipaddress, asyncio, subprocess, urllib.parse, html, sys, aiohttp
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+
+
+def _env_int(name, default):
+    try: return int(os.environ.get(name) or default)
+    except ValueError: return default
+
+
+def _env_float(name, default):
+    try: return float(os.environ.get(name) or default)
+    except ValueError: return default
+
 
 BOT_TOKEN = os.environ["BOT_TOKEN"]
 ADMIN_ID = os.environ["ADMIN_ID"]
 SCAN_MODE = (os.environ.get("SCAN_MODE") or "three_domains").strip()
 CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
-DIGEST_HOURS = float(os.environ.get("DIGEST_HOURS") or "6")   # إرسال دوري حتى لو ما تحسّن
+DIGEST_HOURS = _env_float("DIGEST_HOURS", 1.5)
 
 MIN_SPEED_MBPS = 0.5
 WALL_BUDGET = 480
@@ -23,9 +35,10 @@ STATS_PATH = "stats.json"
 SUB_DIR = "sub"
 CUSTOM_REMARK = "Oodi"
 
-# --- فلترة الشركات ---
-BLOCKED_ASNS = {"58224", "16322", "24631", "12880", "44244", "31549", "197207", "57218", "48309", "39501"}
-PREFERRED_ASNS = {"24940", "16276", "20473", "14061", "16509", "15169", "63949", "31898", "51167", "60781"}
+STICKY_BONUS = 1.15
+MAX_GH_PING_MS = _env_int("MAX_GH_PING_MS", 0)
+CF_PREFILTER_SECONDS = 45
+STATS_KEEP_RUNS = 300
 
 BASE_TARGETS = [
     "fastpay.iq", "shafaq.com", "switch.iq", "adjust-api.food.baly.iq",
@@ -72,9 +85,12 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/swileran/v2ray-config-collector/main/output/vless.txt",
     "https://raw.githubusercontent.com/miladtahanian/Config-Collector/main/vless.txt",
     "https://raw.githubusercontent.com/looomix/Node-Configs/main/configs/protocols/Vless.txt",
+    "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/vless.txt",
+    "https://raw.githubusercontent.com/ebrasha/free-v2ray-public-list/main/vless_configs.txt",
+    "https://raw.githubusercontent.com/zengfr/free-vpn-subscribe/main/vpn_sub_vless.txt",
+    "https://raw.githubusercontent.com/mehrtat/vless-collector/main/vless.txt",
 ]
 
-# --- مصادر خارج GitHub: مرايا CDN + قنوات تيليجرام العامة (بدون API) ---
 MIRROR_HOSTS = [
     "https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}/{path}",
     "https://fastly.jsdelivr.net/gh/{owner}/{repo}@{branch}/{path}",
@@ -309,11 +325,43 @@ def build_front_candidate(link, front_address, charging_axis=None):
         return urllib.parse.urlunparse(parsed._replace(netloc=f"{parsed.username}@{front_address}:{port}", query=urllib.parse.urlencode(query, doseq=True), fragment=""))
     except Exception: return None
 
-# --- ترتيب المرشحين بالأولوية: الدومينات اللي نجحت سابقاً (من front_domains.json) أولاً ---
+def raw_backend(link):
+    try:
+        parsed = urllib.parse.urlparse(normalize_link_scheme(link))
+        q = urllib.parse.parse_qs(parsed.query)
+        host_val = urllib.parse.unquote(q.get("host", [""])[0]).strip()
+        sni_val = urllib.parse.unquote(q.get("sni", [""])[0]).strip()
+        orig = parsed.hostname or ""
+        real = host_val or sni_val or (orig if not is_ip_address(orig) else "")
+        return real.lower()
+    except Exception:
+        return ""
+
+async def filter_cf_backends(raw_links, front_domains, budget_s=CF_PREFILTER_SECONDS, resolver=None):
+    resolver = resolver or resolves_to_cf
+    start = time.time(); cache = {}; kept = []; checked = 0
+    good_verdicts = ("stable", "unlimited", "candidate", "recovering")
+    def prio(link):
+        return 0 if front_domains.get(raw_backend(link), {}).get("verdict") in good_verdicts else 1
+    ordered = sorted(raw_links, key=prio)
+    sem = asyncio.Semaphore(100)
+    async def check(link):
+        b = raw_backend(link)
+        if not b or is_ip_address(b) or not is_valid_public_host(b): return None
+        if b not in cache:
+            async with sem:
+                if b not in cache: cache[b] = await resolver(b, timeout=2)
+        return link if cache[b] else None
+    for i in range(0, len(ordered), 500):
+        if time.time() - start > budget_s: break
+        chunk = ordered[i:i + 500]
+        res = await asyncio.gather(*[check(l) for l in chunk])
+        checked += len(chunk); kept.extend(r for r in res if r)
+    return kept, {"checked": checked, "kept": len(kept), "hosts": len(cache)}
+
 VERDICT_PRIOR = {"unlimited": 0, "stable": 0, "candidate": 1, "recovering": 1, "unknown": 2, "cut_slow": 3, "cut_early": 4, "dead": 5}
 
 def load_front_scores(stats, proven_fronts=None):
-    """أفضل النتائج السابقة لكل بوابة (فرونت): من سجل الجولات + البوابات اللي نجحت بالمنشور"""
     scores = {}
     def slot(g):
         return scores.setdefault(g, {"tested": 0, "alive": 0, "unlimited": 0, "best_tail": 0.0, "proven": False})
@@ -333,7 +381,6 @@ def load_front_scores(stats, proven_fronts=None):
     return scores
 
 def prioritize_candidates(seen, front_domains, cap=1200, explore_ratio=0.2, front_scores=None):
-    """ترتيب المرشحين: (خلفية مجرّبة + بوابة مجرّبة) أولاً + نسبة استكشاف"""
     front_scores = front_scores or {}
     tiers = {}
     for mod in seen:
@@ -361,33 +408,61 @@ def prioritize_candidates(seen, front_domains, cap=1200, explore_ratio=0.2, fron
     random.shuffle(picked)
     return picked[:cap]
 
-# --- قراءة السرعة والبينج من اسم الرابط ---
 def parse_link_name(frag):
     m = re.match(r"(\d+)mps/(\d+)ms", (frag or "").strip())
     if m: return float(m.group(1)), int(m.group(2))
     return 0.0, 0
 
-# --- بناء روابط الاشتراك: التسمية = السرعة + البينج فقط ---
 def make_link_name(link, tail, ping):
     return f"{int(round(tail))}mps/{int(round(ping))}ms"
 
-def build_subscription(top, old_links, prev_report):
-    prev_metrics = {}
-    for tl in (prev_report.get("top_links") or []):
-        prev_metrics[tl.get("link", "").split("#")[0]] = tl
-    links_out = []
-    for l in old_links:
-        base = l.split("#")[0]
-        m = prev_metrics.get(base)
-        links_out.append(f"{base}#{make_link_name(base, m.get('tail_mbps', 0), m.get('ping', 0))}" if m else l)
-    published = []
+def load_previous_links(path=None):
+    path = path or os.path.join(SUB_DIR, "plain.txt")
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return [l.strip() for l in f if l.strip().startswith("vless://")]
+    except Exception:
+        return []
+
+def build_shortlist(alive_links, old_set, limit):
+    alive = sorted(alive_links, key=lambda x: x["ping"])
+    prev_alive = [x for x in alive if x["config"].split("#")[0] in old_set]
+    others = [x for x in alive if x["config"].split("#")[0] not in old_set]
+    return (prev_alive + others)[:max(limit, len(prev_alive))]
+
+def pick_final(ranked_items, old_set, n_final, extra_cap=4):
+    final = ranked_items[:n_final]
+    extra = [x for x in ranked_items[n_final:] if x["config"].split("#")[0] in old_set][:extra_cap]
+    return final + extra
+
+def rank_for_publish(tested, old_set):
+    def key(x):
+        bonus = STICKY_BONUS if x["config"].split("#")[0] in old_set else 1.0
+        return (-(x.get("tail_mbps", 0) * bonus), VERDICT_RANK.get(x.get("verdict", ""), 9), x.get("ping", 999))
+    return sorted(tested, key=key)
+
+def build_entries(top):
+    entries = []
     for item in top:
         base = item["config"].split("#")[0]
-        if any(x.split("#")[0] == base for x in links_out): continue
         name = make_link_name(item["config"], item.get("tail_mbps", 0), item.get("ping", 0))
-        links_out.append(f"{base}#{name}")
-        published.append((item, name))
-    return links_out, published
+        entries.append([item.get("tail_mbps", 0), item.get("ping", 0), f"{base}#{name}", item.get("verdict", "")])
+    return entries
+
+def hours_since_last_notify(runs, now=None):
+    now = now or datetime.now(timezone.utc)
+    for run in reversed((runs or [])[-12:]):
+        if run.get("notified"):
+            try:
+                t = datetime.strptime(run.get("ts", ""), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                return (now - t).total_seconds() / 3600
+            except Exception:
+                pass
+            break
+    return 99.0
+
+def should_notify(best_tail, prev_bar, hours_since, digest_hours):
+    return (best_tail > prev_bar + 0.01) or (hours_since >= digest_hours)
 
 def build_stream_settings(net, security, host_hdr, sni, path, service_name="", fp="chrome", alpn=None, allow_insecure=False, mode="auto"):
     if net not in ("xhttp", "ws", "grpc", "httpupgrade") or security != "tls": return None
@@ -450,7 +525,6 @@ async def test_ping_only(link, local_port, semaphore):
         return None
 
 async def sustained_test(link, local_port, semaphore, samples_n=12, chunk_mb=10):
-    """قياس السرعة المستمرة + كشف حد البيانات (cap)"""
     async with semaphore:
         outbound = parse_vless_to_outbound(link)
         if not outbound: return None
@@ -478,12 +552,12 @@ async def sustained_test(link, local_port, semaphore, samples_n=12, chunk_mb=10)
             try: proc.terminate(); await proc.wait()
             except Exception: pass
             if os.path.exists(cfg_path): os.remove(cfg_path)
-        
+
         if not speeds: return {"peak_mbps": 0.0, "tail_mbps": 0.0, "bytes_mb": round(bytes_mb, 1), "verdict": "rejected", "samples": [], "cap_mb": cap_mb}
-        
+
         peak = max(speeds); tail = sum(speeds[-3:]) / min(3, len(speeds))
         if peak <= 0: verdict = "dead"
-        elif tail < MIN_SPEED_MBPS: verdict = "rejected" 
+        elif tail < MIN_SPEED_MBPS: verdict = "rejected"
         else:
             ratio = tail / peak
             if ratio < 0.15: verdict = "cut_early"
@@ -493,7 +567,6 @@ async def sustained_test(link, local_port, semaphore, samples_n=12, chunk_mb=10)
         return {"peak_mbps": round(peak, 2), "tail_mbps": round(tail, 2), "bytes_mb": round(bytes_mb, 1), "verdict": verdict, "samples": speeds, "cap_mb": cap_mb}
 
 async def quick_speed_test(link, local_port, semaphore):
-    """فحص سريع للسرعة (2×5MB) قبل الفحص الثقيل"""
     return await sustained_test(link, local_port, semaphore, samples_n=2, chunk_mb=5)
 
 async def scan_pool_unlimited(pool, max_seconds=None):
@@ -541,7 +614,6 @@ def decode_vless_only(text):
         if line.startswith("vless://"): lines.append(line)
     return lines
 
-# --- روابط VLESS من HTML/نص (تيليجرام + مرايا) ---
 def is_html(text):
     head = (text or "")[:300].lower()
     return "<html" in head or "<!doctype" in head or "<body" in head
@@ -554,7 +626,6 @@ def extract_vless(text):
         if len(link) > 12: out.append(link)
     return out
 
-# --- استخراج روابط من كتل base64 المنشورة داخل الصفحة ---
 def extract_b64_vless(text):
     out = []
     if not text: return out
@@ -567,7 +638,6 @@ def extract_b64_vless(text):
             out += [l.strip() for l in d.splitlines() if l.strip().startswith("vless://")]
     return out
 
-# --- توليد المرايا الخارجية لنفس المصدر ---
 def mirror_urls(url):
     m = re.match(r"https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/(.*)$", url)
     if not m: return []
@@ -576,7 +646,6 @@ def mirror_urls(url):
     out += [pre + url for pre in MIRROR_PROXIES]
     return out
 
-# --- قناة تيليجرام العامة: معاينة عامة بدون API ---
 async def fetch_telegram(session, channel, pages=2):
     links = set(); url = "https://t.me/s/" + channel
     for _ in range(pages):
@@ -593,7 +662,6 @@ async def fetch_telegram(session, channel, pages=2):
         url = "https://t.me/s/" + channel + "?before=" + str(min(ids))
     return links
 
-# ================= محرّك المصادر v2 =================
 SOURCE_REPOS = [
     ("0xRadikal", "Free-v2ray-Configs", "main"), ("SoliSpirit", "v2ray-configs", "main"),
     ("xiaoji235", "airport-free", "main"), ("MatinGhanbari", "v2ray-configs", "main"),
@@ -606,6 +674,8 @@ SOURCE_REPOS = [
     ("soroushmirzaei", "telegram-configs-collector", "main"), ("mfuu", "v2ray", "master"),
     ("swileran", "v2ray-config-collector", "main"), ("miladtahanian", "Config-Collector", "main"),
     ("wuqb2i4f", "xray-config-toolkit", "main"), ("gfpcom", "free-proxy-list", "main"),
+    ("ebrasha", "free-v2ray-public-list", "main"), ("zengfr", "free-vpn-subscribe", "main"),
+    ("mehrtat", "vless-collector", "main"),
 ]
 TELEGRAM_SEED = [
     "VPNFreeConfig", "V2rayCollector", "freev2rayconfig", "v2ray_configs", "V2Ray_Configs",
@@ -634,7 +704,6 @@ def cache_save(path, value):
     except Exception: pass
 
 async def fetch_text(session, url, timeout=25, retries=1):
-    """جلب نص مع إعادة محاولة بسيطة"""
     for attempt in range(retries + 1):
         try:
             async with session.get(url, timeout=aiohttp.ClientTimeout(total=timeout)) as r:
@@ -646,14 +715,13 @@ async def fetch_text(session, url, timeout=25, retries=1):
 def _pick_repo_file(f, size=0):
     low = f.lower(); base = low.rsplit("/", 1)[-1]
     if base.startswith(".") or "/archive/" in low or "/test" in low: return False
-    if "iraq" in low: return True                      # ملفات العراق أولاً
+    if "iraq" in low: return True
     if size and size > 3_000_000 and "iraq" not in low: return False
     if base in ("vless", "sub", "v2ray", "all", "config", "all_configs"): return True
     if base.endswith((".txt", ".json", ".yaml", ".yml")) and any(k in low for k in ("vless", "sub", "config", "all")): return True
     return False
 
 async def repo_file_urls(session, owner, repo, branch, limit=5):
-    """اكتشاف مسارات الملفات الحالية داخل المستودع عبر jsDelivr (يعمل حتى لو تغيّرت الأسماء)"""
     key = f"{owner}/{repo}@{branch}"
     cached = cache_load(REPO_CACHE_PATH, REPO_CACHE_TTL) or {}
     files = cached.get(key)
@@ -686,7 +754,6 @@ async def repo_file_urls(session, owner, repo, branch, limit=5):
     return urls
 
 async def discover_channels(session, base=None, expand=40, min_links=5):
-    """القنوات الأساسية + توسيع تلقائي بقنوات مرتبطةfound من صفحاتها"""
     base = base or TELEGRAM_SEED
     cached = cache_load(CHANNEL_CACHE_PATH, CHANNEL_CACHE_TTL)
     if cached: return cached
@@ -713,10 +780,10 @@ async def discover_channels(session, base=None, expand=40, min_links=5):
     return channels
 
 async def fetch_all_sources():
-    """محرّك المصادر v2: روابط مباشرة + اكتشاف تلقائي لملفات المستودعات + قنوات تيليجرام (+توسّع)"""
     links = set(); sources_ok = 0; per_source = {}
     headers = {"User-Agent": UA}
     sem = asyncio.Semaphore(24)
+    failed = []; recovered = set()
     async with aiohttp.ClientSession(headers=headers) as session:
         async def get_links(url):
             async with sem:
@@ -726,9 +793,8 @@ async def fetch_all_sources():
             found = decode_vless_only(txt)
             return found if found else extract_vless(txt)
 
-        # 1) المصادر المباشرة (GitHub raw)
         results = await asyncio.gather(*[get_links(u) for u in CONFIG_SOURCES], return_exceptions=True)
-        failed = []; dead_repos = set()
+        dead_repos = set()
         for url, res in zip(CONFIG_SOURCES, results):
             if isinstance(res, list) and res:
                 links.update(res); sources_ok += 1
@@ -738,7 +804,6 @@ async def fetch_all_sources():
                 m = re.match(r"https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/", url)
                 if m: dead_repos.add((m.group(1), m.group(2)))
 
-        # 2) قنوات تيليجرام (+ التوسع التلقائي)
         channels = await discover_channels(session)
         tg = await asyncio.gather(*[fetch_telegram(session, c) for c in channels], return_exceptions=True)
         for c, res in zip(channels, tg):
@@ -746,19 +811,16 @@ async def fetch_all_sources():
                 links.update(res); sources_ok += 1
                 per_source["tg:" + c] = len(res)
 
-        # 3) مرايا خارجية للمصادر المباشرة الفاشلة
         jobs = []
         for u in failed:
             for m in mirror_urls(u): jobs.append((u, m))
         if jobs:
             res2 = await asyncio.gather(*[get_links(m) for _, m in jobs], return_exceptions=True)
-            done = set()
             for (orig, _), r in zip(jobs, res2):
-                if orig in done: continue
+                if orig in recovered: continue
                 if isinstance(r, list) and r:
-                    links.update(r); sources_ok += 1; done.add(orig)
+                    links.update(r); sources_ok += 1; recovered.add(orig)
 
-        # 4) اكتشاف تلقائي لملفات المستودعات الميتة (jsDelivr + raw) — يتخطى لو الوقت ضاق
         repo_urls = []
         if remaining() > 240:
             for owner, repo, branch in SOURCE_REPOS:
@@ -771,48 +833,8 @@ async def fetch_all_sources():
                     links.update(r); sources_ok += 1
                     per_source[u.rsplit("/", 1)[-1]] = len(r)
 
-    return list(links), sources_ok, per_source
+    return list(links), sources_ok, per_source, {"failed": failed, "mirror_ok": len(recovered)}
 
-# --- دالة فحص ASN (الشركة المالكة) ---
-# --- فحص ASN بالدفعات: ip-api batch يقبل 100 IP بطلب واحد (يتفادى حد 45/دقيقة) ---
-async def check_asn_batch(hosts, session):
-    scores = {}; ips = {}
-    loop = asyncio.get_running_loop(); sem = asyncio.Semaphore(50)
-    async def resolve(h):
-        async with sem:
-            try:
-                infos = await asyncio.wait_for(loop.getaddrinfo(h, None, family=socket.AF_INET, type=socket.SOCK_STREAM), 3)
-                return h, infos[0][4][0]
-            except Exception:
-                return h, None
-    for h, ip in await asyncio.gather(*[resolve(h) for h in hosts]):
-        if ip: ips[h] = ip
-    uniq = sorted(set(ips.values()))
-    chunks = [uniq[i:i+100] for i in range(0, len(uniq), 100)]
-    async def batch(chunk):
-        try:
-            async with session.post("http://ip-api.com/batch?fields=status,as,query", json=chunk, timeout=aiohttp.ClientTimeout(total=20)) as r:
-                if r.status != 200: return {}
-                data = await r.json(content_type=None)
-        except Exception:
-            return {}
-        out = {}
-        for row in (data if isinstance(data, list) else []):
-            if not isinstance(row, dict): continue
-            m = re.search(r"AS(\d+)", row.get("as", "") or "")
-            out[row.get("query", "")] = m.group(1) if m else ""
-        return out
-    resolved = {}
-    for res in await asyncio.gather(*[batch(c) for c in chunks]):
-        resolved.update(res)
-    for h, ip in ips.items():
-        asn = resolved.get(ip, "")
-        if asn in BLOCKED_ASNS: scores[h] = -1
-        elif asn in PREFERRED_ASNS: scores[h] = 1
-        else: scores[h] = 0
-    return scores
-
-# --- محولات Clash و Sing-box ---
 def generate_clash(links):
     yaml_str = "proxies:\n"
     for i, link in enumerate(links):
@@ -824,7 +846,7 @@ def generate_clash(links):
             ws_path = q.get("path", ["/"])[0]
             host = q.get("host", [""])[0]
             uuid = p.username
-            
+
             yaml_str += f"  - name: \"Oodi_{i+1}\"\n"
             yaml_str += f"    type: vless\n"
             yaml_str += f"    server: {p.hostname}\n"
@@ -854,7 +876,7 @@ def generate_singbox(links):
             ws_path = q.get("path", ["/"])[0]
             host = q.get("host", [""])[0]
             uuid = p.username
-            
+
             outbound = {
                 "type": "vless",
                 "tag": f"Oodi_{i+1}",
@@ -877,13 +899,42 @@ def generate_singbox(links):
         except: pass
     return json.dumps({"outbounds": outbounds}, indent=2)
 
+def split_message(text, limit=3800):
+    parts, cur = [], ""
+    for line in text.split("\n"):
+        while len(line) > limit:
+            if cur:
+                parts.append(cur); cur = ""
+            parts.append(line[:limit]); line = line[limit:]
+        if cur and len(cur) + len(line) + 1 > limit:
+            parts.append(cur); cur = ""
+        cur = f"{cur}\n{line}" if cur else line
+    if cur: parts.append(cur)
+    return parts or [""]
+
+def _escape_code_blocks(text):
+    """Escape HTML special chars inside <code>...</code> only.
+    Telegram renders &amp;→&, &lt;→<, &gt;→> so copied URLs stay intact.
+    Tags outside <code> (like <b>) are preserved."""
+    def rep(m):
+        return "<code>" + html.escape(m.group(1), quote=False) + "</code>"
+    return re.sub(r"<code>(.*?)</code>", rep, text, flags=re.DOTALL)
+
 async def send_telegram_arabic(text):
+    text = _escape_code_blocks(text)
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
     keyboard = {"inline_keyboard": [[{"text": "🎯 فحص الشبكة (Mix)", "callback_data": "gh_domains"}], [{"text": "📊 حالة البوت", "callback_data": "check_status"}]]}
-    payload = {"chat_id": ADMIN_ID, "text": text, "parse_mode": "HTML", "reply_markup": keyboard, "disable_web_page_preview": True}
+    chunks = split_message(text)
     try:
-        async with aiohttp.ClientSession() as session: await session.post(url, json=payload, timeout=aiohttp.ClientTimeout(total=15))
-    except Exception: pass
+        async with aiohttp.ClientSession() as session:
+            for i, part in enumerate(chunks):
+                payload = {"chat_id": ADMIN_ID, "text": part, "parse_mode": "HTML", "disable_web_page_preview": True}
+                if i == len(chunks) - 1: payload["reply_markup"] = keyboard
+                async with session.post(url, json=payload, timeout=aiohttp.ClientTimeout(total=15)) as r:
+                    if r.status != 200:
+                        print(f"[telegram] HTTP {r.status}: {(await r.text())[:200]}")
+    except Exception as e:
+        print(f"[telegram] send failed: {type(e).__name__}")
 
 async def refresh_cf_pool():
     candidates = sample_cf_ips(50); live_ips = []; sem = asyncio.Semaphore(20)
@@ -901,12 +952,13 @@ async def refresh_cf_pool():
     return best_ips
 
 async def run_scanner():
+    asyncio.get_running_loop().set_default_executor(ThreadPoolExecutor(max_workers=64))
     front_domains = load_front_domains(); stats = load_json(STATS_PATH, {"runs": []})
     discovered = await discover_fronts(front_domains); new_domains = len(discovered)
     cf_pool = await refresh_cf_pool() if SCAN_MODE == "clean_ip" else load_cf_pool()
 
     if not os.path.exists("./xray"): await send_telegram_arabic("❌ ملف <code>./xray</code> غير موجود!"); return
-    raw_links, sources_ok, per_source = await fetch_all_sources()
+    raw_links, sources_ok, per_source, src_info = await fetch_all_sources()
     if not raw_links: await send_telegram_arabic("⚠️ تعذر جلب روابط VLESS."); save_json(FRONT_DOMAINS_PATH, front_domains); return
     random.shuffle(raw_links)
 
@@ -915,7 +967,6 @@ async def run_scanner():
     elif SCAN_MODE in ("domain_exploit", "three_domains"):
         targets = list(BASE_TARGETS) + [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]
         targets = list(dict.fromkeys(targets))
-        # بوابات جديدة مكتشفة (دومينات عراقية ورا Cloudflare) مرتبة بالأحكام السابقة
         extra_fronts = sorted(discovered, key=lambda d: VERDICT_PRIOR.get(front_domains.get(d, {}).get("verdict", "unknown"), 2))[:6]
         targets = list(dict.fromkeys(targets + extra_fronts))
         mode_title = f"الشبكة الموحدة ({len(targets)} بوابة)"; prefix = "Mix"
@@ -930,32 +981,19 @@ async def run_scanner():
 
     if not targets: await send_telegram_arabic("⚠️ لا توجد بوابات فعّالة."); save_json(FRONT_DOMAINS_PATH, front_domains); return
 
-    # --- فلترة ASN قبل بناء المرشحين ---
-    unique_backends = set()
-    for link in raw_links:
-        try:
-            p = urllib.parse.urlparse(normalize_link_scheme(link))
-            q = urllib.parse.parse_qs(p.query)
-            backend = q.get("host", [""])[0] or q.get("sni", [""])[0] or p.hostname
-            if backend and is_valid_public_host(backend) and not is_ip_address(backend):
-                unique_backends.add(backend)
-        except: pass
-
-    bad_backends = set()
-    async with aiohttp.ClientSession() as session:
-        sample_backends = list(unique_backends)[:1000]
-        asn_scores = await check_asn_batch(sample_backends, session)
-        bad_backends = {b for b, s in asn_scores.items() if s == -1}
+    # --- فلتر كلاودفلير: إذا رجع 0، لا فائدة من الفحص الكامل (كل السيرفرات ستفشل) ---
+    cf_links, cf_stats = await filter_cf_backends(raw_links, front_domains)
+    if not cf_links:
+        await send_telegram_arabic(
+            f"⚠️ <b>لا مرشحين:</b> كل السيرفرات ({len(raw_links)}) مو خلف كلاودفلير.\n"
+            f"فحصنا <b>{cf_stats['checked']}</b> سيرفر، <b>0</b> مؤهل.\n"
+            f"<i>هذا يعني: المصادر تعاني، أو السيرفرات ليست CF-hosted.</i>"
+        )
+        save_json(FRONT_DOMAINS_PATH, front_domains)
+        return
 
     seen = set()
-    for link in raw_links:
-        try:
-            p = urllib.parse.urlparse(normalize_link_scheme(link))
-            q = urllib.parse.parse_qs(p.query)
-            backend = q.get("host", [""])[0] or q.get("sni", [""])[0] or p.hostname
-            if backend in bad_backends: continue
-        except: pass
-        
+    for link in cf_links:
         for front in targets:
             axis = front_domains.get(front, {}).get("charging_axis")
             mod = build_front_candidate(link, front, charging_axis=axis)
@@ -970,7 +1008,14 @@ async def run_scanner():
                     h = urllib.parse.urlparse(line.strip()).hostname
                     if h: proven_fronts.append(h)
         except Exception: pass
-    candidates = prioritize_candidates(seen, front_domains, 1200, front_scores=load_front_scores(stats, proven_fronts)); total_candidates = len(candidates)
+    candidates = prioritize_candidates(seen, front_domains, 1200, front_scores=load_front_scores(stats, proven_fronts))
+
+    old_links = load_previous_links()
+    old_bases = [l.split("#")[0] for l in old_links]
+    old_set = set(old_bases)
+    cand_set = set(candidates)
+    candidates = [b for b in old_bases if b not in cand_set] + candidates
+    total_candidates = len(candidates)
 
     if not candidates: await send_telegram_arabic("⚠️ لم يتم العثور على روابط."); save_json(FRONT_DOMAINS_PATH, front_domains); return
 
@@ -978,19 +1023,18 @@ async def run_scanner():
     if not alive_links:
         await send_telegram_arabic(f"⚠️ <b>تقرير ({mode_title}):</b>\n• الإجمالي: <b>{len(raw_links)}</b> | بوابات: <b>{len(targets)}</b>\n• مرشحين: <b>{total_candidates}</b> | Xray: <b>0</b>"); save_json(FRONT_DOMAINS_PATH, front_domains); return
 
-    alive_links = [x for x in alive_links if x["ping"] <= 350] or alive_links[:2]
-    alive_links.sort(key=lambda x: x["ping"]); sus_sem = asyncio.Semaphore(6)
-    shortlist = alive_links[:40] if remaining() > 200 else alive_links[:20]
+    if MAX_GH_PING_MS > 0:
+        alive_links = [x for x in alive_links if x["ping"] <= MAX_GH_PING_MS or x["config"].split("#")[0] in old_set] or alive_links[:2]
+    sus_sem = asyncio.Semaphore(6)
+    shortlist = build_shortlist(alive_links, old_set, 40 if remaining() > 200 else 20)
 
-    # مرحلة 1: فحص سريع (2×5MB) لترتيب المرشحين بالسرعة الفعلية (مو بالبينج)
     quick = await asyncio.gather(*[quick_speed_test(item["config"], 24000 + i, sus_sem) for i, item in enumerate(shortlist)], return_exceptions=True)
     ranked = [(q, it) for q, it in zip(quick, shortlist) if isinstance(q, dict) and max(q.get("peak_mbps", 0), q.get("tail_mbps", 0)) >= MIN_SPEED_MBPS]
     ranked.sort(key=lambda x: -max(x[0].get("peak_mbps", 0), x[0].get("tail_mbps", 0)))
     n_final = 12 if remaining() > 190 else (8 if remaining() > 130 else 4)
-    final = [it for _, it in ranked[:n_final]]
-    if not final: final = shortlist[:6]   # لا مرشحين بالسرعة → خذ أسرع حسب البينج
+    final = pick_final([it for _, it in ranked], old_set, n_final)
+    if not final: final = shortlist[:6]
 
-    # مرحلة 2: فحص ثقيل (12×10MB) لكشف حد البيانات والزيرو ريتينج
     sus_results = await asyncio.gather(*[sustained_test(item["config"], 25000 + i, sus_sem) for i, item in enumerate(final)], return_exceptions=True)
 
     tested = []
@@ -1001,17 +1045,19 @@ async def run_scanner():
         tested.append(item)
 
     prev_bar = stats["runs"][-1].get("published_best_tail_mbps", 0) if stats["runs"] else 0.0
+    failed_n = len(src_info["failed"])
 
     if not tested:
-        # ما لقى سيرفر → ما ننشر ولا نرسل (المشترك القديم يبقى)، بس ننبّه إذا الفحص فشل 3 مرات متتالية
-        stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(CONFIG_SOURCES) + sum(1 for k in per_source if k.startswith("tg:")), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": 0, "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": 0, "published": False, "published_best_tail_mbps": prev_bar})
+        stats["counter"] = int(stats.get("counter", 0)) + 1
+        stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(CONFIG_SOURCES) + sum(1 for k in per_source if k.startswith("tg:")), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": 0, "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": 0, "published": False, "published_best_tail_mbps": prev_bar, "failed_sources": failed_n})
+        stats["runs"] = stats["runs"][-STATS_KEEP_RUNS:]
         save_json(STATS_PATH, stats); save_json(FRONT_DOMAINS_PATH, front_domains)
         streak = 0
         for run in reversed(stats["runs"][-6:-1]):
             if run.get("sustained_pass", 0) == 0: streak += 1
             else: break
         if streak >= 3:
-            await send_telegram_arabic(f"⚠️ <b>تنبيه:</b> الفحص ما لقى أي سيرفر {streak} مرات متتالية (مرشحين: <b>{total_candidates}</b> | Xray: <b>{xray_pass}</b> | مصاد: <b>{sources_ok}</b>).")
+            await send_telegram_arabic(f"⚠️ <b>تنبيه:</b> الفحص ما لقى أي سيرفر {streak} مرات متتالية (مرشحين: <b>{total_candidates}</b> | Xray: <b>{xray_pass}</b> | مصادر: <b>{sources_ok}</b>).")
         return
 
     domain_results = {}
@@ -1029,7 +1075,6 @@ async def run_scanner():
         ensure_front_domain(front_domains, domain)
         update_domain_state(front_domains[domain], pick_domain_verdict(agg["verdicts"]), agg["peak"], agg["tail"])
 
-    # --- ملخص البوابات (الفرونت) مع علامة الزيرو ريتينج ---
     gate_results = {}
     for item in tested:
         gate = urllib.parse.urlparse(item["config"]).hostname or "?"
@@ -1057,63 +1102,32 @@ async def run_scanner():
                 if j == 0: item["suspicious"] = True
             except Exception: pass
 
-    # --- الترتيب بالسرعة: الأسرع أولاً ---
-    tested.sort(key=lambda x: (-x.get("tail_mbps", 0), VERDICT_RANK.get(x.get("verdict", ""), 9), x.get("ping", 999)))
-    top = tested[:10]
+    top = rank_for_publish(tested, old_set)[:10]
     best_tail = max([it.get("tail_mbps", 0) for it in top]) if top else 0.0
 
-    # --- الاشتراك يتحدّث دائماً: نحتفظ بالأفضل القديم + الجديد ---
-    plain_path = os.path.join(SUB_DIR, "plain.txt")
-    old_links = []
-    if os.path.exists(plain_path):
-        with open(plain_path, "r", encoding="utf-8") as f:
-            old_links = [l.strip() for l in f if l.strip()]
-    prev_report = load_json(os.path.join(SUB_DIR, "report.json"), {})
-    new_links, published_new = build_subscription(top, [], prev_report)
-
-    merged = {}
-    for l in old_links:
-        sp, pn = parse_link_name(l.split("#")[-1])
-        merged[l.split("#")[0]] = [sp, pn, l, ""]
-    for item, name in published_new:
-        b = item["config"].split("#")[0]
-        merged[b] = [item.get("tail_mbps", 0), item.get("ping", 0), f"{b}#{name}", item.get("verdict", "")]
-    entries = sorted(merged.values(), key=lambda x: -x[0])[:15]
+    entries = build_entries(top)
     links_out = [e[2] for e in entries]
-    published = entries[:10]
-
-    # --- الخلط العشوائي ---
-    random.shuffle(links_out)
+    published = entries
 
     plain = "\n".join(links_out) + ("\n" if links_out else ""); b64 = base64.b64encode(plain.encode()).decode() if plain else ""
     os.makedirs(SUB_DIR, exist_ok=True)
     with open(os.path.join(SUB_DIR, "plain.txt"), "w") as f: f.write(plain)
     with open(os.path.join(SUB_DIR, "base64.txt"), "w") as f: f.write(b64)
-    
-    # --- إنتاج ملفات Clash و Sing-box ---
-    clash_yaml = generate_clash(links_out)
-    with open(os.path.join(SUB_DIR, "clash.yaml"), "w") as f: f.write(clash_yaml)
-    
-    singbox_json = generate_singbox(links_out)
-    with open(os.path.join(SUB_DIR, "singbox.json"), "w") as f: f.write(singbox_json)
+    with open(os.path.join(SUB_DIR, "clash.yaml"), "w") as f: f.write(generate_clash(links_out))
+    with open(os.path.join(SUB_DIR, "singbox.json"), "w") as f: f.write(generate_singbox(links_out))
     publish = True
-    new_bar = round(entries[0][0], 2) if entries else prev_bar
+    new_bar = round(best_tail, 2)
 
-    # --- متى نرسل؟ تحسّن في السرعة أو حل دور التذكير الدوري ---
-    hours_since = 99.0
-    for run in reversed(stats.get("runs", [])[-12:]):
-        if run.get("notified"):
-            try:
-                t = datetime.strptime(run.get("ts", ""), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-                hours_since = (datetime.now(timezone.utc) - t).total_seconds() / 3600
-            except Exception: pass
-            break
-    notify = (best_tail > prev_bar + 0.01) or (hours_since >= DIGEST_HOURS)
+    hours_since = hours_since_last_notify(stats.get("runs", []))
+    notify = should_notify(best_tail, prev_bar, hours_since, DIGEST_HOURS)
 
-    stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(CONFIG_SOURCES) + sum(1 for k in per_source if k.startswith("tg:")), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "new_domains": new_domains, "deaths_this_week": sum(1 for e in front_domains.values() if e.get("verdict") == "dead"), "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": round(best_tail, 2), "published": publish, "published_best_tail_mbps": round(new_bar, 2), "notified": notify, "gates": {g: {"tested": b["tested"], "alive": b["alive"], "best_tail": round(b["best_tail"], 2), "unlimited": b["unlimited"]} for g, b in gate_results.items()}, "top_sources": dict(sorted(per_source.items(), key=lambda x: -x[1])[:12])})
-    run_number = len(stats["runs"]); save_json(STATS_PATH, stats)
+    stats["counter"] = int(stats.get("counter", 0)) + 1
+    run_number = stats["counter"]
+    stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(CONFIG_SOURCES) + sum(1 for k in per_source if k.startswith("tg:")), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "new_domains": new_domains, "deaths_this_week": sum(1 for e in front_domains.values() if e.get("verdict") == "dead"), "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": round(best_tail, 2), "published": publish, "published_best_tail_mbps": new_bar, "notified": notify, "failed_sources": failed_n, "cf_checked": cf_stats["checked"], "cf_kept": cf_stats["kept"], "gates": {g: {"tested": b["tested"], "alive": b["alive"], "best_tail": round(b["best_tail"], 2), "unlimited": b["unlimited"]} for g, b in gate_results.items()}, "top_sources": dict(sorted(per_source.items(), key=lambda x: -x[1])[:12])})
+    stats["runs"] = stats["runs"][-STATS_KEEP_RUNS:]
+    save_json(STATS_PATH, stats)
 
-    report = {"generated_at": now_iso(), "run_number": run_number, "domains": front_domains, "top_links": [{"link": it["config"], "domain": link_domain(it["config"]), "verdict": it.get("verdict", ""), "peak_mbps": it.get("peak_mbps", 0), "tail_mbps": it.get("tail_mbps", 0), "ping": it.get("ping", 0), "charging_axis": front_domains.get(link_domain(it["config"]), {}).get("charging_axis")} for it in top], "stats": {"raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "best_tail_mbps": round(best_tail, 2), "published": publish, "sources_ok": sources_ok}, "gates": {g: {"tested": b["tested"], "alive": b["alive"], "best_tail": round(b["best_tail"], 2), "unlimited": b["unlimited"]} for g, b in gate_results.items()}, "sources": dict(sorted(per_source.items(), key=lambda x: -x[1])[:20])}
+    report = {"generated_at": now_iso(), "run_number": run_number, "domains": front_domains, "top_links": [{"link": it["config"], "domain": link_domain(it["config"]), "verdict": it.get("verdict", ""), "peak_mbps": it.get("peak_mbps", 0), "tail_mbps": it.get("tail_mbps", 0), "ping": it.get("ping", 0), "charging_axis": front_domains.get(link_domain(it["config"]), {}).get("charging_axis")} for it in top], "stats": {"raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "best_tail_mbps": round(best_tail, 2), "published": publish, "sources_ok": sources_ok}, "gates": {g: {"tested": b["tested"], "alive": b["alive"], "best_tail": round(b["best_tail"], 2), "unlimited": b["unlimited"]} for g, b in gate_results.items()}, "sources": dict(sorted(per_source.items(), key=lambda x: -x[1])[:20]), "failed_sources": src_info["failed"]}
     with open(os.path.join(SUB_DIR, "report.json"), "w") as f: json.dump(report, f, indent=2, ensure_ascii=False)
     save_json(FRONT_DOMAINS_PATH, front_domains)
 
@@ -1128,7 +1142,7 @@ async def run_scanner():
         lines.append(f"⚠️ <b>تنبيه:</b> أفضل سيرفر حالياً سرعته {max_tail}Mbps فقط. المصادر العامة تعاني حالياً.\n")
 
     lines.append(f"✅ <b>أسرع {len(published)} روابط ({mode_title}):</b>")
-    lines.append(f"📊 مصادر: <b>{sources_ok}</b> | روابط خام: <b>{len(raw_links)}</b> | مرشحين: <b>{total_candidates}</b> | Xray: <b>{xray_pass}</b> | مقبول: <b>{len(tested)}</b> | منشور: <b>{len(links_out)}</b> ({int(time.time() - RUN_START)}ث)\n")
+    lines.append(f"📊 مصادر: <b>{sources_ok}</b> | روابط خام: <b>{len(raw_links)}</b> | كلاودفلير: <b>{cf_stats['kept']}</b> | مرشحين: <b>{total_candidates}</b> | Xray: <b>{xray_pass}</b> | مقبول: <b>{len(tested)}</b> | منشور: <b>{len(links_out)}</b> ({int(time.time() - RUN_START)}ث)\n")
     for i, (sp, pn, link, v) in enumerate(published):
         name = link.split("#")[-1]
         flag = "✅" if v in ("stable", "unlimited") else ("🔸" if v else "⚪")
@@ -1146,7 +1160,7 @@ async def run_scanner():
 
     zero_gates = sorted([(g, b) for g, b in gate_results.items() if b["unlimited"] > 0], key=lambda x: -x[1]["best_tail"])
     if zero_gates:
-        lines.append("\n🔓 <b>بوابات زيرو ريتينج (unlimited):</b>")
+        lines.append("\n🟢 <b>بوابات بدون قطع ظاهر (unlimited من GitHub):</b>")
         for g, b in zero_gates[:5]:
             lines.append(f"• {g} — {b['unlimited']}/{b['tested']} | أفضل {b['best_tail']}Mbps")
     cap_links = [it for it in tested if it.get("cap_mb")]
@@ -1160,16 +1174,22 @@ async def run_scanner():
     if stable_doms:
         best = max(stable_doms, key=lambda d: front_domains[d].get("best_tail_mbps", 0))
         lines.append(f"🔄 أفضل بوابة: <b>{best}</b> (أفضل سرعة {front_domains[best].get('best_tail_mbps', 0)}Mbps).")
-    
+
+    lines.append("")
+    lines.append(f"🧩 مصادر مباشرة فاشلة: <b>{failed_n}</b> (تعوّض بالمرايا: <b>{src_info['mirror_ok']}</b>) — القائمة بـ sub/report.json")
+    lines.append("ℹ️ الفحص من سيرفرات GitHub: يقيس ثبات وسرعة السيرفر، <b>مو</b> احتساب الرصيد. والبينج مقاس من GitHub مو من العراق.")
+
     if notify:
         await send_telegram_arabic("\n".join(lines))
 
 async def selftest():
-    """فحص المصادر بدون فحص سيرفرات ولا رسائل: python scanner.py --selftest"""
     print("=== فحص المصادر ===")
     t0 = time.time()
-    links, ok, per_source = await fetch_all_sources()
-    print(f"مصادر ناجحة: {ok} | روابط VLESS: {len(links)} | {time.time() - t0:.1f}s\n")
+    links, ok, per_source, info = await fetch_all_sources()
+    print(f"مصادر ناجحة: {ok} | روابط VLESS: {len(links)} | {time.time() - t0:.1f}s")
+    print(f"مسارات مباشرة فاشلة: {len(info['failed'])} | عوّضتها المرايا: {info['mirror_ok']}\n")
+    for u in info["failed"]: print("  ✗", u)
+    print()
     for k, v in sorted(per_source.items(), key=lambda x: -x[1])[:25]:
         print(f"  {v:7}  {k}")
     print(f"\n{len(per_source)} مصدر مسجّل.")
