@@ -14,17 +14,17 @@ proxies:
         Host: 126.twperfect.com
   - name: "Oodi_2"
     type: vless
-    server: 104.16.0.1
-    port: 2053
-    uuid: 27b1488b-770e-41cf-806a-3d6ca6ab7189
+    server: 188.114.98.0
+    port: 443
+    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
     tls: true
     udp: true
-    servername: 126.twperfect.com
+    servername: res.plumstatic.com
     network: ws
     ws-opts:
-      path: /vless-argo?ed=2560
+      path: /ws
       headers:
-        Host: 126.twperfect.com
+        Host: res.plumstatic.com
   - name: "Oodi_3"
     type: vless
     server: 104.16.0.1
@@ -40,17 +40,17 @@ proxies:
         Host: 126.twperfect.com
   - name: "Oodi_4"
     type: vless
-    server: 173.245.59.114
-    port: 2053
-    uuid: 27b1488b-770e-41cf-806a-3d6ca6ab7189
+    server: 104.16.0.1
+    port: 443
+    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
     tls: true
     udp: true
-    servername: 126.twperfect.com
+    servername: res.plumstatic.com
     network: ws
     ws-opts:
-      path: /vless-argo?ed=2560
+      path: /ws
       headers:
-        Host: 126.twperfect.com
+        Host: res.plumstatic.com
   - name: "Oodi_5"
     type: vless
     server: 104.16.0.1
@@ -66,7 +66,7 @@ proxies:
         Host: 126.twperfect.com
   - name: "Oodi_6"
     type: vless
-    server: 108.162.192.1
+    server: 173.245.59.114
     port: 2053
     uuid: 27b1488b-770e-41cf-806a-3d6ca6ab7189
     tls: true
@@ -79,7 +79,7 @@ proxies:
         Host: 126.twperfect.com
   - name: "Oodi_7"
     type: vless
-    server: 173.245.59.114
+    server: 104.16.0.1
     port: 2053
     uuid: 27b1488b-770e-41cf-806a-3d6ca6ab7189
     tls: true
@@ -92,33 +92,33 @@ proxies:
         Host: 126.twperfect.com
   - name: "Oodi_8"
     type: vless
-    server: anghami.com
-    port: 443
-    uuid: 3efb8794-e226-4e87-a3df-0eddf5f5b17d
+    server: 108.162.192.1
+    port: 2053
+    uuid: 27b1488b-770e-41cf-806a-3d6ca6ab7189
     tls: true
     udp: true
-    servername: cloudzy.tvbs747.eu.cc
+    servername: 126.twperfect.com
     network: ws
     ws-opts:
-      path: /vless
+      path: /vless-argo?ed=2560
       headers:
-        Host: cloudzy.tvbs747.eu.cc
+        Host: 126.twperfect.com
   - name: "Oodi_9"
     type: vless
-    server: anghami.com
-    port: 443
-    uuid: 3efb8794-e226-4e87-a3df-0eddf5f5b17d
+    server: 173.245.59.114
+    port: 2053
+    uuid: 27b1488b-770e-41cf-806a-3d6ca6ab7189
     tls: true
     udp: true
-    servername: cloudzy.tvbs747.eu.cc
+    servername: 126.twperfect.com
     network: ws
     ws-opts:
-      path: /vless
+      path: /vless-argo?ed=2560
       headers:
-        Host: cloudzy.tvbs747.eu.cc
+        Host: 126.twperfect.com
   - name: "Oodi_10"
     type: vless
-    server: 188.114.98.0
+    server: anghami.com
     port: 443
     uuid: 3efb8794-e226-4e87-a3df-0eddf5f5b17d
     tls: true
@@ -131,7 +131,7 @@ proxies:
         Host: cloudzy.tvbs747.eu.cc
   - name: "Oodi_11"
     type: vless
-    server: shafaq.com
+    server: anghami.com
     port: 443
     uuid: 3efb8794-e226-4e87-a3df-0eddf5f5b17d
     tls: true
@@ -143,6 +143,32 @@ proxies:
       headers:
         Host: cloudzy.tvbs747.eu.cc
   - name: "Oodi_12"
+    type: vless
+    server: 188.114.98.0
+    port: 443
+    uuid: 3efb8794-e226-4e87-a3df-0eddf5f5b17d
+    tls: true
+    udp: true
+    servername: cloudzy.tvbs747.eu.cc
+    network: ws
+    ws-opts:
+      path: /vless
+      headers:
+        Host: cloudzy.tvbs747.eu.cc
+  - name: "Oodi_13"
+    type: vless
+    server: shafaq.com
+    port: 443
+    uuid: 3efb8794-e226-4e87-a3df-0eddf5f5b17d
+    tls: true
+    udp: true
+    servername: cloudzy.tvbs747.eu.cc
+    network: ws
+    ws-opts:
+      path: /vless
+      headers:
+        Host: cloudzy.tvbs747.eu.cc
+  - name: "Oodi_14"
     type: vless
     server: twitter.com
     port: 443

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-08T19:06:33Z",
-  "run_number": 3,
+  "generated_at": "2026-12-08T21:06:45Z",
+  "run_number": 5,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -545,8 +545,8 @@
     },
     "cloudzy.tvbs747.eu.cc": {
       "first_seen": "2026-12-05T21:47:42Z",
-      "last_ok": "2026-12-08T18:00:30Z",
-      "success_streak": 4,
+      "last_ok": "2026-12-08T20:03:01Z",
+      "success_streak": 5,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
@@ -570,6 +570,10 @@
         {
           "date": "2026-12-08",
           "val": 15.28
+        },
+        {
+          "date": "2026-12-08",
+          "val": 10.51
         }
       ]
     },
@@ -1570,114 +1574,90 @@
           "val": 108.85
         }
       ]
+    },
+    "res.plumstatic.com": {
+      "first_seen": "2026-12-08T21:06:35Z",
+      "last_ok": "2026-12-08T21:06:35Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 136.89,
+      "best_tail_mbps": 119.84,
+      "verdict": "candidate",
+      "charging_axis": "sni_host",
+      "tail_history": [
+        {
+          "date": "2026-12-08",
+          "val": 119.84
+        }
+      ]
     }
   },
   "top_links": [
     {
-      "link": "vless://27b1488b-770e-41cf-806a-3d6ca6ab7189@104.16.0.1:2053?security=tls&type=ws&path=%2Fvless-argo%3Fed%3D2560&host=126.twperfect.com&sni=126.twperfect.com&fp=chrome&encryption=none",
-      "domain": "126.twperfect.com",
-      "verdict": "stable",
-      "peak_mbps": 147.98,
-      "tail_mbps": 108.85,
-      "ping": 213,
+      "link": "vless://397ed0a1-5afd-472b-b3d8-3112146bceef@188.114.98.0:443?path=%2Fws&security=tls&encryption=none&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com",
+      "domain": "res.plumstatic.com",
+      "verdict": "unlimited",
+      "peak_mbps": 136.89,
+      "tail_mbps": 119.84,
+      "ping": 285,
       "charging_axis": "sni_host"
     },
     {
-      "link": "vless://27b1488b-770e-41cf-806a-3d6ca6ab7189@104.16.0.1:2053?security=tls&type=ws&path=%2Fvless-argo%3Fed%3D2560&host=126.twperfect.com&sni=126.twperfect.com&fp=firefox&encryption=none",
-      "domain": "126.twperfect.com",
+      "link": "vless://397ed0a1-5afd-472b-b3d8-3112146bceef@104.16.0.1:443?path=%2Fws&security=tls&encryption=none&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com",
+      "domain": "res.plumstatic.com",
       "verdict": "stable",
-      "peak_mbps": 74.92,
-      "tail_mbps": 72.37,
-      "ping": 184,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://27b1488b-770e-41cf-806a-3d6ca6ab7189@173.245.59.114:2053?security=tls&type=ws&path=%2Fvless-argo%3Fed%3D2560&host=126.twperfect.com&sni=126.twperfect.com&fp=chrome&encryption=none",
-      "domain": "126.twperfect.com",
-      "verdict": "stable",
-      "peak_mbps": 74.49,
-      "tail_mbps": 70.32,
-      "ping": 216,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://27b1488b-770e-41cf-806a-3d6ca6ab7189@104.16.0.1:2053?encryption=none&security=tls&sni=126.twperfect.com&fp=firefox&type=ws&host=126.twperfect.com&path=%2Fvless-argo%3Fed%3D2560",
-      "domain": "126.twperfect.com",
-      "verdict": "stable",
-      "peak_mbps": 70.37,
-      "tail_mbps": 69.96,
-      "ping": 229,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://27b1488b-770e-41cf-806a-3d6ca6ab7189@108.162.192.1:2053?security=tls&type=ws&path=%2Fvless-argo%3Fed%3D2560&host=126.twperfect.com&sni=126.twperfect.com&fp=chrome&encryption=none",
-      "domain": "126.twperfect.com",
-      "verdict": "stable",
-      "peak_mbps": 69.87,
-      "tail_mbps": 69.28,
-      "ping": 216,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://27b1488b-770e-41cf-806a-3d6ca6ab7189@173.245.59.114:2053?encryption=none&security=tls&sni=126.twperfect.com&fp=firefox&type=ws&host=126.twperfect.com&path=%2Fvless-argo%3Fed%3D2560",
-      "domain": "126.twperfect.com",
-      "verdict": "stable",
-      "peak_mbps": 71.42,
-      "tail_mbps": 68.35,
-      "ping": 179,
+      "peak_mbps": 112.92,
+      "tail_mbps": 76.89,
+      "ping": 242,
       "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 38564,
-    "candidates": 1205,
-    "xray_pass": 45,
-    "sustained_pass": 6,
-    "best_tail_mbps": 108.85,
+    "raw_links": 38575,
+    "candidates": 1208,
+    "xray_pass": 42,
+    "sustained_pass": 2,
+    "best_tail_mbps": 119.84,
     "published": true,
     "sources_ok": 45
   },
   "gates": {
-    "104.16.0.1": {
-      "tested": 3,
-      "alive": 3,
-      "best_tail": 108.85,
-      "unlimited": 0
-    },
-    "173.245.59.114": {
-      "tested": 2,
-      "alive": 2,
-      "best_tail": 70.32,
-      "unlimited": 0
-    },
-    "108.162.192.1": {
+    "188.114.98.0": {
       "tested": 1,
       "alive": 1,
-      "best_tail": 69.28,
+      "best_tail": 119.84,
+      "unlimited": 1
+    },
+    "104.16.0.1": {
+      "tested": 1,
+      "alive": 1,
+      "best_tail": 76.89,
       "unlimited": 0
     }
   },
   "sources": {
     "vless": 20244,
-    "all_configs.txt": 4923,
+    "all_configs.txt": 4933,
     "v2ray.txt": 4593,
-    "configs.txt": 3748,
+    "configs.txt": 3751,
     "Vless.txt": 2024,
     "vless_servers.txt": 663,
     "nodev2ray.txt": 543,
-    "sub.txt": 394,
+    "sub.txt": 388,
     "all_sub.txt": 164,
     "tg:V2rayNodesFree": 139,
     "tg:V2cnf": 121,
     "vless.txt": 118,
     "tg:v2rayProxy": 103,
     "tg:VPNFreeConfig": 67,
+    "tg:V2rayCollector": 48,
+    "top100.txt": 39,
     "tg:FreeV2RayConfig": 37,
     "tg:FreeV2rayConfig": 37,
     "tg:freev2rayconfig": 37,
-    "tg:V2rayCollector": 36,
-    "top100.txt": 23,
-    "V2RAY_RAW.txt": 20
+    "V2RAY_RAW.txt": 22
   },
   "failed_sources": [
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",

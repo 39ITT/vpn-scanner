@@ -1571,5 +1571,23 @@
         "val": 108.85
       }
     ]
+  },
+  "res.plumstatic.com": {
+    "first_seen": "2026-12-08T21:06:35Z",
+    "last_ok": "2026-12-08T21:06:35Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 136.89,
+    "best_tail_mbps": 119.84,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-08",
+        "val": 119.84
+      }
+    ]
   }
 }

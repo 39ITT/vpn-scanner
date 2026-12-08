@@ -1,5 +1,7 @@
 vless://27b1488b-770e-41cf-806a-3d6ca6ab7189@baly.iq:2053?encryption=none&security=tls&sni=126.twperfect.com&fp=firefox&type=ws&host=126.twperfect.com&path=%2Fvless-argo%3Fed%3D2560#147mps/191ms
+vless://397ed0a1-5afd-472b-b3d8-3112146bceef@188.114.98.0:443?path=%2Fws&security=tls&encryption=none&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com#120mps/285ms
 vless://27b1488b-770e-41cf-806a-3d6ca6ab7189@104.16.0.1:2053?security=tls&type=ws&path=%2Fvless-argo%3Fed%3D2560&host=126.twperfect.com&sni=126.twperfect.com&fp=chrome&encryption=none#109mps/213ms
+vless://397ed0a1-5afd-472b-b3d8-3112146bceef@104.16.0.1:443?path=%2Fws&security=tls&encryption=none&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com#77mps/242ms
 vless://27b1488b-770e-41cf-806a-3d6ca6ab7189@104.16.0.1:2053?security=tls&type=ws&path=%2Fvless-argo%3Fed%3D2560&host=126.twperfect.com&sni=126.twperfect.com&fp=firefox&encryption=none#72mps/184ms
 vless://27b1488b-770e-41cf-806a-3d6ca6ab7189@173.245.59.114:2053?security=tls&type=ws&path=%2Fvless-argo%3Fed%3D2560&host=126.twperfect.com&sni=126.twperfect.com&fp=chrome&encryption=none#70mps/216ms
 vless://27b1488b-770e-41cf-806a-3d6ca6ab7189@104.16.0.1:2053?encryption=none&security=tls&sni=126.twperfect.com&fp=firefox&type=ws&host=126.twperfect.com&path=%2Fvless-argo%3Fed%3D2560#70mps/229ms
