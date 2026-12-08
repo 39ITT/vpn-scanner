@@ -542,8 +542,8 @@
   },
   "cloudzy.tvbs747.eu.cc": {
     "first_seen": "2026-12-05T21:47:42Z",
-    "last_ok": "2026-12-08T18:00:30Z",
-    "success_streak": 4,
+    "last_ok": "2026-12-08T20:03:01Z",
+    "success_streak": 5,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -567,6 +567,10 @@
       {
         "date": "2026-12-08",
         "val": 15.28
+      },
+      {
+        "date": "2026-12-08",
+        "val": 10.51
       }
     ]
   },
