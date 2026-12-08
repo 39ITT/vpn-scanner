@@ -1,4 +1,4 @@
-# scanner.py — Oodi Scanner v3.2 (counter fix + CF early-stop + tg escape)
+# scanner.py — Oodi Scanner v3.3 (cache-defeat + stable-only + no-degrade + merge)
 import os, re, json, time, random, base64, socket, ipaddress, asyncio, subprocess, urllib.parse, html, sys, aiohttp
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -21,6 +21,9 @@ CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 DIGEST_HOURS = _env_float("DIGEST_HOURS", 1.5)
 
 MIN_SPEED_MBPS = 0.5
+NO_DEGRADE_RATIO = 0.5      # لا تكتب plain.txt إذا أفضل جديد < 50% من أفضل قديم
+PUBLISHABLE = ("stable", "unlimited", "candidate", "recovering")
+
 WALL_BUDGET = 480
 RUN_START = time.time()
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
@@ -424,6 +427,14 @@ def load_previous_links(path=None):
     except Exception:
         return []
 
+def current_plain_best():
+    """أفضل سرعة في plain.txt الحالي"""
+    best = 0.0
+    for l in load_previous_links():
+        sp, _ = parse_link_name(l.split("#")[-1])
+        if sp > best: best = sp
+    return best
+
 def build_shortlist(alive_links, old_set, limit):
     alive = sorted(alive_links, key=lambda x: x["ping"])
     prev_alive = [x for x in alive if x["config"].split("#")[0] in old_set]
@@ -449,6 +460,23 @@ def build_entries(top):
         entries.append([item.get("tail_mbps", 0), item.get("ping", 0), f"{base}#{name}", item.get("verdict", "")])
     return entries
 
+def merge_with_old(new_entries, old_links):
+    """يدمج الجديد مع القديم: يحتفظ بالقديم إذا أصله مو في الجديد (يعني ما انفحص هالجولة)، ويستخدم الجديد إذا الأصل موجود (تحديث)"""
+    old_map = {}
+    for l in old_links:
+        base = l.split("#")[0]
+        sp, pn = parse_link_name(l.split("#")[-1])
+        old_map[base] = [sp, pn, l, ""]
+    new_bases = set(e[2].split("#")[0] for e in new_entries)
+    # ابدأ من القديم
+    merged = dict(old_map)
+    # حدّث بالجديد
+    for e in new_entries:
+        base = e[2].split("#")[0]
+        merged[base] = e
+    # رتّب بالسرعة
+    return sorted(merged.values(), key=lambda x: -x[0])[:15]
+
 def hours_since_last_notify(runs, now=None):
     now = now or datetime.now(timezone.utc)
     for run in reversed((runs or [])[-12:]):
@@ -460,9 +488,6 @@ def hours_since_last_notify(runs, now=None):
                 pass
             break
     return 99.0
-
-def should_notify(best_tail, prev_bar, hours_since, digest_hours):
-    return (best_tail > prev_bar + 0.01) or (hours_since >= digest_hours)
 
 def build_stream_settings(net, security, host_hdr, sni, path, service_name="", fp="chrome", alpn=None, allow_insecure=False, mode="auto"):
     if net not in ("xhttp", "ws", "grpc", "httpupgrade") or security != "tls": return None
@@ -525,6 +550,7 @@ async def test_ping_only(link, local_port, semaphore):
         return None
 
 async def sustained_test(link, local_port, semaphore, samples_n=12, chunk_mb=10):
+    """قياس السرعة المستمرة — نضيف r=<random> لكسر كاش Cloudflare"""
     async with semaphore:
         outbound = parse_vless_to_outbound(link)
         if not outbound: return None
@@ -537,7 +563,9 @@ async def sustained_test(link, local_port, semaphore, samples_n=12, chunk_mb=10)
             await asyncio.sleep(0.6)
             if proc.returncode is not None: return None
             for _ in range(samples_n):
-                curl = await asyncio.create_subprocess_exec("curl", "-s", "-L", "-k", "-o", "/dev/null", "-w", "%{http_code}:%{size_download}:%{speed_download}", "--socks5", f"127.0.0.1:{local_port}", "--max-time", "8", f"https://speed.cloudflare.com/__down?bytes={chunk_mb * 1000000}", stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+                rnd = random.randint(1, 999999999)
+                url = f"https://speed.cloudflare.com/__down?bytes={chunk_mb * 1000000}&r={rnd}"
+                curl = await asyncio.create_subprocess_exec("curl", "-s", "-L", "-k", "-o", "/dev/null", "-w", "%{http_code}:%{size_download}:%{speed_download}", "--socks5", f"127.0.0.1:{local_port}", "--max-time", "8", url, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
                 out, _ = await curl.communicate()
                 parts = out.decode().strip().split(":")
                 if len(parts) == 3 and parts[0] == "200":
@@ -846,22 +874,17 @@ def generate_clash(links):
             ws_path = q.get("path", ["/"])[0]
             host = q.get("host", [""])[0]
             uuid = p.username
-
             yaml_str += f"  - name: \"Oodi_{i+1}\"\n"
             yaml_str += f"    type: vless\n"
             yaml_str += f"    server: {p.hostname}\n"
             yaml_str += f"    port: {p.port or 443}\n"
             yaml_str += f"    uuid: {uuid}\n"
-            yaml_str += f"    tls: true\n"
-            yaml_str += f"    udp: true\n"
+            yaml_str += f"    tls: true\n    udp: true\n"
             if sni: yaml_str += f"    servername: {sni}\n"
             if net == "ws":
-                yaml_str += f"    network: ws\n"
-                yaml_str += f"    ws-opts:\n"
-                yaml_str += f"      path: {ws_path}\n"
+                yaml_str += f"    network: ws\n    ws-opts:\n      path: {ws_path}\n"
                 if host:
-                    yaml_str += f"      headers:\n"
-                    yaml_str += f"        Host: {host}\n"
+                    yaml_str += f"      headers:\n        Host: {host}\n"
         except: pass
     return yaml_str
 
@@ -876,25 +899,9 @@ def generate_singbox(links):
             ws_path = q.get("path", ["/"])[0]
             host = q.get("host", [""])[0]
             uuid = p.username
-
-            outbound = {
-                "type": "vless",
-                "tag": f"Oodi_{i+1}",
-                "server": p.hostname,
-                "server_port": int(p.port or 443),
-                "uuid": uuid,
-                "tls": {
-                    "enabled": True,
-                    "server_name": sni,
-                    "insecure": True
-                }
-            }
+            outbound = {"type": "vless", "tag": f"Oodi_{i+1}", "server": p.hostname, "server_port": int(p.port or 443), "uuid": uuid, "tls": {"enabled": True, "server_name": sni, "insecure": True}}
             if net == "ws":
-                outbound["transport"] = {
-                    "type": "ws",
-                    "path": ws_path,
-                    "headers": {"Host": host}
-                }
+                outbound["transport"] = {"type": "ws", "path": ws_path, "headers": {"Host": host}}
             outbounds.append(outbound)
         except: pass
     return json.dumps({"outbounds": outbounds}, indent=2)
@@ -903,8 +910,7 @@ def split_message(text, limit=3800):
     parts, cur = [], ""
     for line in text.split("\n"):
         while len(line) > limit:
-            if cur:
-                parts.append(cur); cur = ""
+            if cur: parts.append(cur); cur = ""
             parts.append(line[:limit]); line = line[limit:]
         if cur and len(cur) + len(line) + 1 > limit:
             parts.append(cur); cur = ""
@@ -913,9 +919,6 @@ def split_message(text, limit=3800):
     return parts or [""]
 
 def _escape_code_blocks(text):
-    """Escape HTML special chars inside <code>...</code> only.
-    Telegram renders &amp;→&, &lt;→<, &gt;→> so copied URLs stay intact.
-    Tags outside <code> (like <b>) are preserved."""
     def rep(m):
         return "<code>" + html.escape(m.group(1), quote=False) + "</code>"
     return re.sub(r"<code>(.*?)</code>", rep, text, flags=re.DOTALL)
@@ -931,8 +934,7 @@ async def send_telegram_arabic(text):
                 payload = {"chat_id": ADMIN_ID, "text": part, "parse_mode": "HTML", "disable_web_page_preview": True}
                 if i == len(chunks) - 1: payload["reply_markup"] = keyboard
                 async with session.post(url, json=payload, timeout=aiohttp.ClientTimeout(total=15)) as r:
-                    if r.status != 200:
-                        print(f"[telegram] HTTP {r.status}: {(await r.text())[:200]}")
+                    if r.status != 200: print(f"[telegram] HTTP {r.status}: {(await r.text())[:200]}")
     except Exception as e:
         print(f"[telegram] send failed: {type(e).__name__}")
 
@@ -963,15 +965,15 @@ async def run_scanner():
     random.shuffle(raw_links)
 
     if SCAN_MODE == "custom_ip" and CUSTOM_IP and is_valid_public_host(CUSTOM_IP):
-        targets = [CUSTOM_IP]; mode_title = f"المخصص ({CUSTOM_IP})"; prefix = "OodiCustom"
+        targets = [CUSTOM_IP]; mode_title = f"المخصص ({CUSTOM_IP})"
     elif SCAN_MODE in ("domain_exploit", "three_domains"):
         targets = list(BASE_TARGETS) + [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]
         targets = list(dict.fromkeys(targets))
         extra_fronts = sorted(discovered, key=lambda d: VERDICT_PRIOR.get(front_domains.get(d, {}).get("verdict", "unknown"), 2))[:6]
         targets = list(dict.fromkeys(targets + extra_fronts))
-        mode_title = f"الشبكة الموحدة ({len(targets)} بوابة)"; prefix = "Mix"
+        mode_title = f"الشبكة الموحدة ({len(targets)} بوابة)"
     else:
-        targets = [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]; mode_title = "IPs أودي (4 أيبيات)"; prefix = "OodiIP"
+        targets = [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]; mode_title = "IPs أودي"
 
     live_targets = []
     for t in targets:
@@ -981,16 +983,10 @@ async def run_scanner():
 
     if not targets: await send_telegram_arabic("⚠️ لا توجد بوابات فعّالة."); save_json(FRONT_DOMAINS_PATH, front_domains); return
 
-    # --- فلتر كلاودفلير: إذا رجع 0، لا فائدة من الفحص الكامل (كل السيرفرات ستفشل) ---
     cf_links, cf_stats = await filter_cf_backends(raw_links, front_domains)
     if not cf_links:
-        await send_telegram_arabic(
-            f"⚠️ <b>لا مرشحين:</b> كل السيرفرات ({len(raw_links)}) مو خلف كلاودفلير.\n"
-            f"فحصنا <b>{cf_stats['checked']}</b> سيرفر، <b>0</b> مؤهل.\n"
-            f"<i>هذا يعني: المصادر تعاني، أو السيرفرات ليست CF-hosted.</i>"
-        )
-        save_json(FRONT_DOMAINS_PATH, front_domains)
-        return
+        await send_telegram_arabic(f"⚠️ <b>لا مرشحين:</b> كل السيرفرات ({len(raw_links)}) مو خلف كلاودفلير.\nفحصنا <b>{cf_stats['checked']}</b> سيرفر، <b>0</b> مؤهل.")
+        save_json(FRONT_DOMAINS_PATH, front_domains); return
 
     seen = set()
     for link in cf_links:
@@ -1044,6 +1040,9 @@ async def run_scanner():
         item["suspicious"] = item.get("ping", 999) < 5 or item.get("peak_mbps", 0) > 500
         tested.append(item)
 
+    # فلترة صارمة: فقط stable/unlimited/candidate/recovering
+    tested = [x for x in tested if x.get("verdict") in PUBLISHABLE]
+
     prev_bar = stats["runs"][-1].get("published_best_tail_mbps", 0) if stats["runs"] else 0.0
     failed_n = len(src_info["failed"])
 
@@ -1052,12 +1051,7 @@ async def run_scanner():
         stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(CONFIG_SOURCES) + sum(1 for k in per_source if k.startswith("tg:")), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": 0, "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": 0, "published": False, "published_best_tail_mbps": prev_bar, "failed_sources": failed_n})
         stats["runs"] = stats["runs"][-STATS_KEEP_RUNS:]
         save_json(STATS_PATH, stats); save_json(FRONT_DOMAINS_PATH, front_domains)
-        streak = 0
-        for run in reversed(stats["runs"][-6:-1]):
-            if run.get("sustained_pass", 0) == 0: streak += 1
-            else: break
-        if streak >= 3:
-            await send_telegram_arabic(f"⚠️ <b>تنبيه:</b> الفحص ما لقى أي سيرفر {streak} مرات متتالية (مرشحين: <b>{total_candidates}</b> | Xray: <b>{xray_pass}</b> | مصادر: <b>{sources_ok}</b>).")
+        await send_telegram_arabic(f"⚠️ <b>لا روابط مستقرة هالجولة.</b>\nXray: <b>{xray_pass}</b> | مقبول: <b>0</b> — الاشتراك السابق محفوظ.")
         return
 
     domain_results = {}
@@ -1105,9 +1099,21 @@ async def run_scanner():
     top = rank_for_publish(tested, old_set)[:10]
     best_tail = max([it.get("tail_mbps", 0) for it in top]) if top else 0.0
 
-    entries = build_entries(top)
-    links_out = [e[2] for e in entries]
-    published = entries
+    new_entries = build_entries(top)
+    # دمج مع القديم (يحتفظ بالقديم اللي ما انفحص هالجولة)
+    merged = merge_with_old(new_entries, old_links)
+    links_out = [e[2] for e in merged]
+    published = merged
+
+    # منع التدهور: إذا أفضل جديد < 50% من أفضل قديم، لا تكتب
+    old_best = current_plain_best()
+    if old_best > 0 and best_tail < old_best * NO_DEGRADE_RATIO:
+        await send_telegram_arabic(f"⚠️ <b>لا تحديث:</b> أفضل جديد ({best_tail:.0f}Mbps) أسوأ بكثير من المنشور ({old_best:.0f}Mbps). الاشتراك السابق محفوظ.")
+        stats["counter"] = int(stats.get("counter", 0)) + 1
+        stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(CONFIG_SOURCES) + sum(1 for k in per_source if k.startswith("tg:")), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": round(best_tail, 2), "published": False, "published_best_tail_mbps": prev_bar, "notified": True, "failed_sources": failed_n})
+        stats["runs"] = stats["runs"][-STATS_KEEP_RUNS:]
+        save_json(STATS_PATH, stats); save_json(FRONT_DOMAINS_PATH, front_domains)
+        return
 
     plain = "\n".join(links_out) + ("\n" if links_out else ""); b64 = base64.b64encode(plain.encode()).decode() if plain else ""
     os.makedirs(SUB_DIR, exist_ok=True)
@@ -1115,19 +1121,16 @@ async def run_scanner():
     with open(os.path.join(SUB_DIR, "base64.txt"), "w") as f: f.write(b64)
     with open(os.path.join(SUB_DIR, "clash.yaml"), "w") as f: f.write(generate_clash(links_out))
     with open(os.path.join(SUB_DIR, "singbox.json"), "w") as f: f.write(generate_singbox(links_out))
-    publish = True
     new_bar = round(best_tail, 2)
-
-    hours_since = hours_since_last_notify(stats.get("runs", []))
-    notify = should_notify(best_tail, prev_bar, hours_since, DIGEST_HOURS)
+    notify = True  # دائماً نُعلِم عند الكتابة
 
     stats["counter"] = int(stats.get("counter", 0)) + 1
     run_number = stats["counter"]
-    stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(CONFIG_SOURCES) + sum(1 for k in per_source if k.startswith("tg:")), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "new_domains": new_domains, "deaths_this_week": sum(1 for e in front_domains.values() if e.get("verdict") == "dead"), "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": round(best_tail, 2), "published": publish, "published_best_tail_mbps": new_bar, "notified": notify, "failed_sources": failed_n, "cf_checked": cf_stats["checked"], "cf_kept": cf_stats["kept"], "gates": {g: {"tested": b["tested"], "alive": b["alive"], "best_tail": round(b["best_tail"], 2), "unlimited": b["unlimited"]} for g, b in gate_results.items()}, "top_sources": dict(sorted(per_source.items(), key=lambda x: -x[1])[:12])})
+    stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(CONFIG_SOURCES) + sum(1 for k in per_source if k.startswith("tg:")), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "new_domains": new_domains, "deaths_this_week": sum(1 for e in front_domains.values() if e.get("verdict") == "dead"), "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": round(best_tail, 2), "published": True, "published_best_tail_mbps": new_bar, "notified": notify, "failed_sources": failed_n, "cf_checked": cf_stats["checked"], "cf_kept": cf_stats["kept"], "gates": {g: {"tested": b["tested"], "alive": b["alive"], "best_tail": round(b["best_tail"], 2), "unlimited": b["unlimited"]} for g, b in gate_results.items()}, "top_sources": dict(sorted(per_source.items(), key=lambda x: -x[1])[:12])})
     stats["runs"] = stats["runs"][-STATS_KEEP_RUNS:]
     save_json(STATS_PATH, stats)
 
-    report = {"generated_at": now_iso(), "run_number": run_number, "domains": front_domains, "top_links": [{"link": it["config"], "domain": link_domain(it["config"]), "verdict": it.get("verdict", ""), "peak_mbps": it.get("peak_mbps", 0), "tail_mbps": it.get("tail_mbps", 0), "ping": it.get("ping", 0), "charging_axis": front_domains.get(link_domain(it["config"]), {}).get("charging_axis")} for it in top], "stats": {"raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "best_tail_mbps": round(best_tail, 2), "published": publish, "sources_ok": sources_ok}, "gates": {g: {"tested": b["tested"], "alive": b["alive"], "best_tail": round(b["best_tail"], 2), "unlimited": b["unlimited"]} for g, b in gate_results.items()}, "sources": dict(sorted(per_source.items(), key=lambda x: -x[1])[:20]), "failed_sources": src_info["failed"]}
+    report = {"generated_at": now_iso(), "run_number": run_number, "domains": front_domains, "top_links": [{"link": it["config"], "domain": link_domain(it["config"]), "verdict": it.get("verdict", ""), "peak_mbps": it.get("peak_mbps", 0), "tail_mbps": it.get("tail_mbps", 0), "ping": it.get("ping", 0), "charging_axis": front_domains.get(link_domain(it["config"]), {}).get("charging_axis")} for it in top], "stats": {"raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "best_tail_mbps": round(best_tail, 2), "published": True, "sources_ok": sources_ok}, "gates": {g: {"tested": b["tested"], "alive": b["alive"], "best_tail": round(b["best_tail"], 2), "unlimited": b["unlimited"]} for g, b in gate_results.items()}, "sources": dict(sorted(per_source.items(), key=lambda x: -x[1])[:20]), "failed_sources": src_info["failed"]}
     with open(os.path.join(SUB_DIR, "report.json"), "w") as f: json.dump(report, f, indent=2, ensure_ascii=False)
     save_json(FRONT_DOMAINS_PATH, front_domains)
 
@@ -1177,7 +1180,7 @@ async def run_scanner():
 
     lines.append("")
     lines.append(f"🧩 مصادر مباشرة فاشلة: <b>{failed_n}</b> (تعوّض بالمرايا: <b>{src_info['mirror_ok']}</b>) — القائمة بـ sub/report.json")
-    lines.append("ℹ️ الفحص من سيرفرات GitHub: يقيس ثبات وسرعة السيرفر، <b>مو</b> احتساب الرصيد. والبينج مقاس من GitHub مو من العراق.")
+    lines.append("ℹ️ الفحص من GitHub: يقيس ثبات السيرفر، <b>مو</b> احتساب الرصيد. البينج من GitHub مو من العراق.")
 
     if notify:
         await send_telegram_arabic("\n".join(lines))
