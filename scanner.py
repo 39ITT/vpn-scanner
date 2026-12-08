@@ -1,27 +1,31 @@
-# scanner.py — Oodi Scanner v3.3 (cache-defeat + stable-only + no-degrade + merge)
-import os, re, json, time, random, base64, socket, ipaddress, asyncio, subprocess, urllib.parse, html, sys, aiohttp
+# scanner.py — Oodi Scanner v3.4 (dead-purge + html-fallback + fragment + safe-env)
+import os, re, json, time, random, base64, socket, ipaddress, asyncio, subprocess, urllib.parse, html, sys, traceback, aiohttp
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 
 def _env_int(name, default):
-    try: return int(os.environ.get(name) or default)
-    except ValueError: return default
+    try:
+        return int(os.environ.get(name) or default)
+    except ValueError:
+        return default
 
 
 def _env_float(name, default):
-    try: return float(os.environ.get(name) or default)
-    except ValueError: return default
+    try:
+        return float(os.environ.get(name) or default)
+    except ValueError:
+        return default
 
 
-BOT_TOKEN = os.environ["BOT_TOKEN"]
-ADMIN_ID = os.environ["ADMIN_ID"]
+BOT_TOKEN = (os.environ.get("BOT_TOKEN") or "").strip()
+ADMIN_ID = (os.environ.get("ADMIN_ID") or "").strip()
 SCAN_MODE = (os.environ.get("SCAN_MODE") or "three_domains").strip()
 CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 DIGEST_HOURS = _env_float("DIGEST_HOURS", 1.5)
 
 MIN_SPEED_MBPS = 0.5
-NO_DEGRADE_RATIO = 0.5      # لا تكتب plain.txt إذا أفضل جديد < 50% من أفضل قديم
+NO_DEGRADE_RATIO = 0.5      # لا تكتب plain.txt إذا أفضل جديد < 50% من أفضل قديم حي
 PUBLISHABLE = ("stable", "unlimited", "candidate", "recovering")
 
 WALL_BUDGET = 480
@@ -427,14 +431,6 @@ def load_previous_links(path=None):
     except Exception:
         return []
 
-def current_plain_best():
-    """أفضل سرعة في plain.txt الحالي"""
-    best = 0.0
-    for l in load_previous_links():
-        sp, _ = parse_link_name(l.split("#")[-1])
-        if sp > best: best = sp
-    return best
-
 def build_shortlist(alive_links, old_set, limit):
     alive = sorted(alive_links, key=lambda x: x["ping"])
     prev_alive = [x for x in alive if x["config"].split("#")[0] in old_set]
@@ -460,21 +456,20 @@ def build_entries(top):
         entries.append([item.get("tail_mbps", 0), item.get("ping", 0), f"{base}#{name}", item.get("verdict", "")])
     return entries
 
-def merge_with_old(new_entries, old_links):
-    """يدمج الجديد مع القديم: يحتفظ بالقديم إذا أصله مو في الجديد (يعني ما انفحص هالجولة)، ويستخدم الجديد إذا الأصل موجود (تحديث)"""
+def merge_with_old(new_entries, old_links, checked_bases=None):
+    """يدمج الجديد مع القديم ويحذف الروابط القديمة التي فُحصت وفشلت في هذه الجولة"""
+    checked_bases = checked_bases or set()
     old_map = {}
     for l in old_links:
         base = l.split("#")[0]
+        if base in checked_bases:
+            continue
         sp, pn = parse_link_name(l.split("#")[-1])
         old_map[base] = [sp, pn, l, ""]
-    new_bases = set(e[2].split("#")[0] for e in new_entries)
-    # ابدأ من القديم
     merged = dict(old_map)
-    # حدّث بالجديد
     for e in new_entries:
         base = e[2].split("#")[0]
         merged[base] = e
-    # رتّب بالسرعة
     return sorted(merged.values(), key=lambda x: -x[0])[:15]
 
 def hours_since_last_notify(runs, now=None):
@@ -489,7 +484,7 @@ def hours_since_last_notify(runs, now=None):
             break
     return 99.0
 
-def build_stream_settings(net, security, host_hdr, sni, path, service_name="", fp="chrome", alpn=None, allow_insecure=False, mode="auto"):
+def build_stream_settings(net, security, host_hdr, sni, path, service_name="", fp="chrome", alpn=None, allow_insecure=False, mode="auto", pcs=""):
     if net not in ("xhttp", "ws", "grpc", "httpupgrade") or security != "tls": return None
     stream = {"network": net}
     if net == "xhttp":
@@ -508,10 +503,11 @@ def build_stream_settings(net, security, host_hdr, sni, path, service_name="", f
     tls = {"serverName": sni or host_hdr, "allowInsecure": bool(allow_insecure)}
     if fp: tls["fingerprint"] = fp
     if alpn: tls["alpn"] = alpn
+    if pcs: tls["pinnedPeerCertSha256"] = pcs
     stream["security"] = "tls"; stream["tlsSettings"] = tls
     return stream
 
-def parse_vless_to_outbound(link):
+def parse_vless_to_outbounds(link):
     try:
         link = normalize_link_scheme(link); parsed = urllib.parse.urlparse(link)
         if parsed.scheme != "vless" or not is_valid_public_host(parsed.hostname) or not parsed.username: return None
@@ -520,20 +516,42 @@ def parse_vless_to_outbound(link):
         host_hdr = urllib.parse.unquote(q.get("host", [""])[0]); sni = urllib.parse.unquote(q.get("sni", [host_hdr])[0])
         path_raw = urllib.parse.unquote(q.get("path", ["/"])[0] or "/"); path = path_raw if path_raw.startswith("/") else "/" + path_raw
         service_name = urllib.parse.unquote(q.get("serviceName", [""])[0]); fp = q.get("fp", ["chrome"])[0]; mode = q.get("mode", ["auto"])[0]
-        allow_insecure = q.get("allowInsecure", ["0"])[0] in ("1", "true", "True")
+        allow_insecure = (q.get("allowInsecure", ["0"])[0] in ("1", "true", "True")) or (q.get("insecure", ["0"])[0] in ("1", "true", "True"))
+        pcs = q.get("pcs", [""])[0].strip()
         alpn_raw = q.get("alpn", [""])[0]; alpn = [a.strip() for a in urllib.parse.unquote(alpn_raw).split(",") if a.strip()] if alpn_raw else None
-        stream = build_stream_settings(net, sec, host_hdr, sni, path, service_name, fp, alpn, allow_insecure, mode)
+        stream = build_stream_settings(net, sec, host_hdr, sni, path, service_name, fp, alpn, allow_insecure, mode, pcs)
         if not stream: return None
-        return {"tag": "proxy", "protocol": "vless", "settings": {"vnext": [{"address": parsed.hostname, "port": int(parsed.port or 443), "users": [{"id": parsed.username, "encryption": "none"}]}]}, "streamSettings": stream}
+        outbound = {"tag": "proxy", "protocol": "vless", "settings": {"vnext": [{"address": parsed.hostname, "port": int(parsed.port or 443), "users": [{"id": parsed.username, "encryption": "none"}]}]}, "streamSettings": stream}
+        extra_outbounds = []
+        fm_raw = q.get("fm", [""])[0]
+        if fm_raw:
+            try:
+                fm_obj = json.loads(urllib.parse.unquote(fm_raw))
+                tcp_rules = fm_obj.get("tcp") or []
+                for rule in tcp_rules:
+                    if rule.get("type") == "fragment":
+                        st = rule.get("settings") or {}
+                        lengths = st.get("lengths") or []
+                        delays = st.get("delays") or []
+                        frag_cfg = {"packets": st.get("packets", "tlshello")}
+                        if len(lengths) >= 2: frag_cfg["length"] = f"{lengths[0]}-{lengths[1]}"
+                        if len(delays) >= 2: frag_cfg["interval"] = f"{delays[0]}-{delays[1]}"
+                        elif len(delays) == 1: frag_cfg["interval"] = str(delays[0])
+                        outbound["streamSettings"]["sockopt"] = {"dialerProxy": "frag-out"}
+                        extra_outbounds.append({"tag": "frag-out", "protocol": "freedom", "settings": {"fragment": frag_cfg}})
+                        break
+            except Exception:
+                pass
+        return [outbound] + extra_outbounds
     except Exception: return None
 
 async def test_ping_only(link, local_port, semaphore):
     async with semaphore:
-        outbound = parse_vless_to_outbound(link)
-        if not outbound: return None
+        outbounds = parse_vless_to_outbounds(link)
+        if not outbounds: return None
         cfg_path = f"/tmp/xray_p_{local_port}.json"
         with open(cfg_path, "w") as f:
-            json.dump({"log": {"loglevel": "none"}, "inbounds": [{"tag": "socks-in", "port": local_port, "listen": "127.0.0.1", "protocol": "socks", "settings": {"udp": False}}], "outbounds": [outbound]}, f)
+            json.dump({"log": {"loglevel": "none"}, "inbounds": [{"tag": "socks-in", "port": local_port, "listen": "127.0.0.1", "protocol": "socks", "settings": {"udp": False}}], "outbounds": outbounds}, f)
         proc = await asyncio.create_subprocess_exec("./xray", "run", "-config", cfg_path, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             await asyncio.sleep(0.5)
@@ -552,11 +570,11 @@ async def test_ping_only(link, local_port, semaphore):
 async def sustained_test(link, local_port, semaphore, samples_n=12, chunk_mb=10):
     """قياس السرعة المستمرة — نضيف r=<random> لكسر كاش Cloudflare"""
     async with semaphore:
-        outbound = parse_vless_to_outbound(link)
-        if not outbound: return None
+        outbounds = parse_vless_to_outbounds(link)
+        if not outbounds: return None
         cfg_path = f"/tmp/xray_sus_{local_port}.json"
         with open(cfg_path, "w") as f:
-            json.dump({"log": {"loglevel": "none"}, "inbounds": [{"tag": "socks-in", "port": local_port, "listen": "127.0.0.1", "protocol": "socks", "settings": {"udp": False}}], "outbounds": [outbound]}, f)
+            json.dump({"log": {"loglevel": "none"}, "inbounds": [{"tag": "socks-in", "port": local_port, "listen": "127.0.0.1", "protocol": "socks", "settings": {"udp": False}}], "outbounds": outbounds}, f)
         proc = await asyncio.create_subprocess_exec("./xray", "run", "-config", cfg_path, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         speeds = []; bytes_mb = 0.0; cap_mb = None
         try:
@@ -785,7 +803,7 @@ async def discover_channels(session, base=None, expand=40, min_links=5):
     base = base or TELEGRAM_SEED
     cached = cache_load(CHANNEL_CACHE_PATH, CHANNEL_CACHE_TTL)
     if cached: return cached
-    known = set(base); pages = []
+    pages = []
     async def page(ch):
         t = await fetch_text(session, "https://t.me/s/" + ch, timeout=15)
         if not t: return None
@@ -885,7 +903,8 @@ def generate_clash(links):
                 yaml_str += f"    network: ws\n    ws-opts:\n      path: {ws_path}\n"
                 if host:
                     yaml_str += f"      headers:\n        Host: {host}\n"
-        except: pass
+        except Exception:
+            pass
     return yaml_str
 
 def generate_singbox(links):
@@ -903,7 +922,8 @@ def generate_singbox(links):
             if net == "ws":
                 outbound["transport"] = {"type": "ws", "path": ws_path, "headers": {"Host": host}}
             outbounds.append(outbound)
-        except: pass
+        except Exception:
+            pass
     return json.dumps({"outbounds": outbounds}, indent=2)
 
 def split_message(text, limit=3800):
@@ -924,19 +944,36 @@ def _escape_code_blocks(text):
     return re.sub(r"<code>(.*?)</code>", rep, text, flags=re.DOTALL)
 
 async def send_telegram_arabic(text):
-    text = _escape_code_blocks(text)
+    if not BOT_TOKEN or not ADMIN_ID:
+        print("[telegram] ERROR: BOT_TOKEN or ADMIN_ID is empty!", file=sys.stderr)
+        return False
+    html_text = _escape_code_blocks(text)
+    plain_text = re.sub(r"<[^>]+>", "", text)
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
     keyboard = {"inline_keyboard": [[{"text": "🎯 فحص الشبكة (Mix)", "callback_data": "gh_domains"}], [{"text": "📊 حالة البوت", "callback_data": "check_status"}]]}
-    chunks = split_message(text)
+    chunks = split_message(html_text)
+    plain_chunks = split_message(plain_text)
+    ok_all = True
     try:
         async with aiohttp.ClientSession() as session:
             for i, part in enumerate(chunks):
                 payload = {"chat_id": ADMIN_ID, "text": part, "parse_mode": "HTML", "disable_web_page_preview": True}
                 if i == len(chunks) - 1: payload["reply_markup"] = keyboard
                 async with session.post(url, json=payload, timeout=aiohttp.ClientTimeout(total=15)) as r:
-                    if r.status != 200: print(f"[telegram] HTTP {r.status}: {(await r.text())[:200]}")
+                    if r.status != 200:
+                        err_body = (await r.text())[:300]
+                        print(f"[telegram] HTTP {r.status}: {err_body}", file=sys.stderr)
+                        fallback_text = plain_chunks[i] if i < len(plain_chunks) else plain_text[:3800]
+                        fb_payload = {"chat_id": ADMIN_ID, "text": fallback_text, "disable_web_page_preview": True}
+                        if i == len(chunks) - 1: fb_payload["reply_markup"] = keyboard
+                        async with session.post(url, json=fb_payload, timeout=aiohttp.ClientTimeout(total=15)) as r2:
+                            if r2.status != 200:
+                                print(f"[telegram] Fallback HTTP {r2.status}: {(await r2.text())[:300]}", file=sys.stderr)
+                                ok_all = False
     except Exception as e:
-        print(f"[telegram] send failed: {type(e).__name__}")
+        print(f"[telegram] send failed: {type(e).__name__}: {e}", file=sys.stderr)
+        ok_all = False
+    return ok_all
 
 async def refresh_cf_pool():
     candidates = sample_cf_ips(50); live_ips = []; sem = asyncio.Semaphore(20)
@@ -957,11 +994,17 @@ async def run_scanner():
     asyncio.get_running_loop().set_default_executor(ThreadPoolExecutor(max_workers=64))
     front_domains = load_front_domains(); stats = load_json(STATS_PATH, {"runs": []})
     discovered = await discover_fronts(front_domains); new_domains = len(discovered)
-    cf_pool = await refresh_cf_pool() if SCAN_MODE == "clean_ip" else load_cf_pool()
+    if SCAN_MODE == "clean_ip":
+        await refresh_cf_pool()
 
-    if not os.path.exists("./xray"): await send_telegram_arabic("❌ ملف <code>./xray</code> غير موجود!"); return
+    if not os.path.exists("./xray"):
+        await send_telegram_arabic("❌ ملف <code>./xray</code> غير موجود!")
+        raise RuntimeError("Missing ./xray binary")
     raw_links, sources_ok, per_source, src_info = await fetch_all_sources()
-    if not raw_links: await send_telegram_arabic("⚠️ تعذر جلب روابط VLESS."); save_json(FRONT_DOMAINS_PATH, front_domains); return
+    if not raw_links:
+        await send_telegram_arabic("⚠️ تعذر جلب روابط VLESS.")
+        save_json(FRONT_DOMAINS_PATH, front_domains)
+        return
     random.shuffle(raw_links)
 
     if SCAN_MODE == "custom_ip" and CUSTOM_IP and is_valid_public_host(CUSTOM_IP):
@@ -981,12 +1024,16 @@ async def run_scanner():
         elif t in front_domains: front_domains[t]["suspect_round"] = now_iso()
     targets = live_targets
 
-    if not targets: await send_telegram_arabic("⚠️ لا توجد بوابات فعّالة."); save_json(FRONT_DOMAINS_PATH, front_domains); return
+    if not targets:
+        await send_telegram_arabic("⚠️ لا توجد بوابات فعّالة.")
+        save_json(FRONT_DOMAINS_PATH, front_domains)
+        return
 
     cf_links, cf_stats = await filter_cf_backends(raw_links, front_domains)
     if not cf_links:
         await send_telegram_arabic(f"⚠️ <b>لا مرشحين:</b> كل السيرفرات ({len(raw_links)}) مو خلف كلاودفلير.\nفحصنا <b>{cf_stats['checked']}</b> سيرفر، <b>0</b> مؤهل.")
-        save_json(FRONT_DOMAINS_PATH, front_domains); return
+        save_json(FRONT_DOMAINS_PATH, front_domains)
+        return
 
     seen = set()
     for link in cf_links:
@@ -1013,11 +1060,22 @@ async def run_scanner():
     candidates = [b for b in old_bases if b not in cand_set] + candidates
     total_candidates = len(candidates)
 
-    if not candidates: await send_telegram_arabic("⚠️ لم يتم العثور على روابط."); save_json(FRONT_DOMAINS_PATH, front_domains); return
+    if not candidates:
+        await send_telegram_arabic("⚠️ لم يتم العثور على روابط.")
+        save_json(FRONT_DOMAINS_PATH, front_domains)
+        return
 
-    alive_links, _ = await scan_pool_unlimited(candidates); xray_pass = len(alive_links)
+    alive_links, scanned_count = await scan_pool_unlimited(candidates); xray_pass = len(alive_links)
+    scanned_bases = set(candidates[:scanned_count])
+
     if not alive_links:
-        await send_telegram_arabic(f"⚠️ <b>تقرير ({mode_title}):</b>\n• الإجمالي: <b>{len(raw_links)}</b> | بوابات: <b>{len(targets)}</b>\n• مرشحين: <b>{total_candidates}</b> | Xray: <b>0</b>"); save_json(FRONT_DOMAINS_PATH, front_domains); return
+        if old_links:
+            os.makedirs(SUB_DIR, exist_ok=True)
+            for fn in ("plain.txt", "base64.txt"):
+                with open(os.path.join(SUB_DIR, fn), "w") as f: f.write("")
+        await send_telegram_arabic(f"⚠️ <b>تقرير ({mode_title}):</b>\n• الإجمالي: <b>{len(raw_links)}</b> | بوابات: <b>{len(targets)}</b>\n• مرشحين: <b>{total_candidates}</b> | Xray: <b>0</b> (تم تنظيف الروابط الميتة)")
+        save_json(FRONT_DOMAINS_PATH, front_domains)
+        return
 
     if MAX_GH_PING_MS > 0:
         alive_links = [x for x in alive_links if x["ping"] <= MAX_GH_PING_MS or x["config"].split("#")[0] in old_set] or alive_links[:2]
@@ -1051,7 +1109,7 @@ async def run_scanner():
         stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(CONFIG_SOURCES) + sum(1 for k in per_source if k.startswith("tg:")), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": 0, "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": 0, "published": False, "published_best_tail_mbps": prev_bar, "failed_sources": failed_n})
         stats["runs"] = stats["runs"][-STATS_KEEP_RUNS:]
         save_json(STATS_PATH, stats); save_json(FRONT_DOMAINS_PATH, front_domains)
-        await send_telegram_arabic(f"⚠️ <b>لا روابط مستقرة هالجولة.</b>\nXray: <b>{xray_pass}</b> | مقبول: <b>0</b> — الاشتراك السابق محفوظ.")
+        await send_telegram_arabic(f"⚠️ <b>لا روابط مستقرة هالجولة.</b>\nXray: <b>{xray_pass}</b> | مقبول: <b>0</b>")
         return
 
     domain_results = {}
@@ -1099,16 +1157,17 @@ async def run_scanner():
     top = rank_for_publish(tested, old_set)[:10]
     best_tail = max([it.get("tail_mbps", 0) for it in top]) if top else 0.0
 
+    # حذف الروابط القديمة التي فُحصت وفشلت واستبدال الناجحة بنتيجتها الجديدة
+    checked_bases = scanned_bases | {it["config"].split("#")[0] for it in final} | set(old_bases)
     new_entries = build_entries(top)
-    # دمج مع القديم (يحتفظ بالقديم اللي ما انفحص هالجولة)
-    merged = merge_with_old(new_entries, old_links)
+    merged = merge_with_old(new_entries, old_links, checked_bases=checked_bases)
     links_out = [e[2] for e in merged]
     published = merged
 
-    # منع التدهور: إذا أفضل جديد < 50% من أفضل قديم، لا تكتب
-    old_best = current_plain_best()
-    if old_best > 0 and best_tail < old_best * NO_DEGRADE_RATIO:
-        await send_telegram_arabic(f"⚠️ <b>لا تحديث:</b> أفضل جديد ({best_tail:.0f}Mbps) أسوأ بكثير من المنشور ({old_best:.0f}Mbps). الاشتراك السابق محفوظ.")
+    new_bases = {x[2].split("#")[0] for x in new_entries}
+    alive_old_best = max([e[0] for e in merged if e[2].split("#")[0] not in new_bases], default=0.0)
+    if alive_old_best > 0 and best_tail < alive_old_best * NO_DEGRADE_RATIO:
+        await send_telegram_arabic(f"⚠️ <b>لا تحديث:</b> أفضل جديد ({best_tail:.0f}Mbps) أقل من نصف الأفضل الحي ({alive_old_best:.0f}Mbps). الاشتراك الحي محفوظ.")
         stats["counter"] = int(stats.get("counter", 0)) + 1
         stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(CONFIG_SOURCES) + sum(1 for k in per_source if k.startswith("tg:")), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": round(best_tail, 2), "published": False, "published_best_tail_mbps": prev_bar, "notified": True, "failed_sources": failed_n})
         stats["runs"] = stats["runs"][-STATS_KEEP_RUNS:]
@@ -1122,7 +1181,7 @@ async def run_scanner():
     with open(os.path.join(SUB_DIR, "clash.yaml"), "w") as f: f.write(generate_clash(links_out))
     with open(os.path.join(SUB_DIR, "singbox.json"), "w") as f: f.write(generate_singbox(links_out))
     new_bar = round(best_tail, 2)
-    notify = True  # دائماً نُعلِم عند الكتابة
+    notify = True
 
     stats["counter"] = int(stats.get("counter", 0)) + 1
     run_number = stats["counter"]
@@ -1198,10 +1257,15 @@ async def selftest():
     print(f"\n{len(per_source)} مصدر مسجّل.")
 
 async def main():
-    try: await run_scanner()
+    try:
+        await run_scanner()
     except Exception as e:
-        try: await send_telegram_arabic(f"❌ حدث خطأ:\n<code>{str(e)}</code>")
-        except Exception: pass
+        traceback.print_exc(file=sys.stderr)
+        try:
+            await send_telegram_arabic(f"❌ حدث خطأ في الماسح:\n<code>{type(e).__name__}: {str(e)}</code>")
+        except Exception:
+            pass
+        sys.exit(1)
 
 if __name__ == "__main__":
     if "--selftest" in sys.argv: asyncio.run(selftest())
