@@ -6,6 +6,7 @@ BOT_TOKEN = os.environ["BOT_TOKEN"]
 ADMIN_ID = os.environ["ADMIN_ID"]
 SCAN_MODE = (os.environ.get("SCAN_MODE") or "three_domains").strip()
 CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
+DIGEST_HOURS = float(os.environ.get("DIGEST_HOURS") or "6")   # إرسال دوري حتى لو ما تحسّن
 
 MIN_SPEED_MBPS = 0.5
 WALL_BUDGET = 480
@@ -311,21 +312,44 @@ def build_front_candidate(link, front_address, charging_axis=None):
 # --- ترتيب المرشحين بالأولوية: الدومينات اللي نجحت سابقاً (من front_domains.json) أولاً ---
 VERDICT_PRIOR = {"unlimited": 0, "stable": 0, "candidate": 1, "recovering": 1, "unknown": 2, "cut_slow": 3, "cut_early": 4, "dead": 5}
 
-def prioritize_candidates(seen, front_domains, cap=1200, explore_ratio=0.2):
-    """ترتيب المرشحين: الدومينات المجرّبة سابقاً أولاً + نسبة استكشاف لسيرفرات جديدة"""
+def load_front_scores(stats, proven_fronts=None):
+    """أفضل النتائج السابقة لكل بوابة (فرونت): من سجل الجولات + البوابات اللي نجحت بالمنشور"""
+    scores = {}
+    def slot(g):
+        return scores.setdefault(g, {"tested": 0, "alive": 0, "unlimited": 0, "best_tail": 0.0, "proven": False})
+    for run in (stats.get("runs") or [])[-15:]:
+        for g, info in (run.get("gates") or {}).items():
+            s = slot(g)
+            s["tested"] += info.get("tested", 0); s["alive"] += info.get("alive", 0)
+            s["unlimited"] += info.get("unlimited", 0)
+            s["best_tail"] = max(s["best_tail"], info.get("best_tail", 0))
+    for g in (proven_fronts or []):
+        slot(g)["proven"] = True
+    for g, s in scores.items():
+        if s["unlimited"] > 0: s["verdict"] = "unlimited"
+        elif s["proven"] or (s["alive"] >= 2 and s["alive"] * 2 >= s["tested"]): s["verdict"] = "stable"
+        elif s["alive"] > 0: s["verdict"] = "candidate"
+        else: s["verdict"] = "dead"
+    return scores
+
+def prioritize_candidates(seen, front_domains, cap=1200, explore_ratio=0.2, front_scores=None):
+    """ترتيب المرشحين: (خلفية مجرّبة + بوابة مجرّبة) أولاً + نسبة استكشاف"""
+    front_scores = front_scores or {}
     tiers = {}
     for mod in seen:
         try:
             p = urllib.parse.urlparse(mod); q = urllib.parse.parse_qs(p.query)
             backend = urllib.parse.unquote(q.get("host", [""])[0] or q.get("sni", [""])[0] or p.hostname)
-            v = front_domains.get(backend, {}).get("verdict", "unknown")
+            front = p.hostname or ""
+            bt = VERDICT_PRIOR.get(front_domains.get(backend, {}).get("verdict", "unknown"), 2)
+            ft = VERDICT_PRIOR.get(front_scores.get(front, {}).get("verdict", "unknown"), 2)
         except Exception:
-            v = "unknown"
-        tiers.setdefault(VERDICT_PRIOR.get(v, 2), []).append(mod)
+            bt, ft = 2, 2
+        tiers.setdefault((bt, ft), []).append(mod)
     known = []; fresh = []
-    for t in sorted(tiers):
-        random.shuffle(tiers[t])
-        (known if t <= 1 else fresh).extend(tiers[t])
+    for key in sorted(tiers):
+        random.shuffle(tiers[key])
+        (known if key[0] <= 1 else fresh).extend(tiers[key])
     explore_n = min(len(fresh), int(cap * explore_ratio))
     picked = fresh[:explore_n]; picked_set = set(picked)
     for m in known:
@@ -336,6 +360,12 @@ def prioritize_candidates(seen, front_domains, cap=1200, explore_ratio=0.2):
         if m not in picked_set: picked.append(m); picked_set.add(m)
     random.shuffle(picked)
     return picked[:cap]
+
+# --- قراءة السرعة والبينج من اسم الرابط ---
+def parse_link_name(frag):
+    m = re.match(r"(\d+)mps/(\d+)ms", (frag or "").strip())
+    if m: return float(m.group(1)), int(m.group(2))
+    return 0.0, 0
 
 # --- بناء روابط الاشتراك: التسمية = السرعة + البينج فقط ---
 def make_link_name(link, tail, ping):
@@ -463,8 +493,8 @@ async def sustained_test(link, local_port, semaphore, samples_n=12, chunk_mb=10)
         return {"peak_mbps": round(peak, 2), "tail_mbps": round(tail, 2), "bytes_mb": round(bytes_mb, 1), "verdict": verdict, "samples": speeds, "cap_mb": cap_mb}
 
 async def quick_speed_test(link, local_port, semaphore):
-    """فحص سريع للسرعة (3×5MB) قبل الفحص الثقيل"""
-    return await sustained_test(link, local_port, semaphore, samples_n=3, chunk_mb=5)
+    """فحص سريع للسرعة (2×5MB) قبل الفحص الثقيل"""
+    return await sustained_test(link, local_port, semaphore, samples_n=2, chunk_mb=5)
 
 async def scan_pool_unlimited(pool, max_seconds=None):
     if max_seconds is None: max_seconds = min(240, max(60, remaining() - 180))
@@ -931,7 +961,16 @@ async def run_scanner():
             mod = build_front_candidate(link, front, charging_axis=axis)
             if mod: seen.add(mod)
 
-    candidates = prioritize_candidates(seen, front_domains, 1200); total_candidates = len(candidates)
+    proven_fronts = []
+    pub_path = os.path.join(SUB_DIR, "plain.txt")
+    if os.path.exists(pub_path):
+        try:
+            with open(pub_path, "r", encoding="utf-8") as f:
+                for line in f:
+                    h = urllib.parse.urlparse(line.strip()).hostname
+                    if h: proven_fronts.append(h)
+        except Exception: pass
+    candidates = prioritize_candidates(seen, front_domains, 1200, front_scores=load_front_scores(stats, proven_fronts)); total_candidates = len(candidates)
 
     if not candidates: await send_telegram_arabic("⚠️ لم يتم العثور على روابط."); save_json(FRONT_DOMAINS_PATH, front_domains); return
 
@@ -940,13 +979,16 @@ async def run_scanner():
         await send_telegram_arabic(f"⚠️ <b>تقرير ({mode_title}):</b>\n• الإجمالي: <b>{len(raw_links)}</b> | بوابات: <b>{len(targets)}</b>\n• مرشحين: <b>{total_candidates}</b> | Xray: <b>0</b>"); save_json(FRONT_DOMAINS_PATH, front_domains); return
 
     alive_links = [x for x in alive_links if x["ping"] <= 350] or alive_links[:2]
-    alive_links.sort(key=lambda x: x["ping"]); shortlist = alive_links[:25]; sus_sem = asyncio.Semaphore(3)
+    alive_links.sort(key=lambda x: x["ping"]); sus_sem = asyncio.Semaphore(6)
+    shortlist = alive_links[:40] if remaining() > 200 else alive_links[:20]
 
-    # مرحلة 1: فحص سريع (3×5MB) لترتيب المرشحين بالسرعة الفعلية
+    # مرحلة 1: فحص سريع (2×5MB) لترتيب المرشحين بالسرعة الفعلية (مو بالبينج)
     quick = await asyncio.gather(*[quick_speed_test(item["config"], 24000 + i, sus_sem) for i, item in enumerate(shortlist)], return_exceptions=True)
-    ranked = [(q, it) for q, it in zip(quick, shortlist) if isinstance(q, dict) and q.get("tail_mbps", 0) >= 1.0]
-    ranked.sort(key=lambda x: -x[0]["tail_mbps"])
-    final = [it for _, it in ranked[:12]]
+    ranked = [(q, it) for q, it in zip(quick, shortlist) if isinstance(q, dict) and max(q.get("peak_mbps", 0), q.get("tail_mbps", 0)) >= MIN_SPEED_MBPS]
+    ranked.sort(key=lambda x: -max(x[0].get("peak_mbps", 0), x[0].get("tail_mbps", 0)))
+    n_final = 12 if remaining() > 190 else (8 if remaining() > 130 else 4)
+    final = [it for _, it in ranked[:n_final]]
+    if not final: final = shortlist[:6]   # لا مرشحين بالسرعة → خذ أسرع حسب البينج
 
     # مرحلة 2: فحص ثقيل (12×10MB) لكشف حد البيانات والزيرو ريتينج
     sus_results = await asyncio.gather(*[sustained_test(item["config"], 25000 + i, sus_sem) for i, item in enumerate(final)], return_exceptions=True)
@@ -958,8 +1000,19 @@ async def run_scanner():
         item["suspicious"] = item.get("ping", 999) < 5 or item.get("peak_mbps", 0) > 500
         tested.append(item)
 
+    prev_bar = stats["runs"][-1].get("published_best_tail_mbps", 0) if stats["runs"] else 0.0
+
     if not tested:
-        await send_telegram_arabic(f"⚠️ <b>تقرير ({mode_title}):</b>\n• مرشحين: <b>{total_candidates}</b> | Xray: <b>{xray_pass}</b>\n• النتيجة: <b>0 سيرفر يتجاوز {MIN_SPEED_MBPS}Mbps</b>. جرب وقت آخر."); return
+        # ما لقى سيرفر → ما ننشر ولا نرسل (المشترك القديم يبقى)، بس ننبّه إذا الفحص فشل 3 مرات متتالية
+        stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(CONFIG_SOURCES) + sum(1 for k in per_source if k.startswith("tg:")), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": 0, "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": 0, "published": False, "published_best_tail_mbps": prev_bar})
+        save_json(STATS_PATH, stats); save_json(FRONT_DOMAINS_PATH, front_domains)
+        streak = 0
+        for run in reversed(stats["runs"][-6:-1]):
+            if run.get("sustained_pass", 0) == 0: streak += 1
+            else: break
+        if streak >= 3:
+            await send_telegram_arabic(f"⚠️ <b>تنبيه:</b> الفحص ما لقى أي سيرفر {streak} مرات متتالية (مرشحين: <b>{total_candidates}</b> | Xray: <b>{xray_pass}</b> | مصاد: <b>{sources_ok}</b>).")
+        return
 
     domain_results = {}
     for item in tested:
@@ -1009,43 +1062,59 @@ async def run_scanner():
     top = tested[:10]
     best_tail = max([it.get("tail_mbps", 0) for it in top]) if top else 0.0
 
-    # --- النشر فقط إذا لقينا أسرع من المنشور سابقاً ---
-    prev_bar = stats["runs"][-1].get("published_best_tail_mbps", 0) if stats["runs"] else 0.0
-    publish = best_tail > prev_bar + 0.01
+    # --- الاشتراك يتحدّث دائماً: نحتفظ بالأفضل القديم + الجديد ---
+    plain_path = os.path.join(SUB_DIR, "plain.txt")
+    old_links = []
+    if os.path.exists(plain_path):
+        with open(plain_path, "r", encoding="utf-8") as f:
+            old_links = [l.strip() for l in f if l.strip()]
+    prev_report = load_json(os.path.join(SUB_DIR, "report.json"), {})
+    new_links, published_new = build_subscription(top, [], prev_report)
 
-    links_out = []; published = []
-    if publish:
-        plain_path = os.path.join(SUB_DIR, "plain.txt")
-        old_links = []
-        if os.path.exists(plain_path):
-            with open(plain_path, "r", encoding="utf-8") as f:
-                old_links = [l.strip() for l in f if l.strip()][:5]
+    merged = {}
+    for l in old_links:
+        sp, pn = parse_link_name(l.split("#")[-1])
+        merged[l.split("#")[0]] = [sp, pn, l, ""]
+    for item, name in published_new:
+        b = item["config"].split("#")[0]
+        merged[b] = [item.get("tail_mbps", 0), item.get("ping", 0), f"{b}#{name}", item.get("verdict", "")]
+    entries = sorted(merged.values(), key=lambda x: -x[0])[:15]
+    links_out = [e[2] for e in entries]
+    published = entries[:10]
 
-        prev_report = load_json(os.path.join(SUB_DIR, "report.json"), {})
-        links_out, published = build_subscription(top, old_links, prev_report)
+    # --- الخلط العشوائي ---
+    random.shuffle(links_out)
 
-        # --- الخلط العشوائي ---
-        random.shuffle(links_out)
+    plain = "\n".join(links_out) + ("\n" if links_out else ""); b64 = base64.b64encode(plain.encode()).decode() if plain else ""
+    os.makedirs(SUB_DIR, exist_ok=True)
+    with open(os.path.join(SUB_DIR, "plain.txt"), "w") as f: f.write(plain)
+    with open(os.path.join(SUB_DIR, "base64.txt"), "w") as f: f.write(b64)
+    
+    # --- إنتاج ملفات Clash و Sing-box ---
+    clash_yaml = generate_clash(links_out)
+    with open(os.path.join(SUB_DIR, "clash.yaml"), "w") as f: f.write(clash_yaml)
+    
+    singbox_json = generate_singbox(links_out)
+    with open(os.path.join(SUB_DIR, "singbox.json"), "w") as f: f.write(singbox_json)
+    publish = True
+    new_bar = round(entries[0][0], 2) if entries else prev_bar
 
-        plain = "\n".join(links_out) + ("\n" if links_out else ""); b64 = base64.b64encode(plain.encode()).decode() if plain else ""
-        os.makedirs(SUB_DIR, exist_ok=True)
-        with open(os.path.join(SUB_DIR, "plain.txt"), "w") as f: f.write(plain)
-        with open(os.path.join(SUB_DIR, "base64.txt"), "w") as f: f.write(b64)
-        
-        # --- إنتاج ملفات Clash و Sing-box ---
-        clash_yaml = generate_clash(links_out)
-        with open(os.path.join(SUB_DIR, "clash.yaml"), "w") as f: f.write(clash_yaml)
-        
-        singbox_json = generate_singbox(links_out)
-        with open(os.path.join(SUB_DIR, "singbox.json"), "w") as f: f.write(singbox_json)
+    # --- متى نرسل؟ تحسّن في السرعة أو حل دور التذكير الدوري ---
+    hours_since = 99.0
+    for run in reversed(stats.get("runs", [])[-12:]):
+        if run.get("notified"):
+            try:
+                t = datetime.strptime(run.get("ts", ""), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                hours_since = (datetime.now(timezone.utc) - t).total_seconds() / 3600
+            except Exception: pass
+            break
+    notify = (best_tail > prev_bar + 0.01) or (hours_since >= DIGEST_HOURS)
 
-    new_bar = max(prev_bar, best_tail) if publish else prev_bar
-    stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(CONFIG_SOURCES) + sum(1 for k in per_source if k.startswith("tg:")), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "new_domains": new_domains, "deaths_this_week": sum(1 for e in front_domains.values() if e.get("verdict") == "dead"), "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": round(best_tail, 2), "published": publish, "published_best_tail_mbps": round(new_bar, 2), "gates": {g: {"tested": b["tested"], "alive": b["alive"], "best_tail": round(b["best_tail"], 2), "unlimited": b["unlimited"]} for g, b in gate_results.items()}, "top_sources": dict(sorted(per_source.items(), key=lambda x: -x[1])[:12])})
+    stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(CONFIG_SOURCES) + sum(1 for k in per_source if k.startswith("tg:")), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "new_domains": new_domains, "deaths_this_week": sum(1 for e in front_domains.values() if e.get("verdict") == "dead"), "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": round(best_tail, 2), "published": publish, "published_best_tail_mbps": round(new_bar, 2), "notified": notify, "gates": {g: {"tested": b["tested"], "alive": b["alive"], "best_tail": round(b["best_tail"], 2), "unlimited": b["unlimited"]} for g, b in gate_results.items()}, "top_sources": dict(sorted(per_source.items(), key=lambda x: -x[1])[:12])})
     run_number = len(stats["runs"]); save_json(STATS_PATH, stats)
 
     report = {"generated_at": now_iso(), "run_number": run_number, "domains": front_domains, "top_links": [{"link": it["config"], "domain": link_domain(it["config"]), "verdict": it.get("verdict", ""), "peak_mbps": it.get("peak_mbps", 0), "tail_mbps": it.get("tail_mbps", 0), "ping": it.get("ping", 0), "charging_axis": front_domains.get(link_domain(it["config"]), {}).get("charging_axis")} for it in top], "stats": {"raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "best_tail_mbps": round(best_tail, 2), "published": publish, "sources_ok": sources_ok}, "gates": {g: {"tested": b["tested"], "alive": b["alive"], "best_tail": round(b["best_tail"], 2), "unlimited": b["unlimited"]} for g, b in gate_results.items()}, "sources": dict(sorted(per_source.items(), key=lambda x: -x[1])[:20])}
-    if publish:
-        with open(os.path.join(SUB_DIR, "report.json"), "w") as f: json.dump(report, f, indent=2, ensure_ascii=False)
+    with open(os.path.join(SUB_DIR, "report.json"), "w") as f: json.dump(report, f, indent=2, ensure_ascii=False)
     save_json(FRONT_DOMAINS_PATH, front_domains)
 
     lines = []
@@ -1060,12 +1129,13 @@ async def run_scanner():
 
     lines.append(f"✅ <b>أسرع {len(published)} روابط ({mode_title}):</b>")
     lines.append(f"📊 مصادر: <b>{sources_ok}</b> | روابط خام: <b>{len(raw_links)}</b> | مرشحين: <b>{total_candidates}</b> | Xray: <b>{xray_pass}</b> | مقبول: <b>{len(tested)}</b> | منشور: <b>{len(links_out)}</b> ({int(time.time() - RUN_START)}ث)\n")
-    for i, (item, name) in enumerate(published):
-        base = item["config"].split("#")[0]; v = item.get("verdict", "?")
-        flag = "⚠️" if item.get("suspicious") else ("✅" if v in ("stable", "unlimited") else "🔸")
+    for i, (sp, pn, link, v) in enumerate(published):
+        name = link.split("#")[-1]
+        flag = "✅" if v in ("stable", "unlimited") else ("🔸" if v else "⚪")
         crown = " 🥇" if i == 0 else ""
-        lines.append(f"{flag} <b>{name}</b> — ⬇️ {item.get('tail_mbps', 0)}Mbps | {v}{crown}")
-        lines.append(f"   <code>{base}#{name}</code>")
+        vt = f" | {v}" if v else ""
+        lines.append(f"{flag} <b>{name}</b> — ⬇️ {sp}Mbps | ⏱️ {pn}ms{vt}{crown}")
+        lines.append(f"   <code>{link}</code>")
 
     lines.append("\n📊 <b>حالة البوابات:</b>")
     for d, b in sorted(domain_results.items(), key=lambda x: -x[1]["tail"]):
@@ -1091,7 +1161,7 @@ async def run_scanner():
         best = max(stable_doms, key=lambda d: front_domains[d].get("best_tail_mbps", 0))
         lines.append(f"🔄 أفضل بوابة: <b>{best}</b> (أفضل سرعة {front_domains[best].get('best_tail_mbps', 0)}Mbps).")
     
-    if publish:
+    if notify:
         await send_telegram_arabic("\n".join(lines))
 
 async def selftest():
