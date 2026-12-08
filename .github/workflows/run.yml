@@ -63,6 +63,7 @@ jobs:
           ADMIN_ID: ${{ secrets.ADMIN_ID }}
           SCAN_MODE: ${{ github.event.inputs.mode || 'three_domains' }}
           CUSTOM_IP: ${{ github.event.inputs.custom_ip || '' }}
+          DIGEST_HOURS: "2"
         run: python scanner.py
 
       - name: Commit and push updated state
