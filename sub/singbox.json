@@ -3,6 +3,25 @@
     {
       "type": "vless",
       "tag": "Oodi_1",
+      "server": "twitter.com",
+      "server_port": 8443,
+      "uuid": "b69cf773-da16-486e-afce-a45b94f998b3",
+      "tls": {
+        "enabled": true,
+        "server_name": "senflarelink-node-2ott2x.pages.dev",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/flow=",
+        "headers": {
+          "Host": "senflarelink-node-2ott2x.pages.dev"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_2",
       "server": "104.16.0.1",
       "server_port": 2087,
       "uuid": "4b4c75c8-d676-5215-e937-512446a5638b",
@@ -14,120 +33,108 @@
     },
     {
       "type": "vless",
-      "tag": "Oodi_2",
-      "server": "104.16.0.1",
-      "server_port": 443,
-      "uuid": "cbe3fc2b-e734-4ff1-a817-5a6b2a6a30d2",
-      "tls": {
-        "enabled": true,
-        "server_name": "net-v.bitfabric.cam",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/c97ad0fae176",
-        "headers": {
-          "Host": "net-v.bitfabric.cam"
-        }
-      }
-    },
-    {
-      "type": "vless",
       "tag": "Oodi_3",
-      "server": "188.114.98.0",
-      "server_port": 443,
-      "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
-      "tls": {
-        "enabled": true,
-        "server_name": "content.plumstatic.com",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/ws",
-        "headers": {
-          "Host": "content.plumstatic.com"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_4",
-      "server": "switch.iq",
-      "server_port": 443,
-      "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
-      "tls": {
-        "enabled": true,
-        "server_name": "content.plumstatic.com",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/ws?TELEGRAM--B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub--TELEGRAM",
-        "headers": {
-          "Host": "content.plumstatic.com"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_5",
-      "server": "188.114.98.0",
-      "server_port": 443,
-      "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
-      "tls": {
-        "enabled": true,
-        "server_name": "content.plumstatic.com",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/ws",
-        "headers": {
-          "Host": "content.plumstatic.com"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_6",
       "server": "baly.iq",
-      "server_port": 443,
-      "uuid": "8344360f-0349-4784-a19f-33fd92e89389",
+      "server_port": 8443,
+      "uuid": "b69cf773-da16-486e-afce-a45b94f998b3",
       "tls": {
         "enabled": true,
-        "server_name": "sync.2ml.bid",
-        "insecure": true
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_7",
-      "server": "188.114.98.0",
-      "server_port": 443,
-      "uuid": "b19c62cc-f2c2-4895-aee1-978a0f58f8c8",
-      "tls": {
-        "enabled": true,
-        "server_name": "matrix.phonicsindia.mobi",
+        "server_name": "senflarelink-node-2ott2x.pages.dev",
         "insecure": true
       },
       "transport": {
         "type": "ws",
         "path": "/",
         "headers": {
-          "Host": "matrix.phonicsindia.mobi"
+          "Host": "senflarelink-node-2ott2x.pages.dev"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_4",
+      "server": "104.16.0.1",
+      "server_port": 8443,
+      "uuid": "b69cf773-da16-486e-afce-a45b94f998b3",
+      "tls": {
+        "enabled": true,
+        "server_name": "senflarelink-node-2ott2x.pages.dev",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/flow=",
+        "headers": {
+          "Host": "senflarelink-node-2ott2x.pages.dev"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_5",
+      "server": "twitter.com",
+      "server_port": 8443,
+      "uuid": "b69cf773-da16-486e-afce-a45b94f998b3",
+      "tls": {
+        "enabled": true,
+        "server_name": "senflarelink-node-2ott2x.pages.dev",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/flow=",
+        "headers": {
+          "Host": "senflarelink-node-2ott2x.pages.dev"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_6",
+      "server": "188.114.98.0",
+      "server_port": 443,
+      "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
+      "tls": {
+        "enabled": true,
+        "server_name": "content.plumstatic.com",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "content.plumstatic.com"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_7",
+      "server": "baly.iq",
+      "server_port": 443,
+      "uuid": "b69cf773-da16-486e-afce-a45b94f998b3",
+      "tls": {
+        "enabled": true,
+        "server_name": "senflarelink-node-2ott2x.pages.dev",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/flow=fp=unsafe",
+        "headers": {
+          "Host": "senflarelink-node-2ott2x.pages.dev"
         }
       }
     },
     {
       "type": "vless",
       "tag": "Oodi_8",
-      "server": "108.162.192.1",
-      "server_port": 443,
-      "uuid": "8344360f-0349-4784-a19f-33fd92e89389",
+      "server": "104.16.0.1",
+      "server_port": 2087,
+      "uuid": "235a314a-d480-520e-fcd2-9820cc7b57b9",
       "tls": {
         "enabled": true,
-        "server_name": "sync.2ml.bid",
+        "server_name": "demsnp.welnax.ir",
         "insecure": true
       }
     },
@@ -158,19 +165,102 @@
       "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
       "tls": {
         "enabled": true,
-        "server_name": "pics.plumstatic.com",
+        "server_name": "content.plumstatic.com",
         "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "content.plumstatic.com"
+        }
       }
     },
     {
       "type": "vless",
       "tag": "Oodi_11",
-      "server": "104.16.0.1",
-      "server_port": 2087,
-      "uuid": "235a314a-d480-520e-fcd2-9820cc7b57b9",
+      "server": "earthlink.iq",
+      "server_port": 8443,
+      "uuid": "b69cf773-da16-486e-afce-a45b94f998b3",
       "tls": {
         "enabled": true,
-        "server_name": "demsnp.welnax.ir",
+        "server_name": "senflarelink-node-2ott2x.pages.dev",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/flow=",
+        "headers": {
+          "Host": "senflarelink-node-2ott2x.pages.dev"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_12",
+      "server": "104.16.0.1",
+      "server_port": 8443,
+      "uuid": "b69cf773-da16-486e-afce-a45b94f998b3",
+      "tls": {
+        "enabled": true,
+        "server_name": "senflarelink-node-2ott2x.pages.dev",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/flow=",
+        "headers": {
+          "Host": "senflarelink-node-2ott2x.pages.dev"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_13",
+      "server": "switch.iq",
+      "server_port": 443,
+      "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
+      "tls": {
+        "enabled": true,
+        "server_name": "content.plumstatic.com",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws?TELEGRAM--B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub--TELEGRAM",
+        "headers": {
+          "Host": "content.plumstatic.com"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_14",
+      "server": "twitter.com",
+      "server_port": 8443,
+      "uuid": "b69cf773-da16-486e-afce-a45b94f998b3",
+      "tls": {
+        "enabled": true,
+        "server_name": "senflarelink-node-2ott2x.pages.dev",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/flow=",
+        "headers": {
+          "Host": "senflarelink-node-2ott2x.pages.dev"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_15",
+      "server": "188.114.98.0",
+      "server_port": 443,
+      "uuid": "eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf",
+      "tls": {
+        "enabled": true,
+        "server_name": "pics.plumstatic.com",
         "insecure": true
       }
     }

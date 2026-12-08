@@ -706,8 +706,8 @@
   },
   "senflarelink-node-2ott2x.pages.dev": {
     "first_seen": "2026-12-06T03:04:35Z",
-    "last_ok": "2026-12-07T01:06:52Z",
-    "success_streak": 3,
+    "last_ok": "2026-12-08T00:15:35Z",
+    "success_streak": 4,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -727,6 +727,10 @@
       {
         "date": "2026-12-07",
         "val": 282.13
+      },
+      {
+        "date": "2026-12-08",
+        "val": 206.62
       }
     ]
   },

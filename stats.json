@@ -765,6 +765,62 @@
         "vless.txt": 119,
         "tg:V2cnf": 108
       }
+    },
+    {
+      "ts": "2026-12-08T00:15:41Z",
+      "sources_ok": 42,
+      "sources_total": 56,
+      "raw_links": 38574,
+      "candidates": 1200,
+      "xray_pass": 316,
+      "sustained_pass": 8,
+      "new_domains": 4,
+      "deaths_this_week": 0,
+      "wall_seconds": 329,
+      "best_tail_mbps": 206.62,
+      "published": true,
+      "published_best_tail_mbps": 262.0,
+      "notified": true,
+      "gates": {
+        "twitter.com": {
+          "tested": 3,
+          "alive": 3,
+          "best_tail": 193.61,
+          "unlimited": 3
+        },
+        "baly.iq": {
+          "tested": 2,
+          "alive": 2,
+          "best_tail": 206.62,
+          "unlimited": 2
+        },
+        "earthlink.iq": {
+          "tested": 1,
+          "alive": 1,
+          "best_tail": 108.37,
+          "unlimited": 1
+        },
+        "104.16.0.1": {
+          "tested": 2,
+          "alive": 2,
+          "best_tail": 182.02,
+          "unlimited": 1
+        }
+      },
+      "top_sources": {
+        "vless": 20114,
+        "all_configs.txt": 4884,
+        "v2ray.txt": 4593,
+        "configs.txt": 3729,
+        "Vless.txt": 2498,
+        "vless_servers.txt": 663,
+        "nodev2ray.txt": 462,
+        "sub.txt": 352,
+        "all_sub.txt": 155,
+        "tg:V2rayNodesFree": 139,
+        "vless.txt": 119,
+        "tg:V2cnf": 106
+      }
     }
   ]
 }
