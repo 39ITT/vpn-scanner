@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-08T09:07:20Z",
-  "run_number": 65,
+  "generated_at": "2026-12-08T11:07:31Z",
+  "run_number": 66,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -751,14 +751,14 @@
     },
     "sync.2ml.bid": {
       "first_seen": "2026-12-06T05:05:03Z",
-      "last_ok": "2026-12-08T09:07:20Z",
-      "success_streak": 14,
-      "fail_streak": 0,
-      "cut_slow_streak": 0,
+      "last_ok": "2026-12-08T11:07:31Z",
+      "success_streak": 0,
+      "fail_streak": 1,
+      "cut_slow_streak": 1,
       "ports_ok": [],
       "best_peak_mbps": 102.88,
       "best_tail_mbps": 49.18,
-      "verdict": "stable",
+      "verdict": "cut_slow",
       "charging_axis": "sni",
       "tail_history": [
         {
@@ -824,13 +824,17 @@
         {
           "date": "2026-12-08",
           "val": 12.03
+        },
+        {
+          "date": "2026-12-08",
+          "val": 1.85
         }
       ],
       "deprecation_alert": {
-        "date": "2026-12-08T09:07:20Z",
-        "from_mbps": 47.2,
-        "to_mbps": 12.03,
-        "delta_pct": 74.5
+        "date": "2026-12-08T11:07:31Z",
+        "from_mbps": 12.03,
+        "to_mbps": 1.85,
+        "delta_pct": 84.6
       }
     },
     "parsa-panel-dy55x.railway1385-2a46.workers.dev": {
@@ -1522,37 +1526,37 @@
   },
   "top_links": [
     {
-      "link": "vless://8344360f-0349-4784-a19f-33fd92e89389@188.114.98.0:443?security=tls&encryption=none&insecure=0&type=grpc&serviceName=v3-direct&allowInsecure=0&sni=sync.2ml.bid&host=sync.2ml.bid&path=%2F&alpn=h2",
+      "link": "vless://8344360f-0349-4784-a19f-33fd92e89389@104.16.0.1:8443?encryption=none&security=tls&type=grpc&serviceName=v3-direct&mode=gun&sni=sync.2ml.bid&fp=chrome&host=sync.2ml.bid&path=%2F&alpn=h2",
       "domain": "sync.2ml.bid",
-      "verdict": "stable",
-      "peak_mbps": 21.55,
-      "tail_mbps": 12.03,
-      "ping": 339,
+      "verdict": "cut_slow",
+      "peak_mbps": 6.95,
+      "tail_mbps": 1.85,
+      "ping": 292,
       "charging_axis": "sni"
     }
   ],
   "stats": {
-    "raw_links": 38385,
+    "raw_links": 38389,
     "candidates": 1200,
-    "xray_pass": 37,
+    "xray_pass": 38,
     "sustained_pass": 1,
-    "best_tail_mbps": 12.03,
+    "best_tail_mbps": 1.85,
     "published": true,
     "sources_ok": 43
   },
   "gates": {
-    "188.114.98.0": {
+    "104.16.0.1": {
       "tested": 1,
       "alive": 1,
-      "best_tail": 12.03,
+      "best_tail": 1.85,
       "unlimited": 0
     }
   },
   "sources": {
     "vless": 20244,
-    "all_configs.txt": 4917,
+    "all_configs.txt": 4923,
     "v2ray.txt": 4593,
-    "configs.txt": 3718,
+    "configs.txt": 3725,
     "Vless.txt": 2024,
     "vless_servers.txt": 663,
     "nodev2ray.txt": 462,
@@ -1567,7 +1571,7 @@
     "tg:FreeV2RayConfig": 37,
     "tg:FreeV2rayConfig": 37,
     "tg:freev2rayconfig": 37,
-    "V2RAY_RAW.txt": 26,
-    "top100.txt": 25
+    "top100.txt": 28,
+    "tg:cpy_teeL": 19
   }
 }
