@@ -172,19 +172,23 @@
   },
   "germ2-orng-hi-god-xn--fhq0la447aac5504dea701axr1g.maniyadg7shard.ir": {
     "first_seen": "2026-12-05T17:53:54Z",
-    "last_ok": "2026-12-05T17:53:54Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-08T05:06:21Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 93.73,
-    "best_tail_mbps": 89.68,
+    "best_peak_mbps": 178.04,
+    "best_tail_mbps": 157.98,
     "verdict": "candidate",
     "charging_axis": "sni_host",
     "tail_history": [
       {
         "date": "2026-12-05",
         "val": 89.68
+      },
+      {
+        "date": "2026-12-08",
+        "val": 157.98
       }
     ]
   },
@@ -1072,8 +1076,8 @@
   },
   "content.plumstatic.com": {
     "first_seen": "2026-12-06T21:08:35Z",
-    "last_ok": "2026-12-08T03:05:58Z",
-    "success_streak": 12,
+    "last_ok": "2026-12-08T05:06:21Z",
+    "success_streak": 13,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1129,6 +1133,10 @@
       {
         "date": "2026-12-08",
         "val": 146.62
+      },
+      {
+        "date": "2026-12-08",
+        "val": 77.43
       }
     ]
   },
@@ -1206,19 +1214,23 @@
   },
   "z.66-02.kdns.fr": {
     "first_seen": "2026-12-06T21:08:35Z",
-    "last_ok": "2026-12-06T21:08:35Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-08T05:06:21Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 3.76,
-    "best_tail_mbps": 3.63,
+    "best_peak_mbps": 34.83,
+    "best_tail_mbps": 24.17,
     "verdict": "candidate",
-    "charging_axis": null,
+    "charging_axis": "sni",
     "tail_history": [
       {
         "date": "2026-12-06",
         "val": 3.63
+      },
+      {
+        "date": "2026-12-08",
+        "val": 24.17
       }
     ]
   },
@@ -1469,6 +1481,24 @@
       {
         "date": "2026-12-07",
         "val": 33.84
+      }
+    ]
+  },
+  "aaaaaaa.66-02.kdns.fr": {
+    "first_seen": "2026-12-08T05:06:21Z",
+    "last_ok": "2026-12-08T05:06:21Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 22.66,
+    "best_tail_mbps": 22.66,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-08",
+        "val": 22.66
       }
     ]
   }
