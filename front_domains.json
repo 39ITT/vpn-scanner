@@ -542,8 +542,8 @@
   },
   "cloudzy.tvbs747.eu.cc": {
     "first_seen": "2026-12-05T21:47:42Z",
-    "last_ok": "2026-12-08T21:59:25Z",
-    "success_streak": 6,
+    "last_ok": "2026-12-08T23:07:05Z",
+    "success_streak": 7,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -575,6 +575,10 @@
       {
         "date": "2026-12-08",
         "val": 3.31
+      },
+      {
+        "date": "2026-12-08",
+        "val": 18.27
       }
     ]
   },
@@ -1578,14 +1582,14 @@
   },
   "res.plumstatic.com": {
     "first_seen": "2026-12-08T21:06:35Z",
-    "last_ok": "2026-12-08T21:59:25Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-08T23:07:05Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 184.12,
     "best_tail_mbps": 184.12,
-    "verdict": "candidate",
+    "verdict": "stable",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -1595,6 +1599,10 @@
       {
         "date": "2026-12-08",
         "val": 184.12
+      },
+      {
+        "date": "2026-12-08",
+        "val": 128.07
       }
     ]
   }

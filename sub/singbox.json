@@ -3,7 +3,7 @@
     {
       "type": "vless",
       "tag": "Oodi_1",
-      "server": "twitter.com",
+      "server": "188.114.98.0",
       "server_port": 443,
       "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
       "tls": {
@@ -22,19 +22,19 @@
     {
       "type": "vless",
       "tag": "Oodi_2",
-      "server": "shafaq.com",
+      "server": "188.114.98.0",
       "server_port": 443,
-      "uuid": "3efb8794-e226-4e87-a3df-0eddf5f5b17d",
+      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
       "tls": {
         "enabled": true,
-        "server_name": "cloudzy.tvbs747.eu.cc",
+        "server_name": "res.plumstatic.com",
         "insecure": true
       },
       "transport": {
         "type": "ws",
-        "path": "/vless",
+        "path": "/ws",
         "headers": {
-          "Host": "cloudzy.tvbs747.eu.cc"
+          "Host": "res.plumstatic.com"
         }
       }
     },
@@ -43,23 +43,61 @@
       "tag": "Oodi_3",
       "server": "188.114.98.0",
       "server_port": 443,
-      "uuid": "3efb8794-e226-4e87-a3df-0eddf5f5b17d",
+      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
       "tls": {
         "enabled": true,
-        "server_name": "cloudzy.tvbs747.eu.cc",
+        "server_name": "res.plumstatic.com",
         "insecure": true
       },
       "transport": {
         "type": "ws",
-        "path": "/vless",
+        "path": "/ws",
         "headers": {
-          "Host": "cloudzy.tvbs747.eu.cc"
+          "Host": "res.plumstatic.com"
         }
       }
     },
     {
       "type": "vless",
       "tag": "Oodi_4",
+      "server": "104.16.0.1",
+      "server_port": 443,
+      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
+      "tls": {
+        "enabled": true,
+        "server_name": "res.plumstatic.com",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "res.plumstatic.com"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_5",
+      "server": "104.16.0.1",
+      "server_port": 443,
+      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
+      "tls": {
+        "enabled": true,
+        "server_name": "res.plumstatic.com",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "res.plumstatic.com"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_6",
       "server": "anghami.com",
       "server_port": 443,
       "uuid": "3efb8794-e226-4e87-a3df-0eddf5f5b17d",
@@ -78,8 +116,27 @@
     },
     {
       "type": "vless",
-      "tag": "Oodi_5",
-      "server": "twitter.com",
+      "tag": "Oodi_7",
+      "server": "shafaq.com",
+      "server_port": 443,
+      "uuid": "3efb8794-e226-4e87-a3df-0eddf5f5b17d",
+      "tls": {
+        "enabled": true,
+        "server_name": "cloudzy.tvbs747.eu.cc",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/vless",
+        "headers": {
+          "Host": "cloudzy.tvbs747.eu.cc"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_8",
+      "server": "188.114.98.0",
       "server_port": 443,
       "uuid": "3efb8794-e226-4e87-a3df-0eddf5f5b17d",
       "tls": {
