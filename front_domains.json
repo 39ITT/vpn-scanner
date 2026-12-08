@@ -1545,5 +1545,23 @@
         "val": 127.23
       }
     ]
+  },
+  "126.twperfect.com": {
+    "first_seen": "2026-12-08T18:23:42Z",
+    "last_ok": "2026-12-08T18:23:42Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 173.58,
+    "best_tail_mbps": 147.07,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-08",
+        "val": 147.07
+      }
+    ]
   }
 }

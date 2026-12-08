@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-08T18:00:30Z",
-  "run_number": 1,
+  "generated_at": "2026-12-08T18:23:42Z",
+  "run_number": 2,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -1548,93 +1548,57 @@
           "val": 127.23
         }
       ]
+    },
+    "126.twperfect.com": {
+      "first_seen": "2026-12-08T18:23:42Z",
+      "last_ok": "2026-12-08T18:23:42Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 173.58,
+      "best_tail_mbps": 147.07,
+      "verdict": "candidate",
+      "charging_axis": null,
+      "tail_history": [
+        {
+          "date": "2026-12-08",
+          "val": 147.07
+        }
+      ]
     }
   },
   "top_links": [
     {
-      "link": "vless://3efb8794-e226-4e87-a3df-0eddf5f5b17d@anghami.com:443?security=tls&type=ws&host=cloudzy.tvbs747.eu.cc&path=%2Fvless&sni=cloudzy.tvbs747.eu.cc&alpn=http%2F1.1&fp=unsafe&cs=TLS_AES_256_GCM_SHA384%3ATLS_CHACHA20_POLY1305_SHA256%3ATLS_AES_128_GCM_SHA256%3ATLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384%3ATLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384%3ATLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256%3ATLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256%3ATLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256%3ATLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256%3ATLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA%3ATLS_ECDHE_RSA_WITH_AES_256_CBC_SHA%3ATLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256%3ATLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22fragment%22%2C+%22settings%22%3A+%7B%22packets%22%3A+%22tlshello%22%2C+%22lengths%22%3A+%5B%220%22%2C+%22104%22%2C+%221%22%5D%2C+%22delays%22%3A+%5B%220%22%5D%2C+%22maxSplit%22%3A+%220%22%7D%7D%2C%7B%22type%22%3A+%22fragment%22%2C+%22settings%22%3A+%7B%22packets%22%3A+%221-1%22%2C+%22lengths%22%3A+%5B%22114%22%2C+%221%22%5D%2C+%22delays%22%3A+%5B%221%22%5D%2C+%22maxSplit%22%3A+%2211%22%7D%7D%5D%7D&encryption=none",
-      "domain": "cloudzy.tvbs747.eu.cc",
-      "verdict": "stable",
-      "peak_mbps": 32.92,
-      "tail_mbps": 15.28,
-      "ping": 769,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://3efb8794-e226-4e87-a3df-0eddf5f5b17d@anghami.com:443?security=tls&type=ws&host=cloudzy.tvbs747.eu.cc&path=%2Fvless&sni=cloudzy.tvbs747.eu.cc&alpn=http%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0&encryption=none",
-      "domain": "cloudzy.tvbs747.eu.cc",
-      "verdict": "stable",
-      "peak_mbps": 15.26,
-      "tail_mbps": 12.46,
-      "ping": 771,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://3efb8794-e226-4e87-a3df-0eddf5f5b17d@188.114.98.0:443?security=tls&type=ws&host=cloudzy.tvbs747.eu.cc&path=%2Fvless&sni=cloudzy.tvbs747.eu.cc&alpn=http%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0&encryption=none",
-      "domain": "cloudzy.tvbs747.eu.cc",
-      "verdict": "stable",
-      "peak_mbps": 13.67,
-      "tail_mbps": 11.92,
-      "ping": 764,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://3efb8794-e226-4e87-a3df-0eddf5f5b17d@shafaq.com:443?path=%2Fvless&security=tls&sni=cloudzy.tvbs747.eu.cc&type=ws&host=cloudzy.tvbs747.eu.cc&encryption=none",
-      "domain": "cloudzy.tvbs747.eu.cc",
-      "verdict": "stable",
-      "peak_mbps": 15.05,
-      "tail_mbps": 10.95,
-      "ping": 772,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://3efb8794-e226-4e87-a3df-0eddf5f5b17d@twitter.com:443?fp=safari&host=cloudzy.tvbs747.eu.cc&path=%2Fvless&security=tls&sni=cloudzy.tvbs747.eu.cc&type=ws&encryption=none",
-      "domain": "cloudzy.tvbs747.eu.cc",
-      "verdict": "stable",
-      "peak_mbps": 8.11,
-      "tail_mbps": 6.0,
-      "ping": 773,
-      "charging_axis": "sni_host"
+      "link": "vless://27b1488b-770e-41cf-806a-3d6ca6ab7189@baly.iq:2053?encryption=none&security=tls&sni=126.twperfect.com&fp=firefox&type=ws&host=126.twperfect.com&path=%2Fvless-argo%3Fed%3D2560",
+      "domain": "126.twperfect.com",
+      "verdict": "unlimited",
+      "peak_mbps": 173.58,
+      "tail_mbps": 147.07,
+      "ping": 191,
+      "charging_axis": null
     }
   ],
   "stats": {
-    "raw_links": 38566,
-    "candidates": 1209,
-    "xray_pass": 139,
-    "sustained_pass": 5,
-    "best_tail_mbps": 15.28,
+    "raw_links": 38557,
+    "candidates": 1200,
+    "xray_pass": 126,
+    "sustained_pass": 1,
+    "best_tail_mbps": 147.07,
     "published": true,
     "sources_ok": 45
   },
   "gates": {
-    "twitter.com": {
+    "baly.iq": {
       "tested": 1,
       "alive": 1,
-      "best_tail": 6.0,
-      "unlimited": 0
-    },
-    "anghami.com": {
-      "tested": 2,
-      "alive": 2,
-      "best_tail": 15.28,
-      "unlimited": 0
-    },
-    "shafaq.com": {
-      "tested": 1,
-      "alive": 1,
-      "best_tail": 10.95,
-      "unlimited": 0
-    },
-    "188.114.98.0": {
-      "tested": 1,
-      "alive": 1,
-      "best_tail": 11.92,
-      "unlimited": 0
+      "best_tail": 147.07,
+      "unlimited": 1
     }
   },
   "sources": {
     "vless": 20244,
-    "all_configs.txt": 4926,
+    "all_configs.txt": 4923,
     "v2ray.txt": 4593,
     "configs.txt": 3746,
     "Vless.txt": 2024,
@@ -1647,12 +1611,12 @@
     "vless.txt": 118,
     "tg:v2rayProxy": 103,
     "tg:VPNFreeConfig": 67,
-    "tg:V2rayCollector": 48,
-    "top100.txt": 44,
     "tg:FreeV2RayConfig": 37,
     "tg:FreeV2rayConfig": 37,
     "tg:freev2rayconfig": 37,
-    "V2RAY_RAW.txt": 26
+    "tg:V2rayCollector": 36,
+    "top100.txt": 25,
+    "V2RAY_RAW.txt": 20
   },
   "failed_sources": [
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
