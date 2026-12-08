@@ -1,7 +1,20 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: twitter.com
+    server: 188.114.98.0
+    port: 443
+    uuid: eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf
+    tls: true
+    udp: true
+    servername: content.plumstatic.com
+    network: ws
+    ws-opts:
+      path: /ws
+      headers:
+        Host: content.plumstatic.com
+  - name: "Oodi_2"
+    type: vless
+    server: earthlink.iq
     port: 8443
     uuid: b69cf773-da16-486e-afce-a45b94f998b3
     tls: true
@@ -12,27 +25,19 @@ proxies:
       path: /flow=
       headers:
         Host: senflarelink-node-2ott2x.pages.dev
-  - name: "Oodi_2"
-    type: vless
-    server: 104.16.0.1
-    port: 2087
-    uuid: 4b4c75c8-d676-5215-e937-512446a5638b
-    tls: true
-    udp: true
-    servername: demsnp.welnax.ir
   - name: "Oodi_3"
     type: vless
-    server: baly.iq
-    port: 8443
-    uuid: b69cf773-da16-486e-afce-a45b94f998b3
+    server: 188.114.98.0
+    port: 443
+    uuid: eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf
     tls: true
     udp: true
-    servername: senflarelink-node-2ott2x.pages.dev
+    servername: content.plumstatic.com
     network: ws
     ws-opts:
-      path: /
+      path: /ws?TELEGRAM--B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub--TELEGRAM
       headers:
-        Host: senflarelink-node-2ott2x.pages.dev
+        Host: content.plumstatic.com
   - name: "Oodi_4"
     type: vless
     server: 104.16.0.1
@@ -48,6 +53,14 @@ proxies:
         Host: senflarelink-node-2ott2x.pages.dev
   - name: "Oodi_5"
     type: vless
+    server: 104.16.0.1
+    port: 2087
+    uuid: 4b4c75c8-d676-5215-e937-512446a5638b
+    tls: true
+    udp: true
+    servername: demsnp.welnax.ir
+  - name: "Oodi_6"
+    type: vless
     server: twitter.com
     port: 8443
     uuid: b69cf773-da16-486e-afce-a45b94f998b3
@@ -59,7 +72,15 @@ proxies:
       path: /flow=
       headers:
         Host: senflarelink-node-2ott2x.pages.dev
-  - name: "Oodi_6"
+  - name: "Oodi_7"
+    type: vless
+    server: 188.114.98.0
+    port: 443
+    uuid: eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf
+    tls: true
+    udp: true
+    servername: pics.plumstatic.com
+  - name: "Oodi_8"
     type: vless
     server: 188.114.98.0
     port: 443
@@ -72,27 +93,6 @@ proxies:
       path: /ws
       headers:
         Host: content.plumstatic.com
-  - name: "Oodi_7"
-    type: vless
-    server: baly.iq
-    port: 443
-    uuid: b69cf773-da16-486e-afce-a45b94f998b3
-    tls: true
-    udp: true
-    servername: senflarelink-node-2ott2x.pages.dev
-    network: ws
-    ws-opts:
-      path: /flow=fp=unsafe
-      headers:
-        Host: senflarelink-node-2ott2x.pages.dev
-  - name: "Oodi_8"
-    type: vless
-    server: 104.16.0.1
-    port: 2087
-    uuid: 235a314a-d480-520e-fcd2-9820cc7b57b9
-    tls: true
-    udp: true
-    servername: demsnp.welnax.ir
   - name: "Oodi_9"
     type: vless
     server: 188.114.98.0
@@ -108,20 +108,7 @@ proxies:
         Host: content.plumstatic.com
   - name: "Oodi_10"
     type: vless
-    server: 188.114.98.0
-    port: 443
-    uuid: eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf
-    tls: true
-    udp: true
-    servername: content.plumstatic.com
-    network: ws
-    ws-opts:
-      path: /ws
-      headers:
-        Host: content.plumstatic.com
-  - name: "Oodi_11"
-    type: vless
-    server: earthlink.iq
+    server: twitter.com
     port: 8443
     uuid: b69cf773-da16-486e-afce-a45b94f998b3
     tls: true
@@ -132,9 +119,9 @@ proxies:
       path: /flow=
       headers:
         Host: senflarelink-node-2ott2x.pages.dev
-  - name: "Oodi_12"
+  - name: "Oodi_11"
     type: vless
-    server: 104.16.0.1
+    server: baly.iq
     port: 8443
     uuid: b69cf773-da16-486e-afce-a45b94f998b3
     tls: true
@@ -142,7 +129,20 @@ proxies:
     servername: senflarelink-node-2ott2x.pages.dev
     network: ws
     ws-opts:
-      path: /flow=
+      path: /
+      headers:
+        Host: senflarelink-node-2ott2x.pages.dev
+  - name: "Oodi_12"
+    type: vless
+    server: baly.iq
+    port: 443
+    uuid: b69cf773-da16-486e-afce-a45b94f998b3
+    tls: true
+    udp: true
+    servername: senflarelink-node-2ott2x.pages.dev
+    network: ws
+    ws-opts:
+      path: /flow=fp=unsafe
       headers:
         Host: senflarelink-node-2ott2x.pages.dev
   - name: "Oodi_13"
@@ -173,9 +173,14 @@ proxies:
         Host: senflarelink-node-2ott2x.pages.dev
   - name: "Oodi_15"
     type: vless
-    server: 188.114.98.0
-    port: 443
-    uuid: eae7dbe5-2ccf-46e1-88fd-dc6106c26ecf
+    server: 104.16.0.1
+    port: 8443
+    uuid: b69cf773-da16-486e-afce-a45b94f998b3
     tls: true
     udp: true
-    servername: pics.plumstatic.com
+    servername: senflarelink-node-2ott2x.pages.dev
+    network: ws
+    ws-opts:
+      path: /flow=
+      headers:
+        Host: senflarelink-node-2ott2x.pages.dev
