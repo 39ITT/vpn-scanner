@@ -172,14 +172,14 @@
   },
   "germ2-orng-hi-god-xn--fhq0la447aac5504dea701axr1g.maniyadg7shard.ir": {
     "first_seen": "2026-12-05T17:53:54Z",
-    "last_ok": "2026-12-08T05:06:21Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-08T17:48:30Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 178.04,
     "best_tail_mbps": 157.98,
-    "verdict": "candidate",
+    "verdict": "unlimited",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -189,6 +189,10 @@
       {
         "date": "2026-12-08",
         "val": 157.98
+      },
+      {
+        "date": "2026-12-08",
+        "val": 61.88
       }
     ]
   },

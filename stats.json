@@ -1150,6 +1150,44 @@
       "best_tail_mbps": 0,
       "published": false,
       "published_best_tail_mbps": 363.0
+    },
+    {
+      "ts": "2026-12-08T17:48:35Z",
+      "sources_ok": 43,
+      "sources_total": 57,
+      "raw_links": 38473,
+      "candidates": 1200,
+      "xray_pass": 140,
+      "sustained_pass": 1,
+      "new_domains": 4,
+      "deaths_this_week": 0,
+      "wall_seconds": 350,
+      "best_tail_mbps": 61.88,
+      "published": true,
+      "published_best_tail_mbps": 363.0,
+      "notified": true,
+      "gates": {
+        "188.114.98.0": {
+          "tested": 1,
+          "alive": 1,
+          "best_tail": 61.88,
+          "unlimited": 1
+        }
+      },
+      "top_sources": {
+        "vless": 20244,
+        "all_configs.txt": 4926,
+        "v2ray.txt": 4593,
+        "configs.txt": 3746,
+        "Vless.txt": 2024,
+        "vless_servers.txt": 663,
+        "nodev2ray.txt": 543,
+        "sub.txt": 388,
+        "all_sub.txt": 164,
+        "tg:V2rayNodesFree": 139,
+        "vless.txt": 125,
+        "tg:V2cnf": 121
+      }
     }
   ]
 }
