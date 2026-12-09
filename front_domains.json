@@ -1502,8 +1502,8 @@
   },
   "demsnp.welnax.ir": {
     "first_seen": "2026-12-07T09:06:58Z",
-    "last_ok": "2026-12-09T12:15:44Z",
-    "success_streak": 6,
+    "last_ok": "2026-12-09T19:56:30Z",
+    "success_streak": 7,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1535,6 +1535,10 @@
       {
         "date": "2026-12-09",
         "val": 95.83
+      },
+      {
+        "date": "2026-12-09",
+        "val": 35.0
       }
     ]
   },

@@ -1,3 +1,2 @@
-vless://397ed0a1-5afd-472b-b3d8-3112146bceef@104.16.0.1:443?security=tls&type=ws&path=%2Fws&sni=res.plumstatic.com&fp=chrome&encryption=none&host=res.plumstatic.com#1mps/967ms
-vless://397ed0a1-5afd-472b-b3d8-3112146bceef@parliament.iq:443?path=%2Fws&security=tls&encryption=none&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com#1mps/1946ms
-vless://397ed0a1-5afd-472b-b3d8-3112146bceef@baly.iq:443?path=%2Fws&security=tls&encryption=none&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com#1mps/410ms
+vless://235a314a-d480-520e-fcd2-9820cc7b57b9@baly.iq:2087?encryption=none&security=tls&sni=demsnp.welnax.ir&fp=chrome&alpn=h2%2Chttp%2F1.1&type=xhttp&host=demsnp.welnax.ir&path=%2F945746c7d0&mode=auto&extra=%7B%22xPaddingBytes%22%3A%22100-1000%22%7D#35mps/548ms
+vless://cf333cda-0935-5b11-3b59-2617f7f59afd@104.16.0.1:2087?type=xhttp&security=tls&path=%2F945746c7d0&sni=demsnp.welnax.ir&fp=chrome&host=demsnp.welnax.ir&encryption=none#30mps/364ms

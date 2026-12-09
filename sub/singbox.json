@@ -3,58 +3,25 @@
     {
       "type": "vless",
       "tag": "Oodi_1",
-      "server": "104.16.0.1",
-      "server_port": 443,
-      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
+      "server": "baly.iq",
+      "server_port": 2087,
+      "uuid": "235a314a-d480-520e-fcd2-9820cc7b57b9",
       "tls": {
         "enabled": true,
-        "server_name": "res.plumstatic.com",
+        "server_name": "demsnp.welnax.ir",
         "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/ws",
-        "headers": {
-          "Host": "res.plumstatic.com"
-        }
       }
     },
     {
       "type": "vless",
       "tag": "Oodi_2",
-      "server": "parliament.iq",
-      "server_port": 443,
-      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
+      "server": "104.16.0.1",
+      "server_port": 2087,
+      "uuid": "cf333cda-0935-5b11-3b59-2617f7f59afd",
       "tls": {
         "enabled": true,
-        "server_name": "res.plumstatic.com",
+        "server_name": "demsnp.welnax.ir",
         "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/ws",
-        "headers": {
-          "Host": "res.plumstatic.com"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_3",
-      "server": "baly.iq",
-      "server_port": 443,
-      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
-      "tls": {
-        "enabled": true,
-        "server_name": "res.plumstatic.com",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/ws",
-        "headers": {
-          "Host": "res.plumstatic.com"
-        }
       }
     }
   ]
