@@ -1614,8 +1614,8 @@
   },
   "res.plumstatic.com": {
     "first_seen": "2026-12-08T21:06:35Z",
-    "last_ok": "2026-12-09T12:15:44Z",
-    "success_streak": 8,
+    "last_ok": "2026-12-09T15:07:54Z",
+    "success_streak": 9,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1655,8 +1655,18 @@
       {
         "date": "2026-12-09",
         "val": 109.54
+      },
+      {
+        "date": "2026-12-09",
+        "val": 1.17
       }
-    ]
+    ],
+    "deprecation_alert": {
+      "date": "2026-12-09T15:07:54Z",
+      "from_mbps": 109.54,
+      "to_mbps": 1.17,
+      "delta_pct": 98.9
+    }
   },
   "senflarelink-node-pjmtc3.pages.dev": {
     "first_seen": "2026-12-09T01:06:02Z",
@@ -1751,6 +1761,24 @@
       {
         "date": "2026-12-09",
         "val": 260.21
+      }
+    ]
+  },
+  "kfz.enzonic.dev": {
+    "first_seen": "2026-12-09T15:07:54Z",
+    "last_ok": "2026-12-09T15:07:54Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 22.37,
+    "best_tail_mbps": 14.01,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-09",
+        "val": 14.01
       }
     ]
   }
