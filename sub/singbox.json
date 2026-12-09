@@ -22,7 +22,7 @@
     {
       "type": "vless",
       "tag": "Oodi_2",
-      "server": "188.114.98.0",
+      "server": "parliament.iq",
       "server_port": 443,
       "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
       "tls": {
@@ -42,25 +42,6 @@
       "type": "vless",
       "tag": "Oodi_3",
       "server": "baly.iq",
-      "server_port": 443,
-      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
-      "tls": {
-        "enabled": true,
-        "server_name": "res.plumstatic.com",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/ws",
-        "headers": {
-          "Host": "res.plumstatic.com"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_4",
-      "server": "parliament.iq",
       "server_port": 443,
       "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
       "tls": {

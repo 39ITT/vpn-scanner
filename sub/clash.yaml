@@ -14,7 +14,7 @@ proxies:
         Host: res.plumstatic.com
   - name: "Oodi_2"
     type: vless
-    server: 188.114.98.0
+    server: parliament.iq
     port: 443
     uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
     tls: true
@@ -28,19 +28,6 @@ proxies:
   - name: "Oodi_3"
     type: vless
     server: baly.iq
-    port: 443
-    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
-    tls: true
-    udp: true
-    servername: res.plumstatic.com
-    network: ws
-    ws-opts:
-      path: /ws
-      headers:
-        Host: res.plumstatic.com
-  - name: "Oodi_4"
-    type: vless
-    server: parliament.iq
     port: 443
     uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
     tls: true

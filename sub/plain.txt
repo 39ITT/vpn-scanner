@@ -1,4 +1,3 @@
-vless://397ed0a1-5afd-472b-b3d8-3112146bceef@104.16.0.1:443?security=tls&type=ws&path=%2Fws&sni=res.plumstatic.com&fp=chrome&encryption=none&host=res.plumstatic.com#1mps/467ms
-vless://397ed0a1-5afd-472b-b3d8-3112146bceef@188.114.98.0:443?security=tls&type=ws&path=%2Fws&sni=res.plumstatic.com&fp=chrome&encryption=none&host=res.plumstatic.com#1mps/1056ms
-vless://397ed0a1-5afd-472b-b3d8-3112146bceef@baly.iq:443?path=%2Fws&security=tls&encryption=none&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com#1mps/744ms
-vless://397ed0a1-5afd-472b-b3d8-3112146bceef@parliament.iq:443?path=%2Fws&security=tls&encryption=none&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com#1mps/802ms
+vless://397ed0a1-5afd-472b-b3d8-3112146bceef@104.16.0.1:443?security=tls&type=ws&path=%2Fws&sni=res.plumstatic.com&fp=chrome&encryption=none&host=res.plumstatic.com#1mps/967ms
+vless://397ed0a1-5afd-472b-b3d8-3112146bceef@parliament.iq:443?path=%2Fws&security=tls&encryption=none&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com#1mps/1946ms
+vless://397ed0a1-5afd-472b-b3d8-3112146bceef@baly.iq:443?path=%2Fws&security=tls&encryption=none&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com#1mps/410ms

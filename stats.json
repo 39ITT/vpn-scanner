@@ -2089,7 +2089,60 @@
         "vless.txt": 134,
         "tg:V2cnf": 111
       }
+    },
+    {
+      "ts": "2026-12-09T19:07:36Z",
+      "sources_ok": 44,
+      "sources_total": 60,
+      "raw_links": 38760,
+      "candidates": 1202,
+      "xray_pass": 26,
+      "sustained_pass": 3,
+      "new_domains": 4,
+      "deaths_this_week": 0,
+      "wall_seconds": 418,
+      "best_tail_mbps": 1.33,
+      "published": true,
+      "published_best_tail_mbps": 1.33,
+      "notified": true,
+      "failed_sources": 18,
+      "cf_checked": 10500,
+      "cf_kept": 3544,
+      "gates": {
+        "104.16.0.1": {
+          "tested": 1,
+          "alive": 1,
+          "best_tail": 1.33,
+          "unlimited": 0
+        },
+        "baly.iq": {
+          "tested": 1,
+          "alive": 1,
+          "best_tail": 1.2,
+          "unlimited": 0
+        },
+        "parliament.iq": {
+          "tested": 1,
+          "alive": 1,
+          "best_tail": 1.28,
+          "unlimited": 0
+        }
+      },
+      "top_sources": {
+        "vless": 20179,
+        "all_configs.txt": 4804,
+        "v2ray.txt": 4593,
+        "configs.txt": 3834,
+        "Vless.txt": 2423,
+        "vless_servers.txt": 663,
+        "nodev2ray.txt": 473,
+        "sub.txt": 376,
+        "all_sub.txt": 166,
+        "tg:V2rayNodesFree": 139,
+        "vless.txt": 133,
+        "tg:V2cnf": 111
+      }
     }
   ],
-  "counter": 18
+  "counter": 19
 }
