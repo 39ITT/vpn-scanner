@@ -1,6 +1,4 @@
-vless://397ed0a1-5afd-472b-b3d8-3112146bceef@188.114.98.0:443?path=%2Fws&security=tls&encryption=none&insecure=0&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com#249mps/113ms
-vless://397ed0a1-5afd-472b-b3d8-3112146bceef@104.16.0.1:443?security=tls&type=ws&path=%2Fws&sni=res.plumstatic.com&fp=chrome&encryption=none&host=res.plumstatic.com#237mps/149ms
-vless://397ed0a1-5afd-472b-b3d8-3112146bceef@188.114.98.0:443?type=ws&path=%2Fws&security=tls&sni=res.plumstatic.com&fp=chrome&host=res.plumstatic.com&encryption=none#232mps/120ms
-vless://b789f9f2-4c24-49f5-8c8d-d023b8777f3f@188.114.98.0:443?security=tls&fp=chrome&packet-encoding=xudp&sni=senflarelink-node-kcf6kb.pages.dev&type=ws&headerType=none&host=senflarelink-node-kcf6kb.pages.dev&path=%2F&encryption=none#229mps/188ms
-vless://b789f9f2-4c24-49f5-8c8d-d023b8777f3f@104.16.0.1:443?security=tls&fp=chrome&sni=senflarelink-node-h4pioc.pages.dev&type=ws&headerType=none&host=senflarelink-node-h4pioc.pages.dev&path=%2Fflow%3D&encryption=none#222mps/211ms
-vless://397ed0a1-5afd-472b-b3d8-3112146bceef@104.16.0.1:443?type=ws&path=%2Fws&security=tls&sni=res.plumstatic.com&fp=chrome&host=res.plumstatic.com&encryption=none#190mps/131ms
+vless://397ed0a1-5afd-472b-b3d8-3112146bceef@188.114.98.0:443?encryption=none&fp=chrome&path=%2Fws&security=tls&sni=res.plumstatic.com&type=ws&host=res.plumstatic.com#279mps/123ms
+vless://b789f9f2-4c24-49f5-8c8d-d023b8777f3f@188.114.98.0:443?security=tls&fp=chrome&packet-encoding=xudp&sni=senflarelink-node-npq9cm.pages.dev&type=ws&headerType=none&host=senflarelink-node-npq9cm.pages.dev&path=%2F&encryption=none#260mps/191ms
+vless://397ed0a1-5afd-472b-b3d8-3112146bceef@188.114.98.0:443?path=%2Fws&security=tls&encryption=none&insecure=0&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com#191mps/128ms
+vless://397ed0a1-5afd-472b-b3d8-3112146bceef@104.16.0.1:443?security=tls&type=ws&path=%2Fws&sni=res.plumstatic.com&fp=chrome&encryption=none&host=res.plumstatic.com#169mps/106ms

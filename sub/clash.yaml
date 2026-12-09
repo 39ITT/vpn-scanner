@@ -14,17 +14,17 @@ proxies:
         Host: res.plumstatic.com
   - name: "Oodi_2"
     type: vless
-    server: 104.16.0.1
+    server: 188.114.98.0
     port: 443
-    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
+    uuid: b789f9f2-4c24-49f5-8c8d-d023b8777f3f
     tls: true
     udp: true
-    servername: res.plumstatic.com
+    servername: senflarelink-node-npq9cm.pages.dev
     network: ws
     ws-opts:
-      path: /ws
+      path: /
       headers:
-        Host: res.plumstatic.com
+        Host: senflarelink-node-npq9cm.pages.dev
   - name: "Oodi_3"
     type: vless
     server: 188.114.98.0
@@ -39,32 +39,6 @@ proxies:
       headers:
         Host: res.plumstatic.com
   - name: "Oodi_4"
-    type: vless
-    server: 188.114.98.0
-    port: 443
-    uuid: b789f9f2-4c24-49f5-8c8d-d023b8777f3f
-    tls: true
-    udp: true
-    servername: senflarelink-node-kcf6kb.pages.dev
-    network: ws
-    ws-opts:
-      path: /
-      headers:
-        Host: senflarelink-node-kcf6kb.pages.dev
-  - name: "Oodi_5"
-    type: vless
-    server: 104.16.0.1
-    port: 443
-    uuid: b789f9f2-4c24-49f5-8c8d-d023b8777f3f
-    tls: true
-    udp: true
-    servername: senflarelink-node-h4pioc.pages.dev
-    network: ws
-    ws-opts:
-      path: /flow=
-      headers:
-        Host: senflarelink-node-h4pioc.pages.dev
-  - name: "Oodi_6"
     type: vless
     server: 104.16.0.1
     port: 443
