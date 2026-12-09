@@ -5,35 +5,30 @@
       "tag": "Oodi_1",
       "server": "188.114.98.0",
       "server_port": 443,
-      "uuid": "8b10a8a5-3761-4e56-ada9-f1b989c47fde",
+      "uuid": "467277d6-839f-42d0-8916-f5494524b68f",
       "tls": {
         "enabled": true,
-        "server_name": "z.66-02.kdns.fr",
+        "server_name": "aaaaa.333333331.xyz",
         "insecure": true
       }
     },
     {
       "type": "vless",
       "tag": "Oodi_2",
-      "server": "104.16.0.1",
+      "server": "188.114.98.0",
       "server_port": 443,
-      "uuid": "8b10a8a5-3761-4e56-ada9-f1b989c47fde",
+      "uuid": "326145ce-3a76-410d-9c40-6b1e0efcc3e8",
       "tls": {
         "enabled": true,
-        "server_name": "aaaaaaa.66-02.kdns.fr",
+        "server_name": "kfz.enzonic.dev",
         "insecure": true
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_3",
-      "server": "104.16.0.1",
-      "server_port": 443,
-      "uuid": "8b10a8a5-3761-4e56-ada9-f1b989c47fde",
-      "tls": {
-        "enabled": true,
-        "server_name": "a.66-02.kdns.fr",
-        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/?TELEGRAM--B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub--TELEGRAM",
+        "headers": {
+          "Host": "kfz.enzonic.dev"
+        }
       }
     }
   ]

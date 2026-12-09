@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-09T21:07:28Z",
-  "run_number": 21,
+  "generated_at": "2026-12-09T23:07:18Z",
+  "run_number": 22,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -1799,84 +1799,91 @@
     },
     "kfz.enzonic.dev": {
       "first_seen": "2026-12-09T15:07:54Z",
-      "last_ok": "2026-12-09T15:07:54Z",
-      "success_streak": 1,
+      "last_ok": "2026-12-09T23:07:08Z",
+      "success_streak": 2,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
-      "best_peak_mbps": 22.37,
-      "best_tail_mbps": 14.01,
+      "best_peak_mbps": 34.4,
+      "best_tail_mbps": 28.45,
       "verdict": "candidate",
       "charging_axis": null,
       "tail_history": [
         {
           "date": "2026-12-09",
           "val": 14.01
+        },
+        {
+          "date": "2026-12-09",
+          "val": 28.45
+        }
+      ]
+    },
+    "aaaaa.333333331.xyz": {
+      "first_seen": "2026-12-09T23:07:08Z",
+      "last_ok": "2026-12-09T23:07:08Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 53.44,
+      "best_tail_mbps": 53.44,
+      "verdict": "candidate",
+      "charging_axis": null,
+      "tail_history": [
+        {
+          "date": "2026-12-09",
+          "val": 53.44
         }
       ]
     }
   },
   "top_links": [
     {
-      "link": "vless://8b10a8a5-3761-4e56-ada9-f1b989c47fde@188.114.98.0:443?sni=z.66-02.kdns.fr&alpn=h2%2Chttp%2F1.1&type=grpc&serviceName=h7T8PrjRuTRhenY9KLDNo&fp=chrome&security=tls&host=z.66-02.kdns.fr&path=%2F&encryption=none",
-      "domain": "z.66-02.kdns.fr",
+      "link": "vless://467277d6-839f-42d0-8916-f5494524b68f@188.114.98.0:443?encryption=none&security=tls&sni=aaaaa.333333331.xyz&alpn=h3&type=xhttp&host=aaaaa.333333331.xyz&path=%2FBba3HGp2wOfARfipDRBM5yo&mode=auto",
+      "domain": "aaaaa.333333331.xyz",
       "verdict": "stable",
-      "peak_mbps": 4.94,
-      "tail_mbps": 3.14,
-      "ping": 949,
-      "charging_axis": "sni"
-    },
-    {
-      "link": "vless://8b10a8a5-3761-4e56-ada9-f1b989c47fde@104.16.0.1:443?sni=aaaaaaa.66-02.kdns.fr&alpn=h2%2Chttp%2F1.1&type=grpc&serviceName=h7T8PrjRuTRhenY9KLDNo&fp=chrome&security=tls&host=aaaaaaa.66-02.kdns.fr&path=%2F&encryption=none",
-      "domain": "aaaaaaa.66-02.kdns.fr",
-      "verdict": "stable",
-      "peak_mbps": 4.73,
-      "tail_mbps": 2.58,
-      "ping": 1139,
+      "peak_mbps": 53.44,
+      "tail_mbps": 53.44,
+      "ping": 333,
       "charging_axis": null
     },
     {
-      "link": "vless://8b10a8a5-3761-4e56-ada9-f1b989c47fde@104.16.0.1:443?sni=a.66-02.kdns.fr&alpn=h2%2Chttp%2F1.1&type=grpc&serviceName=h7T8PrjRuTRhenY9KLDNo&fp=chrome&security=tls&host=a.66-02.kdns.fr&path=%2F&encryption=none",
-      "domain": "a.66-02.kdns.fr",
-      "verdict": "stable",
-      "peak_mbps": 4.08,
-      "tail_mbps": 2.19,
-      "ping": 308,
+      "link": "vless://326145ce-3a76-410d-9c40-6b1e0efcc3e8@188.114.98.0:443?path=%2F%3FTELEGRAM--B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub--TELEGRAM&security=tls&encryption=none&insecure=0&type=ws&allowInsecure=0&sni=kfz.enzonic.dev&host=kfz.enzonic.dev",
+      "domain": "kfz.enzonic.dev",
+      "verdict": "unlimited",
+      "peak_mbps": 34.4,
+      "tail_mbps": 28.45,
+      "ping": 618,
       "charging_axis": null
     }
   ],
   "stats": {
-    "raw_links": 38678,
-    "candidates": 1201,
-    "xray_pass": 30,
-    "sustained_pass": 3,
-    "best_tail_mbps": 3.14,
+    "raw_links": 38720,
+    "candidates": 1200,
+    "xray_pass": 53,
+    "sustained_pass": 2,
+    "best_tail_mbps": 53.44,
     "published": true,
     "sources_ok": 44
   },
   "gates": {
-    "104.16.0.1": {
+    "188.114.98.0": {
       "tested": 2,
       "alive": 2,
-      "best_tail": 2.58,
-      "unlimited": 0
-    },
-    "188.114.98.0": {
-      "tested": 1,
-      "alive": 1,
-      "best_tail": 3.14,
-      "unlimited": 0
+      "best_tail": 53.44,
+      "unlimited": 1
     }
   },
   "sources": {
     "vless": 20179,
-    "all_configs.txt": 4806,
+    "all_configs.txt": 4822,
     "v2ray.txt": 4593,
-    "configs.txt": 3750,
+    "configs.txt": 3760,
     "Vless.txt": 2423,
     "vless_servers.txt": 663,
     "nodev2ray.txt": 473,
-    "sub.txt": 373,
+    "sub.txt": 375,
     "all_sub.txt": 166,
     "tg:V2rayNodesFree": 139,
     "vless.txt": 133,
@@ -1886,9 +1893,9 @@
     "tg:FreeV2RayConfig": 37,
     "tg:FreeV2rayConfig": 37,
     "tg:freev2rayconfig": 37,
-    "tg:V2rayCollector": 28,
-    "V2RAY_RAW.txt": 26,
-    "top100.txt": 24
+    "top100.txt": 26,
+    "V2RAY_RAW.txt": 24,
+    "tg:V2rayCollector": 17
   },
   "failed_sources": [
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",

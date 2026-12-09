@@ -1796,19 +1796,41 @@
   },
   "kfz.enzonic.dev": {
     "first_seen": "2026-12-09T15:07:54Z",
-    "last_ok": "2026-12-09T15:07:54Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-09T23:07:08Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 22.37,
-    "best_tail_mbps": 14.01,
+    "best_peak_mbps": 34.4,
+    "best_tail_mbps": 28.45,
     "verdict": "candidate",
     "charging_axis": null,
     "tail_history": [
       {
         "date": "2026-12-09",
         "val": 14.01
+      },
+      {
+        "date": "2026-12-09",
+        "val": 28.45
+      }
+    ]
+  },
+  "aaaaa.333333331.xyz": {
+    "first_seen": "2026-12-09T23:07:08Z",
+    "last_ok": "2026-12-09T23:07:08Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 53.44,
+    "best_tail_mbps": 53.44,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-09",
+        "val": 53.44
       }
     ]
   }
