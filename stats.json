@@ -1957,7 +1957,21 @@
         "vless.txt": 134,
         "tg:V2cnf": 116
       }
+    },
+    {
+      "ts": "2026-12-09T13:06:38Z",
+      "sources_ok": 44,
+      "sources_total": 60,
+      "raw_links": 38749,
+      "candidates": 1206,
+      "xray_pass": 20,
+      "sustained_pass": 0,
+      "wall_seconds": 349,
+      "best_tail_mbps": 0,
+      "published": false,
+      "published_best_tail_mbps": 109.54,
+      "failed_sources": 18
     }
   ],
-  "counter": 15
+  "counter": 16
 }
