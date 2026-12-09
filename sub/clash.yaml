@@ -1,7 +1,7 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: 104.16.0.1
+    server: baly.iq
     port: 443
     uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
     tls: true
@@ -14,20 +14,15 @@ proxies:
         Host: res.plumstatic.com
   - name: "Oodi_2"
     type: vless
-    server: 104.16.0.1
-    port: 443
-    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
+    server: anghami.com
+    port: 2087
+    uuid: 235a314a-d480-520e-fcd2-9820cc7b57b9
     tls: true
     udp: true
-    servername: res.plumstatic.com
-    network: ws
-    ws-opts:
-      path: /ws
-      headers:
-        Host: res.plumstatic.com
+    servername: demsnp.welnax.ir
   - name: "Oodi_3"
     type: vless
-    server: 188.114.98.0
+    server: parliament.iq
     port: 443
     uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
     tls: true
@@ -40,7 +35,7 @@ proxies:
         Host: res.plumstatic.com
   - name: "Oodi_4"
     type: vless
-    server: 188.114.98.0
+    server: parliament.iq
     port: 443
     uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
     tls: true
@@ -53,7 +48,7 @@ proxies:
         Host: res.plumstatic.com
   - name: "Oodi_5"
     type: vless
-    server: 104.16.0.1
+    server: baly.iq
     port: 443
     uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
     tls: true
@@ -66,17 +61,14 @@ proxies:
         Host: res.plumstatic.com
   - name: "Oodi_6"
     type: vless
-    server: 104.16.0.1
-    port: 2087
-    uuid: cf333cda-0935-5b11-3b59-2617f7f59afd
+    server: parliament.iq
+    port: 443
+    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
     tls: true
     udp: true
-    servername: demsnp.welnax.ir
-  - name: "Oodi_7"
-    type: vless
-    server: 188.114.98.0
-    port: 2087
-    uuid: cf333cda-0935-5b11-3b59-2617f7f59afd
-    tls: true
-    udp: true
-    servername: demsnp.welnax.ir
+    servername: res.plumstatic.com
+    network: ws
+    ws-opts:
+      path: /ws
+      headers:
+        Host: res.plumstatic.com
