@@ -730,8 +730,8 @@
   },
   "senflarelink-node-2ott2x.pages.dev": {
     "first_seen": "2026-12-06T03:04:35Z",
-    "last_ok": "2026-12-08T03:05:58Z",
-    "success_streak": 6,
+    "last_ok": "2026-12-09T01:06:02Z",
+    "success_streak": 7,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -763,6 +763,10 @@
       {
         "date": "2026-12-08",
         "val": 287.73
+      },
+      {
+        "date": "2026-12-09",
+        "val": 274.18
       }
     ]
   },
@@ -1542,19 +1546,23 @@
   },
   "senflarelink-node-tzwzqq.pages.dev": {
     "first_seen": "2026-12-08T15:05:54Z",
-    "last_ok": "2026-12-08T15:05:54Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-09T01:06:02Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 155.65,
-    "best_tail_mbps": 127.23,
+    "best_peak_mbps": 348.08,
+    "best_tail_mbps": 285.63,
     "verdict": "candidate",
     "charging_axis": "sni_host",
     "tail_history": [
       {
         "date": "2026-12-08",
         "val": 127.23
+      },
+      {
+        "date": "2026-12-09",
+        "val": 285.63
       }
     ]
   },
@@ -1603,6 +1611,42 @@
       {
         "date": "2026-12-08",
         "val": 128.07
+      }
+    ]
+  },
+  "senflarelink-node-pjmtc3.pages.dev": {
+    "first_seen": "2026-12-09T01:06:02Z",
+    "last_ok": "2026-12-09T01:06:02Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 297.0,
+    "best_tail_mbps": 227.04,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-09",
+        "val": 227.04
+      }
+    ]
+  },
+  "senflarelink-node-h4pioc.pages.dev": {
+    "first_seen": "2026-12-09T01:06:02Z",
+    "last_ok": "2026-12-09T01:06:02Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 292.21,
+    "best_tail_mbps": 250.63,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-09",
+        "val": 250.63
       }
     ]
   }
