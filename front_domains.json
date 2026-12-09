@@ -1550,12 +1550,12 @@
   },
   "senflarelink-node-tzwzqq.pages.dev": {
     "first_seen": "2026-12-08T15:05:54Z",
-    "last_ok": "2026-12-09T03:06:13Z",
-    "success_streak": 3,
+    "last_ok": "2026-12-09T04:39:35Z",
+    "success_streak": 4,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 348.08,
+    "best_peak_mbps": 351.55,
     "best_tail_mbps": 285.63,
     "verdict": "unlimited",
     "charging_axis": "sni_host",
@@ -1571,6 +1571,10 @@
       {
         "date": "2026-12-09",
         "val": 233.26
+      },
+      {
+        "date": "2026-12-09",
+        "val": 260.54
       }
     ]
   },
@@ -1624,14 +1628,14 @@
   },
   "senflarelink-node-pjmtc3.pages.dev": {
     "first_seen": "2026-12-09T01:06:02Z",
-    "last_ok": "2026-12-09T03:06:13Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-09T04:39:35Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 303.7,
-    "best_tail_mbps": 235.0,
-    "verdict": "candidate",
+    "best_peak_mbps": 362.29,
+    "best_tail_mbps": 288.95,
+    "verdict": "unlimited",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -1641,19 +1645,23 @@
       {
         "date": "2026-12-09",
         "val": 235.0
+      },
+      {
+        "date": "2026-12-09",
+        "val": 288.95
       }
     ]
   },
   "senflarelink-node-h4pioc.pages.dev": {
     "first_seen": "2026-12-09T01:06:02Z",
-    "last_ok": "2026-12-09T03:06:13Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-09T04:39:35Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 292.21,
-    "best_tail_mbps": 250.63,
-    "verdict": "candidate",
+    "best_peak_mbps": 343.15,
+    "best_tail_mbps": 256.26,
+    "verdict": "unlimited",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -1663,6 +1671,10 @@
       {
         "date": "2026-12-09",
         "val": 182.03
+      },
+      {
+        "date": "2026-12-09",
+        "val": 256.26
       }
     ]
   }

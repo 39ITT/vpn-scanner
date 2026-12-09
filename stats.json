@@ -1615,7 +1615,90 @@
         "tg:V2cnf": 120,
         "vless.txt": 118
       }
+    },
+    {
+      "ts": "2026-12-09T04:39:40Z",
+      "sources_ok": 44,
+      "sources_total": 60,
+      "raw_links": 38565,
+      "candidates": 1203,
+      "xray_pass": 356,
+      "sustained_pass": 15,
+      "new_domains": 4,
+      "deaths_this_week": 0,
+      "wall_seconds": 316,
+      "best_tail_mbps": 288.95,
+      "published": true,
+      "published_best_tail_mbps": 288.95,
+      "notified": true,
+      "failed_sources": 18,
+      "cf_checked": 11000,
+      "cf_kept": 3697,
+      "gates": {
+        "188.114.98.0": {
+          "tested": 3,
+          "alive": 3,
+          "best_tail": 212.93,
+          "unlimited": 1
+        },
+        "104.16.0.1": {
+          "tested": 4,
+          "alive": 4,
+          "best_tail": 256.26,
+          "unlimited": 3
+        },
+        "earthlink.iq": {
+          "tested": 2,
+          "alive": 2,
+          "best_tail": 260.54,
+          "unlimited": 2
+        },
+        "baly.iq": {
+          "tested": 1,
+          "alive": 1,
+          "best_tail": 190.07,
+          "unlimited": 1
+        },
+        "twitter.com": {
+          "tested": 1,
+          "alive": 1,
+          "best_tail": 185.52,
+          "unlimited": 1
+        },
+        "shafaq.com": {
+          "tested": 2,
+          "alive": 2,
+          "best_tail": 288.95,
+          "unlimited": 2
+        },
+        "fastpay.iq": {
+          "tested": 1,
+          "alive": 1,
+          "best_tail": 215.86,
+          "unlimited": 1
+        },
+        "anghami.com": {
+          "tested": 1,
+          "alive": 1,
+          "best_tail": 232.63,
+          "unlimited": 0
+        }
+      },
+      "top_sources": {
+        "vless": 20170,
+        "all_configs.txt": 4943,
+        "v2ray.txt": 4593,
+        "configs.txt": 3816,
+        "Vless.txt": 1996,
+        "vless_servers.txt": 663,
+        "nodev2ray.txt": 543,
+        "sub.txt": 372,
+        "all_sub.txt": 158,
+        "tg:V2rayNodesFree": 139,
+        "vless.txt": 134,
+        "tg:V2cnf": 115
+      }
     }
   ],
-  "counter": 9
+  "counter": 10
 }
