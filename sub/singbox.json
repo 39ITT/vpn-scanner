@@ -3,19 +3,19 @@
     {
       "type": "vless",
       "tag": "Oodi_1",
-      "server": "earthlink.iq",
+      "server": "188.114.98.0",
       "server_port": 443,
-      "uuid": "b789f9f2-4c24-49f5-8c8d-d023b8777f3f",
+      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
       "tls": {
         "enabled": true,
-        "server_name": "senflarelink-node-tzwzqq.pages.dev",
+        "server_name": "res.plumstatic.com",
         "insecure": true
       },
       "transport": {
         "type": "ws",
-        "path": "/fp=chrome",
+        "path": "/ws",
         "headers": {
-          "Host": "senflarelink-node-tzwzqq.pages.dev"
+          "Host": "res.plumstatic.com"
         }
       }
     },
@@ -41,102 +41,7 @@
     {
       "type": "vless",
       "tag": "Oodi_3",
-      "server": "fastpay.iq",
-      "server_port": 443,
-      "uuid": "b789f9f2-4c24-49f5-8c8d-d023b8777f3f",
-      "tls": {
-        "enabled": true,
-        "server_name": "senflarelink-node-tzwzqq.pages.dev",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/fp=chrome",
-        "headers": {
-          "Host": "senflarelink-node-tzwzqq.pages.dev"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_4",
       "server": "188.114.98.0",
-      "server_port": 443,
-      "uuid": "b789f9f2-4c24-49f5-8c8d-d023b8777f3f",
-      "tls": {
-        "enabled": true,
-        "server_name": "senflarelink-node-pjmtc3.pages.dev",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/",
-        "headers": {
-          "Host": "senflarelink-node-pjmtc3.pages.dev"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_5",
-      "server": "earthlink.iq",
-      "server_port": 443,
-      "uuid": "b789f9f2-4c24-49f5-8c8d-d023b8777f3f",
-      "tls": {
-        "enabled": true,
-        "server_name": "senflarelink-node-tzwzqq.pages.dev",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/",
-        "headers": {
-          "Host": "senflarelink-node-tzwzqq.pages.dev"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_6",
-      "server": "104.16.0.1",
-      "server_port": 443,
-      "uuid": "b789f9f2-4c24-49f5-8c8d-d023b8777f3f",
-      "tls": {
-        "enabled": true,
-        "server_name": "senflarelink-node-pjmtc3.pages.dev",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/",
-        "headers": {
-          "Host": "senflarelink-node-pjmtc3.pages.dev"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_7",
-      "server": "104.16.0.1",
-      "server_port": 443,
-      "uuid": "b789f9f2-4c24-49f5-8c8d-d023b8777f3f",
-      "tls": {
-        "enabled": true,
-        "server_name": "senflarelink-node-pjmtc3.pages.dev",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/fp=chrome",
-        "headers": {
-          "Host": "senflarelink-node-pjmtc3.pages.dev"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_8",
-      "server": "104.16.0.1",
       "server_port": 443,
       "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
       "tls": {
@@ -154,20 +59,58 @@
     },
     {
       "type": "vless",
-      "tag": "Oodi_9",
-      "server": "shafaq.com",
+      "tag": "Oodi_4",
+      "server": "188.114.98.0",
       "server_port": 443,
       "uuid": "b789f9f2-4c24-49f5-8c8d-d023b8777f3f",
       "tls": {
         "enabled": true,
-        "server_name": "senflarelink-node-pjmtc3.pages.dev",
+        "server_name": "senflarelink-node-kcf6kb.pages.dev",
         "insecure": true
       },
       "transport": {
         "type": "ws",
-        "path": "/fp=chrome",
+        "path": "/",
         "headers": {
-          "Host": "senflarelink-node-pjmtc3.pages.dev"
+          "Host": "senflarelink-node-kcf6kb.pages.dev"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_5",
+      "server": "104.16.0.1",
+      "server_port": 443,
+      "uuid": "b789f9f2-4c24-49f5-8c8d-d023b8777f3f",
+      "tls": {
+        "enabled": true,
+        "server_name": "senflarelink-node-h4pioc.pages.dev",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/flow=",
+        "headers": {
+          "Host": "senflarelink-node-h4pioc.pages.dev"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_6",
+      "server": "104.16.0.1",
+      "server_port": 443,
+      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
+      "tls": {
+        "enabled": true,
+        "server_name": "res.plumstatic.com",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "res.plumstatic.com"
         }
       }
     }

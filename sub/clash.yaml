@@ -1,17 +1,17 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: earthlink.iq
+    server: 188.114.98.0
     port: 443
-    uuid: b789f9f2-4c24-49f5-8c8d-d023b8777f3f
+    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
     tls: true
     udp: true
-    servername: senflarelink-node-tzwzqq.pages.dev
+    servername: res.plumstatic.com
     network: ws
     ws-opts:
-      path: /fp=chrome
+      path: /ws
       headers:
-        Host: senflarelink-node-tzwzqq.pages.dev
+        Host: res.plumstatic.com
   - name: "Oodi_2"
     type: vless
     server: 104.16.0.1
@@ -27,17 +27,17 @@ proxies:
         Host: res.plumstatic.com
   - name: "Oodi_3"
     type: vless
-    server: fastpay.iq
+    server: 188.114.98.0
     port: 443
-    uuid: b789f9f2-4c24-49f5-8c8d-d023b8777f3f
+    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
     tls: true
     udp: true
-    servername: senflarelink-node-tzwzqq.pages.dev
+    servername: res.plumstatic.com
     network: ws
     ws-opts:
-      path: /fp=chrome
+      path: /ws
       headers:
-        Host: senflarelink-node-tzwzqq.pages.dev
+        Host: res.plumstatic.com
   - name: "Oodi_4"
     type: vless
     server: 188.114.98.0
@@ -45,52 +45,26 @@ proxies:
     uuid: b789f9f2-4c24-49f5-8c8d-d023b8777f3f
     tls: true
     udp: true
-    servername: senflarelink-node-pjmtc3.pages.dev
+    servername: senflarelink-node-kcf6kb.pages.dev
     network: ws
     ws-opts:
       path: /
       headers:
-        Host: senflarelink-node-pjmtc3.pages.dev
+        Host: senflarelink-node-kcf6kb.pages.dev
   - name: "Oodi_5"
     type: vless
-    server: earthlink.iq
+    server: 104.16.0.1
     port: 443
     uuid: b789f9f2-4c24-49f5-8c8d-d023b8777f3f
     tls: true
     udp: true
-    servername: senflarelink-node-tzwzqq.pages.dev
+    servername: senflarelink-node-h4pioc.pages.dev
     network: ws
     ws-opts:
-      path: /
+      path: /flow=
       headers:
-        Host: senflarelink-node-tzwzqq.pages.dev
+        Host: senflarelink-node-h4pioc.pages.dev
   - name: "Oodi_6"
-    type: vless
-    server: 104.16.0.1
-    port: 443
-    uuid: b789f9f2-4c24-49f5-8c8d-d023b8777f3f
-    tls: true
-    udp: true
-    servername: senflarelink-node-pjmtc3.pages.dev
-    network: ws
-    ws-opts:
-      path: /
-      headers:
-        Host: senflarelink-node-pjmtc3.pages.dev
-  - name: "Oodi_7"
-    type: vless
-    server: 104.16.0.1
-    port: 443
-    uuid: b789f9f2-4c24-49f5-8c8d-d023b8777f3f
-    tls: true
-    udp: true
-    servername: senflarelink-node-pjmtc3.pages.dev
-    network: ws
-    ws-opts:
-      path: /fp=chrome
-      headers:
-        Host: senflarelink-node-pjmtc3.pages.dev
-  - name: "Oodi_8"
     type: vless
     server: 104.16.0.1
     port: 443
@@ -103,16 +77,3 @@ proxies:
       path: /ws
       headers:
         Host: res.plumstatic.com
-  - name: "Oodi_9"
-    type: vless
-    server: shafaq.com
-    port: 443
-    uuid: b789f9f2-4c24-49f5-8c8d-d023b8777f3f
-    tls: true
-    udp: true
-    servername: senflarelink-node-pjmtc3.pages.dev
-    network: ws
-    ws-opts:
-      path: /fp=chrome
-      headers:
-        Host: senflarelink-node-pjmtc3.pages.dev

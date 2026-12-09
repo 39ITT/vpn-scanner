@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-09T05:06:45Z",
-  "run_number": 11,
+  "generated_at": "2026-12-09T07:06:16Z",
+  "run_number": 12,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -1609,12 +1609,12 @@
     },
     "res.plumstatic.com": {
       "first_seen": "2026-12-08T21:06:35Z",
-      "last_ok": "2026-12-09T05:06:34Z",
-      "success_streak": 4,
+      "last_ok": "2026-12-09T07:06:07Z",
+      "success_streak": 5,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
-      "best_peak_mbps": 256.4,
+      "best_peak_mbps": 277.56,
       "best_tail_mbps": 256.4,
       "verdict": "stable",
       "charging_axis": "sni_host",
@@ -1634,6 +1634,10 @@
         {
           "date": "2026-12-09",
           "val": 256.4
+        },
+        {
+          "date": "2026-12-09",
+          "val": 249.19
         }
       ]
     },
@@ -1669,8 +1673,8 @@
     },
     "senflarelink-node-h4pioc.pages.dev": {
       "first_seen": "2026-12-09T01:06:02Z",
-      "last_ok": "2026-12-09T04:39:35Z",
-      "success_streak": 3,
+      "last_ok": "2026-12-09T07:06:07Z",
+      "success_streak": 4,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
@@ -1690,143 +1694,120 @@
         {
           "date": "2026-12-09",
           "val": 256.26
+        },
+        {
+          "date": "2026-12-09",
+          "val": 221.74
+        }
+      ]
+    },
+    "senflarelink-node-kcf6kb.pages.dev": {
+      "first_seen": "2026-12-09T07:06:07Z",
+      "last_ok": "2026-12-09T07:06:07Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 297.84,
+      "best_tail_mbps": 229.13,
+      "verdict": "candidate",
+      "charging_axis": "sni_host",
+      "tail_history": [
+        {
+          "date": "2026-12-09",
+          "val": 229.13
         }
       ]
     }
   },
   "top_links": [
     {
-      "link": "vless://b789f9f2-4c24-49f5-8c8d-d023b8777f3f@earthlink.iq:443?sni=senflarelink-node-tzwzqq.pages.dev&type=ws&host=senflarelink-node-tzwzqq.pages.dev&path=%2Ffp%3Dchrome&security=tls&encryption=none",
-      "domain": "senflarelink-node-tzwzqq.pages.dev",
-      "verdict": "unlimited",
-      "peak_mbps": 282.99,
-      "tail_mbps": 260.13,
-      "ping": 294,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://b789f9f2-4c24-49f5-8c8d-d023b8777f3f@fastpay.iq:443?host=senflarelink-node-tzwzqq.pages.dev&path=%2Ffp%3Dchrome&security=tls&sni=senflarelink-node-tzwzqq.pages.dev&type=ws&encryption=none",
-      "domain": "senflarelink-node-tzwzqq.pages.dev",
-      "verdict": "unlimited",
-      "peak_mbps": 275.84,
-      "tail_mbps": 252.12,
-      "ping": 254,
-      "charging_axis": "sni_host"
-    },
-    {
       "link": "vless://397ed0a1-5afd-472b-b3d8-3112146bceef@104.16.0.1:443?security=tls&type=ws&path=%2Fws&sni=res.plumstatic.com&fp=chrome&encryption=none&host=res.plumstatic.com",
       "domain": "res.plumstatic.com",
       "verdict": "stable",
-      "peak_mbps": 256.4,
-      "tail_mbps": 256.4,
-      "ping": 140,
+      "peak_mbps": 257.82,
+      "tail_mbps": 236.59,
+      "ping": 149,
       "charging_axis": "sni_host"
     },
     {
-      "link": "vless://b789f9f2-4c24-49f5-8c8d-d023b8777f3f@188.114.98.0:443?security=tls&fp=chrome&packet-encoding=xudp&sni=senflarelink-node-pjmtc3.pages.dev&type=ws&headerType=none&host=senflarelink-node-pjmtc3.pages.dev&path=%2F&encryption=none",
-      "domain": "senflarelink-node-pjmtc3.pages.dev",
-      "verdict": "unlimited",
-      "peak_mbps": 277.05,
-      "tail_mbps": 215.78,
-      "ping": 189,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://b789f9f2-4c24-49f5-8c8d-d023b8777f3f@earthlink.iq:443?security=tls&fp=chrome&packet-encoding=xudp&sni=senflarelink-node-tzwzqq.pages.dev&type=ws&headerType=none&host=senflarelink-node-tzwzqq.pages.dev&path=%2F&encryption=none",
-      "domain": "senflarelink-node-tzwzqq.pages.dev",
-      "verdict": "unlimited",
-      "peak_mbps": 275.75,
-      "tail_mbps": 214.92,
-      "ping": 222,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://b789f9f2-4c24-49f5-8c8d-d023b8777f3f@104.16.0.1:443?security=tls&fp=chrome&packet-encoding=xudp&sni=senflarelink-node-pjmtc3.pages.dev&type=ws&headerType=none&host=senflarelink-node-pjmtc3.pages.dev&path=%2F&encryption=none",
-      "domain": "senflarelink-node-pjmtc3.pages.dev",
-      "verdict": "unlimited",
-      "peak_mbps": 302.84,
-      "tail_mbps": 205.98,
-      "ping": 245,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://b789f9f2-4c24-49f5-8c8d-d023b8777f3f@104.16.0.1:443?sni=senflarelink-node-pjmtc3.pages.dev&type=ws&host=senflarelink-node-pjmtc3.pages.dev&path=%2Ffp%3Dchrome&security=tls&encryption=none",
-      "domain": "senflarelink-node-pjmtc3.pages.dev",
-      "verdict": "unlimited",
-      "peak_mbps": 274.63,
-      "tail_mbps": 185.63,
-      "ping": 178,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://b789f9f2-4c24-49f5-8c8d-d023b8777f3f@shafaq.com:443?host=senflarelink-node-pjmtc3.pages.dev&path=%2Ffp%3Dchrome&security=tls&sni=senflarelink-node-pjmtc3.pages.dev&type=ws&encryption=none",
-      "domain": "senflarelink-node-pjmtc3.pages.dev",
-      "verdict": "unlimited",
-      "peak_mbps": 254.0,
-      "tail_mbps": 162.08,
-      "ping": 272,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://397ed0a1-5afd-472b-b3d8-3112146bceef@104.16.0.1:443?path=%2Fws&security=tls&encryption=none&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com",
+      "link": "vless://397ed0a1-5afd-472b-b3d8-3112146bceef@188.114.98.0:443?path=%2Fws&security=tls&encryption=none&insecure=0&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com",
       "domain": "res.plumstatic.com",
       "verdict": "stable",
-      "peak_mbps": 254.76,
-      "tail_mbps": 171.31,
-      "ping": 125,
+      "peak_mbps": 277.56,
+      "tail_mbps": 249.19,
+      "ping": 113,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://397ed0a1-5afd-472b-b3d8-3112146bceef@188.114.98.0:443?type=ws&path=%2Fws&security=tls&sni=res.plumstatic.com&fp=chrome&host=res.plumstatic.com&encryption=none",
+      "domain": "res.plumstatic.com",
+      "verdict": "stable",
+      "peak_mbps": 261.56,
+      "tail_mbps": 231.6,
+      "ping": 120,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://b789f9f2-4c24-49f5-8c8d-d023b8777f3f@188.114.98.0:443?security=tls&fp=chrome&packet-encoding=xudp&sni=senflarelink-node-kcf6kb.pages.dev&type=ws&headerType=none&host=senflarelink-node-kcf6kb.pages.dev&path=%2F&encryption=none",
+      "domain": "senflarelink-node-kcf6kb.pages.dev",
+      "verdict": "unlimited",
+      "peak_mbps": 297.84,
+      "tail_mbps": 229.13,
+      "ping": 188,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://b789f9f2-4c24-49f5-8c8d-d023b8777f3f@104.16.0.1:443?security=tls&fp=chrome&sni=senflarelink-node-h4pioc.pages.dev&type=ws&headerType=none&host=senflarelink-node-h4pioc.pages.dev&path=%2Fflow%3D&encryption=none",
+      "domain": "senflarelink-node-h4pioc.pages.dev",
+      "verdict": "unlimited",
+      "peak_mbps": 276.49,
+      "tail_mbps": 221.74,
+      "ping": 211,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://397ed0a1-5afd-472b-b3d8-3112146bceef@104.16.0.1:443?type=ws&path=%2Fws&security=tls&sni=res.plumstatic.com&fp=chrome&host=res.plumstatic.com&encryption=none",
+      "domain": "res.plumstatic.com",
+      "verdict": "stable",
+      "peak_mbps": 220.49,
+      "tail_mbps": 190.27,
+      "ping": 131,
       "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 38477,
-    "candidates": 1206,
-    "xray_pass": 106,
-    "sustained_pass": 9,
-    "best_tail_mbps": 260.13,
+    "raw_links": 38498,
+    "candidates": 1204,
+    "xray_pass": 38,
+    "sustained_pass": 6,
+    "best_tail_mbps": 249.19,
     "published": true,
     "sources_ok": 44
   },
   "gates": {
     "104.16.0.1": {
-      "tested": 4,
-      "alive": 4,
-      "best_tail": 256.4,
-      "unlimited": 2
-    },
-    "earthlink.iq": {
-      "tested": 2,
-      "alive": 2,
-      "best_tail": 260.13,
-      "unlimited": 2
-    },
-    "shafaq.com": {
-      "tested": 1,
-      "alive": 1,
-      "best_tail": 162.08,
-      "unlimited": 1
-    },
-    "fastpay.iq": {
-      "tested": 1,
-      "alive": 1,
-      "best_tail": 252.12,
+      "tested": 3,
+      "alive": 3,
+      "best_tail": 236.59,
       "unlimited": 1
     },
     "188.114.98.0": {
-      "tested": 1,
-      "alive": 1,
-      "best_tail": 215.78,
+      "tested": 3,
+      "alive": 3,
+      "best_tail": 249.19,
       "unlimited": 1
     }
   },
   "sources": {
     "vless": 20170,
-    "all_configs.txt": 4898,
+    "all_configs.txt": 4885,
     "v2ray.txt": 4593,
-    "configs.txt": 3826,
+    "configs.txt": 3818,
     "Vless.txt": 1996,
     "vless_servers.txt": 663,
     "nodev2ray.txt": 543,
-    "sub.txt": 375,
+    "sub.txt": 373,
     "all_sub.txt": 158,
     "tg:V2rayNodesFree": 139,
     "vless.txt": 134,
@@ -1834,11 +1815,11 @@
     "tg:v2rayProxy": 103,
     "tg:VPNFreeConfig": 67,
     "tg:V2rayCollector": 49,
-    "V2RAY_RAW.txt": 37,
     "tg:FreeV2RayConfig": 37,
     "tg:FreeV2rayConfig": 37,
     "tg:freev2rayconfig": 37,
-    "top100.txt": 24
+    "V2RAY_RAW.txt": 35,
+    "top100.txt": 16
   },
   "failed_sources": [
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",

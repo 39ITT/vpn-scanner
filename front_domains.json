@@ -1606,12 +1606,12 @@
   },
   "res.plumstatic.com": {
     "first_seen": "2026-12-08T21:06:35Z",
-    "last_ok": "2026-12-09T05:06:34Z",
-    "success_streak": 4,
+    "last_ok": "2026-12-09T07:06:07Z",
+    "success_streak": 5,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 256.4,
+    "best_peak_mbps": 277.56,
     "best_tail_mbps": 256.4,
     "verdict": "stable",
     "charging_axis": "sni_host",
@@ -1631,6 +1631,10 @@
       {
         "date": "2026-12-09",
         "val": 256.4
+      },
+      {
+        "date": "2026-12-09",
+        "val": 249.19
       }
     ]
   },
@@ -1666,8 +1670,8 @@
   },
   "senflarelink-node-h4pioc.pages.dev": {
     "first_seen": "2026-12-09T01:06:02Z",
-    "last_ok": "2026-12-09T04:39:35Z",
-    "success_streak": 3,
+    "last_ok": "2026-12-09T07:06:07Z",
+    "success_streak": 4,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1687,6 +1691,28 @@
       {
         "date": "2026-12-09",
         "val": 256.26
+      },
+      {
+        "date": "2026-12-09",
+        "val": 221.74
+      }
+    ]
+  },
+  "senflarelink-node-kcf6kb.pages.dev": {
+    "first_seen": "2026-12-09T07:06:07Z",
+    "last_ok": "2026-12-09T07:06:07Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 297.84,
+    "best_tail_mbps": 229.13,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-09",
+        "val": 229.13
       }
     ]
   }
