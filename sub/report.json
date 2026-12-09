@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-09T19:56:30Z",
-  "run_number": 20,
+  "generated_at": "2026-12-09T21:07:28Z",
+  "run_number": 21,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -1245,8 +1245,8 @@
     },
     "a.66-02.kdns.fr": {
       "first_seen": "2026-12-06T21:08:35Z",
-      "last_ok": "2026-12-06T21:08:35Z",
-      "success_streak": 1,
+      "last_ok": "2026-12-09T21:07:28Z",
+      "success_streak": 2,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
@@ -1258,19 +1258,23 @@
         {
           "date": "2026-12-06",
           "val": 4.42
+        },
+        {
+          "date": "2026-12-09",
+          "val": 2.19
         }
       ]
     },
     "z.66-02.kdns.fr": {
       "first_seen": "2026-12-06T21:08:35Z",
-      "last_ok": "2026-12-08T05:06:21Z",
-      "success_streak": 2,
+      "last_ok": "2026-12-09T21:07:28Z",
+      "success_streak": 3,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
       "best_peak_mbps": 34.83,
       "best_tail_mbps": 24.17,
-      "verdict": "candidate",
+      "verdict": "stable",
       "charging_axis": "sni",
       "tail_history": [
         {
@@ -1280,8 +1284,18 @@
         {
           "date": "2026-12-08",
           "val": 24.17
+        },
+        {
+          "date": "2026-12-09",
+          "val": 3.14
         }
-      ]
+      ],
+      "deprecation_alert": {
+        "date": "2026-12-09T21:07:28Z",
+        "from_mbps": 24.17,
+        "to_mbps": 3.14,
+        "delta_pct": 87.0
+      }
     },
     "static.plumstatic.com": {
       "first_seen": "2026-12-06T21:08:35Z",
@@ -1547,8 +1561,8 @@
     },
     "aaaaaaa.66-02.kdns.fr": {
       "first_seen": "2026-12-08T05:06:21Z",
-      "last_ok": "2026-12-08T05:06:21Z",
-      "success_streak": 1,
+      "last_ok": "2026-12-09T21:07:28Z",
+      "success_streak": 2,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
@@ -1560,8 +1574,18 @@
         {
           "date": "2026-12-08",
           "val": 22.66
+        },
+        {
+          "date": "2026-12-09",
+          "val": 2.58
         }
-      ]
+      ],
+      "deprecation_alert": {
+        "date": "2026-12-09T21:07:28Z",
+        "from_mbps": 22.66,
+        "to_mbps": 2.58,
+        "delta_pct": 88.6
+      }
     },
     "senflarelink-node-tzwzqq.pages.dev": {
       "first_seen": "2026-12-08T15:05:54Z",
@@ -1794,68 +1818,77 @@
   },
   "top_links": [
     {
-      "link": "vless://235a314a-d480-520e-fcd2-9820cc7b57b9@baly.iq:2087?encryption=none&security=tls&sni=demsnp.welnax.ir&fp=chrome&alpn=h2%2Chttp%2F1.1&type=xhttp&host=demsnp.welnax.ir&path=%2F945746c7d0&mode=auto&extra=%7B%22xPaddingBytes%22%3A%22100-1000%22%7D",
-      "domain": "demsnp.welnax.ir",
+      "link": "vless://8b10a8a5-3761-4e56-ada9-f1b989c47fde@188.114.98.0:443?sni=z.66-02.kdns.fr&alpn=h2%2Chttp%2F1.1&type=grpc&serviceName=h7T8PrjRuTRhenY9KLDNo&fp=chrome&security=tls&host=z.66-02.kdns.fr&path=%2F&encryption=none",
+      "domain": "z.66-02.kdns.fr",
       "verdict": "stable",
-      "peak_mbps": 50.98,
-      "tail_mbps": 35.0,
-      "ping": 548,
-      "charging_axis": "sni_host"
+      "peak_mbps": 4.94,
+      "tail_mbps": 3.14,
+      "ping": 949,
+      "charging_axis": "sni"
     },
     {
-      "link": "vless://cf333cda-0935-5b11-3b59-2617f7f59afd@104.16.0.1:2087?type=xhttp&security=tls&path=%2F945746c7d0&sni=demsnp.welnax.ir&fp=chrome&host=demsnp.welnax.ir&encryption=none",
-      "domain": "demsnp.welnax.ir",
+      "link": "vless://8b10a8a5-3761-4e56-ada9-f1b989c47fde@104.16.0.1:443?sni=aaaaaaa.66-02.kdns.fr&alpn=h2%2Chttp%2F1.1&type=grpc&serviceName=h7T8PrjRuTRhenY9KLDNo&fp=chrome&security=tls&host=aaaaaaa.66-02.kdns.fr&path=%2F&encryption=none",
+      "domain": "aaaaaaa.66-02.kdns.fr",
       "verdict": "stable",
-      "peak_mbps": 40.2,
-      "tail_mbps": 29.99,
-      "ping": 364,
-      "charging_axis": "sni_host"
+      "peak_mbps": 4.73,
+      "tail_mbps": 2.58,
+      "ping": 1139,
+      "charging_axis": null
+    },
+    {
+      "link": "vless://8b10a8a5-3761-4e56-ada9-f1b989c47fde@104.16.0.1:443?sni=a.66-02.kdns.fr&alpn=h2%2Chttp%2F1.1&type=grpc&serviceName=h7T8PrjRuTRhenY9KLDNo&fp=chrome&security=tls&host=a.66-02.kdns.fr&path=%2F&encryption=none",
+      "domain": "a.66-02.kdns.fr",
+      "verdict": "stable",
+      "peak_mbps": 4.08,
+      "tail_mbps": 2.19,
+      "ping": 308,
+      "charging_axis": null
     }
   ],
   "stats": {
-    "raw_links": 38699,
+    "raw_links": 38678,
     "candidates": 1201,
-    "xray_pass": 123,
-    "sustained_pass": 2,
-    "best_tail_mbps": 35.0,
+    "xray_pass": 30,
+    "sustained_pass": 3,
+    "best_tail_mbps": 3.14,
     "published": true,
     "sources_ok": 44
   },
   "gates": {
     "104.16.0.1": {
-      "tested": 1,
-      "alive": 1,
-      "best_tail": 29.99,
+      "tested": 2,
+      "alive": 2,
+      "best_tail": 2.58,
       "unlimited": 0
     },
-    "baly.iq": {
+    "188.114.98.0": {
       "tested": 1,
       "alive": 1,
-      "best_tail": 35.0,
+      "best_tail": 3.14,
       "unlimited": 0
     }
   },
   "sources": {
     "vless": 20179,
-    "all_configs.txt": 4803,
+    "all_configs.txt": 4806,
     "v2ray.txt": 4593,
-    "configs.txt": 3776,
+    "configs.txt": 3750,
     "Vless.txt": 2423,
     "vless_servers.txt": 663,
     "nodev2ray.txt": 473,
-    "sub.txt": 372,
+    "sub.txt": 373,
     "all_sub.txt": 166,
     "tg:V2rayNodesFree": 139,
     "vless.txt": 133,
-    "tg:V2cnf": 111,
+    "tg:V2cnf": 109,
     "tg:v2rayProxy": 103,
     "tg:VPNFreeConfig": 67,
-    "tg:V2rayCollector": 41,
     "tg:FreeV2RayConfig": 37,
     "tg:FreeV2rayConfig": 37,
     "tg:freev2rayconfig": 37,
-    "V2RAY_RAW.txt": 25,
-    "top100.txt": 21
+    "tg:V2rayCollector": 28,
+    "V2RAY_RAW.txt": 26,
+    "top100.txt": 24
   },
   "failed_sources": [
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",

@@ -3,12 +3,12 @@
     {
       "type": "vless",
       "tag": "Oodi_1",
-      "server": "baly.iq",
-      "server_port": 2087,
-      "uuid": "235a314a-d480-520e-fcd2-9820cc7b57b9",
+      "server": "188.114.98.0",
+      "server_port": 443,
+      "uuid": "8b10a8a5-3761-4e56-ada9-f1b989c47fde",
       "tls": {
         "enabled": true,
-        "server_name": "demsnp.welnax.ir",
+        "server_name": "z.66-02.kdns.fr",
         "insecure": true
       }
     },
@@ -16,11 +16,23 @@
       "type": "vless",
       "tag": "Oodi_2",
       "server": "104.16.0.1",
-      "server_port": 2087,
-      "uuid": "cf333cda-0935-5b11-3b59-2617f7f59afd",
+      "server_port": 443,
+      "uuid": "8b10a8a5-3761-4e56-ada9-f1b989c47fde",
       "tls": {
         "enabled": true,
-        "server_name": "demsnp.welnax.ir",
+        "server_name": "aaaaaaa.66-02.kdns.fr",
+        "insecure": true
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_3",
+      "server": "104.16.0.1",
+      "server_port": 443,
+      "uuid": "8b10a8a5-3761-4e56-ada9-f1b989c47fde",
+      "tls": {
+        "enabled": true,
+        "server_name": "a.66-02.kdns.fr",
         "insecure": true
       }
     }

@@ -1,17 +1,25 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: baly.iq
-    port: 2087
-    uuid: 235a314a-d480-520e-fcd2-9820cc7b57b9
+    server: 188.114.98.0
+    port: 443
+    uuid: 8b10a8a5-3761-4e56-ada9-f1b989c47fde
     tls: true
     udp: true
-    servername: demsnp.welnax.ir
+    servername: z.66-02.kdns.fr
   - name: "Oodi_2"
     type: vless
     server: 104.16.0.1
-    port: 2087
-    uuid: cf333cda-0935-5b11-3b59-2617f7f59afd
+    port: 443
+    uuid: 8b10a8a5-3761-4e56-ada9-f1b989c47fde
     tls: true
     udp: true
-    servername: demsnp.welnax.ir
+    servername: aaaaaaa.66-02.kdns.fr
+  - name: "Oodi_3"
+    type: vless
+    server: 104.16.0.1
+    port: 443
+    uuid: 8b10a8a5-3761-4e56-ada9-f1b989c47fde
+    tls: true
+    udp: true
+    servername: a.66-02.kdns.fr

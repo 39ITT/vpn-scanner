@@ -1242,8 +1242,8 @@
   },
   "a.66-02.kdns.fr": {
     "first_seen": "2026-12-06T21:08:35Z",
-    "last_ok": "2026-12-06T21:08:35Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-09T21:07:28Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1255,19 +1255,23 @@
       {
         "date": "2026-12-06",
         "val": 4.42
+      },
+      {
+        "date": "2026-12-09",
+        "val": 2.19
       }
     ]
   },
   "z.66-02.kdns.fr": {
     "first_seen": "2026-12-06T21:08:35Z",
-    "last_ok": "2026-12-08T05:06:21Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-09T21:07:28Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 34.83,
     "best_tail_mbps": 24.17,
-    "verdict": "candidate",
+    "verdict": "stable",
     "charging_axis": "sni",
     "tail_history": [
       {
@@ -1277,8 +1281,18 @@
       {
         "date": "2026-12-08",
         "val": 24.17
+      },
+      {
+        "date": "2026-12-09",
+        "val": 3.14
       }
-    ]
+    ],
+    "deprecation_alert": {
+      "date": "2026-12-09T21:07:28Z",
+      "from_mbps": 24.17,
+      "to_mbps": 3.14,
+      "delta_pct": 87.0
+    }
   },
   "static.plumstatic.com": {
     "first_seen": "2026-12-06T21:08:35Z",
@@ -1544,8 +1558,8 @@
   },
   "aaaaaaa.66-02.kdns.fr": {
     "first_seen": "2026-12-08T05:06:21Z",
-    "last_ok": "2026-12-08T05:06:21Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-09T21:07:28Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1557,8 +1571,18 @@
       {
         "date": "2026-12-08",
         "val": 22.66
+      },
+      {
+        "date": "2026-12-09",
+        "val": 2.58
       }
-    ]
+    ],
+    "deprecation_alert": {
+      "date": "2026-12-09T21:07:28Z",
+      "from_mbps": 22.66,
+      "to_mbps": 2.58,
+      "delta_pct": 88.6
+    }
   },
   "senflarelink-node-tzwzqq.pages.dev": {
     "first_seen": "2026-12-08T15:05:54Z",
