@@ -3,7 +3,7 @@
     {
       "type": "vless",
       "tag": "Oodi_1",
-      "server": "188.114.98.0",
+      "server": "104.16.0.1",
       "server_port": 443,
       "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
       "tls": {
@@ -22,19 +22,19 @@
     {
       "type": "vless",
       "tag": "Oodi_2",
-      "server": "188.114.98.0",
+      "server": "104.16.0.1",
       "server_port": 443,
-      "uuid": "b789f9f2-4c24-49f5-8c8d-d023b8777f3f",
+      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
       "tls": {
         "enabled": true,
-        "server_name": "senflarelink-node-npq9cm.pages.dev",
+        "server_name": "res.plumstatic.com",
         "insecure": true
       },
       "transport": {
         "type": "ws",
-        "path": "/",
+        "path": "/ws",
         "headers": {
-          "Host": "senflarelink-node-npq9cm.pages.dev"
+          "Host": "res.plumstatic.com"
         }
       }
     },
@@ -60,6 +60,25 @@
     {
       "type": "vless",
       "tag": "Oodi_4",
+      "server": "188.114.98.0",
+      "server_port": 443,
+      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
+      "tls": {
+        "enabled": true,
+        "server_name": "res.plumstatic.com",
+        "insecure": true
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "res.plumstatic.com"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_5",
       "server": "104.16.0.1",
       "server_port": 443,
       "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
@@ -74,6 +93,30 @@
         "headers": {
           "Host": "res.plumstatic.com"
         }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_6",
+      "server": "104.16.0.1",
+      "server_port": 2087,
+      "uuid": "cf333cda-0935-5b11-3b59-2617f7f59afd",
+      "tls": {
+        "enabled": true,
+        "server_name": "demsnp.welnax.ir",
+        "insecure": true
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_7",
+      "server": "188.114.98.0",
+      "server_port": 2087,
+      "uuid": "cf333cda-0935-5b11-3b59-2617f7f59afd",
+      "tls": {
+        "enabled": true,
+        "server_name": "demsnp.welnax.ir",
+        "insecure": true
       }
     }
   ]

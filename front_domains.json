@@ -1502,13 +1502,13 @@
   },
   "demsnp.welnax.ir": {
     "first_seen": "2026-12-07T09:06:58Z",
-    "last_ok": "2026-12-07T21:07:27Z",
-    "success_streak": 4,
+    "last_ok": "2026-12-09T11:06:28Z",
+    "success_streak": 5,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 94.97,
-    "best_tail_mbps": 57.2,
+    "best_peak_mbps": 129.14,
+    "best_tail_mbps": 99.53,
     "verdict": "stable",
     "charging_axis": "sni_host",
     "tail_history": [
@@ -1527,6 +1527,10 @@
       {
         "date": "2026-12-07",
         "val": 33.84
+      },
+      {
+        "date": "2026-12-09",
+        "val": 99.53
       }
     ]
   },
@@ -1606,12 +1610,12 @@
   },
   "res.plumstatic.com": {
     "first_seen": "2026-12-08T21:06:35Z",
-    "last_ok": "2026-12-09T09:06:19Z",
-    "success_streak": 6,
+    "last_ok": "2026-12-09T11:06:28Z",
+    "success_streak": 7,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 278.84,
+    "best_peak_mbps": 292.99,
     "best_tail_mbps": 278.84,
     "verdict": "stable",
     "charging_axis": "sni_host",
@@ -1639,6 +1643,10 @@
       {
         "date": "2026-12-09",
         "val": 278.84
+      },
+      {
+        "date": "2026-12-09",
+        "val": 243.65
       }
     ]
   },

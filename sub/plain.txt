@@ -1,4 +1,7 @@
-vless://397ed0a1-5afd-472b-b3d8-3112146bceef@188.114.98.0:443?encryption=none&fp=chrome&path=%2Fws&security=tls&sni=res.plumstatic.com&type=ws&host=res.plumstatic.com#279mps/123ms
-vless://b789f9f2-4c24-49f5-8c8d-d023b8777f3f@188.114.98.0:443?security=tls&fp=chrome&packet-encoding=xudp&sni=senflarelink-node-npq9cm.pages.dev&type=ws&headerType=none&host=senflarelink-node-npq9cm.pages.dev&path=%2F&encryption=none#260mps/191ms
-vless://397ed0a1-5afd-472b-b3d8-3112146bceef@188.114.98.0:443?path=%2Fws&security=tls&encryption=none&insecure=0&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com#191mps/128ms
-vless://397ed0a1-5afd-472b-b3d8-3112146bceef@104.16.0.1:443?security=tls&type=ws&path=%2Fws&sni=res.plumstatic.com&fp=chrome&encryption=none&host=res.plumstatic.com#169mps/106ms
+vless://397ed0a1-5afd-472b-b3d8-3112146bceef@104.16.0.1:443?path=%2Fws&security=tls&encryption=none&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com#244mps/153ms
+vless://397ed0a1-5afd-472b-b3d8-3112146bceef@104.16.0.1:443?security=tls&type=ws&path=%2Fws&sni=res.plumstatic.com&fp=chrome&encryption=none&host=res.plumstatic.com#226mps/137ms
+vless://397ed0a1-5afd-472b-b3d8-3112146bceef@188.114.98.0:443?encryption=none&fp=chrome&path=%2Fws&security=tls&sni=res.plumstatic.com&type=ws&host=res.plumstatic.com#202mps/163ms
+vless://397ed0a1-5afd-472b-b3d8-3112146bceef@188.114.98.0:443?path=%2Fws&security=tls&encryption=none&insecure=0&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com#172mps/123ms
+vless://397ed0a1-5afd-472b-b3d8-3112146bceef@104.16.0.1:443?encryption=none&fp=chrome&path=%2Fws&security=tls&sni=res.plumstatic.com&type=ws&host=res.plumstatic.com#107mps/116ms
+vless://cf333cda-0935-5b11-3b59-2617f7f59afd@104.16.0.1:2087?mode=auto&path=%2F945746c7d0&security=tls&alpn=h2%2Chttp%2F1.1&encryption=none&extra=%7B%22xPaddingBytes%22%3A%22100-1000%22%7D&insecure=0&host=demsnp.welnax.ir&fp=chrome&type=xhttp&allowInsecure=0&sni=demsnp.welnax.ir#100mps/246ms
+vless://cf333cda-0935-5b11-3b59-2617f7f59afd@188.114.98.0:2087?type=xhttp&security=tls&path=%2F945746c7d0&sni=demsnp.welnax.ir&fp=chrome&host=demsnp.welnax.ir&encryption=none#75mps/271ms
