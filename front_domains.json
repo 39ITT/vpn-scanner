@@ -1550,8 +1550,8 @@
   },
   "senflarelink-node-tzwzqq.pages.dev": {
     "first_seen": "2026-12-08T15:05:54Z",
-    "last_ok": "2026-12-09T04:39:35Z",
-    "success_streak": 4,
+    "last_ok": "2026-12-09T05:06:34Z",
+    "success_streak": 5,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1575,6 +1575,10 @@
       {
         "date": "2026-12-09",
         "val": 260.54
+      },
+      {
+        "date": "2026-12-09",
+        "val": 260.13
       }
     ]
   },
@@ -1602,13 +1606,13 @@
   },
   "res.plumstatic.com": {
     "first_seen": "2026-12-08T21:06:35Z",
-    "last_ok": "2026-12-08T23:07:05Z",
-    "success_streak": 3,
+    "last_ok": "2026-12-09T05:06:34Z",
+    "success_streak": 4,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 184.12,
-    "best_tail_mbps": 184.12,
+    "best_peak_mbps": 256.4,
+    "best_tail_mbps": 256.4,
     "verdict": "stable",
     "charging_axis": "sni_host",
     "tail_history": [
@@ -1623,13 +1627,17 @@
       {
         "date": "2026-12-08",
         "val": 128.07
+      },
+      {
+        "date": "2026-12-09",
+        "val": 256.4
       }
     ]
   },
   "senflarelink-node-pjmtc3.pages.dev": {
     "first_seen": "2026-12-09T01:06:02Z",
-    "last_ok": "2026-12-09T04:39:35Z",
-    "success_streak": 3,
+    "last_ok": "2026-12-09T05:06:34Z",
+    "success_streak": 4,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1649,6 +1657,10 @@
       {
         "date": "2026-12-09",
         "val": 288.95
+      },
+      {
+        "date": "2026-12-09",
+        "val": 215.78
       }
     ]
   },
