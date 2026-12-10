@@ -2,21 +2,104 @@ proxies:
   - name: "Oodi_1"
     type: vless
     server: 188.114.98.0
-    port: 443
-    uuid: 467277d6-839f-42d0-8916-f5494524b68f
+    port: 8443
+    uuid: b69cf773-da16-486e-afce-a45b94f998b3
     tls: true
     udp: true
-    servername: aaaaa.333333331.xyz
+    servername: senflarelink-node-2ott2x.pages.dev
+    network: ws
+    ws-opts:
+      path: /flow=
+      headers:
+        Host: senflarelink-node-2ott2x.pages.dev
   - name: "Oodi_2"
     type: vless
     server: 188.114.98.0
-    port: 443
-    uuid: 326145ce-3a76-410d-9c40-6b1e0efcc3e8
+    port: 8443
+    uuid: b69cf773-da16-486e-afce-a45b94f998b3
     tls: true
     udp: true
-    servername: kfz.enzonic.dev
+    servername: senflarelink-node-2ott2x.pages.dev
     network: ws
     ws-opts:
-      path: /?TELEGRAM--B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub--TELEGRAM
+      path: /flow=
       headers:
-        Host: kfz.enzonic.dev
+        Host: senflarelink-node-2ott2x.pages.dev
+  - name: "Oodi_3"
+    type: vless
+    server: 104.16.0.1
+    port: 443
+    uuid: b789f9f2-4c24-49f5-8c8d-d023b8777f3f
+    tls: true
+    udp: true
+    servername: senflarelink-node-pjmtc3.pages.dev
+    network: ws
+    ws-opts:
+      path: /fp=chrome
+      headers:
+        Host: senflarelink-node-pjmtc3.pages.dev
+  - name: "Oodi_4"
+    type: vless
+    server: 104.16.0.1
+    port: 8443
+    uuid: b69cf773-da16-486e-afce-a45b94f998b3
+    tls: true
+    udp: true
+    servername: senflarelink-node-2ott2x.pages.dev
+    network: ws
+    ws-opts:
+      path: /flow=
+      headers:
+        Host: senflarelink-node-2ott2x.pages.dev
+  - name: "Oodi_5"
+    type: vless
+    server: 188.114.98.0
+    port: 443
+    uuid: b789f9f2-4c24-49f5-8c8d-d023b8777f3f
+    tls: true
+    udp: true
+    servername: senflarelink-node-tzwzqq.pages.dev
+    network: ws
+    ws-opts:
+      path: /fp=chrome
+      headers:
+        Host: senflarelink-node-tzwzqq.pages.dev
+  - name: "Oodi_6"
+    type: vless
+    server: 104.16.0.1
+    port: 443
+    uuid: b789f9f2-4c24-49f5-8c8d-d023b8777f3f
+    tls: true
+    udp: true
+    servername: senflarelink-node-kcf6kb.pages.dev
+    network: ws
+    ws-opts:
+      path: /fp=chrome
+      headers:
+        Host: senflarelink-node-kcf6kb.pages.dev
+  - name: "Oodi_7"
+    type: vless
+    server: 104.16.0.1
+    port: 443
+    uuid: b789f9f2-4c24-49f5-8c8d-d023b8777f3f
+    tls: true
+    udp: true
+    servername: senflarelink-node-h4pioc.pages.dev
+    network: ws
+    ws-opts:
+      path: /flow=
+      headers:
+        Host: senflarelink-node-h4pioc.pages.dev
+  - name: "Oodi_8"
+    type: vless
+    server: 188.114.98.0
+    port: 8443
+    uuid: b69cf773-da16-486e-afce-a45b94f998b3
+    tls: true
+    udp: true
+    servername: senflarelink-node-2ott2x.pages.dev
+    network: ws
+    ws-opts:
+      path: /flow=
+      headers:
+        Host: senflarelink-node-2ott2x.pages.dev

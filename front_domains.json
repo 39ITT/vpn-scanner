@@ -730,8 +730,8 @@
   },
   "senflarelink-node-2ott2x.pages.dev": {
     "first_seen": "2026-12-06T03:04:35Z",
-    "last_ok": "2026-12-09T03:06:13Z",
-    "success_streak": 8,
+    "last_ok": "2026-12-10T01:05:58Z",
+    "success_streak": 9,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -771,6 +771,10 @@
       {
         "date": "2026-12-09",
         "val": 238.75
+      },
+      {
+        "date": "2026-12-10",
+        "val": 267.9
       }
     ]
   },
@@ -1586,8 +1590,8 @@
   },
   "senflarelink-node-tzwzqq.pages.dev": {
     "first_seen": "2026-12-08T15:05:54Z",
-    "last_ok": "2026-12-09T05:06:34Z",
-    "success_streak": 5,
+    "last_ok": "2026-12-10T01:05:58Z",
+    "success_streak": 6,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1615,6 +1619,10 @@
       {
         "date": "2026-12-09",
         "val": 260.13
+      },
+      {
+        "date": "2026-12-10",
+        "val": 242.07
       }
     ]
   },
@@ -1700,8 +1708,8 @@
   },
   "senflarelink-node-pjmtc3.pages.dev": {
     "first_seen": "2026-12-09T01:06:02Z",
-    "last_ok": "2026-12-09T05:06:34Z",
-    "success_streak": 4,
+    "last_ok": "2026-12-10T01:05:58Z",
+    "success_streak": 5,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1725,13 +1733,17 @@
       {
         "date": "2026-12-09",
         "val": 215.78
+      },
+      {
+        "date": "2026-12-10",
+        "val": 248.09
       }
     ]
   },
   "senflarelink-node-h4pioc.pages.dev": {
     "first_seen": "2026-12-09T01:06:02Z",
-    "last_ok": "2026-12-09T07:06:07Z",
-    "success_streak": 4,
+    "last_ok": "2026-12-10T01:05:58Z",
+    "success_streak": 5,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1755,24 +1767,32 @@
       {
         "date": "2026-12-09",
         "val": 221.74
+      },
+      {
+        "date": "2026-12-10",
+        "val": 222.35
       }
     ]
   },
   "senflarelink-node-kcf6kb.pages.dev": {
     "first_seen": "2026-12-09T07:06:07Z",
-    "last_ok": "2026-12-09T07:06:07Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-10T01:05:58Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 297.84,
-    "best_tail_mbps": 229.13,
+    "best_peak_mbps": 306.7,
+    "best_tail_mbps": 235.04,
     "verdict": "candidate",
     "charging_axis": "sni_host",
     "tail_history": [
       {
         "date": "2026-12-09",
         "val": 229.13
+      },
+      {
+        "date": "2026-12-10",
+        "val": 235.04
       }
     ]
   },
