@@ -28,7 +28,7 @@ MIN_SPEED_MBPS = 0.5
 NO_DEGRADE_RATIO = 0.5
 PUBLISHABLE = ("stable", "unlimited", "candidate", "recovering")
 
-WALL_BUDGET = 480
+WALL_BUDGET = 780
 RUN_START = time.time()
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
 
