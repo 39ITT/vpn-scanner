@@ -13,6 +13,10 @@ on:
         description: "Custom IP or domain"
         required: false
         default: ""
+      force_notify:
+        description: "Force Telegram notification (1 = send even if within DIGEST_HOURS)"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
@@ -20,6 +24,11 @@ permissions:
 concurrency:
   group: scanner-${{ github.ref }}
   cancel-in-progress: false
+
+# [FIX] تثبيت نسخة Xray + التحقق من بصمتها (كان "latest" بلا تحقق فعلي)
+env:
+  XRAY_VERSION: "v26.11.9"
+  XRAY_SHA256: "b651f7e1d9966ee2c1b1ee1bf8b52c72771824d3065dce96bbc8bcc19ed95f82"
 
 jobs:
   scan:
@@ -31,7 +40,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GH_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
       - name: Set up Python
@@ -44,9 +53,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install aiohttp==3.10.11
 
+      - name: Syntax check
+        run: python -m py_compile scanner.py
+
       - name: Download and verify Xray
         run: |
-          wget -q https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
+          set -euo pipefail
+          url="https://github.com/XTLS/Xray-core/releases/download/${XRAY_VERSION}/Xray-linux-64.zip"
+          curl -fsSL --retry 3 --retry-delay 2 -o Xray-linux-64.zip "$url"
+          echo "${XRAY_SHA256}  Xray-linux-64.zip" | sha256sum -c -
           unzip -o -q Xray-linux-64.zip -d xray_tmp
           if [ -f xray_tmp/xray ]; then
             mv xray_tmp/xray ./xray
@@ -61,13 +76,25 @@ jobs:
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           ADMIN_ID: ${{ secrets.ADMIN_ID }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCAN_MODE: ${{ github.event.inputs.mode || 'three_domains' }}
           CUSTOM_IP: ${{ github.event.inputs.custom_ip || '' }}
+          DIGEST_HOURS: "2"
+          MAX_GH_PING_MS: "600"
+          WALL_BUDGET: "720"
+          CF_PREFILTER_SECONDS: "120"
+          SOURCES_DISCOVERY_INTERVAL: "6"
+          SOURCES_DEAD_FAIL_STREAK: "5"
+          SOURCES_DEAD_REVIVE_DAYS: "14"
+          SOURCES_MAX_ACTIVE: "60"
+          # [FIX v3.6.3] تجاوز بوابة الملخص عند التشغيل اليدوي
+          FORCE_NOTIFY: ${{ github.event.inputs.force_notify || '0' }}
         run: python scanner.py
 
       - name: Commit and push updated state
         if: always()
         env:
+          # [FIX v3.6.3] اسمح بـ PAT بديل (secrets.GH_PUSH_TOKEN) للمRepos التي يقيّد GITHUB_TOKEN فيها
           PUSH_TOKEN: ${{ secrets.GH_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           rm -f xray Xray-linux-64.zip
@@ -77,10 +104,12 @@ jobs:
           git remote set-url origin "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git fetch origin main
           git reset --soft origin/main
-          for f in front_domains.json cf_pool.json stats.json; do
+          for f in front_domains.json cf_pool.json stats.json sources_discovered.json; do
             [ -f "$f" ] && git add "$f" || true
           done
           [ -d sub ] && git add sub/ || true
+          # [FIX] الكاش كان يُكتب كل جولة ولا يُحفظ ⇒ TTL بلا فائدة (runner جديد كل مرة)
+          [ -d cache ] && git add cache/ || true
           if git diff --staged --quiet; then
             echo "No state changes to commit."
             exit 0
