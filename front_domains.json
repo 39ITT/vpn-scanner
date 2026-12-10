@@ -2044,19 +2044,23 @@
   },
   "oracle.585456.xyz": {
     "first_seen": "2026-12-10T19:26:40Z",
-    "last_ok": "2026-12-10T19:26:40Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-10T23:09:23Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 23.57,
     "best_tail_mbps": 9.79,
     "verdict": "candidate",
-    "charging_axis": null,
+    "charging_axis": "sni_host",
     "tail_history": [
       {
         "date": "2026-12-10",
         "val": 9.79
+      },
+      {
+        "date": "2026-12-10",
+        "val": 5.55
       }
     ]
   },
@@ -2083,6 +2087,24 @@
       {
         "date": "2026-12-10",
         "val": 1.19
+      }
+    ]
+  },
+  "n2.w-9.de5.net": {
+    "first_seen": "2026-12-10T23:09:23Z",
+    "last_ok": "2026-12-10T23:09:23Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 104.6,
+    "best_tail_mbps": 56.15,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-10",
+        "val": 56.15
       }
     ]
   }

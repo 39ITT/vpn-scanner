@@ -1,91 +1,77 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: parliament.iq
+    server: 104.19.69.141
     port: 443
-    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
+    uuid: a521e547-0a42-48cd-96df-1d366585e303
     tls: true
     udp: true
     skip-cert-verify: true
-    servername: "res.plumstatic.com"
+    servername: "n2.w-9.de5.net"
     client-fingerprint: chrome
-    network: ws
-    ws-opts:
-      path: "/ws"
+    alpn: [http/1.1]
+    network: httpupgrade
+    http-upgrade-opts:
+      path: "/cAZEFdwMKxCQ5Ururch94"
       headers:
-        Host: "res.plumstatic.com"
+        Host: "n2.w-9.de5.net"
   - name: "Oodi_2"
     type: vless
-    server: 104.16.17.56
+    server: 104.18.171.87
     port: 443
-    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
+    uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
     tls: true
     udp: true
     skip-cert-verify: true
-    servername: "res.plumstatic.com"
+    servername: "oracle.585456.xyz"
     client-fingerprint: chrome
     network: ws
     ws-opts:
-      path: "/ws"
+      path: "/oracle-ws"
       headers:
-        Host: "res.plumstatic.com"
+        Host: "oracle.585456.xyz"
   - name: "Oodi_3"
     type: vless
-    server: 104.16.17.56
+    server: 162.159.230.203
     port: 443
-    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
+    uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
     tls: true
     udp: true
     skip-cert-verify: true
-    servername: "res.plumstatic.com"
+    servername: "oracle.585456.xyz"
     client-fingerprint: chrome
     network: ws
     ws-opts:
-      path: "/ws"
+      path: "/oracle-ws"
       headers:
-        Host: "res.plumstatic.com"
+        Host: "oracle.585456.xyz"
   - name: "Oodi_4"
     type: vless
-    server: 104.19.87.158
+    server: 104.19.24.115
     port: 443
-    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
+    uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
     tls: true
     udp: true
     skip-cert-verify: true
-    servername: "res.plumstatic.com"
+    servername: "oracle.585456.xyz"
     client-fingerprint: chrome
     network: ws
     ws-opts:
-      path: "/ws"
+      path: "/oracle-ws"
       headers:
-        Host: "res.plumstatic.com"
+        Host: "oracle.585456.xyz"
   - name: "Oodi_5"
     type: vless
-    server: 104.20.43.172
+    server: 104.19.69.141
     port: 443
-    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
+    uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
     tls: true
     udp: true
     skip-cert-verify: true
-    servername: "res.plumstatic.com"
+    servername: "oracle.585456.xyz"
     client-fingerprint: chrome
     network: ws
     ws-opts:
-      path: "/ws"
+      path: "/oracle-ws"
       headers:
-        Host: "res.plumstatic.com"
-  - name: "Oodi_6"
-    type: vless
-    server: 162.159.243.164
-    port: 443
-    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
-    tls: true
-    udp: true
-    skip-cert-verify: true
-    servername: "res.plumstatic.com"
-    client-fingerprint: chrome
-    network: ws
-    ws-opts:
-      path: "/ws"
-      headers:
-        Host: "res.plumstatic.com"
+        Host: "oracle.585456.xyz"
