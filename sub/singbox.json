@@ -3,19 +3,115 @@
     {
       "type": "vless",
       "tag": "Oodi_1",
-      "server": "baly.iq",
+      "server": "parliament.iq",
       "server_port": 443,
-      "uuid": "4c687ae5-3a56-4269-950c-ea7306db566d",
+      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
       "tls": {
         "enabled": true,
-        "server_name": "nevra.netvia.ir",
+        "server_name": "res.plumstatic.com",
         "insecure": false
       },
       "transport": {
-        "type": "xhttp",
-        "path": "/",
-        "mode": "auto",
-        "host": "nevra.netvia.ir"
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "res.plumstatic.com"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_2",
+      "server": "104.16.17.56",
+      "server_port": 443,
+      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
+      "tls": {
+        "enabled": true,
+        "server_name": "res.plumstatic.com",
+        "insecure": false
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "res.plumstatic.com"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_3",
+      "server": "104.16.17.56",
+      "server_port": 443,
+      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
+      "tls": {
+        "enabled": true,
+        "server_name": "res.plumstatic.com",
+        "insecure": false
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "res.plumstatic.com"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_4",
+      "server": "104.19.87.158",
+      "server_port": 443,
+      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
+      "tls": {
+        "enabled": true,
+        "server_name": "res.plumstatic.com",
+        "insecure": false
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "res.plumstatic.com"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_5",
+      "server": "104.20.43.172",
+      "server_port": 443,
+      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
+      "tls": {
+        "enabled": true,
+        "server_name": "res.plumstatic.com",
+        "insecure": false
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "res.plumstatic.com"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_6",
+      "server": "162.159.243.164",
+      "server_port": 443,
+      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
+      "tls": {
+        "enabled": true,
+        "server_name": "res.plumstatic.com",
+        "insecure": false
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/ws",
+        "headers": {
+          "Host": "res.plumstatic.com"
+        }
       }
     }
   ]

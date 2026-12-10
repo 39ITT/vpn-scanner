@@ -1,16 +1,91 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: baly.iq
+    server: parliament.iq
     port: 443
-    uuid: 4c687ae5-3a56-4269-950c-ea7306db566d
+    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
     tls: true
     udp: true
     skip-cert-verify: true
-    servername: "nevra.netvia.ir"
+    servername: "res.plumstatic.com"
     client-fingerprint: chrome
-    network: xhttp
-    xhttp-opts:
-      path: "/"
-      mode: auto
-      host: "nevra.netvia.ir"
+    network: ws
+    ws-opts:
+      path: "/ws"
+      headers:
+        Host: "res.plumstatic.com"
+  - name: "Oodi_2"
+    type: vless
+    server: 104.16.17.56
+    port: 443
+    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
+    tls: true
+    udp: true
+    skip-cert-verify: true
+    servername: "res.plumstatic.com"
+    client-fingerprint: chrome
+    network: ws
+    ws-opts:
+      path: "/ws"
+      headers:
+        Host: "res.plumstatic.com"
+  - name: "Oodi_3"
+    type: vless
+    server: 104.16.17.56
+    port: 443
+    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
+    tls: true
+    udp: true
+    skip-cert-verify: true
+    servername: "res.plumstatic.com"
+    client-fingerprint: chrome
+    network: ws
+    ws-opts:
+      path: "/ws"
+      headers:
+        Host: "res.plumstatic.com"
+  - name: "Oodi_4"
+    type: vless
+    server: 104.19.87.158
+    port: 443
+    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
+    tls: true
+    udp: true
+    skip-cert-verify: true
+    servername: "res.plumstatic.com"
+    client-fingerprint: chrome
+    network: ws
+    ws-opts:
+      path: "/ws"
+      headers:
+        Host: "res.plumstatic.com"
+  - name: "Oodi_5"
+    type: vless
+    server: 104.20.43.172
+    port: 443
+    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
+    tls: true
+    udp: true
+    skip-cert-verify: true
+    servername: "res.plumstatic.com"
+    client-fingerprint: chrome
+    network: ws
+    ws-opts:
+      path: "/ws"
+      headers:
+        Host: "res.plumstatic.com"
+  - name: "Oodi_6"
+    type: vless
+    server: 162.159.243.164
+    port: 443
+    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
+    tls: true
+    udp: true
+    skip-cert-verify: true
+    servername: "res.plumstatic.com"
+    client-fingerprint: chrome
+    network: ws
+    ws-opts:
+      path: "/ws"
+      headers:
+        Host: "res.plumstatic.com"
