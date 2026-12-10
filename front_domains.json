@@ -1398,19 +1398,23 @@
   },
   "dzzxiyeku44s.mahdihonarvar5.workers.dev": {
     "first_seen": "2026-12-07T03:08:17Z",
-    "last_ok": "2026-12-07T03:08:17Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-10T09:07:28Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 109.01,
-    "best_tail_mbps": 64.17,
+    "best_tail_mbps": 98.28,
     "verdict": "candidate",
     "charging_axis": null,
     "tail_history": [
       {
         "date": "2026-12-07",
         "val": 64.17
+      },
+      {
+        "date": "2026-12-10",
+        "val": 98.28
       }
     ]
   },
@@ -1872,14 +1876,14 @@
   },
   "kfz.enzonic.dev": {
     "first_seen": "2026-12-09T15:07:54Z",
-    "last_ok": "2026-12-10T07:07:57Z",
-    "success_streak": 3,
+    "last_ok": "2026-12-10T09:07:28Z",
+    "success_streak": 4,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 34.4,
     "best_tail_mbps": 28.45,
-    "verdict": "stable",
+    "verdict": "unlimited",
     "charging_axis": null,
     "tail_history": [
       {
@@ -1893,6 +1897,10 @@
       {
         "date": "2026-12-10",
         "val": 12.69
+      },
+      {
+        "date": "2026-12-10",
+        "val": 24.92
       }
     ]
   },
