@@ -61,10 +61,16 @@ jobs:
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           ADMIN_ID: ${{ secrets.ADMIN_ID }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCAN_MODE: ${{ github.event.inputs.mode || 'three_domains' }}
           CUSTOM_IP: ${{ github.event.inputs.custom_ip || '' }}
           DIGEST_HOURS: "2"
           MAX_GH_PING_MS: "600"
+          WALL_BUDGET: "720"
+          SOURCES_DISCOVERY_INTERVAL: "6"
+          SOURCES_DEAD_FAIL_STREAK: "5"
+          SOURCES_DEAD_REVIVE_DAYS: "14"
+          SOURCES_MAX_ACTIVE: "60"
         run: python scanner.py
 
       - name: Commit and push updated state
@@ -79,7 +85,7 @@ jobs:
           git remote set-url origin "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git fetch origin main
           git reset --soft origin/main
-          for f in front_domains.json cf_pool.json stats.json; do
+          for f in front_domains.json cf_pool.json stats.json sources_discovered.json; do
             [ -f "$f" ] && git add "$f" || true
           done
           [ -d sub ] && git add sub/ || true
