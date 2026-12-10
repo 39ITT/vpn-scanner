@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-10T13:08:11Z",
-  "run_number": 30,
+  "generated_at": "2026-12-10T15:07:55Z",
+  "run_number": 31,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -519,8 +519,8 @@
     },
     "site.check-looks.space": {
       "first_seen": "2026-12-05T21:47:42Z",
-      "last_ok": "2026-12-10T07:07:57Z",
-      "success_streak": 4,
+      "last_ok": "2026-12-10T15:07:55Z",
+      "success_streak": 5,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
@@ -544,6 +544,10 @@
         {
           "date": "2026-12-10",
           "val": 16.88
+        },
+        {
+          "date": "2026-12-10",
+          "val": 12.16
         }
       ]
     },
@@ -1992,92 +1996,53 @@
   },
   "top_links": [
     {
-      "link": "vless://326145ce-3a76-410d-9c40-6b1e0efcc3e8@108.162.192.1:443?path=%2F&security=tls&encryption=none&type=ws&allowInsecure=0&sni=kfz.enzonic.dev&host=kfz.enzonic.dev",
-      "domain": "kfz.enzonic.dev",
+      "link": "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.16.0.1:2083?path=%2F&security=tls&encryption=none&insecure=0&host=site.check-looks.space&type=ws&allowInsecure=0&sni=site.check-looks.space",
+      "domain": "site.check-looks.space",
       "verdict": "stable",
-      "peak_mbps": 25.35,
-      "tail_mbps": 20.64,
-      "ping": 1037,
-      "charging_axis": null
-    },
-    {
-      "link": "vless://8b10a8a5-3761-4e56-ada9-f1b989c47fde@104.16.0.1:443?type=grpc&security=tls&encryption=none&sni=a.66-02.kdns.fr&serviceName=h7T8PrjRuTRhenY9KLDNo&alpn=h2%2Chttp%2F1.1&fp=chrome&host=a.66-02.kdns.fr&path=%2F",
-      "domain": "a.66-02.kdns.fr",
-      "verdict": "stable",
-      "peak_mbps": 3.77,
-      "tail_mbps": 1.95,
-      "ping": 325,
-      "charging_axis": null
-    },
-    {
-      "link": "vless://8b10a8a5-3761-4e56-ada9-f1b989c47fde@104.16.0.1:443?type=grpc&security=tls&encryption=none&sni=qq.66-02.kdns.fr&serviceName=h7T8PrjRuTRhenY9KLDNo&alpn=h2%2Chttp%2F1.1&fp=chrome&host=qq.66-02.kdns.fr&path=%2F",
-      "domain": "qq.66-02.kdns.fr",
-      "verdict": "stable",
-      "peak_mbps": 2.35,
-      "tail_mbps": 1.94,
-      "ping": 269,
-      "charging_axis": null
-    },
-    {
-      "link": "vless://8b10a8a5-3761-4e56-ada9-f1b989c47fde@188.114.98.0:443?sni=aaaaaaa.66-02.kdns.fr&alpn=h2%2Chttp%2F1.1&type=grpc&serviceName=h7T8PrjRuTRhenY9KLDNo&fp=chrome&security=tls&host=aaaaaaa.66-02.kdns.fr&path=%2F&encryption=none",
-      "domain": "aaaaaaa.66-02.kdns.fr",
-      "verdict": "stable",
-      "peak_mbps": 2.37,
-      "tail_mbps": 1.5,
-      "ping": 261,
-      "charging_axis": null
+      "peak_mbps": 12.16,
+      "tail_mbps": 12.16,
+      "ping": 2526,
+      "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 39238,
+    "raw_links": 39247,
     "candidates": 1200,
-    "xray_pass": 27,
-    "sustained_pass": 4,
-    "best_tail_mbps": 20.64,
+    "xray_pass": 15,
+    "sustained_pass": 1,
+    "best_tail_mbps": 12.16,
     "published": true,
     "sources_ok": 44
   },
   "gates": {
     "104.16.0.1": {
-      "tested": 2,
-      "alive": 2,
-      "best_tail": 1.95,
-      "unlimited": 0
-    },
-    "188.114.98.0": {
       "tested": 1,
       "alive": 1,
-      "best_tail": 1.5,
-      "unlimited": 0
-    },
-    "108.162.192.1": {
-      "tested": 1,
-      "alive": 1,
-      "best_tail": 20.64,
+      "best_tail": 12.16,
       "unlimited": 0
     }
   },
   "sources": {
     "vless": 20180,
-    "all_configs.txt": 5409,
+    "all_configs.txt": 5410,
     "v2ray.txt": 4593,
     "configs.txt": 3727,
     "Vless.txt": 2568,
     "vless_servers.txt": 663,
     "nodev2ray.txt": 473,
-    "sub.txt": 374,
+    "sub.txt": 375,
     "all_sub.txt": 162,
     "vless.txt": 142,
     "tg:V2rayNodesFree": 139,
     "tg:V2cnf": 109,
     "tg:v2rayProxy": 103,
     "tg:VPNFreeConfig": 67,
-    "tg:V2rayCollector": 48,
+    "tg:V2rayCollector": 38,
     "tg:FreeV2RayConfig": 37,
     "tg:FreeV2rayConfig": 37,
     "tg:freev2rayconfig": 37,
-    "V2RAY_RAW.txt": 24,
-    "tg:duovpn": 15
+    "V2RAY_RAW.txt": 22,
+    "top100.txt": 16
   },
   "failed_sources": [
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
@@ -2089,6 +2054,7 @@
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
     "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/vless",
     "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/base64/vless",
+    "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
     "https://raw.githubusercontent.com/mfuu/v2ray/master/v2ray",
     "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/vless",
     "https://raw.githubusercontent.com/Barabama/FreeNodes/main/nodes/nodefree.txt",

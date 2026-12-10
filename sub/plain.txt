@@ -1,4 +1,1 @@
-vless://326145ce-3a76-410d-9c40-6b1e0efcc3e8@108.162.192.1:443?path=%2F&security=tls&encryption=none&type=ws&allowInsecure=0&sni=kfz.enzonic.dev&host=kfz.enzonic.dev#21mps/1037ms
-vless://8b10a8a5-3761-4e56-ada9-f1b989c47fde@104.16.0.1:443?type=grpc&security=tls&encryption=none&sni=a.66-02.kdns.fr&serviceName=h7T8PrjRuTRhenY9KLDNo&alpn=h2%2Chttp%2F1.1&fp=chrome&host=a.66-02.kdns.fr&path=%2F#2mps/325ms
-vless://8b10a8a5-3761-4e56-ada9-f1b989c47fde@104.16.0.1:443?type=grpc&security=tls&encryption=none&sni=qq.66-02.kdns.fr&serviceName=h7T8PrjRuTRhenY9KLDNo&alpn=h2%2Chttp%2F1.1&fp=chrome&host=qq.66-02.kdns.fr&path=%2F#2mps/269ms
-vless://8b10a8a5-3761-4e56-ada9-f1b989c47fde@188.114.98.0:443?sni=aaaaaaa.66-02.kdns.fr&alpn=h2%2Chttp%2F1.1&type=grpc&serviceName=h7T8PrjRuTRhenY9KLDNo&fp=chrome&security=tls&host=aaaaaaa.66-02.kdns.fr&path=%2F&encryption=none#2mps/261ms
+vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.16.0.1:2083?path=%2F&security=tls&encryption=none&insecure=0&host=site.check-looks.space&type=ws&allowInsecure=0&sni=site.check-looks.space#12mps/2526ms

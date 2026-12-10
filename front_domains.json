@@ -516,8 +516,8 @@
   },
   "site.check-looks.space": {
     "first_seen": "2026-12-05T21:47:42Z",
-    "last_ok": "2026-12-10T07:07:57Z",
-    "success_streak": 4,
+    "last_ok": "2026-12-10T15:07:55Z",
+    "success_streak": 5,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -541,6 +541,10 @@
       {
         "date": "2026-12-10",
         "val": 16.88
+      },
+      {
+        "date": "2026-12-10",
+        "val": 12.16
       }
     ]
   },

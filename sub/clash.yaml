@@ -1,38 +1,14 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: 108.162.192.1
-    port: 443
-    uuid: 326145ce-3a76-410d-9c40-6b1e0efcc3e8
+    server: 104.16.0.1
+    port: 2083
+    uuid: bd6c11e0-0233-4fb1-ba97-8d5f16d7155f
     tls: true
     udp: true
-    servername: kfz.enzonic.dev
+    servername: site.check-looks.space
     network: ws
     ws-opts:
       path: /
       headers:
-        Host: kfz.enzonic.dev
-  - name: "Oodi_2"
-    type: vless
-    server: 104.16.0.1
-    port: 443
-    uuid: 8b10a8a5-3761-4e56-ada9-f1b989c47fde
-    tls: true
-    udp: true
-    servername: a.66-02.kdns.fr
-  - name: "Oodi_3"
-    type: vless
-    server: 104.16.0.1
-    port: 443
-    uuid: 8b10a8a5-3761-4e56-ada9-f1b989c47fde
-    tls: true
-    udp: true
-    servername: qq.66-02.kdns.fr
-  - name: "Oodi_4"
-    type: vless
-    server: 188.114.98.0
-    port: 443
-    uuid: 8b10a8a5-3761-4e56-ada9-f1b989c47fde
-    tls: true
-    udp: true
-    servername: aaaaaaa.66-02.kdns.fr
+        Host: site.check-looks.space
