@@ -1258,8 +1258,8 @@
   },
   "a.66-02.kdns.fr": {
     "first_seen": "2026-12-06T21:08:35Z",
-    "last_ok": "2026-12-10T17:07:20Z",
-    "success_streak": 4,
+    "last_ok": "2026-12-10T19:08:05Z",
+    "success_streak": 5,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1283,13 +1283,17 @@
       {
         "date": "2026-12-10",
         "val": 6.27
+      },
+      {
+        "date": "2026-12-10",
+        "val": 4.1
       }
     ]
   },
   "z.66-02.kdns.fr": {
     "first_seen": "2026-12-06T21:08:35Z",
-    "last_ok": "2026-12-10T17:07:20Z",
-    "success_streak": 4,
+    "last_ok": "2026-12-10T19:08:05Z",
+    "success_streak": 5,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1313,6 +1317,10 @@
       {
         "date": "2026-12-10",
         "val": 8.41
+      },
+      {
+        "date": "2026-12-10",
+        "val": 3.8
       }
     ]
   },
@@ -1588,8 +1596,8 @@
   },
   "aaaaaaa.66-02.kdns.fr": {
     "first_seen": "2026-12-08T05:06:21Z",
-    "last_ok": "2026-12-10T17:07:20Z",
-    "success_streak": 4,
+    "last_ok": "2026-12-10T19:08:05Z",
+    "success_streak": 5,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1613,6 +1621,10 @@
       {
         "date": "2026-12-10",
         "val": 9.29
+      },
+      {
+        "date": "2026-12-10",
+        "val": 6.4
       }
     ]
   },
@@ -1686,8 +1698,8 @@
   },
   "res.plumstatic.com": {
     "first_seen": "2026-12-08T21:06:35Z",
-    "last_ok": "2026-12-10T08:48:40Z",
-    "success_streak": 12,
+    "last_ok": "2026-12-10T19:08:05Z",
+    "success_streak": 13,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1743,6 +1755,10 @@
       {
         "date": "2026-12-10",
         "val": 1.97
+      },
+      {
+        "date": "2026-12-10",
+        "val": 1.76
       }
     ]
   },
@@ -1980,19 +1996,41 @@
   },
   "qq.66-02.kdns.fr": {
     "first_seen": "2026-12-10T13:08:11Z",
-    "last_ok": "2026-12-10T13:08:11Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-10T19:08:05Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 2.35,
-    "best_tail_mbps": 1.94,
+    "best_peak_mbps": 5.47,
+    "best_tail_mbps": 4.19,
     "verdict": "candidate",
     "charging_axis": null,
     "tail_history": [
       {
         "date": "2026-12-10",
         "val": 1.94
+      },
+      {
+        "date": "2026-12-10",
+        "val": 4.19
+      }
+    ]
+  },
+  "3.66-02.kdns.fr": {
+    "first_seen": "2026-12-10T19:08:05Z",
+    "last_ok": "2026-12-10T19:08:05Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 3.96,
+    "best_tail_mbps": 3.8,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-10",
+        "val": 3.8
       }
     ]
   }
