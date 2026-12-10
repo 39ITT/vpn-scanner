@@ -1,4 +1,4 @@
-# scanner.py — Oodi Scanner v3.6.2 (+ ASN DoH multi-IP + cap detection fix + merge fix + digest gate + flow/clash fix)
+# scanner.py — Oodi Scanner v3.6.3 (+ ASN DoH multi-IP + cap detection fix + merge fix + digest gate + flow/clash fix + FORCE_NOTIFY + push-token fallback)
 import os, re, json, time, random, base64, socket, ipaddress, asyncio, subprocess, urllib.parse, html, sys, traceback, aiohttp
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -24,6 +24,8 @@ GH_TOKEN = (os.environ.get("GH_TOKEN") or "").strip()
 SCAN_MODE = (os.environ.get("SCAN_MODE") or "three_domains").strip()
 CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 DIGEST_HOURS = _env_float("DIGEST_HOURS", 1.5)
+# [FIX v3.6.3] تجاوز بوابة الملخص عند الاختبار اليدوي (يرسل الرسالة رغم أن آخر إشعار حديث)
+FORCE_NOTIFY = (os.environ.get("FORCE_NOTIFY") or "").strip().lower() in ("1", "true", "yes", "on")
 
 MIN_SPEED_MBPS = 0.5
 NO_DEGRADE_RATIO = 0.5
@@ -1692,8 +1694,9 @@ async def run_scanner():
     with open(os.path.join(SUB_DIR, "singbox.json"), "w") as f: f.write(generate_singbox(links_out))
     new_bar = round(best_tail, 2)
     # [FIX] كان notify=True دائمًا ⇒ البوت يرسل كل جولة رغم DIGEST_HOURS.
-    # الآن: ملخص كل DIGEST_HOURS، مع إخطار فوري عند異常 (لا روابط / لا تحديث).
-    notify = hours_since_last_notify(stats["runs"]) >= DIGEST_HOURS
+    # الآن: ملخص كل DIGEST_HOURS، مع إخطار فوري عند異常 (لا روابط / لا تحديث)،
+    # وFORCE_NOTIFY=1 يتجاوز البوابة (اختبار يدوي).
+    notify = FORCE_NOTIFY or hours_since_last_notify(stats["runs"]) >= DIGEST_HOURS
 
     stats["counter"] = int(stats.get("counter", 0)) + 1
     run_number = stats["counter"]
