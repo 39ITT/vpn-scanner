@@ -1258,13 +1258,13 @@
   },
   "a.66-02.kdns.fr": {
     "first_seen": "2026-12-06T21:08:35Z",
-    "last_ok": "2026-12-10T13:08:11Z",
-    "success_streak": 3,
+    "last_ok": "2026-12-10T17:07:20Z",
+    "success_streak": 4,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 6.51,
-    "best_tail_mbps": 4.42,
+    "best_peak_mbps": 7.52,
+    "best_tail_mbps": 6.27,
     "verdict": "stable",
     "charging_axis": null,
     "tail_history": [
@@ -1279,13 +1279,17 @@
       {
         "date": "2026-12-10",
         "val": 1.95
+      },
+      {
+        "date": "2026-12-10",
+        "val": 6.27
       }
     ]
   },
   "z.66-02.kdns.fr": {
     "first_seen": "2026-12-06T21:08:35Z",
-    "last_ok": "2026-12-09T21:07:28Z",
-    "success_streak": 3,
+    "last_ok": "2026-12-10T17:07:20Z",
+    "success_streak": 4,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1305,14 +1309,12 @@
       {
         "date": "2026-12-09",
         "val": 3.14
+      },
+      {
+        "date": "2026-12-10",
+        "val": 8.41
       }
-    ],
-    "deprecation_alert": {
-      "date": "2026-12-09T21:07:28Z",
-      "from_mbps": 24.17,
-      "to_mbps": 3.14,
-      "delta_pct": 87.0
-    }
+    ]
   },
   "static.plumstatic.com": {
     "first_seen": "2026-12-06T21:08:35Z",
@@ -1586,8 +1588,8 @@
   },
   "aaaaaaa.66-02.kdns.fr": {
     "first_seen": "2026-12-08T05:06:21Z",
-    "last_ok": "2026-12-10T13:08:11Z",
-    "success_streak": 3,
+    "last_ok": "2026-12-10T17:07:20Z",
+    "success_streak": 4,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1607,6 +1609,10 @@
       {
         "date": "2026-12-10",
         "val": 1.5
+      },
+      {
+        "date": "2026-12-10",
+        "val": 9.29
       }
     ]
   },

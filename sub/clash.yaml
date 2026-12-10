@@ -1,14 +1,33 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: 104.16.0.1
-    port: 2083
-    uuid: bd6c11e0-0233-4fb1-ba97-8d5f16d7155f
+    server: 188.114.98.0
+    port: 443
+    uuid: 8b10a8a5-3761-4e56-ada9-f1b989c47fde
     tls: true
     udp: true
-    servername: site.check-looks.space
-    network: ws
-    ws-opts:
-      path: /
-      headers:
-        Host: site.check-looks.space
+    servername: aaaaaaa.66-02.kdns.fr
+  - name: "Oodi_2"
+    type: vless
+    server: 188.114.98.0
+    port: 443
+    uuid: 8b10a8a5-3761-4e56-ada9-f1b989c47fde
+    tls: true
+    udp: true
+    servername: z.66-02.kdns.fr
+  - name: "Oodi_3"
+    type: vless
+    server: 104.16.0.1
+    port: 443
+    uuid: 8b10a8a5-3761-4e56-ada9-f1b989c47fde
+    tls: true
+    udp: true
+    servername: a.66-02.kdns.fr
+  - name: "Oodi_4"
+    type: vless
+    server: 104.16.0.1
+    port: 443
+    uuid: 8b10a8a5-3761-4e56-ada9-f1b989c47fde
+    tls: true
+    udp: true
+    servername: aaaaaaa.66-02.kdns.fr
