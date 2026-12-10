@@ -516,14 +516,14 @@
   },
   "site.check-looks.space": {
     "first_seen": "2026-12-05T21:47:42Z",
-    "last_ok": "2026-12-06T12:54:34Z",
-    "success_streak": 3,
+    "last_ok": "2026-12-10T07:07:57Z",
+    "success_streak": 4,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 49.9,
     "best_tail_mbps": 49.41,
-    "verdict": "unlimited",
+    "verdict": "stable",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -537,6 +537,10 @@
       {
         "date": "2026-12-06",
         "val": 39.51
+      },
+      {
+        "date": "2026-12-10",
+        "val": 16.88
       }
     ]
   },
@@ -1804,8 +1808,8 @@
   },
   "senflarelink-node-kcf6kb.pages.dev": {
     "first_seen": "2026-12-09T07:06:07Z",
-    "last_ok": "2026-12-10T05:06:30Z",
-    "success_streak": 4,
+    "last_ok": "2026-12-10T07:07:57Z",
+    "success_streak": 5,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1829,19 +1833,23 @@
       {
         "date": "2026-12-10",
         "val": 295.46
+      },
+      {
+        "date": "2026-12-10",
+        "val": 232.83
       }
     ]
   },
   "senflarelink-node-npq9cm.pages.dev": {
     "first_seen": "2026-12-09T09:06:19Z",
-    "last_ok": "2026-12-10T05:06:30Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-10T07:07:57Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 296.6,
+    "best_peak_mbps": 332.71,
     "best_tail_mbps": 260.21,
-    "verdict": "candidate",
+    "verdict": "unlimited",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -1851,19 +1859,23 @@
       {
         "date": "2026-12-10",
         "val": 155.21
+      },
+      {
+        "date": "2026-12-10",
+        "val": 224.48
       }
     ]
   },
   "kfz.enzonic.dev": {
     "first_seen": "2026-12-09T15:07:54Z",
-    "last_ok": "2026-12-09T23:07:08Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-10T07:07:57Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 34.4,
     "best_tail_mbps": 28.45,
-    "verdict": "candidate",
+    "verdict": "stable",
     "charging_axis": null,
     "tail_history": [
       {
@@ -1873,6 +1885,10 @@
       {
         "date": "2026-12-09",
         "val": 28.45
+      },
+      {
+        "date": "2026-12-10",
+        "val": 12.69
       }
     ]
   },
@@ -1909,6 +1925,24 @@
       {
         "date": "2026-12-10",
         "val": 169.36
+      }
+    ]
+  },
+  "black-night-248c.samire.workers.dev": {
+    "first_seen": "2026-12-10T07:07:57Z",
+    "last_ok": "2026-12-10T07:07:57Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 47.65,
+    "best_tail_mbps": 32.28,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-10",
+        "val": 32.28
       }
     ]
   }
