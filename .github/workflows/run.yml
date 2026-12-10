@@ -31,7 +31,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.GH_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
       - name: Set up Python
@@ -46,7 +46,7 @@ jobs:
 
       - name: Download and verify Xray
         run: |
-          curl -fsSL --retry 3 --retry-delay 2 -o Xray-linux-64.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
+          wget -q https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
           unzip -o -q Xray-linux-64.zip -d xray_tmp
           if [ -f xray_tmp/xray ]; then
             mv xray_tmp/xray ./xray
@@ -61,22 +61,14 @@ jobs:
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           ADMIN_ID: ${{ secrets.ADMIN_ID }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCAN_MODE: ${{ github.event.inputs.mode || 'three_domains' }}
           CUSTOM_IP: ${{ github.event.inputs.custom_ip || '' }}
-          DIGEST_HOURS: "2"
-          MAX_GH_PING_MS: "600"
-          WALL_BUDGET: "720"
-          SOURCES_DISCOVERY_INTERVAL: "6"
-          SOURCES_DEAD_FAIL_STREAK: "5"
-          SOURCES_DEAD_REVIVE_DAYS: "14"
-          SOURCES_MAX_ACTIVE: "60"
         run: python scanner.py
 
       - name: Commit and push updated state
         if: always()
         env:
-          PUSH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUSH_TOKEN: ${{ secrets.GH_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           rm -f xray Xray-linux-64.zip
           rm -rf xray_tmp
@@ -85,7 +77,7 @@ jobs:
           git remote set-url origin "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git fetch origin main
           git reset --soft origin/main
-          for f in front_domains.json cf_pool.json stats.json sources_discovered.json; do
+          for f in front_domains.json cf_pool.json stats.json; do
             [ -f "$f" ] && git add "$f" || true
           done
           [ -d sub ] && git add sub/ || true
