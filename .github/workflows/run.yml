@@ -64,6 +64,7 @@ jobs:
           SCAN_MODE: ${{ github.event.inputs.mode || 'three_domains' }}
           CUSTOM_IP: ${{ github.event.inputs.custom_ip || '' }}
           DIGEST_HOURS: "2"
+          MAX_GH_PING_MS: "600"
         run: python scanner.py
 
       - name: Commit and push updated state
