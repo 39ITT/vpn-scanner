@@ -1,2 +1,1 @@
-vless://50414e45-4c5f-5a45-5553-9c45f3fee7fb@188.114.98.0:2053?security=tls&type=ws&path=%2Fstream%2FPANEL_ZEUS%2F9c45f3fee7fb&host=dzzxiyeku44s.mahdihonarvar5.workers.dev&packetEncoding=xudp&sni=dzzxiyeku44s.mahdihonarvar5.workers.dev&fp=unsafe&encryption=none#98mps/1633ms
-vless://326145ce-3a76-410d-9c40-6b1e0efcc3e8@188.114.98.0:443?path=%2F&security=tls&alpn=http%2F1.1&encryption=none&insecure=0&fp=chrome&type=ws&allowInsecure=0&sni=kfz.enzonic.dev&host=kfz.enzonic.dev#25mps/754ms
+vless://50414e45-4c5f-5a45-5553-9c45f3fee7fb@188.114.98.0:2053?security=tls&type=ws&path=%2Fstream%2FPANEL_ZEUS%2F9c45f3fee7fb&host=dzzxiyeku44s.mahdihonarvar5.workers.dev&packetEncoding=xudp&sni=dzzxiyeku44s.mahdihonarvar5.workers.dev&fp=unsafe&encryption=none#52mps/1521ms

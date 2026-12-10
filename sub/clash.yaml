@@ -12,16 +12,3 @@ proxies:
       path: /stream/PANEL_ZEUS/9c45f3fee7fb
       headers:
         Host: dzzxiyeku44s.mahdihonarvar5.workers.dev
-  - name: "Oodi_2"
-    type: vless
-    server: 188.114.98.0
-    port: 443
-    uuid: 326145ce-3a76-410d-9c40-6b1e0efcc3e8
-    tls: true
-    udp: true
-    servername: kfz.enzonic.dev
-    network: ws
-    ws-opts:
-      path: /
-      headers:
-        Host: kfz.enzonic.dev
