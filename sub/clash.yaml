@@ -1,30 +1,30 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: 188.114.98.0
-    port: 8443
-    uuid: b69cf773-da16-486e-afce-a45b94f998b3
+    server: 104.16.0.1
+    port: 443
+    uuid: b789f9f2-4c24-49f5-8c8d-d023b8777f3f
     tls: true
     udp: true
-    servername: senflarelink-node-2ott2x.pages.dev
+    servername: senflarelink-node-pjmtc3.pages.dev
     network: ws
     ws-opts:
-      path: /flow=
+      path: /
       headers:
-        Host: senflarelink-node-2ott2x.pages.dev
+        Host: senflarelink-node-pjmtc3.pages.dev
   - name: "Oodi_2"
     type: vless
     server: 188.114.98.0
-    port: 8443
-    uuid: b69cf773-da16-486e-afce-a45b94f998b3
+    port: 443
+    uuid: b789f9f2-4c24-49f5-8c8d-d023b8777f3f
     tls: true
     udp: true
-    servername: senflarelink-node-2ott2x.pages.dev
+    servername: senflarelink-node-tzwzqq.pages.dev
     network: ws
     ws-opts:
-      path: /flow=
+      path: /
       headers:
-        Host: senflarelink-node-2ott2x.pages.dev
+        Host: senflarelink-node-tzwzqq.pages.dev
   - name: "Oodi_3"
     type: vless
     server: 104.16.0.1
@@ -41,32 +41,6 @@ proxies:
   - name: "Oodi_4"
     type: vless
     server: 104.16.0.1
-    port: 8443
-    uuid: b69cf773-da16-486e-afce-a45b94f998b3
-    tls: true
-    udp: true
-    servername: senflarelink-node-2ott2x.pages.dev
-    network: ws
-    ws-opts:
-      path: /flow=
-      headers:
-        Host: senflarelink-node-2ott2x.pages.dev
-  - name: "Oodi_5"
-    type: vless
-    server: 188.114.98.0
-    port: 443
-    uuid: b789f9f2-4c24-49f5-8c8d-d023b8777f3f
-    tls: true
-    udp: true
-    servername: senflarelink-node-tzwzqq.pages.dev
-    network: ws
-    ws-opts:
-      path: /fp=chrome
-      headers:
-        Host: senflarelink-node-tzwzqq.pages.dev
-  - name: "Oodi_6"
-    type: vless
-    server: 104.16.0.1
     port: 443
     uuid: b789f9f2-4c24-49f5-8c8d-d023b8777f3f
     tls: true
@@ -77,7 +51,7 @@ proxies:
       path: /fp=chrome
       headers:
         Host: senflarelink-node-kcf6kb.pages.dev
-  - name: "Oodi_7"
+  - name: "Oodi_5"
     type: vless
     server: 104.16.0.1
     port: 443
@@ -90,7 +64,46 @@ proxies:
       path: /flow=
       headers:
         Host: senflarelink-node-h4pioc.pages.dev
+  - name: "Oodi_6"
+    type: vless
+    server: 104.16.0.1
+    port: 8443
+    uuid: b69cf773-da16-486e-afce-a45b94f998b3
+    tls: true
+    udp: true
+    servername: senflarelink-node-2ott2x.pages.dev
+    network: ws
+    ws-opts:
+      path: /flow=
+      headers:
+        Host: senflarelink-node-2ott2x.pages.dev
+  - name: "Oodi_7"
+    type: vless
+    server: 104.16.0.1
+    port: 8443
+    uuid: b69cf773-da16-486e-afce-a45b94f998b3
+    tls: true
+    udp: true
+    servername: senflarelink-node-2ott2x.pages.dev
+    network: ws
+    ws-opts:
+      path: /flow=
+      headers:
+        Host: senflarelink-node-2ott2x.pages.dev
   - name: "Oodi_8"
+    type: vless
+    server: 188.114.98.0
+    port: 8443
+    uuid: b69cf773-da16-486e-afce-a45b94f998b3
+    tls: true
+    udp: true
+    servername: senflarelink-node-2ott2x.pages.dev
+    network: ws
+    ws-opts:
+      path: /flow=
+      headers:
+        Host: senflarelink-node-2ott2x.pages.dev
+  - name: "Oodi_9"
     type: vless
     server: 188.114.98.0
     port: 8443
