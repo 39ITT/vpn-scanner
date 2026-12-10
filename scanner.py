@@ -1,4 +1,4 @@
-# scanner.py — Oodi Scanner v3.4 (dead-purge + html-fallback + fragment + safe-env)
+# scanner.py — Oodi Scanner v3.5 (dynamic CF IPs + ASN filter + clean sources + ping cap)
 import os, re, json, time, random, base64, socket, ipaddress, asyncio, subprocess, urllib.parse, html, sys, traceback, aiohttp
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -25,7 +25,7 @@ CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 DIGEST_HOURS = _env_float("DIGEST_HOURS", 1.5)
 
 MIN_SPEED_MBPS = 0.5
-NO_DEGRADE_RATIO = 0.5      # لا تكتب plain.txt إذا أفضل جديد < 50% من أفضل قديم حي
+NO_DEGRADE_RATIO = 0.5
 PUBLISHABLE = ("stable", "unlimited", "candidate", "recovering")
 
 WALL_BUDGET = 480
@@ -43,7 +43,7 @@ SUB_DIR = "sub"
 CUSTOM_REMARK = "Oodi"
 
 STICKY_BONUS = 1.15
-MAX_GH_PING_MS = _env_int("MAX_GH_PING_MS", 0)
+MAX_GH_PING_MS = _env_int("MAX_GH_PING_MS", 600)
 CF_PREFILTER_SECONDS = 45
 STATS_KEEP_RUNS = 300
 
@@ -59,10 +59,10 @@ OODI_CLEAN_IPS_DEFAULT = [
 ]
 
 CONFIG_SOURCES = [
-    "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/all/configs.txt",
-    "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
+    "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Protocols/vless.txt",
+    "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/all_configs.txt",
     "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt",
     "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/super-sub.txt",
     "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/vless.txt",
@@ -71,8 +71,6 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_RAW.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/All_Configs_Sub.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub1.txt",
-    "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Protocols/vless.txt",
-    "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/all_configs.txt",
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/splitted/vless.txt",
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
     "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/vless",
@@ -92,10 +90,10 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/swileran/v2ray-config-collector/main/output/vless.txt",
     "https://raw.githubusercontent.com/miladtahanian/Config-Collector/main/vless.txt",
     "https://raw.githubusercontent.com/looomix/Node-Configs/main/configs/protocols/Vless.txt",
-    "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/vless.txt",
     "https://raw.githubusercontent.com/ebrasha/free-v2ray-public-list/main/vless_configs.txt",
-    "https://raw.githubusercontent.com/zengfr/free-vpn-subscribe/main/vpn_sub_vless.txt",
-    "https://raw.githubusercontent.com/mehrtat/vless-collector/main/vless.txt",
+    "https://raw.githubusercontent.com/LalatinaHub/Mineral/master/result/nodes",
+    "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/vless",
+    "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/vless",
 ]
 
 MIRROR_HOSTS = [
@@ -116,6 +114,33 @@ B64_RE = re.compile(r"[A-Za-z0-9+/]{200,}={0,2}")
 VERDICT_RANK = {"unlimited": 0, "stable": 1, "candidate": 2, "recovering": 3,
                 "cut_slow": 4, "cut_early": 5, "unknown": 6, "dead": 7, "rejected": 8}
 
+# ASNs إيرانية/آسيوية رخيصة — backend ميت أو بطيء
+BLOCKED_ASNS = {
+    "58224", "16322", "24631", "12880", "44244", "31549",
+    "197207", "57218", "48309", "39501", "48434", "61173",
+    "210631", "16247", "205647", "212216", "48551", "56402", "6736",
+    "49666", "51074", "43754", "25184",
+}
+
+# دومينات backend سيئة معروفة (workers مجانية، CDNs إيرانية)
+BLOCKED_BACKEND_HOSTS = (
+    ".workers.dev",
+    ".kdns.fr",
+    ".cfd.tel",
+    ".customers.00-01.net",
+)
+
+
+def is_bad_backend(host):
+    h = (host or "").lower().strip()
+    if not h:
+        return True
+    for pat in BLOCKED_BACKEND_HOSTS:
+        if pat in h:
+            return True
+    return False
+
+
 CF_NETS = [ipaddress.ip_network(n) for n in (
     "104.16.0.0/13", "172.64.0.0/13", "162.158.0.0/15", "188.114.96.0/22",
     "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22",
@@ -132,9 +157,11 @@ SEED_FRONT_DOMAINS = [
     "youtube.com", "instagram.com", "facebook.com", "whatsapp.com", "snapchat.com", "tiktok.com",
 ]
 
+
 def remaining(): return WALL_BUDGET - (time.time() - RUN_START)
 def now_iso(): return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 def is_ip_address(host): return bool(re.match(r"^(\d{1,3}\.){3}\d{1,3}$", host or ""))
+
 
 def is_valid_public_host(host):
     if not host: return False
@@ -143,10 +170,12 @@ def is_valid_public_host(host):
     if h in ("127.0.0.1", "0.0.0.0", "localhost") or h.startswith("127.") or h.startswith("192.168.") or h.startswith("10."): return False
     return "." in h
 
+
 def normalize_link_scheme(link):
     s = link.strip()
     if s.lower().startswith("vless://"): return "vless://" + s[8:]
     return s
+
 
 def get_link_net_type(link):
     try:
@@ -154,19 +183,23 @@ def get_link_net_type(link):
         return (q.get("type", ["ws"])[0] or "ws").lower()
     except Exception: return "ws"
 
+
 def link_domain(link):
     try:
         q = urllib.parse.parse_qs(urllib.parse.urlparse(link).query)
         return q.get("sni", [""])[0] or q.get("host", [""])[0] or ""
     except Exception: return ""
 
+
 def load_json(path, default):
     try:
         with open(path) as f: return json.load(f)
     except Exception: return default
 
+
 def save_json(path, data):
     with open(path, "w") as f: json.dump(data, f, indent=2, ensure_ascii=False)
+
 
 def load_front_domains():
     data = load_json(FRONT_DOMAINS_PATH, {})
@@ -179,15 +212,18 @@ def load_front_domains():
         e.setdefault("charging_axis", None); e.setdefault("tail_history", [])
     return data
 
+
 def ensure_front_domain(fd, domain):
     if domain not in fd:
         fd[domain] = {"first_seen": now_iso(), "last_ok": None, "success_streak": 0, "fail_streak": 0, "cut_slow_streak": 0, "ports_ok": [], "best_peak_mbps": 0.0, "best_tail_mbps": 0.0, "verdict": "unknown", "charging_axis": None, "tail_history": []}
     elif not fd[domain].get("first_seen"): fd[domain]["first_seen"] = now_iso()
 
+
 def load_cf_pool():
     data = load_json(CF_POOL_PATH, None)
     if not data or not isinstance(data, list) or len(data) < 4: return [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]
     return data
+
 
 def sample_cf_ips(n=20):
     picks = []; per_range = max(1, n // len(CF_RANGES))
@@ -198,6 +234,7 @@ def sample_cf_ips(n=20):
         except Exception: pass
     return picks
 
+
 def pick_domain_verdict(verdicts_count):
     if not verdicts_count: return "dead"
     good = verdicts_count.get("stable", 0) + verdicts_count.get("unlimited", 0)
@@ -205,6 +242,7 @@ def pick_domain_verdict(verdicts_count):
     if good == 0: return max(verdicts_count, key=verdicts_count.get)
     if good >= bad: return "unlimited" if verdicts_count.get("unlimited", 0) > 0 else "stable"
     return max(verdicts_count, key=verdicts_count.get)
+
 
 def update_domain_state(entry, run_verdict, peak_mbps, tail_mbps):
     entry["last_ok"] = now_iso()
@@ -238,6 +276,7 @@ def update_domain_state(entry, run_verdict, peak_mbps, tail_mbps):
         if entry["fail_streak"] >= 5: entry["verdict"] = "dead"
         elif entry.get("verdict") in (None, "", "unknown"): entry["verdict"] = "cut_early"
 
+
 async def tcp_reachable(host, port, timeout=2.0):
     try:
         _, writer = await asyncio.wait_for(asyncio.open_connection(host, int(port)), timeout)
@@ -247,6 +286,7 @@ async def tcp_reachable(host, port, timeout=2.0):
         return True
     except Exception: return False
 
+
 async def resolves_to_cf(domain, timeout=3):
     try:
         loop = asyncio.get_running_loop()
@@ -255,6 +295,7 @@ async def resolves_to_cf(domain, timeout=3):
             if any(ipaddress.ip_address(info[4][0]) in net for net in CF_NETS): return True
     except Exception: pass
     return False
+
 
 async def fetch_itunes_domains(session):
     url = "https://itunes.apple.com/iq/rss/topfreeapplications/limit=100/json"
@@ -273,6 +314,7 @@ async def fetch_itunes_domains(session):
     except Exception: pass
     return out
 
+
 async def fetch_crtsh_domains(session):
     url = "https://crt.sh/?q=%25.iq&output=json"
     out = set()
@@ -286,6 +328,7 @@ async def fetch_crtsh_domains(session):
                     if is_valid_public_host(n): out.add(n)
     except Exception: pass
     return out
+
 
 async def discover_fronts(front_domains):
     candidates = set(SEED_FRONT_DOMAINS); headers = {"User-Agent": "Mozilla/5.0"}
@@ -304,6 +347,7 @@ async def discover_fronts(front_domains):
     await asyncio.gather(*[check(d) for d in candidates])
     for d in cf_domains: ensure_front_domain(front_domains, d)
     return cf_domains
+
 
 def build_front_candidate(link, front_address, charging_axis=None):
     try:
@@ -332,6 +376,7 @@ def build_front_candidate(link, front_address, charging_axis=None):
         return urllib.parse.urlunparse(parsed._replace(netloc=f"{parsed.username}@{front_address}:{port}", query=urllib.parse.urlencode(query, doseq=True), fragment=""))
     except Exception: return None
 
+
 def raw_backend(link):
     try:
         parsed = urllib.parse.urlparse(normalize_link_scheme(link))
@@ -344,6 +389,7 @@ def raw_backend(link):
     except Exception:
         return ""
 
+
 async def filter_cf_backends(raw_links, front_domains, budget_s=CF_PREFILTER_SECONDS, resolver=None):
     resolver = resolver or resolves_to_cf
     start = time.time(); cache = {}; kept = []; checked = 0
@@ -355,6 +401,7 @@ async def filter_cf_backends(raw_links, front_domains, budget_s=CF_PREFILTER_SEC
     async def check(link):
         b = raw_backend(link)
         if not b or is_ip_address(b) or not is_valid_public_host(b): return None
+        if is_bad_backend(b): return None
         if b not in cache:
             async with sem:
                 if b not in cache: cache[b] = await resolver(b, timeout=2)
@@ -366,7 +413,9 @@ async def filter_cf_backends(raw_links, front_domains, budget_s=CF_PREFILTER_SEC
         checked += len(chunk); kept.extend(r for r in res if r)
     return kept, {"checked": checked, "kept": len(kept), "hosts": len(cache)}
 
+
 VERDICT_PRIOR = {"unlimited": 0, "stable": 0, "candidate": 1, "recovering": 1, "unknown": 2, "cut_slow": 3, "cut_early": 4, "dead": 5}
+
 
 def load_front_scores(stats, proven_fronts=None):
     scores = {}
@@ -386,6 +435,7 @@ def load_front_scores(stats, proven_fronts=None):
         elif s["alive"] > 0: s["verdict"] = "candidate"
         else: s["verdict"] = "dead"
     return scores
+
 
 def prioritize_candidates(seen, front_domains, cap=1200, explore_ratio=0.2, front_scores=None):
     front_scores = front_scores or {}
@@ -415,13 +465,16 @@ def prioritize_candidates(seen, front_domains, cap=1200, explore_ratio=0.2, fron
     random.shuffle(picked)
     return picked[:cap]
 
+
 def parse_link_name(frag):
     m = re.match(r"(\d+)mps/(\d+)ms", (frag or "").strip())
     if m: return float(m.group(1)), int(m.group(2))
     return 0.0, 0
 
+
 def make_link_name(link, tail, ping):
     return f"{int(round(tail))}mps/{int(round(ping))}ms"
+
 
 def load_previous_links(path=None):
     path = path or os.path.join(SUB_DIR, "plain.txt")
@@ -431,22 +484,26 @@ def load_previous_links(path=None):
     except Exception:
         return []
 
+
 def build_shortlist(alive_links, old_set, limit):
     alive = sorted(alive_links, key=lambda x: x["ping"])
     prev_alive = [x for x in alive if x["config"].split("#")[0] in old_set]
     others = [x for x in alive if x["config"].split("#")[0] not in old_set]
     return (prev_alive + others)[:max(limit, len(prev_alive))]
 
+
 def pick_final(ranked_items, old_set, n_final, extra_cap=4):
     final = ranked_items[:n_final]
     extra = [x for x in ranked_items[n_final:] if x["config"].split("#")[0] in old_set][:extra_cap]
     return final + extra
+
 
 def rank_for_publish(tested, old_set):
     def key(x):
         bonus = STICKY_BONUS if x["config"].split("#")[0] in old_set else 1.0
         return (-(x.get("tail_mbps", 0) * bonus), VERDICT_RANK.get(x.get("verdict", ""), 9), x.get("ping", 999))
     return sorted(tested, key=key)
+
 
 def build_entries(top):
     entries = []
@@ -456,8 +513,8 @@ def build_entries(top):
         entries.append([item.get("tail_mbps", 0), item.get("ping", 0), f"{base}#{name}", item.get("verdict", "")])
     return entries
 
+
 def merge_with_old(new_entries, old_links, checked_bases=None):
-    """يدمج الجديد مع القديم ويحذف الروابط القديمة التي فُحصت وفشلت في هذه الجولة"""
     checked_bases = checked_bases or set()
     old_map = {}
     for l in old_links:
@@ -472,6 +529,7 @@ def merge_with_old(new_entries, old_links, checked_bases=None):
         merged[base] = e
     return sorted(merged.values(), key=lambda x: -x[0])[:15]
 
+
 def hours_since_last_notify(runs, now=None):
     now = now or datetime.now(timezone.utc)
     for run in reversed((runs or [])[-12:]):
@@ -483,6 +541,7 @@ def hours_since_last_notify(runs, now=None):
                 pass
             break
     return 99.0
+
 
 def build_stream_settings(net, security, host_hdr, sni, path, service_name="", fp="chrome", alpn=None, allow_insecure=False, mode="auto", pcs=""):
     if net not in ("xhttp", "ws", "grpc", "httpupgrade") or security != "tls": return None
@@ -506,6 +565,7 @@ def build_stream_settings(net, security, host_hdr, sni, path, service_name="", f
     if pcs: tls["pinnedPeerCertSha256"] = pcs
     stream["security"] = "tls"; stream["tlsSettings"] = tls
     return stream
+
 
 def parse_vless_to_outbounds(link):
     try:
@@ -545,6 +605,7 @@ def parse_vless_to_outbounds(link):
         return [outbound] + extra_outbounds
     except Exception: return None
 
+
 async def test_ping_only(link, local_port, semaphore):
     async with semaphore:
         outbounds = parse_vless_to_outbounds(link)
@@ -567,8 +628,8 @@ async def test_ping_only(link, local_port, semaphore):
             if os.path.exists(cfg_path): os.remove(cfg_path)
         return None
 
+
 async def sustained_test(link, local_port, semaphore, samples_n=12, chunk_mb=10):
-    """قياس السرعة المستمرة — نضيف r=<random> لكسر كاش Cloudflare"""
     async with semaphore:
         outbounds = parse_vless_to_outbounds(link)
         if not outbounds: return None
@@ -612,8 +673,10 @@ async def sustained_test(link, local_port, semaphore, samples_n=12, chunk_mb=10)
             else: verdict = "stable"
         return {"peak_mbps": round(peak, 2), "tail_mbps": round(tail, 2), "bytes_mb": round(bytes_mb, 1), "verdict": verdict, "samples": speeds, "cap_mb": cap_mb}
 
+
 async def quick_speed_test(link, local_port, semaphore):
     return await sustained_test(link, local_port, semaphore, samples_n=2, chunk_mb=5)
+
 
 async def scan_pool_unlimited(pool, max_seconds=None):
     if max_seconds is None: max_seconds = min(240, max(60, remaining() - 180))
@@ -625,12 +688,14 @@ async def scan_pool_unlimited(pool, max_seconds=None):
         alive.extend([r for r in results if r is not None]); scanned += len(chunk)
     return alive, scanned
 
+
 async def measure_jitter(link, local_port):
     times = []
     for _ in range(3):
         r = await test_ping_only(link, local_port, asyncio.Semaphore(1))
         if r: times.append(r["ping"])
     return max(times) - min(times) if len(times) >= 2 else None
+
 
 def strip_sni_host(link):
     try:
@@ -639,14 +704,17 @@ def strip_sni_host(link):
         return urllib.parse.urlunparse(p._replace(query=urllib.parse.urlencode(q, doseq=True)))
     except Exception: return link
 
+
 def build_sni_variants(link, front_domain):
     base = strip_sni_host(link); sep = "&" if "?" in base else "?"
     return {"canonical": f"{base}{sep}sni={front_domain}&host={front_domain}", "sni_only": f"{base}{sep}sni={front_domain}&host=random.example.com"}
+
 
 async def detect_charging_axis(link, front_domain, local_port):
     v = build_sni_variants(link, front_domain); sem = asyncio.Semaphore(1)
     if not await test_ping_only(v["canonical"], local_port, sem): return "unreliable"
     return "sni" if await test_ping_only(v["sni_only"], local_port + 1, sem) else "sni_host"
+
 
 def decode_vless_only(text):
     lines = []; stripped = text.strip()
@@ -660,9 +728,11 @@ def decode_vless_only(text):
         if line.startswith("vless://"): lines.append(line)
     return lines
 
+
 def is_html(text):
     head = (text or "")[:300].lower()
     return "<html" in head or "<!doctype" in head or "<body" in head
+
 
 def extract_vless(text):
     out = []
@@ -671,6 +741,7 @@ def extract_vless(text):
         link = m.group(0).rstrip("\"';,)")
         if len(link) > 12: out.append(link)
     return out
+
 
 def extract_b64_vless(text):
     out = []
@@ -684,6 +755,7 @@ def extract_b64_vless(text):
             out += [l.strip() for l in d.splitlines() if l.strip().startswith("vless://")]
     return out
 
+
 def mirror_urls(url):
     m = re.match(r"https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/(.*)$", url)
     if not m: return []
@@ -691,6 +763,7 @@ def mirror_urls(url):
     out = [tpl.format(owner=owner, repo=repo, branch=branch, path=path) for tpl in MIRROR_HOSTS]
     out += [pre + url for pre in MIRROR_PROXIES]
     return out
+
 
 async def fetch_telegram(session, channel, pages=2):
     links = set(); url = "https://t.me/s/" + channel
@@ -708,20 +781,33 @@ async def fetch_telegram(session, channel, pages=2):
         url = "https://t.me/s/" + channel + "?before=" + str(min(ids))
     return links
 
+
 SOURCE_REPOS = [
-    ("0xRadikal", "Free-v2ray-Configs", "main"), ("SoliSpirit", "v2ray-configs", "main"),
-    ("xiaoji235", "airport-free", "main"), ("MatinGhanbari", "v2ray-configs", "main"),
-    ("MahanKenway", "Freedom-V2Ray", "main"), ("V2RayRoot", "V2RayConfig", "main"),
-    ("roosterkid", "openproxylist", "main"), ("ermaozi", "get_subscribe", "main"),
-    ("Leon406", "SubCrawler", "main"), ("ALIILAPRO", "v2rayNG-Config", "main"),
-    ("Barabama", "FreeNodes", "main"), ("MohammadBahemmat", "V2ray-Collector", "main"),
-    ("looomix", "Node-Configs", "main"), ("barry-far", "V2ray-Configs", "main"),
-    ("Epodonios", "v2ray-configs", "main"), ("mahdibland", "V2RayAggregator", "master"),
-    ("soroushmirzaei", "telegram-configs-collector", "main"), ("mfuu", "v2ray", "master"),
-    ("swileran", "v2ray-config-collector", "main"), ("miladtahanian", "Config-Collector", "main"),
-    ("wuqb2i4f", "xray-config-toolkit", "main"), ("gfpcom", "free-proxy-list", "main"),
-    ("ebrasha", "free-v2ray-public-list", "main"), ("zengfr", "free-vpn-subscribe", "main"),
-    ("mehrtat", "vless-collector", "main"),
+    ("SoliSpirit", "v2ray-configs", "main"),
+    ("xiaoji235", "airport-free", "main"),
+    ("MatinGhanbari", "v2ray-configs", "main"),
+    ("MahanKenway", "Freedom-V2Ray", "main"),
+    ("V2RayRoot", "V2RayConfig", "main"),
+    ("roosterkid", "openproxylist", "main"),
+    ("ermaozi", "get_subscribe", "main"),
+    ("Leon406", "SubCrawler", "main"),
+    ("ALIILAPRO", "v2rayNG-Config", "main"),
+    ("Barabama", "FreeNodes", "main"),
+    ("MohammadBahemmat", "V2ray-Collector", "main"),
+    ("looomix", "Node-Configs", "main"),
+    ("barry-far", "V2ray-Configs", "main"),
+    ("Epodonios", "v2ray-configs", "main"),
+    ("mahdibland", "V2RayAggregator", "master"),
+    ("soroushmirzaei", "telegram-configs-collector", "main"),
+    ("mfuu", "v2ray", "master"),
+    ("swileran", "v2ray-config-collector", "main"),
+    ("miladtahanian", "Config-Collector", "main"),
+    ("wuqb2i4f", "xray-config-toolkit", "main"),
+    ("gfpcom", "free-proxy-list", "main"),
+    ("ebrasha", "free-v2ray-public-list", "main"),
+    ("LalatinaHub", "Mineral", "master"),
+    ("Surfboardv2ray", "TGParse", "main"),
+    ("MhdiTaheri", "V2rayCollector", "main"),
 ]
 TELEGRAM_SEED = [
     "VPNFreeConfig", "V2rayCollector", "freev2rayconfig", "v2ray_configs", "V2Ray_Configs",
@@ -736,6 +822,7 @@ CHANNEL_CACHE_PATH = os.path.join(CACHE_DIR, "channels.json")
 REPO_CACHE_TTL = 86400
 CHANNEL_CACHE_TTL = 21600
 
+
 def cache_load(path, ttl):
     try:
         with open(path) as f: d = json.load(f)
@@ -743,11 +830,13 @@ def cache_load(path, ttl):
     except Exception: pass
     return None
 
+
 def cache_save(path, value):
     try:
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
         with open(path, "w") as f: json.dump({"ts": time.time(), "v": value}, f)
     except Exception: pass
+
 
 async def fetch_text(session, url, timeout=25, retries=1):
     for attempt in range(retries + 1):
@@ -758,6 +847,7 @@ async def fetch_text(session, url, timeout=25, retries=1):
         if attempt < retries: await asyncio.sleep(0.4 * (attempt + 1))
     return None
 
+
 def _pick_repo_file(f, size=0):
     low = f.lower(); base = low.rsplit("/", 1)[-1]
     if base.startswith(".") or "/archive/" in low or "/test" in low: return False
@@ -766,6 +856,7 @@ def _pick_repo_file(f, size=0):
     if base in ("vless", "sub", "v2ray", "all", "config", "all_configs"): return True
     if base.endswith((".txt", ".json", ".yaml", ".yml")) and any(k in low for k in ("vless", "sub", "config", "all")): return True
     return False
+
 
 async def repo_file_urls(session, owner, repo, branch, limit=5):
     key = f"{owner}/{repo}@{branch}"
@@ -799,6 +890,7 @@ async def repo_file_urls(session, owner, repo, branch, limit=5):
         urls.append(f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{enc}")
     return urls
 
+
 async def discover_channels(session, base=None, expand=40, min_links=5):
     base = base or TELEGRAM_SEED
     cached = cache_load(CHANNEL_CACHE_PATH, CHANNEL_CACHE_TTL)
@@ -824,6 +916,7 @@ async def discover_channels(session, base=None, expand=40, min_links=5):
     channels = sorted(set(list(base) + found))
     cache_save(CHANNEL_CACHE_PATH, channels)
     return channels
+
 
 async def fetch_all_sources():
     links = set(); sources_ok = 0; per_source = {}
@@ -881,6 +974,7 @@ async def fetch_all_sources():
 
     return list(links), sources_ok, per_source, {"failed": failed, "mirror_ok": len(recovered)}
 
+
 def generate_clash(links):
     yaml_str = "proxies:\n"
     for i, link in enumerate(links):
@@ -907,6 +1001,7 @@ def generate_clash(links):
             pass
     return yaml_str
 
+
 def generate_singbox(links):
     outbounds = []
     for i, link in enumerate(links):
@@ -926,6 +1021,7 @@ def generate_singbox(links):
             pass
     return json.dumps({"outbounds": outbounds}, indent=2)
 
+
 def split_message(text, limit=3800):
     parts, cur = [], ""
     for line in text.split("\n"):
@@ -938,10 +1034,12 @@ def split_message(text, limit=3800):
     if cur: parts.append(cur)
     return parts or [""]
 
+
 def _escape_code_blocks(text):
     def rep(m):
         return "<code>" + html.escape(m.group(1), quote=False) + "</code>"
     return re.sub(r"<code>(.*?)</code>", rep, text, flags=re.DOTALL)
+
 
 async def send_telegram_arabic(text):
     if not BOT_TOKEN or not ADMIN_ID:
@@ -975,27 +1073,35 @@ async def send_telegram_arabic(text):
         ok_all = False
     return ok_all
 
-async def refresh_cf_pool():
-    candidates = sample_cf_ips(50); live_ips = []; sem = asyncio.Semaphore(20)
-    async def check_latency(ip):
+
+async def pick_fast_cf_ips(count=12, sample=80):
+    """يختبر عينة من IPs كلاودفلير ويختار أسرعها (TCP ping)"""
+    candidates = [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]
+    candidates += sample_cf_ips(sample)
+    candidates += [ip for ip in load_cf_pool() if ip not in candidates]
+    candidates = list(dict.fromkeys(candidates))
+    tested = []
+    sem = asyncio.Semaphore(30)
+    async def probe(ip):
         async with sem:
             start = time.perf_counter()
             if await tcp_reachable(ip, 443, 2):
-                ping = (time.perf_counter() - start) * 1000
-                live_ips.append((ip, ping))
-    await asyncio.gather(*[check_latency(ip) for ip in candidates])
-    live_ips.sort(key=lambda x: x[1])
-    best_ips = [ip for ip, ping in live_ips[:20]]
-    if not best_ips: best_ips = load_cf_pool()
-    save_json(CF_POOL_PATH, best_ips)
-    return best_ips
+                tested.append((ip, round((time.perf_counter() - start) * 1000, 1)))
+    await asyncio.gather(*[probe(ip) for ip in candidates])
+    tested.sort(key=lambda x: x[1])
+    best = [ip for ip, _ in tested[:count]]
+    print(f"[cf_ips] عينة {len(candidates)} → حي {len(tested)} → أفضل {len(best)}: {best[:5]}")
+    return best if best else [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]
+
 
 async def run_scanner():
     asyncio.get_running_loop().set_default_executor(ThreadPoolExecutor(max_workers=64))
     front_domains = load_front_domains(); stats = load_json(STATS_PATH, {"runs": []})
     discovered = await discover_fronts(front_domains); new_domains = len(discovered)
-    if SCAN_MODE == "clean_ip":
-        await refresh_cf_pool()
+
+    # اختيار أفضل CF IPs ديناميكياً
+    cf_ips = await pick_fast_cf_ips(count=12, sample=80)
+    save_json(CF_POOL_PATH, cf_ips)
 
     if not os.path.exists("./xray"):
         await send_telegram_arabic("❌ ملف <code>./xray</code> غير موجود!")
@@ -1010,13 +1116,14 @@ async def run_scanner():
     if SCAN_MODE == "custom_ip" and CUSTOM_IP and is_valid_public_host(CUSTOM_IP):
         targets = [CUSTOM_IP]; mode_title = f"المخصص ({CUSTOM_IP})"
     elif SCAN_MODE in ("domain_exploit", "three_domains"):
-        targets = list(BASE_TARGETS) + [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]
+        targets = list(BASE_TARGETS) + cf_ips
         targets = list(dict.fromkeys(targets))
         extra_fronts = sorted(discovered, key=lambda d: VERDICT_PRIOR.get(front_domains.get(d, {}).get("verdict", "unknown"), 2))[:6]
         targets = list(dict.fromkeys(targets + extra_fronts))
-        mode_title = f"الشبكة الموحدة ({len(targets)} بوابة)"
+        mode_title = f"الشبكة الموحدة ({len(targets)} بوابة: {len(BASE_TARGETS)} دومين + {len(cf_ips)} IP + مكتشفة)"
     else:
-        targets = [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]; mode_title = "IPs أودي"
+        targets = cf_ips
+        mode_title = f"IPs ديناميكية ({len(cf_ips)})"
 
     live_targets = []
     for t in targets:
@@ -1098,7 +1205,6 @@ async def run_scanner():
         item["suspicious"] = item.get("ping", 999) < 5 or item.get("peak_mbps", 0) > 500
         tested.append(item)
 
-    # فلترة صارمة: فقط stable/unlimited/candidate/recovering
     tested = [x for x in tested if x.get("verdict") in PUBLISHABLE]
 
     prev_bar = stats["runs"][-1].get("published_best_tail_mbps", 0) if stats["runs"] else 0.0
@@ -1157,7 +1263,6 @@ async def run_scanner():
     top = rank_for_publish(tested, old_set)[:10]
     best_tail = max([it.get("tail_mbps", 0) for it in top]) if top else 0.0
 
-    # حذف الروابط القديمة التي فُحصت وفشلت واستبدال الناجحة بنتيجتها الجديدة
     checked_bases = scanned_bases | {it["config"].split("#")[0] for it in final} | set(old_bases)
     new_entries = build_entries(top)
     merged = merge_with_old(new_entries, old_links, checked_bases=checked_bases)
@@ -1244,6 +1349,7 @@ async def run_scanner():
     if notify:
         await send_telegram_arabic("\n".join(lines))
 
+
 async def selftest():
     print("=== فحص المصادر ===")
     t0 = time.time()
@@ -1256,6 +1362,7 @@ async def selftest():
         print(f"  {v:7}  {k}")
     print(f"\n{len(per_source)} مصدر مسجّل.")
 
+
 async def main():
     try:
         await run_scanner()
@@ -1266,6 +1373,7 @@ async def main():
         except Exception:
             pass
         sys.exit(1)
+
 
 if __name__ == "__main__":
     if "--selftest" in sys.argv: asyncio.run(selftest())
