@@ -1,1 +1,1 @@
-vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@baly.iq:443?path=%2Foracle-ws&security=tls&encryption=none&insecure=0&host=oracle.585456.xyz&fp=chrome&type=ws&allowInsecure=0&sni=oracle.585456.xyz#10mps/453ms
+vless://4c687ae5-3a56-4269-950c-ea7306db566d@baly.iq:443?security=tls&fp=chrome&sni=nevra.netvia.ir&type=xhttp&host=nevra.netvia.ir&path=%2F&encryption=none#1mps/306ms

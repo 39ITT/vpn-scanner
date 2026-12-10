@@ -3,12 +3,7 @@ proxies:
     type: vless
     server: baly.iq
     port: 443
-    uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
+    uuid: 4c687ae5-3a56-4269-950c-ea7306db566d
     tls: true
     udp: true
-    servername: oracle.585456.xyz
-    network: ws
-    ws-opts:
-      path: /oracle-ws
-      headers:
-        Host: oracle.585456.xyz
+    servername: nevra.netvia.ir

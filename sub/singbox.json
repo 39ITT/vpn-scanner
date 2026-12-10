@@ -5,18 +5,11 @@
       "tag": "Oodi_1",
       "server": "baly.iq",
       "server_port": 443,
-      "uuid": "ee1075f8-9e83-45d5-969d-8fd7c122d4af",
+      "uuid": "4c687ae5-3a56-4269-950c-ea7306db566d",
       "tls": {
         "enabled": true,
-        "server_name": "oracle.585456.xyz",
+        "server_name": "nevra.netvia.ir",
         "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/oracle-ws",
-        "headers": {
-          "Host": "oracle.585456.xyz"
-        }
       }
     }
   ]
