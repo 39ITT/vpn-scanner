@@ -1698,8 +1698,8 @@
   },
   "res.plumstatic.com": {
     "first_seen": "2026-12-08T21:06:35Z",
-    "last_ok": "2026-12-10T19:08:05Z",
-    "success_streak": 13,
+    "last_ok": "2026-12-10T20:26:40Z",
+    "success_streak": 14,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -1759,6 +1759,10 @@
       {
         "date": "2026-12-10",
         "val": 1.76
+      },
+      {
+        "date": "2026-12-10",
+        "val": 1.23
       }
     ]
   },
@@ -2054,19 +2058,23 @@
   },
   "nevra.netvia.ir": {
     "first_seen": "2026-12-10T19:41:31Z",
-    "last_ok": "2026-12-10T19:41:31Z",
-    "success_streak": 1,
+    "last_ok": "2026-12-10T20:26:40Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 1.47,
-    "best_tail_mbps": 0.8,
+    "best_tail_mbps": 1.17,
     "verdict": "candidate",
     "charging_axis": "sni_host",
     "tail_history": [
       {
         "date": "2026-12-10",
         "val": 0.8
+      },
+      {
+        "date": "2026-12-10",
+        "val": 1.17
       }
     ]
   }
