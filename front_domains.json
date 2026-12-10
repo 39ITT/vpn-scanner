@@ -1254,14 +1254,14 @@
   },
   "a.66-02.kdns.fr": {
     "first_seen": "2026-12-06T21:08:35Z",
-    "last_ok": "2026-12-09T21:07:28Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-10T13:08:11Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 6.51,
     "best_tail_mbps": 4.42,
-    "verdict": "candidate",
+    "verdict": "stable",
     "charging_axis": null,
     "tail_history": [
       {
@@ -1271,6 +1271,10 @@
       {
         "date": "2026-12-09",
         "val": 2.19
+      },
+      {
+        "date": "2026-12-10",
+        "val": 1.95
       }
     ]
   },
@@ -1578,14 +1582,14 @@
   },
   "aaaaaaa.66-02.kdns.fr": {
     "first_seen": "2026-12-08T05:06:21Z",
-    "last_ok": "2026-12-09T21:07:28Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-10T13:08:11Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 22.66,
     "best_tail_mbps": 22.66,
-    "verdict": "candidate",
+    "verdict": "stable",
     "charging_axis": null,
     "tail_history": [
       {
@@ -1595,14 +1599,12 @@
       {
         "date": "2026-12-09",
         "val": 2.58
+      },
+      {
+        "date": "2026-12-10",
+        "val": 1.5
       }
-    ],
-    "deprecation_alert": {
-      "date": "2026-12-09T21:07:28Z",
-      "from_mbps": 22.66,
-      "to_mbps": 2.58,
-      "delta_pct": 88.6
-    }
+    ]
   },
   "senflarelink-node-tzwzqq.pages.dev": {
     "first_seen": "2026-12-08T15:05:54Z",
@@ -1880,14 +1882,14 @@
   },
   "kfz.enzonic.dev": {
     "first_seen": "2026-12-09T15:07:54Z",
-    "last_ok": "2026-12-10T09:07:28Z",
-    "success_streak": 4,
+    "last_ok": "2026-12-10T13:08:11Z",
+    "success_streak": 5,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 34.4,
     "best_tail_mbps": 28.45,
-    "verdict": "unlimited",
+    "verdict": "stable",
     "charging_axis": null,
     "tail_history": [
       {
@@ -1905,6 +1907,10 @@
       {
         "date": "2026-12-10",
         "val": 24.92
+      },
+      {
+        "date": "2026-12-10",
+        "val": 20.64
       }
     ]
   },
@@ -1959,6 +1965,24 @@
       {
         "date": "2026-12-10",
         "val": 32.28
+      }
+    ]
+  },
+  "qq.66-02.kdns.fr": {
+    "first_seen": "2026-12-10T13:08:11Z",
+    "last_ok": "2026-12-10T13:08:11Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 2.35,
+    "best_tail_mbps": 1.94,
+    "verdict": "candidate",
+    "charging_axis": null,
+    "tail_history": [
+      {
+        "date": "2026-12-10",
+        "val": 1.94
       }
     ]
   }
