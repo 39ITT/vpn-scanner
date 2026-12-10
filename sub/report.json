@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-10T19:08:05Z",
-  "run_number": 33,
+  "generated_at": "2026-12-10T19:26:40Z",
+  "run_number": 34,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -2036,114 +2036,63 @@
           "val": 3.8
         }
       ]
+    },
+    "oracle.585456.xyz": {
+      "first_seen": "2026-12-10T19:26:40Z",
+      "last_ok": "2026-12-10T19:26:40Z",
+      "success_streak": 1,
+      "fail_streak": 0,
+      "cut_slow_streak": 0,
+      "ports_ok": [],
+      "best_peak_mbps": 23.57,
+      "best_tail_mbps": 9.79,
+      "verdict": "candidate",
+      "charging_axis": null,
+      "tail_history": [
+        {
+          "date": "2026-12-10",
+          "val": 9.79
+        }
+      ]
     }
   },
   "top_links": [
     {
-      "link": "vless://8b10a8a5-3761-4e56-ada9-f1b989c47fde@188.114.98.0:443?sni=aaaaaaa.66-02.kdns.fr&alpn=h2%2Chttp%2F1.1&type=grpc&serviceName=h7T8PrjRuTRhenY9KLDNo&fp=chrome&security=tls&host=aaaaaaa.66-02.kdns.fr&path=%2F&encryption=none",
-      "domain": "aaaaaaa.66-02.kdns.fr",
+      "link": "vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@baly.iq:443?path=%2Foracle-ws&security=tls&encryption=none&insecure=0&host=oracle.585456.xyz&fp=chrome&type=ws&allowInsecure=0&sni=oracle.585456.xyz",
+      "domain": "oracle.585456.xyz",
       "verdict": "stable",
-      "peak_mbps": 9.91,
-      "tail_mbps": 6.4,
-      "ping": 495,
+      "peak_mbps": 23.57,
+      "tail_mbps": 9.79,
+      "ping": 453,
       "charging_axis": null
-    },
-    {
-      "link": "vless://8b10a8a5-3761-4e56-ada9-f1b989c47fde@188.114.98.0:443?sni=qq.66-02.kdns.fr&alpn=h2%2Chttp%2F1.1&type=grpc&serviceName=h7T8PrjRuTRhenY9KLDNo&fp=chrome&security=tls&host=qq.66-02.kdns.fr&path=%2F&encryption=none",
-      "domain": "qq.66-02.kdns.fr",
-      "verdict": "stable",
-      "peak_mbps": 5.47,
-      "tail_mbps": 4.19,
-      "ping": 1967,
-      "charging_axis": null
-    },
-    {
-      "link": "vless://8b10a8a5-3761-4e56-ada9-f1b989c47fde@104.16.0.1:443?type=grpc&security=tls&encryption=none&sni=a.66-02.kdns.fr&serviceName=h7T8PrjRuTRhenY9KLDNo&alpn=h2%2Chttp%2F1.1&fp=chrome&host=a.66-02.kdns.fr&path=%2F",
-      "domain": "a.66-02.kdns.fr",
-      "verdict": "stable",
-      "peak_mbps": 4.6,
-      "tail_mbps": 4.1,
-      "ping": 2174,
-      "charging_axis": null
-    },
-    {
-      "link": "vless://8b10a8a5-3761-4e56-ada9-f1b989c47fde@188.114.98.0:443?encryption=none&security=tls&type=httpupgrade&host=3.66-02.kdns.fr&path=%2F75ORQgNr6jZIslIsSj&sni=3.66-02.kdns.fr&alpn=http%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0",
-      "domain": "3.66-02.kdns.fr",
-      "verdict": "stable",
-      "peak_mbps": 3.96,
-      "tail_mbps": 3.8,
-      "ping": 839,
-      "charging_axis": null
-    },
-    {
-      "link": "vless://8b10a8a5-3761-4e56-ada9-f1b989c47fde@104.16.0.1:443?sni=z.66-02.kdns.fr&alpn=h2%2Chttp%2F1.1&type=grpc&serviceName=h7T8PrjRuTRhenY9KLDNo&fp=chrome&security=tls&host=z.66-02.kdns.fr&path=%2F&encryption=none",
-      "domain": "z.66-02.kdns.fr",
-      "verdict": "stable",
-      "peak_mbps": 4.23,
-      "tail_mbps": 3.8,
-      "ping": 921,
-      "charging_axis": "sni"
-    },
-    {
-      "link": "vless://397ed0a1-5afd-472b-b3d8-3112146bceef@104.16.0.1:443?path=%2Fws&security=tls&encryption=none&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com",
-      "domain": "res.plumstatic.com",
-      "verdict": "stable",
-      "peak_mbps": 1.87,
-      "tail_mbps": 1.76,
-      "ping": 248,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://397ed0a1-5afd-472b-b3d8-3112146bceef@188.114.98.0:443?encryption=none&fp=chrome&path=%2Fws&security=tls&sni=res.plumstatic.com&type=ws&host=res.plumstatic.com",
-      "domain": "res.plumstatic.com",
-      "verdict": "stable",
-      "peak_mbps": 1.87,
-      "tail_mbps": 1.63,
-      "ping": 345,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://397ed0a1-5afd-472b-b3d8-3112146bceef@104.16.0.1:443?encryption=none&fp=chrome&path=%2Fws&security=tls&sni=res.plumstatic.com&type=ws&host=res.plumstatic.com",
-      "domain": "res.plumstatic.com",
-      "verdict": "stable",
-      "peak_mbps": 2.02,
-      "tail_mbps": 1.63,
-      "ping": 637,
-      "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 39212,
-    "candidates": 1200,
-    "xray_pass": 13,
-    "sustained_pass": 8,
-    "best_tail_mbps": 6.4,
+    "raw_links": 52028,
+    "candidates": 1208,
+    "xray_pass": 80,
+    "sustained_pass": 1,
+    "best_tail_mbps": 9.79,
     "published": true,
-    "sources_ok": 44
+    "sources_ok": 43
   },
   "gates": {
-    "104.16.0.1": {
-      "tested": 4,
-      "alive": 4,
-      "best_tail": 4.1,
-      "unlimited": 0
-    },
-    "188.114.98.0": {
-      "tested": 4,
-      "alive": 4,
-      "best_tail": 6.4,
+    "baly.iq": {
+      "tested": 1,
+      "alive": 1,
+      "best_tail": 9.79,
       "unlimited": 0
     }
   },
   "sources": {
-    "vless": 20180,
-    "all_configs.txt": 5408,
+    "nodes": 10825,
+    "all_configs.txt": 5410,
     "v2ray.txt": 4593,
-    "configs.txt": 3727,
     "Vless.txt": 2568,
     "vless_servers.txt": 663,
-    "nodev2ray.txt": 473,
-    "sub.txt": 377,
+    "vless": 630,
+    "nodev2ray.txt": 590,
+    "sub.txt": 378,
     "all_sub.txt": 162,
     "vless.txt": 142,
     "tg:V2rayNodesFree": 139,
@@ -2175,7 +2124,6 @@
     "https://raw.githubusercontent.com/wuqb2i4f/xray-config-toolkit/main/output/vless.txt",
     "https://raw.githubusercontent.com/swileran/v2ray-config-collector/main/output/vless.txt",
     "https://raw.githubusercontent.com/miladtahanian/Config-Collector/main/vless.txt",
-    "https://raw.githubusercontent.com/ebrasha/free-v2ray-public-list/main/vless_configs.txt",
-    "https://raw.githubusercontent.com/zengfr/free-vpn-subscribe/main/vpn_sub_vless.txt"
+    "https://raw.githubusercontent.com/ebrasha/free-v2ray-public-list/main/vless_configs.txt"
   ]
 }

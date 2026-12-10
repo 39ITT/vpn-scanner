@@ -3,117 +3,19 @@
     {
       "type": "vless",
       "tag": "Oodi_1",
-      "server": "188.114.98.0",
+      "server": "baly.iq",
       "server_port": 443,
-      "uuid": "8b10a8a5-3761-4e56-ada9-f1b989c47fde",
+      "uuid": "ee1075f8-9e83-45d5-969d-8fd7c122d4af",
       "tls": {
         "enabled": true,
-        "server_name": "aaaaaaa.66-02.kdns.fr",
-        "insecure": true
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_2",
-      "server": "188.114.98.0",
-      "server_port": 443,
-      "uuid": "8b10a8a5-3761-4e56-ada9-f1b989c47fde",
-      "tls": {
-        "enabled": true,
-        "server_name": "qq.66-02.kdns.fr",
-        "insecure": true
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_3",
-      "server": "104.16.0.1",
-      "server_port": 443,
-      "uuid": "8b10a8a5-3761-4e56-ada9-f1b989c47fde",
-      "tls": {
-        "enabled": true,
-        "server_name": "a.66-02.kdns.fr",
-        "insecure": true
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_4",
-      "server": "188.114.98.0",
-      "server_port": 443,
-      "uuid": "8b10a8a5-3761-4e56-ada9-f1b989c47fde",
-      "tls": {
-        "enabled": true,
-        "server_name": "3.66-02.kdns.fr",
-        "insecure": true
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_5",
-      "server": "104.16.0.1",
-      "server_port": 443,
-      "uuid": "8b10a8a5-3761-4e56-ada9-f1b989c47fde",
-      "tls": {
-        "enabled": true,
-        "server_name": "z.66-02.kdns.fr",
-        "insecure": true
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_6",
-      "server": "104.16.0.1",
-      "server_port": 443,
-      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
-      "tls": {
-        "enabled": true,
-        "server_name": "res.plumstatic.com",
+        "server_name": "oracle.585456.xyz",
         "insecure": true
       },
       "transport": {
         "type": "ws",
-        "path": "/ws",
+        "path": "/oracle-ws",
         "headers": {
-          "Host": "res.plumstatic.com"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_7",
-      "server": "188.114.98.0",
-      "server_port": 443,
-      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
-      "tls": {
-        "enabled": true,
-        "server_name": "res.plumstatic.com",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/ws",
-        "headers": {
-          "Host": "res.plumstatic.com"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_8",
-      "server": "104.16.0.1",
-      "server_port": 443,
-      "uuid": "397ed0a1-5afd-472b-b3d8-3112146bceef",
-      "tls": {
-        "enabled": true,
-        "server_name": "res.plumstatic.com",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/ws",
-        "headers": {
-          "Host": "res.plumstatic.com"
+          "Host": "oracle.585456.xyz"
         }
       }
     }
