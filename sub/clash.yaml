@@ -1,21 +1,6 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: parliament.iq
-    port: 443
-    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
-    tls: true
-    udp: true
-    skip-cert-verify: true
-    servername: "res.plumstatic.com"
-    client-fingerprint: chrome
-    network: ws
-    ws-opts:
-      path: "/ws"
-      headers:
-        Host: "res.plumstatic.com"
-  - name: "Oodi_2"
-    type: vless
     server: baly.iq
     port: 443
     uuid: 4c687ae5-3a56-4269-950c-ea7306db566d
@@ -29,63 +14,3 @@ proxies:
       path: "/"
       mode: auto
       host: "nevra.netvia.ir"
-  - name: "Oodi_3"
-    type: vless
-    server: adjust-api.food.baly.iq
-    port: 443
-    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
-    tls: true
-    udp: true
-    skip-cert-verify: true
-    servername: "res.plumstatic.com"
-    client-fingerprint: chrome
-    network: ws
-    ws-opts:
-      path: "/ws"
-      headers:
-        Host: "res.plumstatic.com"
-  - name: "Oodi_4"
-    type: vless
-    server: twitter.com
-    port: 443
-    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
-    tls: true
-    udp: true
-    skip-cert-verify: true
-    servername: "res.plumstatic.com"
-    client-fingerprint: chrome
-    network: ws
-    ws-opts:
-      path: "/ws"
-      headers:
-        Host: "res.plumstatic.com"
-  - name: "Oodi_5"
-    type: vless
-    server: switch.iq
-    port: 443
-    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
-    tls: true
-    udp: true
-    skip-cert-verify: true
-    servername: "res.plumstatic.com"
-    client-fingerprint: chrome
-    network: ws
-    ws-opts:
-      path: "/ws"
-      headers:
-        Host: "res.plumstatic.com"
-  - name: "Oodi_6"
-    type: vless
-    server: 104.16.17.56
-    port: 443
-    uuid: 397ed0a1-5afd-472b-b3d8-3112146bceef
-    tls: true
-    udp: true
-    skip-cert-verify: true
-    servername: "res.plumstatic.com"
-    client-fingerprint: chrome
-    network: ws
-    ws-opts:
-      path: "/ws"
-      headers:
-        Host: "res.plumstatic.com"

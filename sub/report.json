@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-10T20:26:40Z",
-  "run_number": 37,
+  "generated_at": "2026-12-10T21:10:25Z",
+  "run_number": 38,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -2061,14 +2061,14 @@
     },
     "nevra.netvia.ir": {
       "first_seen": "2026-12-10T19:41:31Z",
-      "last_ok": "2026-12-10T20:26:40Z",
-      "success_streak": 2,
+      "last_ok": "2026-12-10T21:10:19Z",
+      "success_streak": 3,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
       "best_peak_mbps": 1.47,
-      "best_tail_mbps": 1.17,
-      "verdict": "candidate",
+      "best_tail_mbps": 1.19,
+      "verdict": "stable",
       "charging_axis": "sni_host",
       "tail_history": [
         {
@@ -2078,6 +2078,10 @@
         {
           "date": "2026-12-10",
           "val": 1.17
+        },
+        {
+          "date": "2026-12-10",
+          "val": 1.19
         }
       ]
     }
@@ -2087,75 +2091,20 @@
       "link": "vless://4c687ae5-3a56-4269-950c-ea7306db566d@baly.iq:443?security=tls&fp=chrome&sni=nevra.netvia.ir&type=xhttp&host=nevra.netvia.ir&path=%2F&encryption=none",
       "domain": "nevra.netvia.ir",
       "verdict": "stable",
-      "peak_mbps": 1.46,
-      "tail_mbps": 1.17,
-      "ping": 531,
+      "peak_mbps": 1.43,
+      "tail_mbps": 1.19,
+      "ping": 922,
       "cap_mb": null,
       "timeouts": 12,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://397ed0a1-5afd-472b-b3d8-3112146bceef@parliament.iq:443?path=%2Fws&security=tls&encryption=none&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com",
-      "domain": "res.plumstatic.com",
-      "verdict": "stable",
-      "peak_mbps": 1.49,
-      "tail_mbps": 1.23,
-      "ping": 534,
-      "cap_mb": null,
-      "timeouts": 3,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://397ed0a1-5afd-472b-b3d8-3112146bceef@adjust-api.food.baly.iq:443?path=%2Fws&security=tls&encryption=none&insecure=0&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com",
-      "domain": "res.plumstatic.com",
-      "verdict": "stable",
-      "peak_mbps": 1.02,
-      "tail_mbps": 0.96,
-      "ping": 511,
-      "cap_mb": null,
-      "timeouts": 3,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://397ed0a1-5afd-472b-b3d8-3112146bceef@twitter.com:443?path=%2Fws&security=tls&encryption=none&fp=chrome&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com",
-      "domain": "res.plumstatic.com",
-      "verdict": "stable",
-      "peak_mbps": 1.29,
-      "tail_mbps": 0.9,
-      "ping": 453,
-      "cap_mb": null,
-      "timeouts": 3,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://397ed0a1-5afd-472b-b3d8-3112146bceef@switch.iq:443?path=%2Fws&security=tls&encryption=none&type=ws&allowInsecure=0&sni=res.plumstatic.com&host=res.plumstatic.com",
-      "domain": "res.plumstatic.com",
-      "verdict": "stable",
-      "peak_mbps": 1.34,
-      "tail_mbps": 0.87,
-      "ping": 363,
-      "cap_mb": null,
-      "timeouts": 3,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://397ed0a1-5afd-472b-b3d8-3112146bceef@104.16.17.56:443?encryption=none&fp=chrome&path=%2Fws&security=tls&sni=res.plumstatic.com&type=ws&host=res.plumstatic.com",
-      "domain": "res.plumstatic.com",
-      "verdict": "stable",
-      "peak_mbps": 1.49,
-      "tail_mbps": 0.87,
-      "ping": 581,
-      "cap_mb": null,
-      "timeouts": 3,
       "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 53041,
-    "candidates": 1201,
-    "xray_pass": 214,
-    "sustained_pass": 6,
-    "best_tail_mbps": 1.23,
+    "raw_links": 53015,
+    "candidates": 1205,
+    "xray_pass": 129,
+    "sustained_pass": 1,
+    "best_tail_mbps": 1.19,
     "published": true,
     "sources_ok": 55,
     "sources_total": 60
@@ -2164,42 +2113,12 @@
     "baly.iq": {
       "tested": 1,
       "alive": 1,
-      "best_tail": 1.17,
-      "unlimited": 0
-    },
-    "switch.iq": {
-      "tested": 1,
-      "alive": 1,
-      "best_tail": 0.87,
-      "unlimited": 0
-    },
-    "104.16.17.56": {
-      "tested": 1,
-      "alive": 1,
-      "best_tail": 0.87,
-      "unlimited": 0
-    },
-    "twitter.com": {
-      "tested": 1,
-      "alive": 1,
-      "best_tail": 0.9,
-      "unlimited": 0
-    },
-    "parliament.iq": {
-      "tested": 1,
-      "alive": 1,
-      "best_tail": 1.23,
-      "unlimited": 0
-    },
-    "adjust-api.food.baly.iq": {
-      "tested": 1,
-      "alive": 1,
-      "best_tail": 0.96,
+      "best_tail": 1.19,
       "unlimited": 0
     }
   },
   "sources": {
-    "Leon406/SubCrawler@main/sub/share/vless": 20180,
+    "Leon406/SubCrawler@main/sub/share/vless": 20233,
     "LalatinaHub/Mineral@master/result/nodes": 10825,
     "SoliSpirit/v2ray-configs@main/Protocols/vless.txt": 5501,
     "SoliSpirit/v2ray-configs@main/all_configs.txt": 5409,
@@ -2210,7 +2129,7 @@
     "MohammadBahemmat/V2ray-Collector@main/servers/vless_servers.txt": 663,
     "MhdiTaheri/V2rayCollector@main/sub/vless": 630,
     "Barabama/FreeNodes@main/nodes/nodev2ray.txt": 590,
-    "ALIILAPRO/v2rayNG-Config@main/sub.txt": 382,
+    "ALIILAPRO/v2rayNG-Config@main/sub.txt": 376,
     "V2RayRoot/V2RayConfig@main/Config/vless.txt": 263,
     "SoliSpirit/v2ray-configs@main/Subscriptions/Sub19.txt": 257,
     "iboxz/free-v2ray-collector@main/main/vless": 248,
@@ -2222,7 +2141,7 @@
   },
   "sources_state_stats": {
     "static": 35,
-    "discovered_active": 0,
+    "discovered_active": 12,
     "skipped_dead": 0,
     "revived": 0,
     "total": 60

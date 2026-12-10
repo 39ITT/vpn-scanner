@@ -2058,14 +2058,14 @@
   },
   "nevra.netvia.ir": {
     "first_seen": "2026-12-10T19:41:31Z",
-    "last_ok": "2026-12-10T20:26:40Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-10T21:10:19Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
     "best_peak_mbps": 1.47,
-    "best_tail_mbps": 1.17,
-    "verdict": "candidate",
+    "best_tail_mbps": 1.19,
+    "verdict": "stable",
     "charging_axis": "sni_host",
     "tail_history": [
       {
@@ -2075,6 +2075,10 @@
       {
         "date": "2026-12-10",
         "val": 1.17
+      },
+      {
+        "date": "2026-12-10",
+        "val": 1.19
       }
     ]
   }
