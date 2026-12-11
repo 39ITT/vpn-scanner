@@ -25,7 +25,6 @@ concurrency:
   group: scanner-${{ github.ref }}
   cancel-in-progress: false
 
-# [FIX] تثبيت نسخة Xray + التحقق من بصمتها (كان "latest" بلا تحقق فعلي)
 env:
   XRAY_VERSION: "v26.11.9"
   XRAY_SHA256: "b651f7e1d9966ee2c1b1ee1bf8b52c72771824d3065dce96bbc8bcc19ed95f82"
@@ -63,14 +62,12 @@ jobs:
           curl -fsSL --retry 3 --retry-delay 2 -o Xray-linux-64.zip "$url"
           echo "${XRAY_SHA256}  Xray-linux-64.zip" | sha256sum -c -
           unzip -o -q Xray-linux-64.zip -d xray_tmp
-          if [ -f xray_tmp/xray ]; then
-            mv xray_tmp/xray ./xray
-          else
-            find xray_tmp -type f -name "xray" -exec mv {} ./xray \;
-          fi
+          xray_bin=$(find xray_tmp -type f -name "xray" | head -n 1)
+          install -m 755 "$xray_bin" /usr/local/bin/xray
+          cp -f "$xray_bin" ./xray
+          find xray_tmp -type f -name "*.dat" -exec cp -f {} /usr/local/bin/ \; -exec cp -f {} ./ \;
           rm -rf xray_tmp Xray-linux-64.zip
-          chmod +x ./xray
-          ./xray version | head -n 2
+          xray version | head -n 2
 
       - name: Run Scanner
         env:
@@ -80,24 +77,22 @@ jobs:
           SCAN_MODE: ${{ github.event.inputs.mode || 'three_domains' }}
           CUSTOM_IP: ${{ github.event.inputs.custom_ip || '' }}
           DIGEST_HOURS: "2"
-          MAX_GH_PING_MS: "600"
+          MAX_GH_PING_MS: "1500"
           WALL_BUDGET: "21000"
           CF_PREFILTER_SECONDS: "3600"
           SOURCES_DISCOVERY_INTERVAL: "6"
           SOURCES_DEAD_FAIL_STREAK: "5"
           SOURCES_DEAD_REVIVE_DAYS: "14"
           SOURCES_MAX_ACTIVE: "60"
-          # [FIX v3.6.3] تجاوز بوابة الملخص عند التشغيل اليدوي
           FORCE_NOTIFY: ${{ github.event.inputs.force_notify || '0' }}
         run: python scanner.py
 
       - name: Commit and push updated state
         if: always()
         env:
-          # [FIX v3.6.3] اسمح بـ PAT بديل (secrets.GH_PUSH_TOKEN) للمRepos التي يقيّد GITHUB_TOKEN فيها
           PUSH_TOKEN: ${{ secrets.GH_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
-          rm -f xray Xray-linux-64.zip
+          rm -f xray geoip.dat geosite.dat Xray-linux-64.zip
           rm -rf xray_tmp
           git config user.name "scanner-bot"
           git config user.email "bot@local"
@@ -108,7 +103,6 @@ jobs:
             [ -f "$f" ] && git add "$f" || true
           done
           [ -d sub ] && git add sub/ || true
-          # [FIX] الكاش كان يُكتب كل جولة ولا يُحفظ ⇒ TTL بلا فائدة (runner جديد كل مرة)
           [ -d cache ] && git add cache/ || true
           if git diff --staged --quiet; then
             echo "No state changes to commit."
