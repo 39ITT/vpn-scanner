@@ -1,32 +1,53 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: 104.16.32.51
+    server: twitter.com
     port: 443
     uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
     tls: true
     udp: true
-    skip-cert-verify: true
-    servername: "oracle.585456.xyz"
-    client-fingerprint: chrome
+    servername: oracle.585456.xyz
     network: ws
     ws-opts:
-      path: "/oracle-ws"
+      path: /oracle-ws
       headers:
-        Host: "oracle.585456.xyz"
+        Host: oracle.585456.xyz
   - name: "Oodi_2"
     type: vless
-    server: 172.66.134.192
+    server: parliament.iq
     port: 443
     uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
     tls: true
     udp: true
-    skip-cert-verify: true
-    servername: "oracle.585456.xyz"
-    client-fingerprint: hellochrome_120
-    alpn: [http/1.1]
+    servername: oracle.585456.xyz
     network: ws
     ws-opts:
-      path: "/oracle-ws"
+      path: /oracle-ws
       headers:
-        Host: "oracle.585456.xyz"
+        Host: oracle.585456.xyz
+  - name: "Oodi_3"
+    type: vless
+    server: parliament.iq
+    port: 443
+    uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
+    tls: true
+    udp: true
+    servername: oracle.585456.xyz
+    network: ws
+    ws-opts:
+      path: /oracle-ws
+      headers:
+        Host: oracle.585456.xyz
+  - name: "Oodi_4"
+    type: vless
+    server: earthlink.iq
+    port: 443
+    uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
+    tls: true
+    udp: true
+    servername: oracle.585456.xyz
+    network: ws
+    ws-opts:
+      path: /oracle-ws
+      headers:
+        Host: oracle.585456.xyz

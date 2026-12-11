@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-11T11:09:23Z",
-  "run_number": 46,
+  "generated_at": "2026-12-11T15:45:26Z",
+  "run_number": 50,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -2055,13 +2055,13 @@
     },
     "oracle.585456.xyz": {
       "first_seen": "2026-12-10T19:26:40Z",
-      "last_ok": "2026-12-11T11:09:05Z",
-      "success_streak": 7,
+      "last_ok": "2026-12-11T15:45:26Z",
+      "success_streak": 8,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
-      "best_peak_mbps": 24.21,
-      "best_tail_mbps": 22.43,
+      "best_peak_mbps": 32.48,
+      "best_tail_mbps": 26.62,
       "verdict": "stable",
       "charging_axis": "sni_host",
       "tail_history": [
@@ -2092,6 +2092,10 @@
         {
           "date": "2026-12-11",
           "val": 4.19
+        },
+        {
+          "date": "2026-12-11",
+          "val": 26.62
         }
       ]
     },
@@ -2142,105 +2146,111 @@
   },
   "top_links": [
     {
-      "link": "vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@104.16.32.51:443?path=%2Foracle-ws&security=tls&encryption=none&insecure=0&host=oracle.585456.xyz&fp=chrome&type=ws&allowInsecure=0&sni=oracle.585456.xyz",
+      "link": "vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@twitter.com:443?encryption=none&security=tls&type=ws&host=oracle.585456.xyz&path=%2Foracle-ws&sni=oracle.585456.xyz&alpn=http%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0",
       "domain": "oracle.585456.xyz",
       "verdict": "stable",
-      "peak_mbps": 10.35,
-      "tail_mbps": 4.19,
-      "ping": 564,
-      "cap_mb": null,
-      "timeouts": 5,
+      "peak_mbps": 32.48,
+      "tail_mbps": 26.62,
+      "ping": 404,
       "charging_axis": "sni_host"
     },
     {
-      "link": "vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@172.66.134.192:443?security=tls&type=ws&host=oracle.585456.xyz&path=%2Foracle-ws&sni=oracle.585456.xyz&alpn=http%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0&headerType=none&encryption=none",
+      "link": "vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@parliament.iq:443?host=oracle.585456.xyz&path=%2Foracle-ws&security=tls&sni=oracle.585456.xyz&type=ws&encryption=none",
       "domain": "oracle.585456.xyz",
       "verdict": "stable",
-      "peak_mbps": 5.21,
-      "tail_mbps": 2.96,
-      "ping": 593,
-      "cap_mb": null,
-      "timeouts": 5,
+      "peak_mbps": 14.49,
+      "tail_mbps": 8.48,
+      "ping": 1420,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@parliament.iq:443?security=tls&fp=chrome&sni=oracle.585456.xyz&type=ws&headerType=none&host=oracle.585456.xyz&path=%2Foracle-ws&encryption=none",
+      "domain": "oracle.585456.xyz",
+      "verdict": "stable",
+      "peak_mbps": 11.08,
+      "tail_mbps": 6.96,
+      "ping": 447,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@earthlink.iq:443?security=tls&type=ws&host=oracle.585456.xyz&path=%2Foracle-ws&sni=oracle.585456.xyz&alpn=http%2F1.1&fp=unsafe&cs=TLS_AES_256_GCM_SHA384%3ATLS_CHACHA20_POLY1305_SHA256%3ATLS_AES_128_GCM_SHA256%3ATLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384%3ATLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384%3ATLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256%3ATLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256%3ATLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256%3ATLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256%3ATLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA%3ATLS_ECDHE_RSA_WITH_AES_256_CBC_SHA%3ATLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256%3ATLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22fragment%22%2C+%22settings%22%3A+%7B%22packets%22%3A+%22tlshello%22%2C+%22lengths%22%3A+%5B%220%22%2C+%22104%22%2C+%221%22%5D%2C+%22delays%22%3A+%5B%220%22%5D%2C+%22maxSplit%22%3A+%220%22%7D%7D%2C%7B%22type%22%3A+%22fragment%22%2C+%22settings%22%3A+%7B%22packets%22%3A+%221-1%22%2C+%22lengths%22%3A+%5B%22114%22%2C+%221%22%5D%2C+%22delays%22%3A+%5B%221%22%5D%2C+%22maxSplit%22%3A+%2211%22%7D%7D%5D%7D&headerType=none&encryption=none",
+      "domain": "oracle.585456.xyz",
+      "verdict": "stable",
+      "peak_mbps": 8.67,
+      "tail_mbps": 4.39,
+      "ping": 1423,
       "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 53068,
-    "candidates": 1206,
-    "xray_pass": 57,
-    "sustained_pass": 2,
-    "best_tail_mbps": 4.19,
+    "raw_links": 39010,
+    "candidates": 1200,
+    "xray_pass": 65,
+    "sustained_pass": 4,
+    "best_tail_mbps": 26.62,
     "published": true,
-    "sources_ok": 62,
-    "sources_total": 60
+    "sources_ok": 44
   },
   "gates": {
-    "104.16.32.51": {
-      "tested": 1,
-      "alive": 1,
-      "best_tail": 4.19,
+    "parliament.iq": {
+      "tested": 2,
+      "alive": 2,
+      "best_tail": 8.48,
       "unlimited": 0
     },
-    "172.66.134.192": {
+    "earthlink.iq": {
       "tested": 1,
       "alive": 1,
-      "best_tail": 2.96,
+      "best_tail": 4.39,
+      "unlimited": 0
+    },
+    "twitter.com": {
+      "tested": 1,
+      "alive": 1,
+      "best_tail": 26.62,
       "unlimited": 0
     }
   },
   "sources": {
-    "Leon406/SubCrawler@main/sub/share/vless": 20233,
-    "LalatinaHub/Mineral@master/result/nodes": 10466,
-    "SoliSpirit/v2ray-configs@main/Protocols/vless.txt": 5451,
-    "Surfboardv2ray/TGParse@main/splitted/vless": 5369,
-    "SoliSpirit/v2ray-configs@main/all_configs.txt": 5355,
-    "xiaoji235/airport-free@main/v2ray.txt": 4593,
-    "looomix/Node-Configs@main/configs/protocols/Vless.txt": 2163,
-    "0xRadikal/Free-v2ray-Configs@main/light/configs.txt": 846,
-    "MhdiTaheri/V2rayCollector@main/sub/vless": 701,
-    "MohammadBahemmat/V2ray-Collector@main/servers/vless_servers.txt": 663,
-    "Barabama/FreeNodes@main/nodes/nodev2ray.txt": 590,
-    "ALIILAPRO/v2rayNG-Config@main/sub.txt": 399,
-    "V2RayRoot/V2RayConfig@main/Config/vless.txt": 263,
-    "SoliSpirit/v2ray-configs@main/Subscriptions/Sub19.txt": 255,
-    "iboxz/free-v2ray-collector@main/main/vless": 255,
-    "iboxz/free-v2ray-collector@main/main/vless.txt": 255,
-    "splatedk-web/vless-splate-configs-country@main/subscriptions/vless.txt": 219,
-    "MatinGhanbari/v2ray-configs@main/subscriptions/v2ray/all_sub.txt": 160,
+    "vless": 20319,
+    "all_configs.txt": 5355,
+    "v2ray.txt": 4593,
+    "configs.txt": 3677,
+    "Vless.txt": 2163,
+    "vless_servers.txt": 663,
+    "nodev2ray.txt": 590,
+    "sub.txt": 398,
+    "all_sub.txt": 160,
     "tg:V2rayNodesFree": 139,
-    "MahanKenway/Freedom-V2Ray@main/configs/vless.txt": 126
+    "vless.txt": 126,
+    "tg:V2cnf": 117,
+    "tg:v2rayProxy": 103,
+    "tg:VPNFreeConfig": 67,
+    "tg:V2rayCollector": 38,
+    "tg:FreeV2RayConfig": 37,
+    "tg:FreeV2rayConfig": 37,
+    "tg:freev2rayconfig": 37,
+    "V2RAY_RAW.txt": 19,
+    "top100.txt": 17
   },
-  "sources_state_stats": {
-    "static": 35,
-    "discovered_active": 20,
-    "skipped_dead": 15,
-    "revived": 0,
-    "total": 60
-  },
-  "cf_asn_rejected": 0,
   "failed_sources": [
-    "https://raw.githubusercontent.com/Barabama/FreeNodes/main/nodes/nodefree.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
     "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/reality.txt",
-    "https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/All_Configs_Sub.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Configs/main/Sub1.txt",
-    "https://raw.githubusercontent.com/ebrasha/free-v2ray-public-list/main/vless_configs.txt",
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/splitted/vless.txt",
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
-    "https://raw.githubusercontent.com/mfuu/v2ray/master/v2ray",
-    "https://raw.githubusercontent.com/miladtahanian/Config-Collector/main/vless.txt",
-    "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/vless",
-    "https://raw.githubusercontent.com/swileran/v2ray-config-collector/main/output/vless.txt",
-    "https://raw.githubusercontent.com/wuqb2i4f/xray-config-toolkit/main/output/vless.txt",
-    "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/base64/vless",
     "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/vless",
-    "https://cdn.jsdelivr.net/gh/rzashakeri/v2ray-configs@main/configs/countries/EE.txt",
-    "https://cdn.jsdelivr.net/gh/hamedcode/port-based-v2ray-configs@main/sub/rare/port_1157.txt",
-    "https://cdn.jsdelivr.net/gh/hamedcode/port-based-v2ray-configs@main/sub/rare/port_1158.txt",
-    "https://cdn.jsdelivr.net/gh/hamedcode/port-based-v2ray-configs@main/sub/rare/port_1185.txt",
-    "https://raw.githubusercontent.com/AriyanMLZM/github-v2ray-configs/main/Splitted/80/Sub111.txt",
-    "https://raw.githubusercontent.com/FunZay/vless-configs/main/autoservers/all.json"
+    "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/base64/vless",
+    "https://raw.githubusercontent.com/mfuu/v2ray/master/v2ray",
+    "https://raw.githubusercontent.com/soroushmirzaei/telegram-configs-collector/main/protocols/vless",
+    "https://raw.githubusercontent.com/Barabama/FreeNodes/main/nodes/nodefree.txt",
+    "https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime",
+    "https://raw.githubusercontent.com/wuqb2i4f/xray-config-toolkit/main/output/vless.txt",
+    "https://raw.githubusercontent.com/swileran/v2ray-config-collector/main/output/vless.txt",
+    "https://raw.githubusercontent.com/miladtahanian/Config-Collector/main/vless.txt",
+    "https://raw.githubusercontent.com/ebrasha/free-v2ray-public-list/main/vless_configs.txt",
+    "https://raw.githubusercontent.com/zengfr/free-vpn-subscribe/main/vpn_sub_vless.txt"
   ]
 }
