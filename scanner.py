@@ -1,6 +1,4 @@
-# scanner.py — Oodi Scanner v3.7.1
-# (+ fix cap_mb math, remove [:15] from merge, sanitize fm/dialMode/cs/pcs in candidate,
-#    expand throwaway TLDs, filter old bad backends from plain.txt)
+# scanner.py — Oodi Scanner v3.8.0 (Strict Quality & Anti-Junk)
 import os, re, json, time, random, base64, socket, ipaddress, asyncio, subprocess, urllib.parse, html, sys, traceback, aiohttp
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -28,7 +26,8 @@ CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 DIGEST_HOURS = _env_float("DIGEST_HOURS", 1.5)
 FORCE_NOTIFY = _env_int("FORCE_NOTIFY", 0) == 1
 
-MIN_SPEED_MBPS = 0.5
+# 🚨 رفعنا الحد الأدنى للسرعة لرفض السيرفرات البطيئة (كان 0.5)
+MIN_SPEED_MBPS = 3.0
 NO_DEGRADE_RATIO = 0.5
 PUBLISHABLE = ("stable", "unlimited", "candidate", "recovering")
 
@@ -56,7 +55,8 @@ SOURCES_DEAD_REVIVE_DAYS = _env_int("SOURCES_DEAD_REVIVE_DAYS", 14)
 SOURCES_DEAD_FAIL_STREAK = _env_int("SOURCES_DEAD_FAIL_STREAK", 5)
 SOURCES_MAX_ACTIVE = _env_int("SOURCES_MAX_ACTIVE", 60)
 
-FINAL_PING_SLOW_MS = _env_int("FINAL_PING_SLOW_MS", 3200)
+# 🚨 خفضنا البينج المسموح به لرفض السيرفرات البطيئة جداً (كان 3200)
+FINAL_PING_SLOW_MS = _env_int("FINAL_PING_SLOW_MS", 900)
 
 MAX_PER_BACKEND = _env_int("MAX_PER_BACKEND", 2)
 MAX_PER_UUID = _env_int("MAX_PER_UUID", 2)
@@ -151,6 +151,7 @@ BLOCKED_ASNS = {
     "49666", "51074", "43754", "25184",
 }
 
+# 🚨 أضفنا النطاقات الوهمية والأنفاق التي تسبب الفشل
 BLOCKED_BACKEND_SUFFIXES = (
     ".workers.dev",
     ".kdns.fr",
@@ -161,9 +162,14 @@ BLOCKED_BACKEND_SUFFIXES = (
     ".cn",
     ".netvia.ir",
     ".pages.dev",
+    ".ccwu.cc", 
+    ".0x.cc", 
+    ".loca.lt", 
+    ".serveo.net", 
+    ".trycloudflare.com", 
+    ".ngrok.io",
 )
 
-# [FIX#4] توسيع قائمة TLDs الرخيصة/المؤقتة
 THROWAWAY_TLDS = (
     ".xyz", ".tk", ".ml", ".ga", ".cf", ".gq",
     ".top", ".icu", ".cfd", ".sbs", ".site", ".online",
@@ -645,7 +651,7 @@ def build_front_candidate(link, front_address, charging_axis=None):
             if charging_axis == "sni": query["host"] = [real]; query["sni"] = [front_address]
             else: query["host"] = [real]; query["sni"] = [real]
         query["path"] = [raw_path]; query["encryption"] = ["none"]
-        # [FIX#3] تطهير المعاملات: نضمن أن ما نختبره على GitHub = ما يطبّقه الهاتف
+        # تطهير المعاملات: نضمن أن ما نختبره على GitHub = ما يطبّقه الهاتف
         for bad_param in ("allowInsecure", "fm", "dialMode", "cs", "pcs"):
             query.pop(bad_param, None)
         if (query.get("fp") or [""])[0] in ("unsafe", "hellochrome_120", ""):
@@ -895,7 +901,6 @@ def merge_with_old(new_entries, old_links, checked_bases=None, stats=None):
         base = l.split("#")[0]
         if base in checked_bases:
             continue
-        # [FIX#4] طرد الروابط القديمة لـ backends محظورة فوراً (لا تنتظر STALE_LINK_HOURS)
         if is_bad_backend(raw_backend(l)):
             continue
         sp, pn = parse_link_name(l.split("#")[-1])
@@ -904,7 +909,6 @@ def merge_with_old(new_entries, old_links, checked_bases=None, stats=None):
     for e in new_entries:
         base = e[2].split("#")[0]
         merged[base] = e
-    # [FIX#2] بدون [:15] هنا — diversify_backends/diversify_uuids يتوليان الحد النهائي
     return sorted(merged.values(), key=lambda x: -x[0])
 
 
@@ -1126,7 +1130,6 @@ async def sustained_test(link, local_port, semaphore, samples_n=8, chunk_mb=6):
                             timeouts += 1
                         elif is_cap:
                             early_closes += 1
-                            # [FIX#1] نسجّل حجم البيانات في العيّنة المنقطعة نفسها (got) لا المجموع التراكمي
                             early_close_at.append(round(got / 1_000_000, 1))
                     except ValueError:
                         pass
@@ -1140,7 +1143,6 @@ async def sustained_test(link, local_port, semaphore, samples_n=8, chunk_mb=6):
             if os.path.exists(cfg_path):
                 os.remove(cfg_path)
 
-        # تأكيد cap_mb: يجب أن يتكرر القطع عند نفس حجم العيّنة مرتين على الأقل
         cap_mb = None
         if len(early_close_at) >= 2:
             base = early_close_at[0]
