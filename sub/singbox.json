@@ -3,7 +3,7 @@
     {
       "type": "vless",
       "tag": "Oodi_1",
-      "server": "104.21.15.162",
+      "server": "104.16.32.51",
       "server_port": 443,
       "uuid": "ee1075f8-9e83-45d5-969d-8fd7c122d4af",
       "tls": {
@@ -22,83 +22,7 @@
     {
       "type": "vless",
       "tag": "Oodi_2",
-      "server": "188.114.99.25",
-      "server_port": 443,
-      "uuid": "ee1075f8-9e83-45d5-969d-8fd7c122d4af",
-      "tls": {
-        "enabled": true,
-        "server_name": "oracle.585456.xyz",
-        "insecure": false
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/oracle-ws",
-        "headers": {
-          "Host": "oracle.585456.xyz"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_3",
-      "server": "188.114.99.90",
-      "server_port": 443,
-      "uuid": "ee1075f8-9e83-45d5-969d-8fd7c122d4af",
-      "tls": {
-        "enabled": true,
-        "server_name": "oracle.585456.xyz",
-        "insecure": false
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/oracle-ws",
-        "headers": {
-          "Host": "oracle.585456.xyz"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_4",
-      "server": "104.21.193.8",
-      "server_port": 443,
-      "uuid": "ee1075f8-9e83-45d5-969d-8fd7c122d4af",
-      "tls": {
-        "enabled": true,
-        "server_name": "oracle.585456.xyz",
-        "insecure": false
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/oracle-ws",
-        "headers": {
-          "Host": "oracle.585456.xyz"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_5",
-      "server": "188.114.99.125",
-      "server_port": 443,
-      "uuid": "ee1075f8-9e83-45d5-969d-8fd7c122d4af",
-      "tls": {
-        "enabled": true,
-        "server_name": "oracle.585456.xyz",
-        "insecure": false
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/oracle-ws",
-        "headers": {
-          "Host": "oracle.585456.xyz"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_6",
-      "server": "162.159.150.126",
+      "server": "172.66.134.192",
       "server_port": 443,
       "uuid": "ee1075f8-9e83-45d5-969d-8fd7c122d4af",
       "tls": {

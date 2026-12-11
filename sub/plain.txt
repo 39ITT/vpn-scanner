@@ -1,6 +1,2 @@
-vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@104.21.15.162:443?security=tls&fp=unsafe&alpn=http%2F1.1&sni=oracle.585456.xyz&type=ws&headerType=none&host=oracle.585456.xyz&path=%2Foracle-ws&encryption=none#7mps/585ms
-vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@188.114.99.25:443?fp=firefox&host=oracle.585456.xyz&path=%2Foracle-ws&security=tls&sni=oracle.585456.xyz&type=ws&encryption=none#6mps/2693ms
-vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@188.114.99.90:443?fp=firefox&host=oracle.585456.xyz&path=%2Foracle-ws&security=tls&sni=oracle.585456.xyz&type=ws&encryption=none#5mps/520ms
-vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@104.21.193.8:443?type=ws&path=%2Foracle-ws&host=oracle.585456.xyz&security=tls&sni=oracle.585456.xyz&fp=chrome&encryption=none#3mps/573ms
-vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@188.114.99.125:443?type=ws&path=%2Foracle-ws&host=oracle.585456.xyz&security=tls&sni=oracle.585456.xyz&fp=chrome&encryption=none#3mps/1588ms
-vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@162.159.150.126:443?type=ws&path=%2Foracle-ws&host=oracle.585456.xyz&security=tls&sni=oracle.585456.xyz&fp=chrome&encryption=none#2mps/508ms
+vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@104.16.32.51:443?path=%2Foracle-ws&security=tls&encryption=none&insecure=0&host=oracle.585456.xyz&fp=chrome&type=ws&allowInsecure=0&sni=oracle.585456.xyz#4mps/564ms
+vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@172.66.134.192:443?security=tls&type=ws&host=oracle.585456.xyz&path=%2Foracle-ws&sni=oracle.585456.xyz&alpn=http%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0&headerType=none&encryption=none#3mps/593ms

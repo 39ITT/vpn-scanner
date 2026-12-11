@@ -1,15 +1,14 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: 104.21.15.162
+    server: 104.16.32.51
     port: 443
     uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
     tls: true
     udp: true
     skip-cert-verify: true
     servername: "oracle.585456.xyz"
-    client-fingerprint: unsafe
-    alpn: [http/1.1]
+    client-fingerprint: chrome
     network: ws
     ws-opts:
       path: "/oracle-ws"
@@ -17,74 +16,15 @@ proxies:
         Host: "oracle.585456.xyz"
   - name: "Oodi_2"
     type: vless
-    server: 188.114.99.25
+    server: 172.66.134.192
     port: 443
     uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
     tls: true
     udp: true
     skip-cert-verify: true
     servername: "oracle.585456.xyz"
-    client-fingerprint: firefox
-    network: ws
-    ws-opts:
-      path: "/oracle-ws"
-      headers:
-        Host: "oracle.585456.xyz"
-  - name: "Oodi_3"
-    type: vless
-    server: 188.114.99.90
-    port: 443
-    uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
-    tls: true
-    udp: true
-    skip-cert-verify: true
-    servername: "oracle.585456.xyz"
-    client-fingerprint: firefox
-    network: ws
-    ws-opts:
-      path: "/oracle-ws"
-      headers:
-        Host: "oracle.585456.xyz"
-  - name: "Oodi_4"
-    type: vless
-    server: 104.21.193.8
-    port: 443
-    uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
-    tls: true
-    udp: true
-    skip-cert-verify: true
-    servername: "oracle.585456.xyz"
-    client-fingerprint: chrome
-    network: ws
-    ws-opts:
-      path: "/oracle-ws"
-      headers:
-        Host: "oracle.585456.xyz"
-  - name: "Oodi_5"
-    type: vless
-    server: 188.114.99.125
-    port: 443
-    uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
-    tls: true
-    udp: true
-    skip-cert-verify: true
-    servername: "oracle.585456.xyz"
-    client-fingerprint: chrome
-    network: ws
-    ws-opts:
-      path: "/oracle-ws"
-      headers:
-        Host: "oracle.585456.xyz"
-  - name: "Oodi_6"
-    type: vless
-    server: 162.159.150.126
-    port: 443
-    uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
-    tls: true
-    udp: true
-    skip-cert-verify: true
-    servername: "oracle.585456.xyz"
-    client-fingerprint: chrome
+    client-fingerprint: hellochrome_120
+    alpn: [http/1.1]
     network: ws
     ws-opts:
       path: "/oracle-ws"
