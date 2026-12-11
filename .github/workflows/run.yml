@@ -34,7 +34,7 @@ jobs:
   scan:
     if: ${{ !contains(github.event.head_commit.message || '', '[skip ci]') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 360
 
     steps:
       - name: Checkout repository
@@ -81,8 +81,8 @@ jobs:
           CUSTOM_IP: ${{ github.event.inputs.custom_ip || '' }}
           DIGEST_HOURS: "2"
           MAX_GH_PING_MS: "600"
-          WALL_BUDGET: "720"
-          CF_PREFILTER_SECONDS: "120"
+          WALL_BUDGET: "21000"
+          CF_PREFILTER_SECONDS: "3600"
           SOURCES_DISCOVERY_INTERVAL: "6"
           SOURCES_DEAD_FAIL_STREAK: "5"
           SOURCES_DEAD_REVIVE_DAYS: "14"
