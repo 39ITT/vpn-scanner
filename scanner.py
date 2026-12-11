@@ -1,4 +1,4 @@
-# scanner.py — Oodi Scanner v3.6.3 (+ diversify_backends + final ping filter + late ASN + display fix)
+# scanner.py — Oodi Scanner v3.6.4 (+ external speed URLs + socks5-hostname + burst-safe thresholds)
 import os, re, json, time, random, base64, socket, ipaddress, asyncio, subprocess, urllib.parse, html, sys, traceback, aiohttp
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -54,11 +54,18 @@ SOURCES_DEAD_REVIVE_DAYS = _env_int("SOURCES_DEAD_REVIVE_DAYS", 14)
 SOURCES_DEAD_FAIL_STREAK = _env_int("SOURCES_DEAD_FAIL_STREAK", 5)
 SOURCES_MAX_ACTIVE = _env_int("SOURCES_MAX_ACTIVE", 60)
 
-# [PATCH 2] عتبة البينج النهائي — أي backend أبطأ من هذا لا ينشر كـ "stable"
-FINAL_PING_SLOW_MS = _env_int("FINAL_PING_SLOW_MS", 1500)
+# عتبة البينج النهائي — أي backend أبطأ من هذا لا ينشر كـ "stable"
+FINAL_PING_SLOW_MS = _env_int("FINAL_PING_SLOW_MS", 3200)
 
-# [PATCH 1] قيد التنويع: max_per_backend روابط لكل backend في القائمة النهائية
+# قيد التنويع: max_per_backend روابط لكل backend في القائمة النهائية
 MAX_PER_BACKEND = _env_int("MAX_PER_BACKEND", 2)
+
+SPEED_TEST_URLS = [
+    "https://ash-speed.hetzner.com/100MB.bin",
+    "https://fsn1-speed.hetzner.com/100MB.bin",
+    "https://proof.ovh.net/files/10Mb.dat",
+    "https://cachefly.cachefly.net/10mb.test",
+]
 
 BASE_TARGETS = [
     "fastpay.iq", "shafaq.com", "switch.iq", "adjust-api.food.baly.iq",
@@ -760,7 +767,7 @@ def build_entries(top):
     return entries
 
 
-# [PATCH 1] تنويع backends: لا يسمح بأكثر من max_per_backend روابط من نفس backend
+# تنويع backends: لا يسمح بأكثر من max_per_backend روابط من نفس backend
 def diversify_backends(entries, max_per_backend=None, limit=10):
     """يمنع احتكار backend واحد للقائمة النهائية."""
     if max_per_backend is None: max_per_backend = MAX_PER_BACKEND
@@ -842,7 +849,7 @@ def parse_vless_to_outbounds(link):
         host_hdr = urllib.parse.unquote(q.get("host", [""])[0]); sni = urllib.parse.unquote(q.get("sni", [host_hdr])[0])
         path_raw = urllib.parse.unquote(q.get("path", ["/"])[0] or "/"); path = path_raw if path_raw.startswith("/") else "/" + path_raw
         service_name = urllib.parse.unquote(q.get("serviceName", [""])[0]); fp = q.get("fp", ["chrome"])[0]; mode = q.get("mode", ["auto"])[0]
-        allow_insecure = (q.get("allowInsecure", ["0"])[0] in ("1", "true", "True")) or (q.get("insecure", ["0"])[0] in ("1", "true", "True"))
+        allow_insecure = True
         pcs = q.get("pcs", [""])[0].strip()
         flow = urllib.parse.unquote(q.get("flow", [""])[0]).strip()
         alpn_raw = q.get("alpn", [""])[0]; alpn = [a.strip() for a in urllib.parse.unquote(alpn_raw).split(",") if a.strip()] if alpn_raw else None
@@ -887,7 +894,7 @@ async def test_ping_only(link, local_port, semaphore):
             await asyncio.sleep(0.5)
             if proc.returncode is not None: return None
             start = time.perf_counter()
-            curl = await asyncio.create_subprocess_exec("curl", "-s", "-k", "-o", "/dev/null", "-w", "%{http_code}", "--socks5", f"127.0.0.1:{local_port}", "--max-time", "3", "http://cp.cloudflare.com/generate_204", stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            curl = await asyncio.create_subprocess_exec("curl", "-s", "-k", "-o", "/dev/null", "-w", "%{http_code}", "--socks5-hostname", f"127.0.0.1:{local_port}", "--max-time", "3", "http://cp.cloudflare.com/generate_204", stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
             stdout, _ = await curl.communicate()
             if stdout.decode().strip() in ("200", "204"): return {"config": link, "ping": int((time.perf_counter() - start) * 1000), "net": get_link_net_type(link)}
         except Exception: pass
@@ -912,7 +919,6 @@ def detect_cap(rc, got, expected):
     return False, False
 
 
-# [PATCH 2] classify_result يقبل ping_measured ويحوّل > FINAL_PING_SLOW_MS إلى cut_slow
 def classify_result(speeds, bytes_mb, cap_mb, ping_measured=None):
     if not speeds:
         return "rejected"
@@ -922,36 +928,42 @@ def classify_result(speeds, bytes_mb, cap_mb, ping_measured=None):
         return "dead"
     if tail < MIN_SPEED_MBPS:
         return "rejected"
-    if cap_mb is not None and cap_mb < 5:
+    if cap_mb is not None and cap_mb < 2.5:
         return "cut_early"
-    # [PATCH 2] backend بطيء جداً = ليس stable
     if ping_measured is not None and ping_measured > FINAL_PING_SLOW_MS:
         return "cut_slow"
     ratio = tail / peak
-    if ratio < 0.15: return "cut_early"
-    if ratio < 0.40: return "cut_slow"
-    if bytes_mb > 110: return "unlimited"
+    if ratio < 0.15 and tail < 2.0:
+        return "cut_early"
+    if ratio < 0.25 and tail < 3.0:
+        return "cut_slow"
+    if bytes_mb > 65:
+        return "unlimited"
     return "stable"
 
 
-# [PATCH 2] sustained_test يقيس ping_measured ويستخدمه في التصنيف
-async def sustained_test(link, local_port, semaphore, samples_n=12, chunk_mb=10):
+async def sustained_test(link, local_port, semaphore, samples_n=8, chunk_mb=6):
     async with semaphore:
         outbounds = parse_vless_to_outbounds(link)
-        if not outbounds: return None
+        if not outbounds:
+            return None
         cfg_path = f"/tmp/xray_sus_{local_port}.json"
         with open(cfg_path, "w") as f:
-            json.dump({"log": {"loglevel": "none"}, "inbounds": [{"tag": "socks-in", "port": local_port, "listen": "127.0.0.1", "protocol": "socks", "settings": {"udp": False}}], "outbounds": outbounds}, f)
+            json.dump({
+                "log": {"loglevel": "none"},
+                "inbounds": [{"tag": "socks-in", "port": local_port, "listen": "127.0.0.1", "protocol": "socks", "settings": {"udp": False}}],
+                "outbounds": outbounds
+            }, f)
         proc = await asyncio.create_subprocess_exec("./xray", "run", "-config", cfg_path, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         speeds = []; bytes_mb = 0.0; cap_mb = None; timeouts = 0; early_closes = 0; ping_measured = None
         try:
             await asyncio.sleep(0.6)
-            if proc.returncode is not None: return None
-            # [PATCH 2] قياس ping نهائي قبل السرعة
+            if proc.returncode is not None:
+                return None
             try:
                 curl_ping = await asyncio.create_subprocess_exec(
-                    "curl", "-s", "-k", "-o", "/dev/null", "-w", "%{time_total}",
-                    "--socks5", f"127.0.0.1:{local_port}", "--max-time", "3",
+                    "curl", "-s", "-k", "-A", UA, "-o", "/dev/null", "-w", "%{time_total}",
+                    "--socks5-hostname", f"127.0.0.1:{local_port}", "--max-time", "4",
                     "http://cp.cloudflare.com/generate_204",
                     stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
                 out_ping, _ = await curl_ping.communicate()
@@ -962,41 +974,63 @@ async def sustained_test(link, local_port, semaphore, samples_n=12, chunk_mb=10)
                         pass
             except Exception:
                 pass
+
             expected = chunk_mb * 1_000_000
-            for _ in range(samples_n):
-                rnd = random.randint(1, 999999999)
-                url = f"https://speed.cloudflare.com/__down?bytes={expected}&r={rnd}"
-                curl = await asyncio.create_subprocess_exec("curl", "-s", "-L", "-k", "-o", "/dev/null", "-w", "%{http_code}:%{size_download}:%{speed_download}", "--socks5", f"127.0.0.1:{local_port}", "--max-time", "8", url, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            for idx in range(samples_n):
+                url = SPEED_TEST_URLS[(local_port + idx) % len(SPEED_TEST_URLS)]
+                curl = await asyncio.create_subprocess_exec(
+                    "curl", "-s", "-L", "-k", "-A", UA,
+                    "-H", f"Range: bytes=0-{expected - 1}",
+                    "-o", "/dev/null", "-w", "%{http_code}:%{size_download}:%{speed_download}",
+                    "--socks5-hostname", f"127.0.0.1:{local_port}", "--max-time", "10", url,
+                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
                 out, _ = await curl.communicate()
                 rc = curl.returncode
                 parts = out.decode().strip().split(":")
-                if len(parts) == 3 and parts[0] == "200":
+                if len(parts) == 3 and parts[0] in ("200", "206"):
                     try:
                         got = float(parts[1])
                         speed = round(float(parts[2]) * 8 / 1_000_000, 2)
                         bytes_mb += got / 1_000_000
-                        if speed > 0: speeds.append(speed)
+                        if speed > 0:
+                            speeds.append(speed)
                         is_cap, is_timeout = detect_cap(rc, got, expected)
                         if is_timeout:
                             timeouts += 1
                         elif is_cap:
                             early_closes += 1
-                            if cap_mb is None: cap_mb = round(bytes_mb, 1)
-                    except ValueError: pass
-        except Exception: pass
+                            if cap_mb is None:
+                                cap_mb = round(bytes_mb, 1)
+                    except ValueError:
+                        pass
+        except Exception:
+            pass
         finally:
-            try: proc.terminate(); await proc.wait()
-            except Exception: pass
-            if os.path.exists(cfg_path): os.remove(cfg_path)
+            try:
+                proc.terminate(); await proc.wait()
+            except Exception:
+                pass
+            if os.path.exists(cfg_path):
+                os.remove(cfg_path)
 
         verdict = classify_result(speeds, bytes_mb, cap_mb, ping_measured)
         peak = max(speeds) if speeds else 0.0
         tail = (sum(speeds[-3:]) / min(3, len(speeds))) if speeds else 0.0
-        return {"peak_mbps": round(peak, 2), "tail_mbps": round(tail, 2), "bytes_mb": round(bytes_mb, 1), "verdict": verdict, "samples": speeds, "cap_mb": cap_mb, "timeouts": timeouts, "early_closes": early_closes, "ping_measured": ping_measured}
+        return {
+            "peak_mbps": round(peak, 2),
+            "tail_mbps": round(tail, 2),
+            "bytes_mb": round(bytes_mb, 1),
+            "verdict": verdict,
+            "samples": speeds,
+            "cap_mb": cap_mb,
+            "timeouts": timeouts,
+            "early_closes": early_closes,
+            "ping_measured": ping_measured,
+        }
 
 
 async def quick_speed_test(link, local_port, semaphore):
-    return await sustained_test(link, local_port, semaphore, samples_n=2, chunk_mb=5)
+    return await sustained_test(link, local_port, semaphore, samples_n=2, chunk_mb=3)
 
 
 async def scan_pool_unlimited(pool, max_seconds=None):
@@ -1627,7 +1661,7 @@ async def run_scanner():
             await send_telegram_arabic(f"⚠️ <b>لا روابط مستقرة هالجولة.</b>\nXray: <b>{xray_pass}</b> | مقبول: <b>0</b>")
             return
 
-        # [PATCH 3] late ASN check — يفحص فقط backends التي وصلت للـ top (سريع، قابل للتنفيذ)
+        # late ASN check — يفحص فقط backends التي وصلت للـ top
         late_asn_rejected = []
         if remaining() > 60:
             unique_backends = set()
@@ -1635,7 +1669,6 @@ async def run_scanner():
                 b = raw_backend(item["config"])
                 if b and b not in _ASN_CACHE:
                     unique_backends.add(b)
-            # افحص فقط ما لم يُفحص (عادة صفر — لأن filter_cf_backends فحصهم)
             if unique_backends:
                 print(f"[asn-late] فحص {len(unique_backends)} backend لم يُفحص بعد", file=sys.stderr)
                 for b in unique_backends:
@@ -1698,10 +1731,8 @@ async def run_scanner():
         top = rank_for_publish(tested, old_set)[:10]
         best_tail = max([it.get("tail_mbps", 0) for it in top]) if top else 0.0
 
-        # [PATCH 1] diversify: لا أكثر من MAX_PER_BACKEND من نفس backend
         new_entries = diversify_backends(build_entries(top), max_per_backend=MAX_PER_BACKEND, limit=10)
 
-        # [PATCH 3] إن رفض ASN خفّض القائمة لصفر، لا تخرج فارغًا — أرسل تحذيرًا
         if not new_entries:
             await send_telegram_arabic(f"⚠️ <b>كل المرشحين مرفوضون في التنويع</b> (backend واحد؟).\nلن يُحدَّث الاشتراك.")
             stats["counter"] = int(stats.get("counter", 0)) + 1
@@ -1745,7 +1776,6 @@ async def run_scanner():
         with open(os.path.join(SUB_DIR, "report.json"), "w") as f: json.dump(report, f, indent=2, ensure_ascii=False)
         save_json(FRONT_DOMAINS_PATH, front_domains)
 
-        # [PATCH 4] إصلاح عرض المصادر — يفرّق بين static وdiscovered
         lines = []
         for d, e in front_domains.items():
             al = e.get("deprecation_alert")
