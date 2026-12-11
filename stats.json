@@ -3380,7 +3380,81 @@
         "Barabama/FreeNodes@main/nodes/nodev2ray.txt": 590,
         "ALIILAPRO/v2rayNG-Config@main/sub.txt": 396
       }
+    },
+    {
+      "ts": "2026-12-11T09:11:28Z",
+      "sources_ok": 62,
+      "sources_total": 60,
+      "raw_links": 52904,
+      "candidates": 1205,
+      "xray_pass": 174,
+      "sustained_pass": 6,
+      "new_domains": 4,
+      "deaths_this_week": 0,
+      "wall_seconds": 651,
+      "best_tail_mbps": 7.48,
+      "published": true,
+      "published_best_tail_mbps": 7.48,
+      "notified": true,
+      "failed_sources": 23,
+      "cf_checked": 21000,
+      "cf_kept": 2573,
+      "cf_asn_rejected": 0,
+      "cf_truncated": true,
+      "discovery_runs": 2,
+      "gates": {
+        "162.159.150.126": {
+          "tested": 1,
+          "alive": 1,
+          "best_tail": 2.43,
+          "unlimited": 0
+        },
+        "188.114.99.125": {
+          "tested": 1,
+          "alive": 1,
+          "best_tail": 3.27,
+          "unlimited": 0
+        },
+        "188.114.99.90": {
+          "tested": 1,
+          "alive": 1,
+          "best_tail": 4.51,
+          "unlimited": 0
+        },
+        "104.21.193.8": {
+          "tested": 1,
+          "alive": 1,
+          "best_tail": 3.45,
+          "unlimited": 0
+        },
+        "104.21.15.162": {
+          "tested": 1,
+          "alive": 1,
+          "best_tail": 7.48,
+          "unlimited": 0
+        },
+        "188.114.99.25": {
+          "tested": 1,
+          "alive": 1,
+          "best_tail": 5.6,
+          "unlimited": 0
+        }
+      },
+      "top_sources": {
+        "Leon406/SubCrawler@main/sub/share/vless": 20233,
+        "LalatinaHub/Mineral@master/result/nodes": 10466,
+        "SoliSpirit/v2ray-configs@main/Protocols/vless.txt": 5458,
+        "Surfboardv2ray/TGParse@main/splitted/vless": 5369,
+        "SoliSpirit/v2ray-configs@main/all_configs.txt": 5358,
+        "xiaoji235/airport-free@main/v2ray.txt": 4593,
+        "looomix/Node-Configs@main/configs/protocols/Vless.txt": 2163,
+        "0xRadikal/Free-v2ray-Configs@main/light/configs.txt": 820,
+        "MhdiTaheri/V2rayCollector@main/sub/vless": 701,
+        "MohammadBahemmat/V2ray-Collector@main/servers/vless_servers.txt": 663,
+        "Barabama/FreeNodes@main/nodes/nodev2ray.txt": 590,
+        "ALIILAPRO/v2rayNG-Config@main/sub.txt": 397
+      }
     }
   ],
-  "counter": 44
+  "counter": 45
 }
