@@ -2048,8 +2048,8 @@
   },
   "oracle.585456.xyz": {
     "first_seen": "2026-12-10T19:26:40Z",
-    "last_ok": "2026-12-11T01:10:54Z",
-    "success_streak": 3,
+    "last_ok": "2026-12-11T03:10:23Z",
+    "success_streak": 4,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -2069,6 +2069,10 @@
       {
         "date": "2026-12-11",
         "val": 22.43
+      },
+      {
+        "date": "2026-12-11",
+        "val": 7.18
       }
     ]
   },
