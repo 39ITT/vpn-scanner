@@ -3256,7 +3256,63 @@
         "Barabama/FreeNodes@main/nodes/nodev2ray.txt": 590,
         "ALIILAPRO/v2rayNG-Config@main/sub.txt": 381
       }
+    },
+    {
+      "ts": "2026-12-11T05:09:35Z",
+      "sources_ok": 63,
+      "sources_total": 60,
+      "raw_links": 54167,
+      "candidates": 1201,
+      "xray_pass": 178,
+      "sustained_pass": 6,
+      "new_domains": 4,
+      "deaths_this_week": 0,
+      "wall_seconds": 536,
+      "best_tail_mbps": 5.96,
+      "published": true,
+      "published_best_tail_mbps": 5.96,
+      "notified": false,
+      "failed_sources": 22,
+      "cf_checked": 28000,
+      "cf_kept": 3323,
+      "cf_asn_rejected": 0,
+      "cf_truncated": true,
+      "discovery_runs": 2,
+      "gates": {
+        "104.16.251.81": {
+          "tested": 2,
+          "alive": 2,
+          "best_tail": 5.96,
+          "unlimited": 0
+        },
+        "162.159.133.138": {
+          "tested": 3,
+          "alive": 3,
+          "best_tail": 5.95,
+          "unlimited": 0
+        },
+        "104.16.69.205": {
+          "tested": 1,
+          "alive": 1,
+          "best_tail": 3.23,
+          "unlimited": 0
+        }
+      },
+      "top_sources": {
+        "Leon406/SubCrawler@main/sub/share/vless": 20233,
+        "LalatinaHub/Mineral@master/result/nodes": 10825,
+        "SoliSpirit/v2ray-configs@main/Protocols/vless.txt": 5454,
+        "SoliSpirit/v2ray-configs@main/all_configs.txt": 5415,
+        "Surfboardv2ray/TGParse@main/splitted/vless": 5369,
+        "xiaoji235/airport-free@main/v2ray.txt": 4593,
+        "looomix/Node-Configs@main/configs/protocols/Vless.txt": 2568,
+        "0xRadikal/Free-v2ray-Configs@main/light/configs.txt": 811,
+        "MhdiTaheri/V2rayCollector@main/sub/vless": 701,
+        "MohammadBahemmat/V2ray-Collector@main/servers/vless_servers.txt": 663,
+        "Barabama/FreeNodes@main/nodes/nodev2ray.txt": 590,
+        "ALIILAPRO/v2rayNG-Config@main/sub.txt": 401
+      }
     }
   ],
-  "counter": 42
+  "counter": 43
 }
