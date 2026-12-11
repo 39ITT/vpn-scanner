@@ -3534,7 +3534,22 @@
       "published_best_tail_mbps": 4.19,
       "notified": true,
       "failed_sources": 21
+    },
+    {
+      "ts": "2026-12-11T13:10:22Z",
+      "sources_ok": 63,
+      "sources_total": 60,
+      "raw_links": 52726,
+      "candidates": 1202,
+      "xray_pass": 74,
+      "sustained_pass": 0,
+      "wall_seconds": 574,
+      "best_tail_mbps": 0,
+      "published": false,
+      "published_best_tail_mbps": 4.19,
+      "notified": true,
+      "failed_sources": 22
     }
   ],
-  "counter": 48
+  "counter": 49
 }
