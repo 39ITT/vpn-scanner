@@ -1,4 +1,8 @@
-name: Run Oodi Scanner
+# - name: Run Scanner
+#   run: python scanner.py
+
+- name: Run Diagnostics
+  run: python diag.py
 
 on:
   schedule:
