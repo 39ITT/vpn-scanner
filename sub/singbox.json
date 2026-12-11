@@ -9,64 +9,7 @@
       "tls": {
         "enabled": true,
         "server_name": "oracle.585456.xyz",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/oracle-ws",
-        "headers": {
-          "Host": "oracle.585456.xyz"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_2",
-      "server": "parliament.iq",
-      "server_port": 443,
-      "uuid": "ee1075f8-9e83-45d5-969d-8fd7c122d4af",
-      "tls": {
-        "enabled": true,
-        "server_name": "oracle.585456.xyz",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/oracle-ws",
-        "headers": {
-          "Host": "oracle.585456.xyz"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_3",
-      "server": "parliament.iq",
-      "server_port": 443,
-      "uuid": "ee1075f8-9e83-45d5-969d-8fd7c122d4af",
-      "tls": {
-        "enabled": true,
-        "server_name": "oracle.585456.xyz",
-        "insecure": true
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/oracle-ws",
-        "headers": {
-          "Host": "oracle.585456.xyz"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_4",
-      "server": "earthlink.iq",
-      "server_port": 443,
-      "uuid": "ee1075f8-9e83-45d5-969d-8fd7c122d4af",
-      "tls": {
-        "enabled": true,
-        "server_name": "oracle.585456.xyz",
-        "insecure": true
+        "insecure": false
       },
       "transport": {
         "type": "ws",

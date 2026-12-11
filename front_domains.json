@@ -2052,8 +2052,8 @@
   },
   "oracle.585456.xyz": {
     "first_seen": "2026-12-10T19:26:40Z",
-    "last_ok": "2026-12-11T17:08:11Z",
-    "success_streak": 9,
+    "last_ok": "2026-12-11T18:56:08Z",
+    "success_streak": 10,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -2097,14 +2097,12 @@
       {
         "date": "2026-12-11",
         "val": 4.16
+      },
+      {
+        "date": "2026-12-11",
+        "val": 5.43
       }
-    ],
-    "deprecation_alert": {
-      "date": "2026-12-11T17:08:11Z",
-      "from_mbps": 26.62,
-      "to_mbps": 4.16,
-      "delta_pct": 84.4
-    }
+    ]
   },
   "nevra.netvia.ir": {
     "first_seen": "2026-12-10T19:41:31Z",
