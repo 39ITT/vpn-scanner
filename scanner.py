@@ -1,4 +1,4 @@
-# scanner.py — Oodi Scanner v3.6.3 (+ ASN DoH multi-IP + cap detection fix + merge fix + digest gate + flow/clash fix + FORCE_NOTIFY + push-token fallback)
+# scanner.py — Oodi Scanner v3.6.3 (+ diversify_backends + final ping filter + late ASN + display fix)
 import os, re, json, time, random, base64, socket, ipaddress, asyncio, subprocess, urllib.parse, html, sys, traceback, aiohttp
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -24,8 +24,7 @@ GH_TOKEN = (os.environ.get("GH_TOKEN") or "").strip()
 SCAN_MODE = (os.environ.get("SCAN_MODE") or "three_domains").strip()
 CUSTOM_IP = (os.environ.get("CUSTOM_IP") or "").strip()
 DIGEST_HOURS = _env_float("DIGEST_HOURS", 1.5)
-# [FIX v3.6.3] تجاوز بوابة الملخص عند الاختبار اليدوي (يرسل الرسالة رغم أن آخر إشعار حديث)
-FORCE_NOTIFY = (os.environ.get("FORCE_NOTIFY") or "").strip().lower() in ("1", "true", "yes", "on")
+FORCE_NOTIFY = _env_int("FORCE_NOTIFY", 0) == 1
 
 MIN_SPEED_MBPS = 0.5
 NO_DEGRADE_RATIO = 0.5
@@ -48,13 +47,18 @@ CUSTOM_REMARK = "Oodi"
 
 STICKY_BONUS = 1.15
 MAX_GH_PING_MS = _env_int("MAX_GH_PING_MS", 600)
-# [FIX] 45s كانت تقطع البركة عند ~19k رابط من 52k (لاحظته في جولة حيّة)
 CF_PREFILTER_SECONDS = _env_int("CF_PREFILTER_SECONDS", 120)
 STATS_KEEP_RUNS = 300
 SOURCES_DISCOVERY_INTERVAL = _env_int("SOURCES_DISCOVERY_INTERVAL", 6)
 SOURCES_DEAD_REVIVE_DAYS = _env_int("SOURCES_DEAD_REVIVE_DAYS", 14)
 SOURCES_DEAD_FAIL_STREAK = _env_int("SOURCES_DEAD_FAIL_STREAK", 5)
 SOURCES_MAX_ACTIVE = _env_int("SOURCES_MAX_ACTIVE", 60)
+
+# [PATCH 2] عتبة البينج النهائي — أي backend أبطأ من هذا لا ينشر كـ "stable"
+FINAL_PING_SLOW_MS = _env_int("FINAL_PING_SLOW_MS", 1500)
+
+# [PATCH 1] قيد التنويع: max_per_backend روابط لكل backend في القائمة النهائية
+MAX_PER_BACKEND = _env_int("MAX_PER_BACKEND", 2)
 
 BASE_TARGETS = [
     "fastpay.iq", "shafaq.com", "switch.iq", "adjust-api.food.baly.iq",
@@ -130,8 +134,6 @@ BLOCKED_ASNS = {
     "49666", "51074", "43754", "25184",
 }
 
-# [PATCH A] قائمة الحجب — مطابقة اللاحقة (suffix) لا substring،
-# حتى لا تُحجب أسماء مثل "host.ru.com" بالخطأ.
 BLOCKED_BACKEND_SUFFIXES = (
     ".workers.dev",
     ".kdns.fr",
@@ -144,7 +146,6 @@ BLOCKED_BACKEND_SUFFIXES = (
     ".pages.dev",
 )
 
-# [PATCH B] كاش على مستوى التشغيل: ASN لكل IP، وIP لكل دومين
 _ASN_CACHE = {}
 _HOST_IP_CACHE = {}
 
@@ -160,7 +161,6 @@ def is_bad_backend(host):
 
 
 async def resolve_ips(host, timeout=3):
-    """كل عناوين IPv4/IPv6 المحلولة (مع كاش خلال الجولة)."""
     if host in _HOST_IP_CACHE:
         return _HOST_IP_CACHE[host]
     out = []
@@ -174,14 +174,12 @@ async def resolve_ips(host, timeout=3):
                 out.append(ip)
     except Exception:
         out = []
-    # [FIX] لا تُخزّن فشل الحل (فشل DNS عابر) — وإلا سقط الدومين بقية الجولة
     if out:
         _HOST_IP_CACHE[host] = out
     return out
 
 
 async def lookup_asn_for_ip(ip, session, timeout=3):
-    """Team Cymru ASN lookup عبر Cloudflare DoH — بدون API key (كاش لكل IP)."""
     if ip in _ASN_CACHE:
         return _ASN_CACHE[ip]
     asn = None
@@ -209,11 +207,6 @@ async def lookup_asn_for_ip(ip, session, timeout=3):
 
 
 async def lookup_asn(host, session, timeout=3, max_ips=3):
-    """أول ASN محظور يظهر ضمن كل عناوين الدومين (لا أول عنوان فقط).
-
-    السبب: دومين خلف Cloudflare قد يُسرّب عنوان الأصل في قائمة DNS؛
-    فحص العنوان الأول فقط كان يُفوّت حالة التسرّب.
-    """
     ips = await resolve_ips(host, timeout)
     for ip in ips[:max_ips]:
         asn = await lookup_asn_for_ip(ip, session, timeout)
@@ -255,7 +248,6 @@ def is_valid_public_host(host):
             ip = ipaddress.ip_address(h)
         except ValueError:
             return False
-        # يمنع العناوين الخاصة/المحلية/Link-local (169.254.169.254 = metadata)
         return bool(ip.is_global)
     if h.startswith("127.") or h.startswith("192.168.") or h.startswith("10."): return False
     if h.endswith(".local") or h.endswith(".internal") or h.endswith(".localhost"): return False
@@ -283,7 +275,6 @@ def link_domain(link):
 
 
 def source_label(url):
-    """مفتاح فريد لكل مصدر (بدون تصادم الأسماء المكرّرة مثل vless.txt)."""
     m = re.match(r"https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/(.*)$", url)
     if m:
         owner, repo, branch, path = m.groups()
@@ -293,7 +284,6 @@ def source_label(url):
         owner, repo, branch, path = m.groups()
         return f"{owner}/{repo}@{branch}/{path}"
     return url.rsplit("/", 1)[-1] or url
-
 
 
 def load_json(path, default):
@@ -437,6 +427,8 @@ async def discover_github_sources(session, gh_token, existing_urls, budget_s=25)
                 if u not in existing_set:
                     discovered.add(u)
     return list(discovered)
+
+
 def load_front_domains():
     data = load_json(FRONT_DOMAINS_PATH, {})
     for d, e in data.items():
@@ -628,8 +620,6 @@ def raw_backend(link):
         return ""
 
 
-# [PATCH C] filter_cf_backends: session + ASN، مع semaphores منفصلة
-# (سجلّ DoH عند CF محدود ⇒ لا ترسل 100 طلب DoH متزامنًا).
 async def filter_cf_backends(raw_links, front_domains, session, budget_s=None, resolver=None):
     if budget_s is None: budget_s = CF_PREFILTER_SECONDS
     resolver = resolver or resolves_to_cf
@@ -770,10 +760,26 @@ def build_entries(top):
     return entries
 
 
-# [FIX] merge_with_old: كان checked_bases يشمل كل الروابط القديمة
-# فتصبح old_map فارغة دائمًا ⇒ تفقد روابطworking القديمة + يموت
-# حارس "no degrade" (alive_old_best دائمًا 0).
-# الحل: لا تُدرج الروابط القديمة إلا التي فُحصت فعلًا في هذه الجولة.
+# [PATCH 1] تنويع backends: لا يسمح بأكثر من max_per_backend روابط من نفس backend
+def diversify_backends(entries, max_per_backend=None, limit=10):
+    """يمنع احتكار backend واحد للقائمة النهائية."""
+    if max_per_backend is None: max_per_backend = MAX_PER_BACKEND
+    out = []; counts = {}
+    for e in entries:
+        try:
+            base = e[2].split("#")[0]
+            backend = raw_backend(base) or "unknown"
+        except Exception:
+            backend = "unknown"
+        if counts.get(backend, 0) >= max_per_backend:
+            continue
+        counts[backend] = counts.get(backend, 0) + 1
+        out.append(e)
+        if len(out) >= limit:
+            break
+    return out
+
+
 def merge_with_old(new_entries, old_links, checked_bases=None):
     checked_bases = checked_bases or set()
     old_map = {}
@@ -838,7 +844,6 @@ def parse_vless_to_outbounds(link):
         service_name = urllib.parse.unquote(q.get("serviceName", [""])[0]); fp = q.get("fp", ["chrome"])[0]; mode = q.get("mode", ["auto"])[0]
         allow_insecure = (q.get("allowInsecure", ["0"])[0] in ("1", "true", "True")) or (q.get("insecure", ["0"])[0] in ("1", "true", "True"))
         pcs = q.get("pcs", [""])[0].strip()
-        # [FIX] flow كان يُسقط ⇒ روابط xtls-rprx-vision تُعتبر "ميتة" خطأً
         flow = urllib.parse.unquote(q.get("flow", [""])[0]).strip()
         alpn_raw = q.get("alpn", [""])[0]; alpn = [a.strip() for a in urllib.parse.unquote(alpn_raw).split(",") if a.strip()] if alpn_raw else None
         stream = build_stream_settings(net, sec, host_hdr, sni, path, service_name, fp, alpn, allow_insecure, mode, pcs)
@@ -868,6 +873,8 @@ def parse_vless_to_outbounds(link):
                 pass
         return [outbound] + extra_outbounds
     except Exception: return None
+
+
 async def test_ping_only(link, local_port, semaphore):
     async with semaphore:
         outbounds = parse_vless_to_outbounds(link)
@@ -891,18 +898,11 @@ async def test_ping_only(link, local_port, semaphore):
         return None
 
 
-# رموز خروج curl التي تعني "أغلق الطرف الآخر مبكرًا" (حدّ بيانات)
-# مقابل 28 = انتهاء المهلة (بطيء وليس محدودًا)
 CURL_EARLY_CLOSE_CODES = (0, 18, 52, 56)
 CURL_TIMEOUT_CODE = 28
 
 
 def detect_cap(rc, got, expected):
-    """يرجع (is_cap, is_timeout) من رمز خروج curl والحجم المستلَم.
-
-    rc=28 (انتهاء المهلة) = رابط بطيء وليس "محدود بيانات".
-    rc=0/18/52/56 = الطرف الآخر أغلق الاتصال مبكرًا ⇒ حدّ بيانات حقيقي.
-    """
     if expected <= 0 or got >= expected * 0.9:
         return False, False
     if rc == CURL_TIMEOUT_CODE:
@@ -912,8 +912,8 @@ def detect_cap(rc, got, expected):
     return False, False
 
 
-def classify_result(speeds, bytes_mb, cap_mb):
-    """الحكم النهائي من قياسات السرعة وحدّ البيانات (منطق نقي — قابل للاختبار)."""
+# [PATCH 2] classify_result يقبل ping_measured ويحوّل > FINAL_PING_SLOW_MS إلى cut_slow
+def classify_result(speeds, bytes_mb, cap_mb, ping_measured=None):
     if not speeds:
         return "rejected"
     peak = max(speeds)
@@ -922,9 +922,11 @@ def classify_result(speeds, bytes_mb, cap_mb):
         return "dead"
     if tail < MIN_SPEED_MBPS:
         return "rejected"
-    # حدّ بيانات حقيقي: انقطاع نظيف قبل 5MB (وليس انتهاء مهلة)
     if cap_mb is not None and cap_mb < 5:
         return "cut_early"
+    # [PATCH 2] backend بطيء جداً = ليس stable
+    if ping_measured is not None and ping_measured > FINAL_PING_SLOW_MS:
+        return "cut_slow"
     ratio = tail / peak
     if ratio < 0.15: return "cut_early"
     if ratio < 0.40: return "cut_slow"
@@ -932,11 +934,7 @@ def classify_result(speeds, bytes_mb, cap_mb):
     return "stable"
 
 
-# [PATCH D + FIX] sustained_test:
-#  * cap_mb < 5 ⇒ cut_early (مطابق للنيّة)
-#  * [FIX] كان أي تحميل جزئي (حتى بسبب انتهاء المهلة) يُحسب "حدّ بيانات"،
-#    فتُرفض الروابط البطيئة-but-سليمة. الآن: انقطاع مبكر فقط (rc 0/18/52/56)
-#    يُعدّ حدًّا، أما rc=28 (timeout) فيُسجَّل timeouts فقط.
+# [PATCH 2] sustained_test يقيس ping_measured ويستخدمه في التصنيف
 async def sustained_test(link, local_port, semaphore, samples_n=12, chunk_mb=10):
     async with semaphore:
         outbounds = parse_vless_to_outbounds(link)
@@ -945,10 +943,25 @@ async def sustained_test(link, local_port, semaphore, samples_n=12, chunk_mb=10)
         with open(cfg_path, "w") as f:
             json.dump({"log": {"loglevel": "none"}, "inbounds": [{"tag": "socks-in", "port": local_port, "listen": "127.0.0.1", "protocol": "socks", "settings": {"udp": False}}], "outbounds": outbounds}, f)
         proc = await asyncio.create_subprocess_exec("./xray", "run", "-config", cfg_path, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        speeds = []; bytes_mb = 0.0; cap_mb = None; timeouts = 0; early_closes = 0
+        speeds = []; bytes_mb = 0.0; cap_mb = None; timeouts = 0; early_closes = 0; ping_measured = None
         try:
             await asyncio.sleep(0.6)
             if proc.returncode is not None: return None
+            # [PATCH 2] قياس ping نهائي قبل السرعة
+            try:
+                curl_ping = await asyncio.create_subprocess_exec(
+                    "curl", "-s", "-k", "-o", "/dev/null", "-w", "%{time_total}",
+                    "--socks5", f"127.0.0.1:{local_port}", "--max-time", "3",
+                    "http://cp.cloudflare.com/generate_204",
+                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+                out_ping, _ = await curl_ping.communicate()
+                if out_ping:
+                    try:
+                        ping_measured = int(float(out_ping.decode().strip()) * 1000)
+                    except ValueError:
+                        pass
+            except Exception:
+                pass
             expected = chunk_mb * 1_000_000
             for _ in range(samples_n):
                 rnd = random.randint(1, 999999999)
@@ -976,10 +989,10 @@ async def sustained_test(link, local_port, semaphore, samples_n=12, chunk_mb=10)
             except Exception: pass
             if os.path.exists(cfg_path): os.remove(cfg_path)
 
-        verdict = classify_result(speeds, bytes_mb, cap_mb)
+        verdict = classify_result(speeds, bytes_mb, cap_mb, ping_measured)
         peak = max(speeds) if speeds else 0.0
         tail = (sum(speeds[-3:]) / min(3, len(speeds))) if speeds else 0.0
-        return {"peak_mbps": round(peak, 2), "tail_mbps": round(tail, 2), "bytes_mb": round(bytes_mb, 1), "verdict": verdict, "samples": speeds, "cap_mb": cap_mb, "timeouts": timeouts, "early_closes": early_closes}
+        return {"peak_mbps": round(peak, 2), "tail_mbps": round(tail, 2), "bytes_mb": round(bytes_mb, 1), "verdict": verdict, "samples": speeds, "cap_mb": cap_mb, "timeouts": timeouts, "early_closes": early_closes, "ping_measured": ping_measured}
 
 
 async def quick_speed_test(link, local_port, semaphore):
@@ -1159,7 +1172,6 @@ async def fetch_text(session, url, timeout=25, retries=1):
 def _pick_repo_file(f, size=0):
     low = f.lower(); base = low.rsplit("/", 1)[-1]
     if base.startswith("."): return False
-    # [FIX] "/test" كان يصطاد أيضًا "/latest" ⇒ فحص مقطع المسار بدل سلسلة
     if "/archive/" in low or "/test/" in low or low.endswith("/test"): return False
     if "iraq" in low: return True
     if size and size > 3_000_000 and "iraq" not in low: return False
@@ -1249,7 +1261,6 @@ async def fetch_all_sources(active_sources, sources_state):
             update_source_health(sources_state, url, links_count)
             if links_count > 0:
                 links.update(res); sources_ok += 1
-                # [FIX] المفتاح القديم (اسم الملف فقط) كان يتصادم بين المستودعات
                 per_source[source_label(url)] = links_count
             else:
                 failed.append(url)
@@ -1287,13 +1298,12 @@ async def fetch_all_sources(active_sources, sources_state):
                     per_source[source_label(u)] = len(r)
 
     return list(links), sources_ok, per_source, {"failed": failed, "mirror_ok": len(recovered)}
+
+
 def _yaml_quote(s):
     return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-# [FIX] كان يطبع network: ws لكل الأنواع ⇒ clash.yaml يحتوي proxies معطوبة
-# (xhttp/grpc/httpupgrade بدون network صحيح). الآن: إخراج صحيح لكل نوع،
-# والأنواع غير المدعومة تُتخطّى بدل نشر proxy معطوب.
 def generate_clash(links):
     out = ["proxies:"]
     for i, link in enumerate(links):
@@ -1355,8 +1365,6 @@ def generate_clash(links):
     return "\n".join(out) + "\n"
 
 
-# [FIX] singbox: كان يهمل flow (xtls-rprx-vision) ⇒ الروابط من Vision تفشل،
-# وكان يفرض insecure=true دائمًا.
 def generate_singbox(links):
     outbounds = []
     for i, link in enumerate(links):
@@ -1432,7 +1440,6 @@ async def send_telegram_arabic(text):
                     if r.status != 200:
                         err_body = (await r.text())[:300]
                         print(f"[telegram] HTTP {r.status}: {err_body}", file=sys.stderr)
-                        # [FIX] fallback: نظّف نفس القطعة (لا فهرس من قائمة أخرى)
                         fallback_text = re.sub(r"<[^>]+>", "", part)
                         fb_payload = {"chat_id": ADMIN_ID, "text": fallback_text or "…", "disable_web_page_preview": True}
                         if i == len(chunks) - 1: fb_payload["reply_markup"] = keyboard
@@ -1516,12 +1523,11 @@ async def run_scanner():
         targets = list(dict.fromkeys(targets))
         extra_fronts = sorted(discovered, key=lambda d: VERDICT_PRIOR.get(front_domains.get(d, {}).get("verdict", "unknown"), 2))[:6]
         targets = list(dict.fromkeys(targets + extra_fronts))
-        mode_title = f"الشبكة الموحدة ({len(targets)} بوابة: {len(BASE_TARGETS)} دومين + {len(cf_ips)} IP + مكتشفة)"
+        mode_title = f"الشبكة الموحدة ({len(targets)} بوابة)"
     else:
         targets = cf_ips
         mode_title = f"IPs ديناميكية ({len(cf_ips)})"
 
-    # [FIX] فحص البوابات بالتوازي (كان متسلسلًا ⇒ يبتلع حتى دقيقة من الميزانية)
     async def probe_target(t):
         if await tcp_reachable(t, 443, 2): return t
         if await tcp_reachable(t, 8443, 2): return t
@@ -1538,229 +1544,263 @@ async def run_scanner():
         save_json(FRONT_DOMAINS_PATH, front_domains)
         return
 
-    # [PATCH C] filter_cf_backends يحتاج session
     async with aiohttp.ClientSession() as _cf_session:
         cf_links, cf_stats = await filter_cf_backends(raw_links, front_domains, _cf_session)
-    if not cf_links:
-        await send_telegram_arabic(f"⚠️ <b>لا مرشحين:</b> كل السيرفرات ({len(raw_links)}) مو خلف كلاودفلير.\nفحصنا <b>{cf_stats['checked']}</b> سيرفر، <b>0</b> مؤهل.")
-        save_json(FRONT_DOMAINS_PATH, front_domains)
-        return
+        if not cf_links:
+            await send_telegram_arabic(f"⚠️ <b>لا مرشحين:</b> كل السيرفرات ({len(raw_links)}) مو خلف كلاودفلير.\nفحصنا <b>{cf_stats['checked']}</b> سيرفر، <b>0</b> مؤهل.")
+            save_json(FRONT_DOMAINS_PATH, front_domains)
+            return
 
-    seen = set()
-    for link in cf_links:
-        for front in targets:
-            axis = front_domains.get(front, {}).get("charging_axis")
-            mod = build_front_candidate(link, front, charging_axis=axis)
-            if mod: seen.add(mod)
+        seen = set()
+        for link in cf_links:
+            for front in targets:
+                axis = front_domains.get(front, {}).get("charging_axis")
+                mod = build_front_candidate(link, front, charging_axis=axis)
+                if mod: seen.add(mod)
 
-    proven_fronts = []
-    pub_path = os.path.join(SUB_DIR, "plain.txt")
-    if os.path.exists(pub_path):
-        try:
-            with open(pub_path, "r", encoding="utf-8") as f:
-                for line in f:
-                    h = urllib.parse.urlparse(line.strip()).hostname
-                    if h: proven_fronts.append(h)
-        except Exception: pass
-    candidates = prioritize_candidates(seen, front_domains, 1200, front_scores=load_front_scores(stats, proven_fronts))
-
-    old_links = load_previous_links()
-    old_bases = [l.split("#")[0] for l in old_links]
-    old_set = set(old_bases)
-    cand_set = set(candidates)
-    candidates = [b for b in old_bases if b not in cand_set] + candidates
-    total_candidates = len(candidates)
-
-    if not candidates:
-        await send_telegram_arabic("⚠️ لم يتم العثور على روابط.")
-        save_json(FRONT_DOMAINS_PATH, front_domains)
-        return
-
-    alive_links, scanned_count = await scan_pool_unlimited(candidates); xray_pass = len(alive_links)
-    scanned_bases = set(candidates[:scanned_count])
-
-    if not alive_links:
-        if old_links:
-            os.makedirs(SUB_DIR, exist_ok=True)
-            for fn in ("plain.txt", "base64.txt"):
-                with open(os.path.join(SUB_DIR, fn), "w") as f: f.write("")
-        await send_telegram_arabic(f"⚠️ <b>تقرير ({mode_title}):</b>\n• الإجمالي: <b>{len(raw_links)}</b> | بوابات: <b>{len(targets)}</b>\n• مرشحين: <b>{total_candidates}</b> | Xray: <b>0</b> (تم تنظيف الروابط الميتة)")
-        save_json(FRONT_DOMAINS_PATH, front_domains)
-        return
-
-    if MAX_GH_PING_MS > 0:
-        alive_links = [x for x in alive_links if x["ping"] <= MAX_GH_PING_MS or x["config"].split("#")[0] in old_set] or alive_links[:2]
-    sus_sem = asyncio.Semaphore(6)
-    shortlist = build_shortlist(alive_links, old_set, 40 if remaining() > 200 else 20)
-
-    quick = await asyncio.gather(*[quick_speed_test(item["config"], 24000 + i, sus_sem) for i, item in enumerate(shortlist)], return_exceptions=True)
-    ranked = [(q, it) for q, it in zip(quick, shortlist) if isinstance(q, dict) and max(q.get("peak_mbps", 0), q.get("tail_mbps", 0)) >= MIN_SPEED_MBPS]
-    ranked.sort(key=lambda x: -max(x[0].get("peak_mbps", 0), x[0].get("tail_mbps", 0)))
-    n_final = 12 if remaining() > 190 else (8 if remaining() > 130 else 4)
-    final = pick_final([it for _, it in ranked], old_set, n_final)
-    if not final: final = shortlist[:6]
-
-    sus_results = await asyncio.gather(*[sustained_test(item["config"], 25000 + i, sus_sem) for i, item in enumerate(final)], return_exceptions=True)
-
-    tested = []
-    for item, sus in zip(final, sus_results):
-        if not isinstance(sus, dict) or sus["verdict"] == "rejected": continue
-        item.update({"peak_mbps": sus["peak_mbps"], "tail_mbps": sus["tail_mbps"], "bytes_mb": sus["bytes_mb"], "verdict": sus["verdict"], "samples": sus["samples"], "cap_mb": sus.get("cap_mb"), "jitter_ms": None, "timeouts": sus.get("timeouts", 0), "early_closes": sus.get("early_closes", 0)})
-        item["suspicious"] = item.get("ping", 999) < 5 or item.get("peak_mbps", 0) > 500
-        tested.append(item)
-
-    tested = [x for x in tested if x.get("verdict") in PUBLISHABLE]
-
-    prev_bar = stats["runs"][-1].get("published_best_tail_mbps", 0) if stats["runs"] else 0.0
-    failed_n = len(src_info["failed"])
-
-    if not tested:
-        stats["counter"] = int(stats.get("counter", 0)) + 1
-        stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(active_sources), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": 0, "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": 0, "published": False, "published_best_tail_mbps": prev_bar, "notified": True, "failed_sources": failed_n})
-        stats["runs"] = stats["runs"][-STATS_KEEP_RUNS:]
-        save_json(STATS_PATH, stats); save_json(FRONT_DOMAINS_PATH, front_domains)
-        await send_telegram_arabic(f"⚠️ <b>لا روابط مستقرة هالجولة.</b>\nXray: <b>{xray_pass}</b> | مقبول: <b>0</b>")
-        return
-
-    domain_results = {}
-    for item in tested:
-        domain = link_domain(item["config"])
-        if not domain: continue
-        bucket = domain_results.setdefault(domain, {"tested": 0, "alive": 0, "peak": 0.0, "tail": 0.0, "verdicts": {}, "pings": []})
-        bucket["tested"] += 1
-        if item.get("peak_mbps", 0) > 0:
-            bucket["alive"] += 1; bucket["peak"] = max(bucket["peak"], item["peak_mbps"]); bucket["tail"] = max(bucket["tail"], item["tail_mbps"])
-            if item.get("ping"): bucket["pings"].append(item["ping"])
-        v = item.get("verdict", "dead"); bucket["verdicts"][v] = bucket["verdicts"].get(v, 0) + 1
-
-    for domain, agg in domain_results.items():
-        ensure_front_domain(front_domains, domain)
-        update_domain_state(front_domains[domain], pick_domain_verdict(agg["verdicts"]), agg["peak"], agg["tail"])
-
-    gate_results = {}
-    for item in tested:
-        gate = urllib.parse.urlparse(item["config"]).hostname or "?"
-        b = gate_results.setdefault(gate, {"tested": 0, "alive": 0, "best_tail": 0.0, "unlimited": 0, "verdicts": {}})
-        b["tested"] += 1
-        if item.get("peak_mbps", 0) > 0:
-            b["alive"] += 1
-            b["best_tail"] = max(b["best_tail"], item.get("tail_mbps", 0))
-            if item.get("verdict") == "unlimited": b["unlimited"] += 1
-        v = item.get("verdict", "dead"); b["verdicts"][v] = b["verdicts"].get(v, 0) + 1
-
-    if remaining() > 120:
-        for domain in list(domain_results.keys())[:3]:
-            if front_domains[domain].get("charging_axis"): continue
-            for item in tested:
-                if link_domain(item["config"]) == domain:
-                    try: front_domains[domain]["charging_axis"] = await detect_charging_axis(item["config"], domain, 27000 + abs(hash(domain)) % 100)
-                    except Exception: pass
-                    break
-
-    if remaining() > 90:
-        for i, item in enumerate(tested[:3]):
+        proven_fronts = []
+        pub_path = os.path.join(SUB_DIR, "plain.txt")
+        if os.path.exists(pub_path):
             try:
-                j = await measure_jitter(item["config"], 28000 + i); item["jitter_ms"] = j
-                if j == 0: item["suspicious"] = True
+                with open(pub_path, "r", encoding="utf-8") as f:
+                    for line in f:
+                        h = urllib.parse.urlparse(line.strip()).hostname
+                        if h: proven_fronts.append(h)
             except Exception: pass
+        candidates = prioritize_candidates(seen, front_domains, 1200, front_scores=load_front_scores(stats, proven_fronts))
 
-    top = rank_for_publish(tested, old_set)[:10]
-    best_tail = max([it.get("tail_mbps", 0) for it in top]) if top else 0.0
+        old_links = load_previous_links()
+        old_bases = [l.split("#")[0] for l in old_links]
+        old_set = set(old_bases)
+        cand_set = set(candidates)
+        candidates = [b for b in old_bases if b not in cand_set] + candidates
+        total_candidates = len(candidates)
 
-    # [FIX] لا تُدرج الروابط القديمة التي فُحصت فعلًا — لكن أبقِ التي لم تُفحص
-    # (شبكة الأمان). سابقًا كان set(old_bases) يجعل merge_with_old فارغًا
-    # ويقتل حارس "no degrade" بالكامل.
-    checked_bases = scanned_bases | {it["config"].split("#")[0] for it in final}
-    new_entries = build_entries(top)
-    merged = merge_with_old(new_entries, old_links, checked_bases=checked_bases)
-    links_out = [e[2] for e in merged]
-    published = merged
+        if not candidates:
+            await send_telegram_arabic("⚠️ لم يتم العثور على روابط.")
+            save_json(FRONT_DOMAINS_PATH, front_domains)
+            return
 
-    new_bases = {x[2].split("#")[0] for x in new_entries}
-    alive_old_best = max([e[0] for e in merged if e[2].split("#")[0] not in new_bases], default=0.0)
-    if alive_old_best > 0 and best_tail < alive_old_best * NO_DEGRADE_RATIO:
-        await send_telegram_arabic(f"⚠️ <b>لا تحديث:</b> أفضل جديد ({best_tail:.0f}Mbps) أقل من نصف الأفضل الحي ({alive_old_best:.0f}Mbps). الاشتراك الحي محفوظ.")
+        alive_links, scanned_count = await scan_pool_unlimited(candidates); xray_pass = len(alive_links)
+        scanned_bases = set(candidates[:scanned_count])
+
+        if not alive_links:
+            if old_links:
+                os.makedirs(SUB_DIR, exist_ok=True)
+                for fn in ("plain.txt", "base64.txt"):
+                    with open(os.path.join(SUB_DIR, fn), "w") as f: f.write("")
+            await send_telegram_arabic(f"⚠️ <b>تقرير ({mode_title}):</b>\n• الإجمالي: <b>{len(raw_links)}</b> | بوابات: <b>{len(targets)}</b>\n• مرشحين: <b>{total_candidates}</b> | Xray: <b>0</b> (تم تنظيف الروابط الميتة)")
+            save_json(FRONT_DOMAINS_PATH, front_domains)
+            return
+
+        if MAX_GH_PING_MS > 0:
+            alive_links = [x for x in alive_links if x["ping"] <= MAX_GH_PING_MS or x["config"].split("#")[0] in old_set] or alive_links[:2]
+        sus_sem = asyncio.Semaphore(6)
+        shortlist = build_shortlist(alive_links, old_set, 40 if remaining() > 200 else 20)
+
+        quick = await asyncio.gather(*[quick_speed_test(item["config"], 24000 + i, sus_sem) for i, item in enumerate(shortlist)], return_exceptions=True)
+        ranked = [(q, it) for q, it in zip(quick, shortlist) if isinstance(q, dict) and max(q.get("peak_mbps", 0), q.get("tail_mbps", 0)) >= MIN_SPEED_MBPS]
+        ranked.sort(key=lambda x: -max(x[0].get("peak_mbps", 0), x[0].get("tail_mbps", 0)))
+        n_final = 12 if remaining() > 190 else (8 if remaining() > 130 else 4)
+        final = pick_final([it for _, it in ranked], old_set, n_final)
+        if not final: final = shortlist[:6]
+
+        sus_results = await asyncio.gather(*[sustained_test(item["config"], 25000 + i, sus_sem) for i, item in enumerate(final)], return_exceptions=True)
+
+        tested = []
+        for item, sus in zip(final, sus_results):
+            if not isinstance(sus, dict) or sus["verdict"] == "rejected": continue
+            item.update({"peak_mbps": sus["peak_mbps"], "tail_mbps": sus["tail_mbps"], "bytes_mb": sus["bytes_mb"], "verdict": sus["verdict"], "samples": sus["samples"], "cap_mb": sus.get("cap_mb"), "jitter_ms": None, "timeouts": sus.get("timeouts", 0), "early_closes": sus.get("early_closes", 0), "ping_measured": sus.get("ping_measured")})
+            item["suspicious"] = item.get("ping", 999) < 5 or item.get("peak_mbps", 0) > 500
+            tested.append(item)
+
+        tested = [x for x in tested if x.get("verdict") in PUBLISHABLE]
+
+        prev_bar = stats["runs"][-1].get("published_best_tail_mbps", 0) if stats["runs"] else 0.0
+        failed_n = len(src_info["failed"])
+
+        if not tested:
+            stats["counter"] = int(stats.get("counter", 0)) + 1
+            stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(active_sources), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": 0, "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": 0, "published": False, "published_best_tail_mbps": prev_bar, "notified": True, "failed_sources": failed_n})
+            stats["runs"] = stats["runs"][-STATS_KEEP_RUNS:]
+            save_json(STATS_PATH, stats); save_json(FRONT_DOMAINS_PATH, front_domains)
+            await send_telegram_arabic(f"⚠️ <b>لا روابط مستقرة هالجولة.</b>\nXray: <b>{xray_pass}</b> | مقبول: <b>0</b>")
+            return
+
+        # [PATCH 3] late ASN check — يفحص فقط backends التي وصلت للـ top (سريع، قابل للتنفيذ)
+        late_asn_rejected = []
+        if remaining() > 60:
+            unique_backends = set()
+            for item in tested:
+                b = raw_backend(item["config"])
+                if b and b not in _ASN_CACHE:
+                    unique_backends.add(b)
+            # افحص فقط ما لم يُفحص (عادة صفر — لأن filter_cf_backends فحصهم)
+            if unique_backends:
+                print(f"[asn-late] فحص {len(unique_backends)} backend لم يُفحص بعد", file=sys.stderr)
+                for b in unique_backends:
+                    try:
+                        asn = await lookup_asn(b, _cf_session)
+                        if asn and asn in BLOCKED_ASNS:
+                            late_asn_rejected.append(b)
+                            print(f"[asn-late] رفض {b} (AS{asn})", file=sys.stderr)
+                    except Exception:
+                        pass
+            if late_asn_rejected:
+                tested = [x for x in tested if raw_backend(x["config"]) not in late_asn_rejected]
+                if not tested:
+                    await send_telegram_arabic(f"⚠️ <b>كل الروابط مرفوضة ASN.</b>\nمرفوض: {len(late_asn_rejected)} backend")
+                    save_json(FRONT_DOMAINS_PATH, front_domains)
+                    return
+
+        domain_results = {}
+        for item in tested:
+            domain = link_domain(item["config"])
+            if not domain: continue
+            bucket = domain_results.setdefault(domain, {"tested": 0, "alive": 0, "peak": 0.0, "tail": 0.0, "verdicts": {}, "pings": []})
+            bucket["tested"] += 1
+            if item.get("peak_mbps", 0) > 0:
+                bucket["alive"] += 1; bucket["peak"] = max(bucket["peak"], item["peak_mbps"]); bucket["tail"] = max(bucket["tail"], item["tail_mbps"])
+                if item.get("ping"): bucket["pings"].append(item["ping"])
+            v = item.get("verdict", "dead"); bucket["verdicts"][v] = bucket["verdicts"].get(v, 0) + 1
+
+        for domain, agg in domain_results.items():
+            ensure_front_domain(front_domains, domain)
+            update_domain_state(front_domains[domain], pick_domain_verdict(agg["verdicts"]), agg["peak"], agg["tail"])
+
+        gate_results = {}
+        for item in tested:
+            gate = urllib.parse.urlparse(item["config"]).hostname or "?"
+            b = gate_results.setdefault(gate, {"tested": 0, "alive": 0, "best_tail": 0.0, "unlimited": 0, "verdicts": {}})
+            b["tested"] += 1
+            if item.get("peak_mbps", 0) > 0:
+                b["alive"] += 1
+                b["best_tail"] = max(b["best_tail"], item.get("tail_mbps", 0))
+                if item.get("verdict") == "unlimited": b["unlimited"] += 1
+            v = item.get("verdict", "dead"); b["verdicts"][v] = b["verdicts"].get(v, 0) + 1
+
+        if remaining() > 120:
+            for domain in list(domain_results.keys())[:3]:
+                if front_domains[domain].get("charging_axis"): continue
+                for item in tested:
+                    if link_domain(item["config"]) == domain:
+                        try: front_domains[domain]["charging_axis"] = await detect_charging_axis(item["config"], domain, 27000 + abs(hash(domain)) % 100)
+                        except Exception: pass
+                        break
+
+        if remaining() > 90:
+            for i, item in enumerate(tested[:3]):
+                try:
+                    j = await measure_jitter(item["config"], 28000 + i); item["jitter_ms"] = j
+                    if j == 0: item["suspicious"] = True
+                except Exception: pass
+
+        top = rank_for_publish(tested, old_set)[:10]
+        best_tail = max([it.get("tail_mbps", 0) for it in top]) if top else 0.0
+
+        # [PATCH 1] diversify: لا أكثر من MAX_PER_BACKEND من نفس backend
+        new_entries = diversify_backends(build_entries(top), max_per_backend=MAX_PER_BACKEND, limit=10)
+
+        # [PATCH 3] إن رفض ASN خفّض القائمة لصفر، لا تخرج فارغًا — أرسل تحذيرًا
+        if not new_entries:
+            await send_telegram_arabic(f"⚠️ <b>كل المرشحين مرفوضون في التنويع</b> (backend واحد؟).\nلن يُحدَّث الاشتراك.")
+            stats["counter"] = int(stats.get("counter", 0)) + 1
+            stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(active_sources), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": round(best_tail, 2), "published": False, "published_best_tail_mbps": prev_bar, "notified": True, "failed_sources": failed_n})
+            stats["runs"] = stats["runs"][-STATS_KEEP_RUNS:]
+            save_json(STATS_PATH, stats); save_json(FRONT_DOMAINS_PATH, front_domains)
+            return
+
+        checked_bases = scanned_bases | {it["config"].split("#")[0] for it in final}
+        merged = merge_with_old(new_entries, old_links, checked_bases=checked_bases)
+        links_out = [e[2] for e in merged]
+        published = merged
+
+        new_bases = {x[2].split("#")[0] for x in new_entries}
+        alive_old_best = max([e[0] for e in merged if e[2].split("#")[0] not in new_bases], default=0.0)
+        if alive_old_best > 0 and best_tail < alive_old_best * NO_DEGRADE_RATIO:
+            await send_telegram_arabic(f"⚠️ <b>لا تحديث:</b> أفضل جديد ({best_tail:.0f}Mbps) أقل من نصف الأفضل الحي ({alive_old_best:.0f}Mbps). الاشتراك الحي محفوظ.")
+            stats["counter"] = int(stats.get("counter", 0)) + 1
+            stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(active_sources), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": round(best_tail, 2), "published": False, "published_best_tail_mbps": prev_bar, "notified": True, "failed_sources": failed_n})
+            stats["runs"] = stats["runs"][-STATS_KEEP_RUNS:]
+            save_json(STATS_PATH, stats); save_json(FRONT_DOMAINS_PATH, front_domains)
+            return
+
+        plain = "\n".join(links_out) + ("\n" if links_out else ""); b64 = base64.b64encode(plain.encode()).decode() if plain else ""
+        os.makedirs(SUB_DIR, exist_ok=True)
+        with open(os.path.join(SUB_DIR, "plain.txt"), "w") as f: f.write(plain)
+        with open(os.path.join(SUB_DIR, "base64.txt"), "w") as f: f.write(b64)
+        with open(os.path.join(SUB_DIR, "clash.yaml"), "w") as f: f.write(generate_clash(links_out))
+        with open(os.path.join(SUB_DIR, "singbox.json"), "w") as f: f.write(generate_singbox(links_out))
+        new_bar = round(best_tail, 2)
+        hours_since = hours_since_last_notify(stats["runs"])
+        notify = FORCE_NOTIFY or (hours_since >= DIGEST_HOURS)
+
         stats["counter"] = int(stats.get("counter", 0)) + 1
-        stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(active_sources), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": round(best_tail, 2), "published": False, "published_best_tail_mbps": prev_bar, "notified": True, "failed_sources": failed_n})
+        run_number = stats["counter"]
+        stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(active_sources), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "new_domains": new_domains, "deaths_this_week": sum(1 for e in front_domains.values() if e.get("verdict") == "dead"), "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": round(best_tail, 2), "published": True, "published_best_tail_mbps": new_bar, "notified": notify, "failed_sources": failed_n, "cf_checked": cf_stats["checked"], "cf_kept": cf_stats["kept"], "cf_asn_rejected": cf_stats.get("asn_rejected", 0), "cf_truncated": cf_stats.get("truncated", False), "discovery_runs": sources_state.get("discovery_runs", 0), "late_asn_rejected": len(late_asn_rejected), "gates": {g: {"tested": b["tested"], "alive": b["alive"], "best_tail": round(b["best_tail"], 2), "unlimited": b["unlimited"]} for g, b in gate_results.items()}, "top_sources": dict(sorted(per_source.items(), key=lambda x: -x[1])[:12])})
         stats["runs"] = stats["runs"][-STATS_KEEP_RUNS:]
-        save_json(STATS_PATH, stats); save_json(FRONT_DOMAINS_PATH, front_domains)
-        return
+        save_json(STATS_PATH, stats)
 
-    plain = "\n".join(links_out) + ("\n" if links_out else ""); b64 = base64.b64encode(plain.encode()).decode() if plain else ""
-    os.makedirs(SUB_DIR, exist_ok=True)
-    with open(os.path.join(SUB_DIR, "plain.txt"), "w") as f: f.write(plain)
-    with open(os.path.join(SUB_DIR, "base64.txt"), "w") as f: f.write(b64)
-    with open(os.path.join(SUB_DIR, "clash.yaml"), "w") as f: f.write(generate_clash(links_out))
-    with open(os.path.join(SUB_DIR, "singbox.json"), "w") as f: f.write(generate_singbox(links_out))
-    new_bar = round(best_tail, 2)
-    # [FIX] كان notify=True دائمًا ⇒ البوت يرسل كل جولة رغم DIGEST_HOURS.
-    # الآن: ملخص كل DIGEST_HOURS، مع إخطار فوري عند異常 (لا روابط / لا تحديث)،
-    # وFORCE_NOTIFY=1 يتجاوز البوابة (اختبار يدوي).
-    notify = FORCE_NOTIFY or hours_since_last_notify(stats["runs"]) >= DIGEST_HOURS
+        report = {"generated_at": now_iso(), "run_number": run_number, "domains": front_domains, "top_links": [{"link": it["config"], "domain": link_domain(it["config"]), "verdict": it.get("verdict", ""), "peak_mbps": it.get("peak_mbps", 0), "tail_mbps": it.get("tail_mbps", 0), "ping": it.get("ping", 0), "ping_measured": it.get("ping_measured"), "cap_mb": it.get("cap_mb"), "timeouts": it.get("timeouts", 0), "charging_axis": front_domains.get(link_domain(it["config"]), {}).get("charging_axis")} for it in top], "stats": {"raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "best_tail_mbps": round(best_tail, 2), "published": True, "sources_ok": sources_ok, "sources_total": len(active_sources)}, "gates": {g: {"tested": b["tested"], "alive": b["alive"], "best_tail": round(b["best_tail"], 2), "unlimited": b["unlimited"]} for g, b in gate_results.items()}, "sources": dict(sorted(per_source.items(), key=lambda x: -x[1])[:20]), "sources_state_stats": src_stats, "cf_asn_rejected": cf_stats.get("asn_rejected", 0), "failed_sources": src_info["failed"]}
+        with open(os.path.join(SUB_DIR, "report.json"), "w") as f: json.dump(report, f, indent=2, ensure_ascii=False)
+        save_json(FRONT_DOMAINS_PATH, front_domains)
 
-    stats["counter"] = int(stats.get("counter", 0)) + 1
-    run_number = stats["counter"]
-    stats["runs"].append({"ts": now_iso(), "sources_ok": sources_ok, "sources_total": len(active_sources), "raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "new_domains": new_domains, "deaths_this_week": sum(1 for e in front_domains.values() if e.get("verdict") == "dead"), "wall_seconds": int(time.time() - RUN_START), "best_tail_mbps": round(best_tail, 2), "published": True, "published_best_tail_mbps": new_bar, "notified": notify, "failed_sources": failed_n, "cf_checked": cf_stats["checked"], "cf_kept": cf_stats["kept"], "cf_asn_rejected": cf_stats.get("asn_rejected", 0), "cf_truncated": cf_stats.get("truncated", False), "discovery_runs": sources_state.get("discovery_runs", 0), "gates": {g: {"tested": b["tested"], "alive": b["alive"], "best_tail": round(b["best_tail"], 2), "unlimited": b["unlimited"]} for g, b in gate_results.items()}, "top_sources": dict(sorted(per_source.items(), key=lambda x: -x[1])[:12])})
-    stats["runs"] = stats["runs"][-STATS_KEEP_RUNS:]
-    save_json(STATS_PATH, stats)
+        # [PATCH 4] إصلاح عرض المصادر — يفرّق بين static وdiscovered
+        lines = []
+        for d, e in front_domains.items():
+            al = e.get("deprecation_alert")
+            if al: lines.append(f"⚠️ تنبيه: {d} انخفض tail من {al['from_mbps']}Mbps إلى {al['to_mbps']}Mbps.")
+        if lines: lines.append("")
 
-    report = {"generated_at": now_iso(), "run_number": run_number, "domains": front_domains, "top_links": [{"link": it["config"], "domain": link_domain(it["config"]), "verdict": it.get("verdict", ""), "peak_mbps": it.get("peak_mbps", 0), "tail_mbps": it.get("tail_mbps", 0), "ping": it.get("ping", 0), "cap_mb": it.get("cap_mb"), "timeouts": it.get("timeouts", 0), "charging_axis": front_domains.get(link_domain(it["config"]), {}).get("charging_axis")} for it in top], "stats": {"raw_links": len(raw_links), "candidates": total_candidates, "xray_pass": xray_pass, "sustained_pass": len(tested), "best_tail_mbps": round(best_tail, 2), "published": True, "sources_ok": sources_ok, "sources_total": len(active_sources)}, "gates": {g: {"tested": b["tested"], "alive": b["alive"], "best_tail": round(b["best_tail"], 2), "unlimited": b["unlimited"]} for g, b in gate_results.items()}, "sources": dict(sorted(per_source.items(), key=lambda x: -x[1])[:20]), "sources_state_stats": src_stats, "cf_asn_rejected": cf_stats.get("asn_rejected", 0), "failed_sources": src_info["failed"]}
-    with open(os.path.join(SUB_DIR, "report.json"), "w") as f: json.dump(report, f, indent=2, ensure_ascii=False)
-    save_json(FRONT_DOMAINS_PATH, front_domains)
+        max_tail = best_tail
+        if max_tail < 10.0:
+            lines.append(f"⚠️ <b>تنبيه:</b> أفضل سيرفر حالياً سرعته {max_tail}Mbps فقط.\n")
 
-    lines = []
-    for d, e in front_domains.items():
-        al = e.get("deprecation_alert")
-        if al: lines.append(f"⚠️ تنبيه: {d} انخفض tail من {al['from_mbps']}Mbps إلى {al['to_mbps']}Mbps.")
-    if lines: lines.append("")
+        lines.append(f"✅ <b>أسرع {len(published)} روابط ({mode_title}):</b>")
+        lines.append(f"📊 نجح <b>{sources_ok}</b> من <b>{len(active_sources)}</b> مصدر | خام: <b>{len(raw_links)}</b> | CF: <b>{cf_stats['kept']}</b> | ASN مرفوض: <b>{cf_stats.get('asn_rejected', 0)}</b> | مرشحين: <b>{total_candidates}</b> | Xray: <b>{xray_pass}</b> | مقبول: <b>{len(tested)}</b> | منشور: <b>{len(links_out)}</b> ({int(time.time() - RUN_START)}ث)\n")
+        for i, (sp, pn, link, v) in enumerate(published):
+            name = link.split("#")[-1]
+            flag = "✅" if v in ("stable", "unlimited") else ("🔸" if v else "⚪")
+            crown = " 🥇" if i == 0 else ""
+            vt = f" | {v}" if v else ""
+            lines.append(f"{flag} <b>{name}</b> — ⬇️ {sp}Mbps | ⏱️ {pn}ms{vt}{crown}")
+            lines.append(f"   <code>{link}</code>")
 
-    max_tail = best_tail
-    if max_tail < 10.0:
-        lines.append(f"⚠️ <b>تنبيه:</b> أفضل سيرفر حالياً سرعته {max_tail}Mbps فقط. المصادر العامة تعاني حالياً.\n")
+        lines.append("\n📊 <b>حالة البوابات:</b>")
+        for d, b in sorted(domain_results.items(), key=lambda x: -x[1]["tail"]):
+            worst = max(b["verdicts"].keys(), key=lambda v: VERDICT_RANK.get(v, 9)) if b["verdicts"] else "?"
+            emoji = "✅" if worst in ("stable", "unlimited") else ("🔸" if worst == "recovering" else "⚠️")
+            avg_ping = int(sum(b.get("pings", [])) / len(b["pings"])) if b.get("pings") else 0
+            lines.append(f"• {d} — {b['alive']}/{b['tested']} {emoji} tail {b['tail']}Mbps ping {avg_ping}ms")
 
-    lines.append(f"✅ <b>أسرع {len(published)} روابط ({mode_title}):</b>")
-    lines.append(f"📊 مصادر: <b>{sources_ok}/{len(active_sources)}</b> | روابط خام: <b>{len(raw_links)}</b> | كلاودفلير: <b>{cf_stats['kept']}</b> | ASN مرفوض: <b>{cf_stats.get('asn_rejected', 0)}</b> | مرشحين: <b>{total_candidates}</b> | Xray: <b>{xray_pass}</b> | مقبول: <b>{len(tested)}</b> | منشور: <b>{len(links_out)}</b> ({int(time.time() - RUN_START)}ث)\n")
-    for i, (sp, pn, link, v) in enumerate(published):
-        name = link.split("#")[-1]
-        flag = "✅" if v in ("stable", "unlimited") else ("🔸" if v else "⚪")
-        crown = " 🥇" if i == 0 else ""
-        vt = f" | {v}" if v else ""
-        lines.append(f"{flag} <b>{name}</b> — ⬇️ {sp}Mbps | ⏱️ {pn}ms{vt}{crown}")
-        lines.append(f"   <code>{link}</code>")
+        zero_gates = sorted([(g, b) for g, b in gate_results.items() if b["unlimited"] > 0], key=lambda x: -x[1]["best_tail"])
+        if zero_gates:
+            lines.append("\n🟢 <b>بوابات بدون قطع ظاهر:</b>")
+            for g, b in zero_gates[:5]:
+                lines.append(f"• {g} — {b['unlimited']}/{b['tested']} | أفضل {b['best_tail']}Mbps")
+        cap_links = [it for it in tested if it.get("cap_mb")]
+        if cap_links:
+            lines.append("\n🧱 <b>سيرفرات لها حد بيانات:</b>")
+            for it in cap_links[:3]:
+                lines.append(f"• {link_domain(it['config'])} — الحد ~{it['cap_mb']}MB | {it.get('tail_mbps', 0)}Mbps")
 
-    lines.append("\n📊 <b>حالة البوابات:</b>")
-    for d, b in sorted(domain_results.items(), key=lambda x: -x[1]["tail"]):
-        worst = max(b["verdicts"].keys(), key=lambda v: VERDICT_RANK.get(v, 9)) if b["verdicts"] else "?"
-        emoji = "✅" if worst in ("stable", "unlimited") else ("🔸" if worst == "recovering" else "⚠️")
-        avg_ping = int(sum(b.get("pings", [])) / len(b["pings"])) if b.get("pings") else 0
-        lines.append(f"• {d} — {b['alive']}/{b['tested']} {emoji} tail {b['tail']}Mbps ping {avg_ping}ms")
+        lines.append("")
+        stable_doms = [d for d, e in front_domains.items() if e.get("verdict") in ("stable", "unlimited")]
+        if stable_doms:
+            best = max(stable_doms, key=lambda d: front_domains[d].get("best_tail_mbps", 0))
+            lines.append(f"🔄 أفضل بوابة: <b>{best}</b> (أفضل سرعة {front_domains[best].get('best_tail_mbps', 0)}Mbps).")
 
-    zero_gates = sorted([(g, b) for g, b in gate_results.items() if b["unlimited"] > 0], key=lambda x: -x[1]["best_tail"])
-    if zero_gates:
-        lines.append("\n🟢 <b>بوابات بدون قطع ظاهر (unlimited من GitHub):</b>")
-        for g, b in zero_gates[:5]:
-            lines.append(f"• {g} — {b['unlimited']}/{b['tested']} | أفضل {b['best_tail']}Mbps")
-    cap_links = [it for it in tested if it.get("cap_mb")]
-    if cap_links:
-        lines.append("\n🧱 <b>سيرفرات لها حد بيانات:</b>")
-        for it in cap_links[:3]:
-            lines.append(f"• {link_domain(it['config'])} — الحد ~{it['cap_mb']}MB | {it.get('tail_mbps', 0)}Mbps")
+        lines.append("")
+        lines.append(f"📚 المصادر: محمي <b>{src_stats['static']}</b> | مكتشف نشط <b>{src_stats['discovered_active']}</b> | مستبعد <b>{src_stats['skipped_dead']}</b> | إحياء <b>{src_stats['revived']}</b>")
+        lines.append(f"🧩 مصادر فاشلة هالجولة: <b>{failed_n}</b> (تعوّض بالمرايا: <b>{src_info['mirror_ok']}</b>)")
+        if late_asn_rejected:
+            lines.append(f"🛡️ رفض ASN متأخر: <b>{len(late_asn_rejected)}</b>")
+        lines.append("ℹ️ الفحص من GitHub: يقيس ثبات السيرفر، <b>مو</b> احتساب الرصيد. البينج من GitHub مو من العراق.")
 
-    lines.append("")
-    stable_doms = [d for d, e in front_domains.items() if e.get("verdict") in ("stable", "unlimited")]
-    if stable_doms:
-        best = max(stable_doms, key=lambda d: front_domains[d].get("best_tail_mbps", 0))
-        lines.append(f"🔄 أفضل بوابة: <b>{best}</b> (أفضل سرعة {front_domains[best].get('best_tail_mbps', 0)}Mbps).")
-
-    lines.append("")
-    lines.append(f"📚 المصادر: محمي <b>{src_stats['static']}</b> | مكتشف نشط <b>{src_stats['discovered_active']}</b> | مستبعد <b>{src_stats['skipped_dead']}</b> | إحياء <b>{src_stats['revived']}</b>")
-    lines.append(f"🧩 مصادر فاشلة هالجولة: <b>{failed_n}</b> (تعوّض بالمرايا: <b>{src_info['mirror_ok']}</b>)")
-    lines.append("ℹ️ الفحص من GitHub: يقيس ثبات السيرفر، <b>مو</b> احتساب الرصيد. البينج من GitHub مو من العراق.")
-
-    if notify:
-        await send_telegram_arabic("\n".join(lines))
-    else:
-        print(f"[notify] تم التخطي (آخر إشعار {hours_since_last_notify(stats['runs']):.1f}س < DIGEST_HOURS={DIGEST_HOURS})")
+        if notify:
+            await send_telegram_arabic("\n".join(lines))
+        else:
+            print(f"[notify] تم التخطي (آخر إشعار {hours_since:.1f}س < DIGEST_HOURS={DIGEST_HOURS})")
 
 
 async def selftest():
