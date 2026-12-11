@@ -2147,5 +2147,23 @@
         "val": 56.15
       }
     ]
+  },
+  "n8.20260926-0x.ccwu.cc": {
+    "first_seen": "2026-12-11T19:07:18Z",
+    "last_ok": "2026-12-11T19:07:18Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "cut_slow_streak": 0,
+    "ports_ok": [],
+    "best_peak_mbps": 3.81,
+    "best_tail_mbps": 1.94,
+    "verdict": "candidate",
+    "charging_axis": "sni_host",
+    "tail_history": [
+      {
+        "date": "2026-12-11",
+        "val": 1.94
+      }
+    ]
   }
 }

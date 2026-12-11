@@ -3,19 +3,19 @@
     {
       "type": "vless",
       "tag": "Oodi_1",
-      "server": "twitter.com",
+      "server": "parliament.iq",
       "server_port": 443,
-      "uuid": "ee1075f8-9e83-45d5-969d-8fd7c122d4af",
+      "uuid": "4fd74e20-2a1d-4b9b-9f79-25dc03bf5d98",
       "tls": {
         "enabled": true,
-        "server_name": "oracle.585456.xyz",
+        "server_name": "n8.20260926-0x.ccwu.cc",
         "insecure": false
       },
       "transport": {
-        "type": "ws",
-        "path": "/oracle-ws",
+        "type": "httpupgrade",
+        "path": "/f9NuQ2cBp9yJekL",
         "headers": {
-          "Host": "oracle.585456.xyz"
+          "Host": "n8.20260926-0x.ccwu.cc"
         }
       }
     }

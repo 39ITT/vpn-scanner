@@ -1,17 +1,17 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: twitter.com
+    server: parliament.iq
     port: 443
-    uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
+    uuid: 4fd74e20-2a1d-4b9b-9f79-25dc03bf5d98
     tls: true
     udp: true
     skip-cert-verify: true
-    servername: "oracle.585456.xyz"
-    client-fingerprint: hellochrome_120
+    servername: "n8.20260926-0x.ccwu.cc"
+    client-fingerprint: chrome
     alpn: [http/1.1]
-    network: ws
-    ws-opts:
-      path: "/oracle-ws"
+    network: httpupgrade
+    http-upgrade-opts:
+      path: "/f9NuQ2cBp9yJekL"
       headers:
-        Host: "oracle.585456.xyz"
+        Host: "n8.20260926-0x.ccwu.cc"
