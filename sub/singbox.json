@@ -3,114 +3,57 @@
     {
       "type": "vless",
       "tag": "Oodi_1",
-      "server": "shafaq.com",
-      "server_port": 443,
-      "uuid": "ee1075f8-9e83-45d5-969d-8fd7c122d4af",
+      "server": "162.159.95.97",
+      "server_port": 2083,
+      "uuid": "2b8738de-1af5-4267-b101-c05707769ed4",
       "tls": {
         "enabled": true,
-        "server_name": "oracle.585456.xyz",
+        "server_name": "fans.liverpool.qzz.io",
         "insecure": false
       },
       "transport": {
         "type": "ws",
-        "path": "/oracle-ws",
+        "path": "/eyJqdW5rIjoiY0Y0cENQUmxsNyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=",
         "headers": {
-          "Host": "oracle.585456.xyz"
+          "Host": "fans.liverpool.qzz.io"
         }
       }
     },
     {
       "type": "vless",
       "tag": "Oodi_2",
-      "server": "twitter.com",
-      "server_port": 443,
-      "uuid": "ee1075f8-9e83-45d5-969d-8fd7c122d4af",
+      "server": "104.16.69.205",
+      "server_port": 2083,
+      "uuid": "2b8738de-1af5-4267-b101-c05707769ed4",
       "tls": {
         "enabled": true,
-        "server_name": "oracle.585456.xyz",
+        "server_name": "fans.liverpool.qzz.io",
         "insecure": false
       },
       "transport": {
         "type": "ws",
-        "path": "/oracle-ws",
+        "path": "/eyJqdW5rIjoiY0Y0cENQUmxsNyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=?ed=2560",
         "headers": {
-          "Host": "oracle.585456.xyz"
+          "Host": "fans.liverpool.qzz.io"
         }
       }
     },
     {
       "type": "vless",
       "tag": "Oodi_3",
-      "server": "twitter.com",
-      "server_port": 443,
-      "uuid": "ee1075f8-9e83-45d5-969d-8fd7c122d4af",
+      "server": "104.16.69.205",
+      "server_port": 2053,
+      "uuid": "2b8738de-1af5-4267-b101-c05707769ed4",
       "tls": {
         "enabled": true,
-        "server_name": "oracle.585456.xyz",
+        "server_name": "fans.liverpool.qzz.io",
         "insecure": false
       },
       "transport": {
         "type": "ws",
-        "path": "/oracle-ws",
+        "path": "/eyJqdW5rIjoiZXlpMnFWRURmWkp5ZCIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=",
         "headers": {
-          "Host": "oracle.585456.xyz"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_4",
-      "server": "104.21.229.191",
-      "server_port": 443,
-      "uuid": "ee1075f8-9e83-45d5-969d-8fd7c122d4af",
-      "tls": {
-        "enabled": true,
-        "server_name": "oracle.585456.xyz",
-        "insecure": false
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/oracle-ws",
-        "headers": {
-          "Host": "oracle.585456.xyz"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_5",
-      "server": "104.18.234.2",
-      "server_port": 443,
-      "uuid": "ee1075f8-9e83-45d5-969d-8fd7c122d4af",
-      "tls": {
-        "enabled": true,
-        "server_name": "oracle.585456.xyz",
-        "insecure": false
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/oracle-ws",
-        "headers": {
-          "Host": "oracle.585456.xyz"
-        }
-      }
-    },
-    {
-      "type": "vless",
-      "tag": "Oodi_6",
-      "server": "104.19.23.84",
-      "server_port": 443,
-      "uuid": "ee1075f8-9e83-45d5-969d-8fd7c122d4af",
-      "tls": {
-        "enabled": true,
-        "server_name": "oracle.585456.xyz",
-        "insecure": false
-      },
-      "transport": {
-        "type": "ws",
-        "path": "/oracle-ws",
-        "headers": {
-          "Host": "oracle.585456.xyz"
+          "Host": "fans.liverpool.qzz.io"
         }
       }
     }

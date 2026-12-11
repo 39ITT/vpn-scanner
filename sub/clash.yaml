@@ -1,92 +1,48 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: shafaq.com
-    port: 443
-    uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
+    server: 162.159.95.97
+    port: 2083
+    uuid: 2b8738de-1af5-4267-b101-c05707769ed4
     tls: true
     udp: true
     skip-cert-verify: true
-    servername: "oracle.585456.xyz"
-    client-fingerprint: firefox
+    servername: "fans.liverpool.qzz.io"
+    client-fingerprint: chrome
     network: ws
     ws-opts:
-      path: "/oracle-ws"
+      path: "/eyJqdW5rIjoiY0Y0cENQUmxsNyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0="
       headers:
-        Host: "oracle.585456.xyz"
+        Host: "fans.liverpool.qzz.io"
   - name: "Oodi_2"
     type: vless
-    server: twitter.com
-    port: 443
-    uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
+    server: 104.16.69.205
+    port: 2083
+    uuid: 2b8738de-1af5-4267-b101-c05707769ed4
     tls: true
     udp: true
     skip-cert-verify: true
-    servername: "oracle.585456.xyz"
+    servername: "fans.liverpool.qzz.io"
     client-fingerprint: chrome
-    network: ws
-    ws-opts:
-      path: "/oracle-ws"
-      headers:
-        Host: "oracle.585456.xyz"
-  - name: "Oodi_3"
-    type: vless
-    server: twitter.com
-    port: 443
-    uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
-    tls: true
-    udp: true
-    skip-cert-verify: true
-    servername: "oracle.585456.xyz"
-    client-fingerprint: firefox
-    network: ws
-    ws-opts:
-      path: "/oracle-ws"
-      headers:
-        Host: "oracle.585456.xyz"
-  - name: "Oodi_4"
-    type: vless
-    server: 104.21.229.191
-    port: 443
-    uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
-    tls: true
-    udp: true
-    skip-cert-verify: true
-    servername: "oracle.585456.xyz"
-    client-fingerprint: chrome
-    network: ws
-    ws-opts:
-      path: "/oracle-ws"
-      headers:
-        Host: "oracle.585456.xyz"
-  - name: "Oodi_5"
-    type: vless
-    server: 104.18.234.2
-    port: 443
-    uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
-    tls: true
-    udp: true
-    skip-cert-verify: true
-    servername: "oracle.585456.xyz"
-    client-fingerprint: unsafe
     alpn: [http/1.1]
     network: ws
     ws-opts:
-      path: "/oracle-ws"
+      path: "/eyJqdW5rIjoiY0Y0cENQUmxsNyIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0=?ed=2560"
       headers:
-        Host: "oracle.585456.xyz"
-  - name: "Oodi_6"
+        Host: "fans.liverpool.qzz.io"
+  - name: "Oodi_3"
     type: vless
-    server: 104.19.23.84
-    port: 443
-    uuid: ee1075f8-9e83-45d5-969d-8fd7c122d4af
+    server: 104.16.69.205
+    port: 2053
+    uuid: 2b8738de-1af5-4267-b101-c05707769ed4
     tls: true
     udp: true
     skip-cert-verify: true
-    servername: "oracle.585456.xyz"
-    client-fingerprint: firefox
+    servername: "fans.liverpool.qzz.io"
+    client-fingerprint: chrome
+    alpn: [http/1.1]
     network: ws
     ws-opts:
-      path: "/oracle-ws"
+      path: "/eyJqdW5rIjoiZXlpMnFWRURmWkp5ZCIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0="
       headers:
-        Host: "oracle.585456.xyz"
+        Host: "fans.liverpool.qzz.io"

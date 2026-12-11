@@ -1398,15 +1398,15 @@
   },
   "fans.liverpool.qzz.io": {
     "first_seen": "2026-12-07T03:08:17Z",
-    "last_ok": "2026-12-11T01:10:54Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-11T03:19:30Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
-    "best_peak_mbps": 39.45,
-    "best_tail_mbps": 29.45,
-    "verdict": "candidate",
-    "charging_axis": null,
+    "best_peak_mbps": 203.47,
+    "best_tail_mbps": 87.29,
+    "verdict": "unlimited",
+    "charging_axis": "unreliable",
     "tail_history": [
       {
         "date": "2026-12-07",
@@ -1415,6 +1415,10 @@
       {
         "date": "2026-12-11",
         "val": 27.46
+      },
+      {
+        "date": "2026-12-11",
+        "val": 87.29
       }
     ]
   },
@@ -2048,8 +2052,8 @@
   },
   "oracle.585456.xyz": {
     "first_seen": "2026-12-10T19:26:40Z",
-    "last_ok": "2026-12-11T03:10:23Z",
-    "success_streak": 4,
+    "last_ok": "2026-12-11T01:10:54Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -2069,10 +2073,6 @@
       {
         "date": "2026-12-11",
         "val": 22.43
-      },
-      {
-        "date": "2026-12-11",
-        "val": 7.18
       }
     ]
   },
