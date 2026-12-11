@@ -1,2 +1,0 @@
-- name: Run Diagnostics
-  run: python diag.py
