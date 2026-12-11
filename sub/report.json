@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-11T05:09:35Z",
-  "run_number": 43,
+  "generated_at": "2026-12-11T07:10:55Z",
+  "run_number": 44,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -2055,8 +2055,8 @@
     },
     "oracle.585456.xyz": {
       "first_seen": "2026-12-10T19:26:40Z",
-      "last_ok": "2026-12-11T05:09:24Z",
-      "success_streak": 4,
+      "last_ok": "2026-12-11T07:10:47Z",
+      "success_streak": 5,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
@@ -2080,14 +2080,12 @@
         {
           "date": "2026-12-11",
           "val": 5.96
+        },
+        {
+          "date": "2026-12-11",
+          "val": 7.79
         }
-      ],
-      "deprecation_alert": {
-        "date": "2026-12-11T05:09:24Z",
-        "from_mbps": 22.43,
-        "to_mbps": 5.96,
-        "delta_pct": 73.4
-      }
+      ]
     },
     "nevra.netvia.ir": {
       "first_seen": "2026-12-10T19:41:31Z",
@@ -2136,118 +2134,130 @@
   },
   "top_links": [
     {
-      "link": "vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@104.16.251.81:443?security=tls&type=ws&host=oracle.585456.xyz&path=%2Foracle-ws&sni=oracle.585456.xyz&alpn=http%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0&encryption=none",
+      "link": "vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@188.114.99.25:443?fp=firefox&host=oracle.585456.xyz&path=%2Foracle-ws&security=tls&sni=oracle.585456.xyz&type=ws&encryption=none",
       "domain": "oracle.585456.xyz",
       "verdict": "stable",
-      "peak_mbps": 7.57,
-      "tail_mbps": 5.96,
-      "ping": 565,
+      "peak_mbps": 16.31,
+      "tail_mbps": 7.79,
+      "ping": 403,
       "cap_mb": null,
       "timeouts": 2,
       "charging_axis": "sni_host"
     },
     {
-      "link": "vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@162.159.133.138:443?fp=chrome&path=%2Foracle-ws&security=tls&sni=oracle.585456.xyz&type=ws&host=oracle.585456.xyz&encryption=none",
+      "link": "vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@188.114.99.125:443?type=ws&path=%2Foracle-ws&host=oracle.585456.xyz&security=tls&sni=oracle.585456.xyz&fp=chrome&encryption=none",
       "domain": "oracle.585456.xyz",
       "verdict": "stable",
-      "peak_mbps": 7.54,
-      "tail_mbps": 5.95,
-      "ping": 523,
+      "peak_mbps": 5.54,
+      "tail_mbps": 5.54,
+      "ping": 332,
+      "cap_mb": null,
+      "timeouts": 1,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@188.114.98.106:443?fp=firefox&host=oracle.585456.xyz&path=%2Foracle-ws&security=tls&sni=oracle.585456.xyz&type=ws&encryption=none",
+      "domain": "oracle.585456.xyz",
+      "verdict": "stable",
+      "peak_mbps": 5.82,
+      "tail_mbps": 3.43,
+      "ping": 297,
+      "cap_mb": null,
+      "timeouts": 4,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@188.114.99.125:443?fp=chrome&host=oracle.585456.xyz&path=%2Foracle-ws&security=tls&sni=oracle.585456.xyz&type=ws&encryption=none",
+      "domain": "oracle.585456.xyz",
+      "verdict": "stable",
+      "peak_mbps": 5.44,
+      "tail_mbps": 3.01,
+      "ping": 402,
       "cap_mb": null,
       "timeouts": 2,
       "charging_axis": "sni_host"
     },
     {
-      "link": "vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@104.16.251.81:443?fp=firefox&host=oracle.585456.xyz&path=%2Foracle-ws&security=tls&sni=oracle.585456.xyz&type=ws&encryption=none",
+      "link": "vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@188.114.99.97:443?fp=chrome&path=%2Foracle-ws&security=tls&sni=oracle.585456.xyz&type=ws&host=oracle.585456.xyz&encryption=none",
       "domain": "oracle.585456.xyz",
       "verdict": "stable",
-      "peak_mbps": 5.35,
-      "tail_mbps": 4.95,
-      "ping": 582,
+      "peak_mbps": 5.27,
+      "tail_mbps": 2.77,
+      "ping": 469,
       "cap_mb": null,
       "timeouts": 2,
       "charging_axis": "sni_host"
     },
     {
-      "link": "vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@162.159.133.138:443?security=tls&type=ws&host=oracle.585456.xyz&path=%2Foracle-ws&sni=oracle.585456.xyz&alpn=http%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0&encryption=none",
+      "link": "vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@104.16.69.205:443?fp=firefox&host=oracle.585456.xyz&path=%2Foracle-ws&security=tls&sni=oracle.585456.xyz&type=ws&encryption=none",
       "domain": "oracle.585456.xyz",
       "verdict": "stable",
-      "peak_mbps": 6.42,
-      "tail_mbps": 4.93,
-      "ping": 544,
-      "cap_mb": null,
-      "timeouts": 2,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@162.159.133.138:443?security=tls&type=ws&host=oracle.585456.xyz&path=%2Foracle-ws&sni=oracle.585456.xyz&alpn=http%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0&headerType=none&encryption=none",
-      "domain": "oracle.585456.xyz",
-      "verdict": "stable",
-      "peak_mbps": 5.85,
-      "tail_mbps": 3.52,
-      "ping": 521,
-      "cap_mb": null,
-      "timeouts": 2,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://ee1075f8-9e83-45d5-969d-8fd7c122d4af@104.16.69.205:443?security=tls&type=ws&host=oracle.585456.xyz&path=%2Foracle-ws&sni=oracle.585456.xyz&alpn=http%2F1.1&fp=hellochrome_120&fm=%7B%22tcp%22%3A+%5B%7B%22type%22%3A+%22merge%22%2C+%22settings%22%3A+%7B%22times%22%3A+100%2C+%22delayMs%22%3A+30%2C+%22maxBytes%22%3A+16384%7D%7D%5D%7D&dialMode=oob.0&headerType=none&encryption=none",
-      "domain": "oracle.585456.xyz",
-      "verdict": "stable",
-      "peak_mbps": 5.74,
-      "tail_mbps": 3.23,
-      "ping": 547,
+      "peak_mbps": 2.31,
+      "tail_mbps": 1.38,
+      "ping": 375,
       "cap_mb": null,
       "timeouts": 2,
       "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 54167,
-    "candidates": 1201,
-    "xray_pass": 178,
+    "raw_links": 53188,
+    "candidates": 1205,
+    "xray_pass": 209,
     "sustained_pass": 6,
-    "best_tail_mbps": 5.96,
+    "best_tail_mbps": 7.79,
     "published": true,
     "sources_ok": 63,
     "sources_total": 60
   },
   "gates": {
-    "104.16.251.81": {
-      "tested": 2,
-      "alive": 2,
-      "best_tail": 5.96,
+    "188.114.98.106": {
+      "tested": 1,
+      "alive": 1,
+      "best_tail": 3.43,
       "unlimited": 0
     },
-    "162.159.133.138": {
-      "tested": 3,
-      "alive": 3,
-      "best_tail": 5.95,
+    "188.114.99.125": {
+      "tested": 2,
+      "alive": 2,
+      "best_tail": 5.54,
       "unlimited": 0
     },
     "104.16.69.205": {
       "tested": 1,
       "alive": 1,
-      "best_tail": 3.23,
+      "best_tail": 1.38,
+      "unlimited": 0
+    },
+    "188.114.99.25": {
+      "tested": 1,
+      "alive": 1,
+      "best_tail": 7.79,
+      "unlimited": 0
+    },
+    "188.114.99.97": {
+      "tested": 1,
+      "alive": 1,
+      "best_tail": 2.77,
       "unlimited": 0
     }
   },
   "sources": {
     "Leon406/SubCrawler@main/sub/share/vless": 20233,
     "LalatinaHub/Mineral@master/result/nodes": 10825,
-    "SoliSpirit/v2ray-configs@main/Protocols/vless.txt": 5454,
-    "SoliSpirit/v2ray-configs@main/all_configs.txt": 5415,
+    "SoliSpirit/v2ray-configs@main/Protocols/vless.txt": 5451,
     "Surfboardv2ray/TGParse@main/splitted/vless": 5369,
+    "SoliSpirit/v2ray-configs@main/all_configs.txt": 5359,
     "xiaoji235/airport-free@main/v2ray.txt": 4593,
-    "looomix/Node-Configs@main/configs/protocols/Vless.txt": 2568,
-    "0xRadikal/Free-v2ray-Configs@main/light/configs.txt": 811,
+    "looomix/Node-Configs@main/configs/protocols/Vless.txt": 2163,
+    "0xRadikal/Free-v2ray-Configs@main/light/configs.txt": 783,
     "MhdiTaheri/V2rayCollector@main/sub/vless": 701,
     "MohammadBahemmat/V2ray-Collector@main/servers/vless_servers.txt": 663,
     "Barabama/FreeNodes@main/nodes/nodev2ray.txt": 590,
-    "ALIILAPRO/v2rayNG-Config@main/sub.txt": 401,
+    "ALIILAPRO/v2rayNG-Config@main/sub.txt": 396,
     "V2RayRoot/V2RayConfig@main/Config/vless.txt": 263,
     "SoliSpirit/v2ray-configs@main/Subscriptions/Sub19.txt": 257,
-    "iboxz/free-v2ray-collector@main/main/vless": 248,
+    "iboxz/free-v2ray-collector@main/main/vless": 255,
     "iboxz/free-v2ray-collector@main/main/vless.txt": 248,
     "splatedk-web/vless-splate-configs-country@main/subscriptions/vless.txt": 219,
     "MatinGhanbari/v2ray-configs@main/subscriptions/v2ray/all_sub.txt": 160,
@@ -2256,7 +2266,7 @@
   },
   "sources_state_stats": {
     "static": 35,
-    "discovered_active": 19,
+    "discovered_active": 20,
     "skipped_dead": 13,
     "revived": 0,
     "total": 60
