@@ -69,56 +69,6 @@ jobs:
           rm -rf xray_tmp Xray-linux-64.zip
           xray version | head -n 2
 
-      # 🥷 تثبيت WARP-Plus بذكاء (جلب الرابط عبر API وفك الضغط إذا لزم)
-      - name: Setup WARP-Plus (Standalone SOCKS5 Proxy)
-        id: warp_setup
-        run: |
-          echo "Fetching latest WARP-Plus release URL from API..."
-          # جلب رابط التحميل الصحيح لأحدث إصدار
-          URL=$(curl -s https://api.github.com/repos/bepass-org/warp-plus/releases/latest | grep "browser_download_url.*linux-amd64" | grep -v "dgst" | cut -d '"' -f 4 | head -n 1)
-          
-          if [ -z "$URL" ]; then
-             echo "❌ Could not find download URL."
-             echo "warp_alive=false" >> $GITHUB_OUTPUT
-             exit 0
-          fi
-          
-          echo "Downloading from: $URL"
-          curl -sL -o warp-asset "$URL"
-          
-          # فحص نوع الملف وتجهيزه
-          if file warp-asset | grep -q "Zip archive"; then
-              unzip -o warp-asset
-              # البحث عن الملف التنفيذي بعد فك الضغط
-              mv *warp-plus* warp-plus 2>/dev/null || true
-          elif file warp-asset | grep -q "ELF"; then
-              mv warp-asset warp-plus
-          else
-              echo "❌ Downloaded file is not a valid binary or zip."
-              echo "warp_alive=false" >> $GITHUB_OUTPUT
-              exit 0
-          fi
-          
-          chmod +x warp-plus
-          
-          # تشغيل WARP-Plus في الخلفية باستخدام خوادم جوجل (--gool)
-          nohup ./warp-plus -b 127.0.0.1:40000 --gool -4 > warp.log 2>&1 &
-          sleep 5
-          
-          echo "Checking WARP-Plus status:"
-          for i in {1..10}; do
-            if curl -x socks5://127.0.0.1:40000 -s https://cloudflare.com/cdn-cgi/trace | grep -q warp=on; then
-               echo "✅ WARP-Plus is running successfully!"
-               echo "warp_alive=true" >> $GITHUB_OUTPUT
-               exit 0
-            fi
-            sleep 2
-          done
-          
-          echo "❌ WARP-Plus failed to connect. The scanner will run WITHOUT WARP."
-          cat warp.log || true
-          echo "warp_alive=false" >> $GITHUB_OUTPUT
-
       - name: Run Scanner
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
@@ -135,8 +85,7 @@ jobs:
           SOURCES_DEAD_REVIVE_DAYS: "14"
           SOURCES_MAX_ACTIVE: "60"
           FORCE_NOTIFY: ${{ github.event.inputs.force_notify || '0' }}
-          # تمرير 1 فقط إذا كان WARP يعمل
-          USE_WARP: ${{ steps.warp_setup.outputs.warp_alive == 'true' && '1' || '0' }}
+          USE_WARP: "0" # 🛑 تم إيقاف WARP نهائياً لأنه محظور من GitHub
         run: python scanner.py
 
       - name: Commit and push updated state
