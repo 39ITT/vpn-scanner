@@ -69,6 +69,21 @@ jobs:
           rm -rf xray_tmp Xray-linux-64.zip
           xray version | head -n 2
 
+      # 🥷 خطوة تثبيت وتشغيل Cloudflare WARP
+      - name: Setup Cloudflare WARP (Trick to bypass CF WAF)
+        run: |
+          curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg | sudo gpg --yes --dearmor --output /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://pkg.cloudflareclient.com/ focal main" | sudo tee /etc/apt/sources.list.d/cloudflare-client.list
+          sudo apt-get update && sudo apt-get install cloudflare-warp -y
+          
+          warp-cli --accept-tos registration new || true
+          warp-cli --accept-tos mode proxy || true
+          warp-cli --accept-tos proxy port 40000 || true
+          warp-cli --accept-tos connect || true
+          sleep 5
+          echo "Checking WARP status:"
+          curl -x socks5://127.0.0.1:40000 -s https://cloudflare.com/cdn-cgi/trace | grep warp || echo "WARP failed to connect, continuing without it."
+
       - name: Run Scanner
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
@@ -85,6 +100,7 @@ jobs:
           SOURCES_DEAD_REVIVE_DAYS: "14"
           SOURCES_MAX_ACTIVE: "60"
           FORCE_NOTIFY: ${{ github.event.inputs.force_notify || '0' }}
+          USE_WARP: "1" # 🥷 تفعيل استخدام WARP في الماسح
         run: python scanner.py
 
       - name: Commit and push updated state
