@@ -1,21 +1,16 @@
-# scanner.py — Oodi Scanner v4.0 (Complete v3.8.1 + TLS Fragmentation + Pages.dev Hunter + HTTP/2)
+# scanner.py — Oodi Scanner v4.0 (HTTP/1.1 Spoofing + Fragment + Pages.dev Hunter)
 import os, re, json, time, random, base64, socket, ipaddress, asyncio, subprocess, urllib.parse, html, sys, traceback, aiohttp
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 
 def _env_int(name, default):
-    try:
-        return int(os.environ.get(name) or default)
-    except ValueError:
-        return default
-
+    try: return int(os.environ.get(name) or default)
+    except ValueError: return default
 
 def _env_float(name, default):
-    try:
-        return float(os.environ.get(name) or default)
-    except ValueError:
-        return default
+    try: return float(os.environ.get(name) or default)
+    except ValueError: return default
 
 
 BOT_TOKEN = (os.environ.get("BOT_TOKEN") or "").strip()
@@ -27,7 +22,6 @@ DIGEST_HOURS = _env_float("DIGEST_HOURS", 1.5)
 FORCE_NOTIFY = _env_int("FORCE_NOTIFY", 0) == 1
 USE_WARP = os.environ.get("USE_WARP") == "1"
 
-# 🚨 تخفيف السرعة لصيد السيرفرات المتوسطة
 MIN_SPEED_MBPS = 1.5
 NO_DEGRADE_RATIO = 0.5
 PUBLISHABLE = ("stable", "unlimited", "candidate", "recovering")
@@ -58,7 +52,6 @@ SOURCES_MAX_ACTIVE = _env_int("SOURCES_MAX_ACTIVE", 60)
 
 FINAL_PING_SLOW_MS = _env_int("FINAL_PING_SLOW_MS", 1500)
 
-# 🚨 زيادة الروابط المتكررة للسيرفرات السريعة
 MAX_PER_BACKEND = _env_int("MAX_PER_BACKEND", 5)
 MAX_PER_UUID = _env_int("MAX_PER_UUID", 5)
 
@@ -72,11 +65,11 @@ SPEED_TEST_URLS = [
     "https://cachefly.cachefly.net/10mb.test",
 ]
 
+# 🥷 1. تغيير الطعم: روابط جوجل وفايرفوكس (لا تحظر جيت هوب)
 PING_CHECK_URLS = (
     "http://www.gstatic.com/generate_204",
-    "http://connectivitycheck.gstatic.com/generate_204",
     "http://detectportal.firefox.com/success.txt",
-    "http://cp.cloudflare.com/generate_204",
+    "http://connectivitycheck.gstatic.com/generate_204",
 )
 
 BASE_TARGETS = [
@@ -850,7 +843,7 @@ def build_stream_settings(net, security, host_hdr, sni, path, service_name="", f
     return stream
 
 
-# 🥷 دالة بناء إعدادات الاتصال (مع حقن تقطيع TLS)
+# 🥷 دالة بناء إعدادات الاتصال (مع حقن تقطيع TLS + التمويه)
 def parse_vless_to_outbounds(link):
     try:
         link = normalize_link_scheme(link); parsed = urllib.parse.urlparse(link)
@@ -864,6 +857,9 @@ def parse_vless_to_outbounds(link):
         pcs = q.get("pcs", [""])[0].strip()
         flow = urllib.parse.unquote(q.get("flow", [""])[0]).strip()
         alpn_raw = q.get("alpn", [""])[0]; alpn = [a.strip() for a in urllib.parse.unquote(alpn_raw).split(",") if a.strip()] if alpn_raw else None
+        
+        # 🥷 إجبار بصمة كروم
+        if fp not in ("chrome", "firefox", "safari"): fp = "chrome"
         stream = build_stream_settings(net, sec, host_hdr, sni, path, service_name, fp, alpn, allow_insecure, mode, pcs)
         if not stream: return None
         user = {"id": parsed.username, "encryption": "none"}
@@ -893,7 +889,7 @@ def parse_vless_to_outbounds(link):
     except Exception: return None
 
 
-# 🥷 دالة الفحص (باستخدام HTTP/2 و Headers حقيقية)
+# 🥷 2. التمويه: HTTP/1.1 + Headers حقيقية + تقطيع
 async def test_ping_only(link, local_port, semaphore):
     async with semaphore:
         outbounds = parse_vless_to_outbounds(link)
@@ -911,12 +907,14 @@ async def test_ping_only(link, local_port, semaphore):
             for test_url in PING_CHECK_URLS:
                 start = time.perf_counter()
                 try:
-                    # 🥷 التمويه: HTTP/2 + Headers حقيقية
+                    # 🥷 استخدام --http1.1 و User-Agent حقيقي
                     curl = await asyncio.create_subprocess_exec(
-                        "curl", "-s", "-k", "--http2", "-o", "/dev/null", "-w", "%{http_code}",
-                        "-H", "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
-                        "-H", "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
-                        "-H", "Accept-Language: en-US,en;q=0.9",
+                        "curl", "-s", "-k", "--http1.1", "-o", "/dev/null", "-w", "%{http_code}",
+                        "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+                        "-H", "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+                        "-H", "Accept-Language: en-US,en;q=0.5",
+                        "-H", "Connection: keep-alive",
+                        "-H", "Upgrade-Insecure-Requests: 1",
                         "--socks5-hostname", f"127.0.0.1:{local_port}", "--max-time", "7", test_url,
                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
                     stdout, _ = await curl.communicate()
@@ -973,9 +971,8 @@ async def sustained_test(link, local_port, semaphore, samples_n=8, chunk_mb=6):
             await asyncio.sleep(0.6)
             if proc.returncode is not None: return None
             try:
-                # 🥷 التمويه في قياس البينج أيضاً
                 curl_ping = await asyncio.create_subprocess_exec(
-                    "curl", "-s", "-k", "--http2", "-A", UA, "-o", "/dev/null", "-w", "%{time_total}",
+                    "curl", "-s", "-k", "--http1.1", "-A", UA, "-o", "/dev/null", "-w", "%{time_total}",
                     "--socks5-hostname", f"127.0.0.1:{local_port}", "--max-time", "4", "http://cp.cloudflare.com/generate_204",
                     stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
                 out_ping, _ = await curl_ping.communicate()
@@ -988,7 +985,7 @@ async def sustained_test(link, local_port, semaphore, samples_n=8, chunk_mb=6):
             for idx in range(samples_n):
                 url = SPEED_TEST_URLS[(local_port + idx) % len(SPEED_TEST_URLS)]
                 curl = await asyncio.create_subprocess_exec(
-                    "curl", "-s", "-L", "-k", "--http2", "-A", UA,
+                    "curl", "-s", "-L", "-k", "--http1.1", "-A", UA,
                     "-H", f"Range: bytes=0-{expected - 1}",
                     "-o", "/dev/null", "-w", "%{http_code}:%{size_download}:%{speed_download}",
                     "--socks5-hostname", f"127.0.0.1:{local_port}", "--max-time", "10", url,
