@@ -5,18 +5,10 @@ on:
     - cron: "0 */2 * * *"
   workflow_dispatch:
     inputs:
-      mode:
-        description: "Scan mode"
-        required: false
-        default: "three_domains"
-      custom_ip:
-        description: "Custom IP or domain"
-        required: false
-        default: ""
       force_notify:
-        description: "Force Telegram notification (1 = send even if within DIGEST_HOURS)"
+        description: "Force Telegram notification (1 = send)"
         required: false
-        default: "0"
+        default: "1"
 
 permissions:
   contents: write
@@ -52,9 +44,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install aiohttp==3.10.11
 
-      - name: Syntax check
-        run: python -m py_compile scanner.py
-
       - name: Download and verify Xray
         run: |
           set -euo pipefail
@@ -74,18 +63,8 @@ jobs:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           ADMIN_ID: ${{ secrets.ADMIN_ID }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SCAN_MODE: ${{ github.event.inputs.mode || 'three_domains' }}
-          CUSTOM_IP: ${{ github.event.inputs.custom_ip || '' }}
           DIGEST_HOURS: "2"
-          MAX_GH_PING_MS: "1500"
-          WALL_BUDGET: "21000"
-          CF_PREFILTER_SECONDS: "3600"
-          SOURCES_DISCOVERY_INTERVAL: "6"
-          SOURCES_DEAD_FAIL_STREAK: "5"
-          SOURCES_DEAD_REVIVE_DAYS: "14"
-          SOURCES_MAX_ACTIVE: "60"
-          FORCE_NOTIFY: ${{ github.event.inputs.force_notify || '0' }}
-          USE_WARP: "0" # 🛑 تم إيقاف WARP نهائياً لأنه محظور من GitHub
+          FORCE_NOTIFY: ${{ github.event.inputs.force_notify || '1' }}
         run: python scanner.py
 
       - name: Commit and push updated state
@@ -93,7 +72,7 @@ jobs:
         env:
           PUSH_TOKEN: ${{ secrets.GH_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
-          rm -f xray geoip.dat geosite.dat Xray-linux-64.zip warp-plus warp.log warp-asset
+          rm -f xray geoip.dat geosite.dat Xray-linux-64.zip
           rm -rf xray_tmp
           git config user.name "scanner-bot"
           git config user.email "bot@local"
@@ -109,5 +88,5 @@ jobs:
             echo "No state changes to commit."
             exit 0
           fi
-          git commit -m "Update scanner state and subscriptions [skip ci]"
+          git commit -m "Update scanner state [skip ci]"
           git push origin HEAD:main || git push --force-with-lease origin HEAD:main
