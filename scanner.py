@@ -1,4 +1,4 @@
-# scanner.py — Oodi Scanner v3.8.1 (WARP Injector & TLS Fragmentation Bypass)
+# scanner.py — Oodi Scanner v4.0 (Complete v3.8.1 + TLS Fragmentation + Pages.dev Hunter + HTTP/2)
 import os, re, json, time, random, base64, socket, ipaddress, asyncio, subprocess, urllib.parse, html, sys, traceback, aiohttp
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -27,8 +27,8 @@ DIGEST_HOURS = _env_float("DIGEST_HOURS", 1.5)
 FORCE_NOTIFY = _env_int("FORCE_NOTIFY", 0) == 1
 USE_WARP = os.environ.get("USE_WARP") == "1"
 
-# 🚨 رفعنا الحد الأدنى للسرعة لرفض السيرفرات البطيئة
-MIN_SPEED_MBPS = 3.0
+# 🚨 تخفيف السرعة لصيد السيرفرات المتوسطة
+MIN_SPEED_MBPS = 1.5
 NO_DEGRADE_RATIO = 0.5
 PUBLISHABLE = ("stable", "unlimited", "candidate", "recovering")
 
@@ -48,7 +48,7 @@ SUB_DIR = "sub"
 CUSTOM_REMARK = "Oodi"
 
 STICKY_BONUS = 1.15
-MAX_GH_PING_MS = _env_int("MAX_GH_PING_MS", 600)
+MAX_GH_PING_MS = _env_int("MAX_GH_PING_MS", 1500)
 CF_PREFILTER_SECONDS = _env_int("CF_PREFILTER_SECONDS", 120)
 STATS_KEEP_RUNS = 300
 SOURCES_DISCOVERY_INTERVAL = _env_int("SOURCES_DISCOVERY_INTERVAL", 6)
@@ -56,10 +56,11 @@ SOURCES_DEAD_REVIVE_DAYS = _env_int("SOURCES_DEAD_REVIVE_DAYS", 14)
 SOURCES_DEAD_FAIL_STREAK = _env_int("SOURCES_DEAD_FAIL_STREAK", 5)
 SOURCES_MAX_ACTIVE = _env_int("SOURCES_MAX_ACTIVE", 60)
 
-FINAL_PING_SLOW_MS = _env_int("FINAL_PING_SLOW_MS", 900)
+FINAL_PING_SLOW_MS = _env_int("FINAL_PING_SLOW_MS", 1500)
 
-MAX_PER_BACKEND = _env_int("MAX_PER_BACKEND", 2)
-MAX_PER_UUID = _env_int("MAX_PER_UUID", 2)
+# 🚨 زيادة الروابط المتكررة للسيرفرات السريعة
+MAX_PER_BACKEND = _env_int("MAX_PER_BACKEND", 5)
+MAX_PER_UUID = _env_int("MAX_PER_UUID", 5)
 
 STALE_LINK_HOURS = _env_int("STALE_LINK_HOURS", 36)
 LINK_HEALTH_KEEP_DAYS = _env_int("LINK_HEALTH_KEEP_DAYS", 7)
@@ -71,7 +72,6 @@ SPEED_TEST_URLS = [
     "https://cachefly.cachefly.net/10mb.test",
 ]
 
-# 🥷 تغيير روابط الفحص لتجنب حظر كلاودفلير لشبكات جيت هوب
 PING_CHECK_URLS = (
     "http://www.gstatic.com/generate_204",
     "http://connectivitycheck.gstatic.com/generate_204",
@@ -153,9 +153,10 @@ BLOCKED_ASNS = {
     "49666", "51074", "43754", "25184",
 }
 
+# 🥷 إزالة صفحات pages.dev من الحظر
 BLOCKED_BACKEND_SUFFIXES = (
-    ".workers.dev", ".kdns.fr", ".cfd.tel", ".customers.00-01.net",
-    ".ir", ".ru", ".cn", ".netvia.ir", ".pages.dev",
+    ".kdns.fr", ".cfd.tel", ".customers.00-01.net",
+    ".ir", ".ru", ".cn", ".netvia.ir",
     ".ccwu.cc", ".0x.cc", ".loca.lt", ".serveo.net", ".trycloudflare.com", ".ngrok.io",
 )
 
@@ -849,6 +850,7 @@ def build_stream_settings(net, security, host_hdr, sni, path, service_name="", f
     return stream
 
 
+# 🥷 دالة بناء إعدادات الاتصال (مع حقن تقطيع TLS)
 def parse_vless_to_outbounds(link):
     try:
         link = normalize_link_scheme(link); parsed = urllib.parse.urlparse(link)
@@ -868,29 +870,18 @@ def parse_vless_to_outbounds(link):
         if flow: user["flow"] = flow
         outbound = {"tag": "proxy", "protocol": "vless", "settings": {"vnext": [{"address": parsed.hostname, "port": int(parsed.port or 443), "users": [user]}]}, "streamSettings": stream}
         extra_outbounds = []
-        fm_raw = q.get("fm", [""])[0]
-        if fm_raw:
-            try:
-                fm_obj = json.loads(urllib.parse.unquote(fm_raw))
-                tcp_rules = fm_obj.get("tcp") or []
-                for rule in tcp_rules:
-                    if rule.get("type") == "fragment":
-                        st = rule.get("settings") or {}
-                        lengths = st.get("lengths") or []
-                        delays = st.get("delays") or []
-                        frag_cfg = {"packets": st.get("packets", "tlshello")}
-                        if len(lengths) >= 2: frag_cfg["length"] = f"{lengths[0]}-{lengths[1]}"
-                        if len(delays) >= 2: frag_cfg["interval"] = f"{delays[0]}-{delays[1]}"
-                        elif len(delays) == 1: frag_cfg["interval"] = str(delays[0])
-                        outbound["streamSettings"]["sockopt"] = {"dialerProxy": "frag-out"}
-                        extra_outbounds.append({"tag": "frag-out", "protocol": "freedom", "settings": {"fragment": frag_cfg}})
-                        break
-            except Exception: pass
-            
-        # 🥷 إجبار Xray على استخدام نفق WARP إذا كان متاحاً
+        
+        # 🥷 تقطيع TLS الإجباري لكسر حظر كلاودفلير
+        if "sockopt" not in outbound["streamSettings"]: outbound["streamSettings"]["sockopt"] = {}
+        outbound["streamSettings"]["sockopt"]["dialerProxy"] = "frag-out"
+        extra_outbounds.append({
+            "tag": "frag-out", 
+            "protocol": "freedom", 
+            "settings": {"fragment": {"packets": "tlshello", "length": "1-3", "interval": "5-10"}}
+        })
+
+        # دعم WARP إذا كان مفعلاً
         if USE_WARP:
-            if "streamSettings" not in outbound: outbound["streamSettings"] = {}
-            if "sockopt" not in outbound["streamSettings"]: outbound["streamSettings"]["sockopt"] = {}
             outbound["streamSettings"]["sockopt"]["dialerProxy"] = "warp"
             extra_outbounds.append({
                 "tag": "warp",
@@ -902,11 +893,11 @@ def parse_vless_to_outbounds(link):
     except Exception: return None
 
 
+# 🥷 دالة الفحص (باستخدام HTTP/2 و Headers حقيقية)
 async def test_ping_only(link, local_port, semaphore):
     async with semaphore:
         outbounds = parse_vless_to_outbounds(link)
-        if not outbounds:
-            return {"ok": False, "reason": "parse"}
+        if not outbounds: return {"ok": False, "reason": "parse"}
             
         cfg_path = f"/tmp/xray_p_{local_port}.json"
         with open(cfg_path, "w") as f:
@@ -915,27 +906,25 @@ async def test_ping_only(link, local_port, semaphore):
         proc = await asyncio.create_subprocess_exec("./xray", "run", "-config", cfg_path, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         try:
             await asyncio.sleep(0.8)
-            if proc.returncode is not None:
-                return {"ok": False, "reason": "xray_crash"}
-            pings = []
-            last_code = None
+            if proc.returncode is not None: return {"ok": False, "reason": "xray_crash"}
+            pings = []; last_code = None
             for test_url in PING_CHECK_URLS:
                 start = time.perf_counter()
                 try:
-                    # 🥷 التمويه: استخدام User-Agent حقيقي وإجبار HTTP/1.1
+                    # 🥷 التمويه: HTTP/2 + Headers حقيقية
                     curl = await asyncio.create_subprocess_exec(
-                        "curl", "-s", "-k", "--http1.1", "-o", "/dev/null", "-w", "%{http_code}",
-                        "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+                        "curl", "-s", "-k", "--http2", "-o", "/dev/null", "-w", "%{http_code}",
+                        "-H", "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
+                        "-H", "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
+                        "-H", "Accept-Language: en-US,en;q=0.9",
                         "--socks5-hostname", f"127.0.0.1:{local_port}", "--max-time", "7", test_url,
                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
                     stdout, _ = await curl.communicate()
                     code = stdout.decode().strip()
                     last_code = code
-                    if code in ("200", "204"):
-                        pings.append(int((time.perf_counter() - start) * 1000))
+                    if code in ("200", "204"): pings.append(int((time.perf_counter() - start) * 1000))
                 except Exception: continue
-            if pings:
-                return {"ok": True, "config": link, "ping": min(pings), "net": get_link_net_type(link)}
+            if pings: return {"ok": True, "config": link, "ping": min(pings), "net": get_link_net_type(link)}
             return {"ok": False, "reason": f"http_{last_code or 'noresp'}"}
         except Exception: return {"ok": False, "reason": "exception"}
         finally:
@@ -984,10 +973,10 @@ async def sustained_test(link, local_port, semaphore, samples_n=8, chunk_mb=6):
             await asyncio.sleep(0.6)
             if proc.returncode is not None: return None
             try:
+                # 🥷 التمويه في قياس البينج أيضاً
                 curl_ping = await asyncio.create_subprocess_exec(
-                    "curl", "-s", "-k", "--http1.1", "-A", UA, "-o", "/dev/null", "-w", "%{time_total}",
-                    "--socks5-hostname", f"127.0.0.1:{local_port}", "--max-time", "4",
-                    "http://cp.cloudflare.com/generate_204",
+                    "curl", "-s", "-k", "--http2", "-A", UA, "-o", "/dev/null", "-w", "%{time_total}",
+                    "--socks5-hostname", f"127.0.0.1:{local_port}", "--max-time", "4", "http://cp.cloudflare.com/generate_204",
                     stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
                 out_ping, _ = await curl_ping.communicate()
                 if out_ping:
@@ -999,7 +988,7 @@ async def sustained_test(link, local_port, semaphore, samples_n=8, chunk_mb=6):
             for idx in range(samples_n):
                 url = SPEED_TEST_URLS[(local_port + idx) % len(SPEED_TEST_URLS)]
                 curl = await asyncio.create_subprocess_exec(
-                    "curl", "-s", "-L", "-k", "--http1.1", "-A", UA,
+                    "curl", "-s", "-L", "-k", "--http2", "-A", UA,
                     "-H", f"Range: bytes=0-{expected - 1}",
                     "-o", "/dev/null", "-w", "%{http_code}:%{size_download}:%{speed_download}",
                     "--socks5-hostname", f"127.0.0.1:{local_port}", "--max-time", "10", url,
@@ -1277,6 +1266,28 @@ async def discover_channels(session, base=None, expand=40, min_links=5):
     cache_save(CHANNEL_CACHE_PATH, channels)
     return channels
 
+# 🥷 دالة صيد سيرفرات pages.dev الجديدة
+async def hunt_pages_dev(session):
+    print("[hunter] جاري البحث عن أحدث سيرفرات pages.dev عبر GitHub API...")
+    headers = {"User-Agent": "Mozilla/5.0", "Accept": "application/vnd.github+json"}
+    if GH_TOKEN: headers["Authorization"] = f"Bearer {GH_TOKEN}"
+    links = set()
+    try:
+        url = "https://api.github.com/search/code?q=pages.dev+vless+extension:txt&sort=indexed&order=desc&per_page=10"
+        async with session.get(url, headers=headers, timeout=aiohttp.ClientTimeout(total=10)) as r:
+            if r.status == 200:
+                data = await r.json()
+                for item in data.get("items", []):
+                    raw_url = item.get("html_url", "").replace("github.com", "raw.githubusercontent.com").replace("/blob/", "/")
+                    if raw_url:
+                        async with session.get(raw_url, timeout=aiohttp.ClientTimeout(total=10)) as tr:
+                            if tr.status == 200:
+                                text = await tr.text()
+                                links.update(extract_vless(text))
+    except Exception as e:
+        print(f"[hunter] فشل الصيد: {e}", file=sys.stderr)
+    print(f"[hunter] تم صيد {len(links)} رابط من pages.dev")
+    return links
 
 async def fetch_all_sources(active_sources, sources_state):
     links = set(); sources_ok = 0; per_source = {}
@@ -1334,6 +1345,10 @@ async def fetch_all_sources(active_sources, sources_state):
                 if isinstance(r, list) and r:
                     links.update(r); sources_ok += 1
                     per_source[source_label(u)] = len(r)
+
+        # 🚨 استدعاء دالة صيد pages.dev
+        hunted_links = await hunt_pages_dev(session)
+        links.update(hunted_links)
 
     return list(links), sources_ok, per_source, {"failed": failed, "mirror_ok": len(recovered)}
 
