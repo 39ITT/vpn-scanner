@@ -3,19 +3,38 @@
     {
       "type": "vless",
       "tag": "Oodi_1",
-      "server": "parliament.iq",
-      "server_port": 443,
-      "uuid": "4fd74e20-2a1d-4b9b-9f79-25dc03bf5d98",
+      "server": "173.245.49.220",
+      "server_port": 2083,
+      "uuid": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
       "tls": {
         "enabled": true,
-        "server_name": "n8.20260926-0x.ccwu.cc",
+        "server_name": "site.check-looks.space",
         "insecure": false
       },
       "transport": {
-        "type": "httpupgrade",
-        "path": "/f9NuQ2cBp9yJekL",
+        "type": "ws",
+        "path": "/?TELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI?ed=2560",
         "headers": {
-          "Host": "n8.20260926-0x.ccwu.cc"
+          "Host": "site.check-looks.space"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "Oodi_2",
+      "server": "104.16.218.141",
+      "server_port": 2083,
+      "uuid": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
+      "tls": {
+        "enabled": true,
+        "server_name": "site.check-looks.space",
+        "insecure": false
+      },
+      "transport": {
+        "type": "ws",
+        "path": "/",
+        "headers": {
+          "Host": "site.check-looks.space"
         }
       }
     }

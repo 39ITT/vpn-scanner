@@ -1,17 +1,31 @@
 proxies:
   - name: "Oodi_1"
     type: vless
-    server: parliament.iq
-    port: 443
-    uuid: 4fd74e20-2a1d-4b9b-9f79-25dc03bf5d98
+    server: 173.245.49.220
+    port: 2083
+    uuid: bd6c11e0-0233-4fb1-ba97-8d5f16d7155f
     tls: true
     udp: true
     skip-cert-verify: true
-    servername: "n8.20260926-0x.ccwu.cc"
+    servername: "site.check-looks.space"
     client-fingerprint: chrome
-    alpn: [http/1.1]
-    network: httpupgrade
-    http-upgrade-opts:
-      path: "/f9NuQ2cBp9yJekL"
+    network: ws
+    ws-opts:
+      path: "/?TELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI?ed=2560"
       headers:
-        Host: "n8.20260926-0x.ccwu.cc"
+        Host: "site.check-looks.space"
+  - name: "Oodi_2"
+    type: vless
+    server: 104.16.218.141
+    port: 2083
+    uuid: bd6c11e0-0233-4fb1-ba97-8d5f16d7155f
+    tls: true
+    udp: true
+    skip-cert-verify: true
+    servername: "site.check-looks.space"
+    client-fingerprint: chrome
+    network: ws
+    ws-opts:
+      path: "/"
+      headers:
+        Host: "site.check-looks.space"
