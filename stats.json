@@ -3881,9 +3881,24 @@
       "published_best_tail_mbps": 23.81,
       "notified": true,
       "failed_sources": 17
+    },
+    {
+      "ts": "2026-12-12T11:10:59Z",
+      "sources_ok": 68,
+      "sources_total": 60,
+      "raw_links": 52549,
+      "candidates": 1202,
+      "xray_pass": 56,
+      "sustained_pass": 0,
+      "wall_seconds": 615,
+      "best_tail_mbps": 0,
+      "published": false,
+      "published_best_tail_mbps": 23.81,
+      "notified": true,
+      "failed_sources": 17
     }
   ],
-  "counter": 61,
+  "counter": 62,
   "link_health": {
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@twitter.com:2083?path=%2F%3FTelegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET&security=tls&encryption=none&host=site.check-looks.space&fp=ios&type=ws&sni=site.check-looks.space": {
       "last_ok": "2026-12-11T18:54:23Z"
@@ -4870,7 +4885,7 @@
       "last_ok": "2026-12-12T03:08:29Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.16.218.141:2083?Telegram=%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad&encryption=none&security=tls&sni=site.check-looks.space&fp=chrome&type=ws&host=site.check-looks.space&path=%2F": {
-      "last_ok": "2026-12-12T09:14:37Z"
+      "last_ok": "2026-12-12T11:09:46Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.17.134.150:2083?sni=site.check-looks.space&type=ws&encryption=none&path=%2F%3FTelegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET&host=site.check-looks.space&fp=chrome&security=tls&insecure=0": {
       "last_ok": "2026-12-12T03:08:29Z"
@@ -4945,7 +4960,7 @@
       "last_ok": "2026-12-12T03:08:29Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@173.245.49.220:2083?path=%2F%3FTELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI%3Fed%3D2560&security=tls&encryption=none&insecure=0&host=site.check-looks.space&type=ws&sni=site.check-looks.space&fp=chrome": {
-      "last_ok": "2026-12-12T09:14:37Z"
+      "last_ok": "2026-12-12T11:09:46Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.18.81.122:2083?security=tls&fp=chrome&sni=site.check-looks.space&type=ws&headerType=none&host=site.check-looks.space&path=%2F%3FTELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI%3Fed%3D2560&encryption=none": {
       "last_ok": "2026-12-12T03:08:29Z"
@@ -5248,10 +5263,10 @@
       "last_ok": "2026-12-12T09:14:37Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.16.80.58:2083?Telegram=%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad&security=tls&type=ws&host=site.check-looks.space&sni=site.check-looks.space&fp=chrome&path=%2F&encryption=none": {
-      "last_ok": "2026-12-12T09:14:37Z"
+      "last_ok": "2026-12-12T11:09:46Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@162.159.241.182:2083?path=%2F%3FTELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI%3Fed%3D2560&security=tls&encryption=none&insecure=0&host=site.check-looks.space&fp=chrome&type=ws&sni=site.check-looks.space": {
-      "last_ok": "2026-12-12T09:14:37Z"
+      "last_ok": "2026-12-12T11:09:46Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@188.114.98.160:2083?path=%2F&security=tls&encryption=none&insecure=0&host=site.check-looks.space&fp=chrome&type=ws&sni=site.check-looks.space": {
       "last_ok": "2026-12-12T09:14:37Z"
@@ -5293,7 +5308,7 @@
       "last_ok": "2026-12-12T09:14:37Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.17.212.52:2083?security=tls&type=ws&host=site.check-looks.space&sni=site.check-looks.space&fp=chrome&path=%2F&encryption=none": {
-      "last_ok": "2026-12-12T09:14:37Z"
+      "last_ok": "2026-12-12T11:09:46Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.16.80.58:2083?path=%2F&security=tls&alpn=http%2F1.1&encryption=none&insecure=0&host=site.check-looks.space&fp=chrome&type=ws&sni=site.check-looks.space": {
       "last_ok": "2026-12-12T09:14:37Z"
@@ -5302,7 +5317,7 @@
       "last_ok": "2026-12-12T09:14:37Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@188.114.98.160:2083?path=%2F&security=tls&alpn=http%2F1.1&encryption=none&insecure=0&host=site.check-looks.space&fp=chrome&type=ws&sni=site.check-looks.space": {
-      "last_ok": "2026-12-12T09:14:37Z"
+      "last_ok": "2026-12-12T11:09:46Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.16.80.58:2083?security=tls&encryption=none&insecure=0&type=ws&sni=site.check-looks.space&host=site.check-looks.space&path=%2F&fp=chrome": {
       "last_ok": "2026-12-12T09:14:37Z"
@@ -5320,7 +5335,7 @@
       "last_ok": "2026-12-12T09:14:37Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@188.114.98.160:2083?path=%2F&security=tls&encryption=none&insecure=0&host=site.check-looks.space&type=ws&sni=site.check-looks.space&fp=chrome": {
-      "last_ok": "2026-12-12T09:14:37Z"
+      "last_ok": "2026-12-12T11:09:46Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.16.80.58:2083?security=tls&type=ws&path=%2F&host=site.check-looks.space&packetEncoding=xudp&sni=site.check-looks.space&fp=edge&encryption=none": {
       "last_ok": "2026-12-12T09:14:37Z"
@@ -5353,13 +5368,13 @@
       "last_ok": "2026-12-12T09:14:37Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@173.245.49.80:2083?type=ws&security=tls&sni=site.check-looks.space&host=site.check-looks.space&path=%2F&encryption=none&fp=chrome": {
-      "last_ok": "2026-12-12T09:14:37Z"
+      "last_ok": "2026-12-12T11:09:46Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.17.43.106:2083?path=%2F&security=tls&encryption=none&insecure=0&host=site.check-looks.space&fp=chrome&type=ws&sni=site.check-looks.space": {
       "last_ok": "2026-12-12T09:14:37Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@173.245.49.80:2083?security=tls&type=ws&host=site.check-looks.space&sni=site.check-looks.space&fp=chrome&path=%2F&encryption=none": {
-      "last_ok": "2026-12-12T09:14:37Z"
+      "last_ok": "2026-12-12T11:09:46Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@188.114.98.160:2083?security=tls&type=ws&host=site.check-looks.space&sni=site.check-looks.space&fp=chrome&path=%2F&encryption=none": {
       "last_ok": "2026-12-12T09:14:37Z"
@@ -5380,7 +5395,145 @@
       "last_ok": "2026-12-12T09:14:37Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.17.212.52:2083?security=tls&type=ws&path=%2F&host=site.check-looks.space&packetEncoding=xudp&sni=site.check-looks.space&fp=edge&encryption=none": {
-      "last_ok": "2026-12-12T09:14:37Z"
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@188.114.98.160:2083?security=tls&encryption=none&insecure=0&type=ws&sni=site.check-looks.space&host=site.check-looks.space&path=%2F&fp=chrome": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@173.245.49.130:2083?security=tls&encryption=none&insecure=0&host=site.check-looks.space&fp=chrome&type=ws&sni=site.check-looks.space&path=%2F": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@172.67.66.172:2083?security=tls&fp=chrome&sni=site.check-looks.space&type=ws&headerType=none&host=site.check-looks.space&path=%2F%3FTELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI%3Fed%3D2560&encryption=none": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@162.159.241.182:2083?security=tls&fp=chrome&sni=site.check-looks.space&type=ws&headerType=none&host=site.check-looks.space&path=%2F&encryption=none": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@162.159.241.182:2083?security=tls&encryption=none&insecure=0&host=site.check-looks.space&fp=chrome&type=ws&sni=site.check-looks.space&path=%2F": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@162.159.230.156:2083?path=%2F%3FTelegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET&security=tls&encryption=none&insecure=0&host=site.check-looks.space&fp=chrome&type=ws&sni=site.check-looks.space": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@188.114.98.160:2083?path=%2F%3FTELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI%3Fed%3D2560&security=tls&encryption=none&insecure=0&host=site.check-looks.space&type=ws&sni=site.check-looks.space&fp=chrome": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@173.245.49.130:2083?security=tls&type=ws&host=site.check-looks.space&sni=site.check-looks.space&fp=chrome&path=%2F&encryption=none": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.17.212.52:2083?sni=site.check-looks.space&type=ws&encryption=none&path=%2F%3FTelegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET&host=site.check-looks.space&fp=chrome&security=tls&insecure=0": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.16.80.58:2083?path=%2F%3FTELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI%3Fed%3D512&security=tls&encryption=none&insecure=0&host=site.check-looks.space&type=ws&sni=site.check-looks.space&fp=chrome": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@173.245.49.80:2083?security=tls&type=ws&path=%2F&host=site.check-looks.space&packetEncoding=xudp&sni=site.check-looks.space&fp=edge&encryption=none": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@188.114.98.202:2083?path=%2F%3FTelegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET&security=tls&encryption=none&insecure=0&host=site.check-looks.space&fp=chrome&type=ws&sni=site.check-looks.space": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@188.114.98.202:2083?encryption=none&security=tls&sni=site.check-looks.space&fp=chrome&type=ws&host=site.check-looks.space&path=%2F": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@162.159.253.29:2083?security=tls&encryption=none&insecure=0&host=site.check-looks.space&fp=chrome&type=ws&sni=site.check-looks.space&path=%2F": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@162.159.230.156:2083?security=tls&type=ws&path=%2F&host=site.check-looks.space&packetEncoding=xudp&sni=site.check-looks.space&fp=edge&encryption=none": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@172.67.66.172:2083?path=%2F&security=tls&encryption=none&insecure=0&host=site.check-looks.space&type=ws&sni=site.check-looks.space&fp=chrome": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@162.159.253.29:2083?sni=site.check-looks.space&type=ws&encryption=none&path=%2F%3FTelegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET&host=site.check-looks.space&fp=chrome&security=tls&insecure=0": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@173.245.49.130:2083?path=%2F&security=tls&encryption=none&insecure=0&host=site.check-looks.space&type=ws&sni=site.check-looks.space&fp=chrome": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@172.67.66.172:2083?security=tls&type=ws&host=site.check-looks.space&sni=site.check-looks.space&fp=chrome&path=%2F&encryption=none": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://a521e547-0a42-48cd-96df-1d366585e303@188.114.98.202:443?encryption=none&security=tls&sni=n2.w-9.de5.net&alpn=h3&type=xhttp&host=n2.w-9.de5.net&path=%2FhrdWLLa0AEM2Z8TnfVX2o&mode=auto&fp=chrome": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@162.159.253.29:2083?security=tls&fp=chrome&sni=site.check-looks.space&type=ws&headerType=none&host=site.check-looks.space&path=%2F%3FTELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI%3Fed%3D2560&encryption=none": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@173.245.49.80:2083?path=%2F&security=tls&encryption=none&insecure=0&host=site.check-looks.space&fp=chrome&type=ws&sni=site.check-looks.space": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@162.159.253.29:2083?security=tls&type=ws&host=site.check-looks.space&sni=site.check-looks.space&fp=chrome&path=%2F&encryption=none": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@162.159.241.182:2083?path=%2F%3FTELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI%3Fed%3D2560&security=tls&encryption=none&insecure=0&host=site.check-looks.space&type=ws&sni=site.check-looks.space&fp=chrome": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.17.212.52:2083?path=%2F&security=tls&encryption=none&insecure=0&host=site.check-looks.space&fp=chrome&type=ws&sni=site.check-looks.space": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@188.114.98.202:2083?security=tls&type=ws&path=%2F&host=site.check-looks.space&packetEncoding=xudp&sni=site.check-looks.space&fp=edge&encryption=none": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@188.114.98.202:2083?security=tls&sni=site.check-looks.space&type=ws&headerType=none&host=site.check-looks.space&path=%2F&encryption=none&fp=chrome": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@188.114.98.202:2083?path=%2F%3FTELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI%3Fed%3D512&security=tls&encryption=none&insecure=0&host=site.check-looks.space&type=ws&sni=site.check-looks.space&fp=chrome": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@162.159.230.156:2083?fp=edge&host=site.check-looks.space&path=%2F&security=tls&sni=site.check-looks.space&type=ws&encryption=none": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.17.212.52:2083?security=tls&encryption=none&insecure=0&host=site.check-looks.space&fp=chrome&type=ws&sni=site.check-looks.space&path=%2F": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.16.80.58:2083?fp=edge&host=site.check-looks.space&path=%2F&security=tls&sni=site.check-looks.space&type=ws&encryption=none": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@162.159.230.156:2083?security=tls&sni=site.check-looks.space&type=ws&headerType=none&host=site.check-looks.space&path=%2F&encryption=none&fp=chrome": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@162.159.241.182:2083?security=tls&sni=site.check-looks.space&type=ws&headerType=none&host=site.check-looks.space&path=%2F&encryption=none&fp=chrome": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.16.80.58:2083?security=tls&type=ws&host=site.check-looks.space&sni=site.check-looks.space&fp=chrome&path=%2F&encryption=none": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@162.159.241.182:2083?path=%2F&security=tls&encryption=none&insecure=0&host=site.check-looks.space&fp=chrome&type=ws&sni=site.check-looks.space": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@173.245.49.130:2083?type=ws&security=tls&sni=site.check-looks.space&host=site.check-looks.space&path=%2F&encryption=none&fp=chrome": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@162.159.241.182:2083?fp=edge&host=site.check-looks.space&path=%2F&security=tls&sni=site.check-looks.space&type=ws&encryption=none": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@173.245.49.80:2083?security=tls&sni=site.check-looks.space&type=ws&headerType=none&host=site.check-looks.space&path=%2F&encryption=none&fp=chrome": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@172.67.66.172:2083?security=tls&fp=chrome&sni=site.check-looks.space&type=ws&headerType=none&host=site.check-looks.space&path=%2F&encryption=none": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@173.245.49.130:2083?security=tls&fp=chrome&sni=site.check-looks.space&type=ws&headerType=none&host=site.check-looks.space&path=%2F%3FTELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI%3Fed%3D2560&encryption=none": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@162.159.253.29:2083?path=%2F&security=tls&encryption=none&insecure=0&host=site.check-looks.space&fp=chrome&type=ws&sni=site.check-looks.space": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@162.159.253.29:2083?fp=edge&host=site.check-looks.space&path=%2F&security=tls&sni=site.check-looks.space&type=ws&encryption=none": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@188.114.98.202:2083?security=tls&fp=chrome&sni=site.check-looks.space&type=ws&headerType=none&host=site.check-looks.space&path=%2F%3FTELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI%3Fed%3D2560&encryption=none": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@172.67.66.172:2083?path=%2F%3FTELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI%3Fed%3D2560&security=tls&encryption=none&insecure=0&host=site.check-looks.space&type=ws&sni=site.check-looks.space&fp=chrome": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@173.245.49.130:2083?Telegram=%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad&security=tls&type=ws&host=site.check-looks.space&sni=site.check-looks.space&fp=chrome&path=%2F&encryption=none": {
+      "last_ok": "2026-12-12T11:09:46Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@173.245.49.130:2083?path=%2F&security=tls&alpn=http%2F1.1&encryption=none&insecure=0&host=site.check-looks.space&fp=chrome&type=ws&sni=site.check-looks.space": {
+      "last_ok": "2026-12-12T11:09:46Z"
     }
   }
 }
