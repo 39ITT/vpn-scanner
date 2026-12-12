@@ -69,42 +69,42 @@ jobs:
           rm -rf xray_tmp Xray-linux-64.zip
           xray version | head -n 2
 
-      # 🥷 تثبيت WARP-Plus باستخدام خوادم جوجل (لأن خوادم كلاودفلير تحظر جيت هوب)
+      # 🥷 تثبيت WARP-Plus بطريقة آمنة جداً (تفشل بهدوء إذا لم يعمل النفق)
       - name: Setup WARP-Plus (Standalone SOCKS5 Proxy)
+        id: warp_setup
         run: |
-          URL=$(curl -s https://api.github.com/repos/bepass-org/warp-plus/releases/latest | grep "browser_download_url.*linux-amd64" | grep -v "dgst" | cut -d '"' -f 4 | head -n 1)
-          
-          if [ -z "$URL" ]; then
-            URL="https://github.com/bepass-org/warp-plus/releases/download/v1.2.9/warp-plus-linux-amd64"
-          fi
-          
+          # استخدام رابط ثابت ومضمون للنسخة v1.2.9
+          URL="https://github.com/bepass-org/warp-plus/releases/download/v1.2.9/warp-plus_linux_amd64.zip"
           echo "Downloading from: $URL"
-          curl -sL -o warp-plus.bin "$URL"
+          curl -sL -o warp.zip "$URL"
           
-          if [[ "$URL" == *.zip ]]; then
-              unzip -o warp-plus.bin -d warp_extract
-              mv warp_extract/warp-plus* ./warp-plus 2>/dev/null || true
-              rm -rf warp_extract warp-plus.bin
+          # التأكد من أن الملف الذي تم تحميله هو أرشيف Zip فعلي وليس صفحة خطأ 404
+          if file warp.zip | grep -q "Zip archive"; then
+              unzip -o warp.zip
+              mv warp-plus* warp-plus 2>/dev/null || true
+              chmod +x warp-plus
+              
+              # تشغيل WARP-Plus في الخلفية باستخدام خوادم جوجل (--gool)
+              nohup ./warp-plus -b 127.0.0.1:40000 --gool -4 > warp.log 2>&1 &
+              sleep 5
+              
+              echo "Checking WARP-Plus status:"
+              for i in {1..10}; do
+                if curl -x socks5://127.0.0.1:40000 -s https://cloudflare.com/cdn-cgi/trace | grep -q warp=on; then
+                   echo "✅ WARP-Plus is running successfully!"
+                   echo "warp_alive=true" >> $GITHUB_OUTPUT
+                   exit 0
+                fi
+                sleep 2
+              done
           else
-              mv warp-plus.bin warp-plus
+             echo "❌ Downloaded file is not a valid zip (maybe a 404 page)."
+             head -n 5 warp.zip
           fi
           
-          chmod +x warp-plus
-          
-          # 🚨 التعديل هنا: استخدام --gool (خوادم جوجل) و -4 (IPv4)
-          nohup ./warp-plus -b 127.0.0.1:40000 --gool -4 > warp.log 2>&1 &
-          
-          echo "Waiting for WARP-Plus to initialize (up to 30s)..."
-          for i in {1..15}; do
-            if curl -x socks5://127.0.0.1:40000 -s https://cloudflare.com/cdn-cgi/trace | grep -q warp=on; then
-               echo "✅ WARP-Plus is running successfully!"
-               exit 0
-            fi
-            sleep 2
-          done
-          
-          echo "⚠️ WARP-Plus did not respond in time. Printing logs:"
-          cat warp.log
+          echo "❌ WARP-Plus failed to connect. The scanner will run WITHOUT WARP."
+          cat warp.log || true
+          echo "warp_alive=false" >> $GITHUB_OUTPUT
 
       - name: Run Scanner
         env:
@@ -122,7 +122,8 @@ jobs:
           SOURCES_DEAD_REVIVE_DAYS: "14"
           SOURCES_MAX_ACTIVE: "60"
           FORCE_NOTIFY: ${{ github.event.inputs.force_notify || '0' }}
-          USE_WARP: "1"
+          # 🚨 هنا السحر: نمرر 1 فقط إذا نجح WARP، وإلا نمرر 0 ليعمل الماسح طبيعياً
+          USE_WARP: ${{ steps.warp_setup.outputs.warp_alive == 'true' && '1' || '0' }}
         run: python scanner.py
 
       - name: Commit and push updated state
@@ -130,7 +131,7 @@ jobs:
         env:
           PUSH_TOKEN: ${{ secrets.GH_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
-          rm -f xray geoip.dat geosite.dat Xray-linux-64.zip warp-plus warp.log warp-plus.bin
+          rm -f xray geoip.dat geosite.dat Xray-linux-64.zip warp-plus warp.log warp.zip
           rm -rf xray_tmp warp_extract
           git config user.name "scanner-bot"
           git config user.email "bot@local"
