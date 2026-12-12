@@ -3971,9 +3971,24 @@
       "published_best_tail_mbps": 23.81,
       "notified": true,
       "failed_sources": 17
+    },
+    {
+      "ts": "2026-12-12T20:28:34Z",
+      "sources_ok": 68,
+      "sources_total": 60,
+      "raw_links": 52663,
+      "candidates": 1202,
+      "xray_pass": 4,
+      "sustained_pass": 0,
+      "wall_seconds": 532,
+      "best_tail_mbps": 0,
+      "published": false,
+      "published_best_tail_mbps": 23.81,
+      "notified": true,
+      "failed_sources": 18
     }
   ],
-  "counter": 67,
+  "counter": 68,
   "link_health": {
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@twitter.com:2083?path=%2F%3FTelegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET&security=tls&encryption=none&host=site.check-looks.space&fp=ios&type=ws&sni=site.check-looks.space": {
       "last_ok": "2026-12-11T18:54:23Z"
@@ -5746,7 +5761,7 @@
       "last_ok": "2026-12-12T11:43:37Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@adjust-api.food.baly.iq:2083?fp=edge&host=site.check-looks.space&path=%2F&security=tls&sni=site.check-looks.space&type=ws&encryption=none": {
-      "last_ok": "2026-12-12T11:43:37Z"
+      "last_ok": "2026-12-12T20:26:59Z"
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@baly.iq:2083?path=%2F&security=tls&encryption=none&insecure=0&host=site.check-looks.space&type=ws&sni=site.check-looks.space&fp=chrome": {
       "last_ok": "2026-12-12T11:43:37Z"
@@ -6149,6 +6164,15 @@
     },
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@173.245.49.94:2083?security=tls&sni=site.check-looks.space&type=ws&headerType=none&host=site.check-looks.space&path=%2F&encryption=none&fp=chrome": {
       "last_ok": "2026-12-12T19:08:43Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.21.211.197:2083?path=%2F&security=tls&encryption=none&insecure=0&host=site.check-looks.space&fp=edge&type=ws&sni=site.check-looks.space": {
+      "last_ok": "2026-12-12T20:26:59Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@twitter.com:2083?fp=edge&host=site.check-looks.space&path=%2F&security=tls&sni=site.check-looks.space&type=ws&encryption=none": {
+      "last_ok": "2026-12-12T20:26:59Z"
+    },
+    "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@162.159.206.190:2083?fp=edge&host=site.check-looks.space&path=%2F&security=tls&sni=site.check-looks.space&type=ws&encryption=none": {
+      "last_ok": "2026-12-12T20:26:59Z"
     }
   }
 }
