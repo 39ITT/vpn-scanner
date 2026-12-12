@@ -69,19 +69,17 @@ jobs:
           rm -rf xray_tmp Xray-linux-64.zip
           xray version | head -n 2
 
-      # 🥷 تثبيت WARP-Plus بطريقة آمنة جداً (تفشل بهدوء إذا لم يعمل النفق)
+      # 🥷 تثبيت WARP-Plus (تحميل الملف الخام مباشرة)
       - name: Setup WARP-Plus (Standalone SOCKS5 Proxy)
         id: warp_setup
         run: |
-          # استخدام رابط ثابت ومضمون للنسخة v1.2.9
-          URL="https://github.com/bepass-org/warp-plus/releases/download/v1.2.9/warp-plus_linux_amd64.zip"
+          # الرابط المباشر الصحيح للملف الخام بدون ضغط
+          URL="https://github.com/bepass-org/warp-plus/releases/latest/download/warp-plus-linux-amd64"
           echo "Downloading from: $URL"
-          curl -sL -o warp.zip "$URL"
+          curl -sL -o warp-plus "$URL"
           
-          # التأكد من أن الملف الذي تم تحميله هو أرشيف Zip فعلي وليس صفحة خطأ 404
-          if file warp.zip | grep -q "Zip archive"; then
-              unzip -o warp.zip
-              mv warp-plus* warp-plus 2>/dev/null || true
+          # التحقق من أن الملف هو برنامج تنفيذي وليس صفحة خطأ 404
+          if file warp-plus | grep -q "ELF"; then
               chmod +x warp-plus
               
               # تشغيل WARP-Plus في الخلفية باستخدام خوادم جوجل (--gool)
@@ -98,8 +96,8 @@ jobs:
                 sleep 2
               done
           else
-             echo "❌ Downloaded file is not a valid zip (maybe a 404 page)."
-             head -n 5 warp.zip
+             echo "❌ Downloaded file is not a valid ELF binary (maybe a 404 page)."
+             head -n 5 warp-plus
           fi
           
           echo "❌ WARP-Plus failed to connect. The scanner will run WITHOUT WARP."
@@ -122,7 +120,7 @@ jobs:
           SOURCES_DEAD_REVIVE_DAYS: "14"
           SOURCES_MAX_ACTIVE: "60"
           FORCE_NOTIFY: ${{ github.event.inputs.force_notify || '0' }}
-          # 🚨 هنا السحر: نمرر 1 فقط إذا نجح WARP، وإلا نمرر 0 ليعمل الماسح طبيعياً
+          # هنا السحر: نمرر 1 فقط إذا نجح WARP، وإلا نمرر 0 ليعمل الماسح طبيعياً
           USE_WARP: ${{ steps.warp_setup.outputs.warp_alive == 'true' && '1' || '0' }}
         run: python scanner.py
 
@@ -131,8 +129,8 @@ jobs:
         env:
           PUSH_TOKEN: ${{ secrets.GH_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
-          rm -f xray geoip.dat geosite.dat Xray-linux-64.zip warp-plus warp.log warp.zip
-          rm -rf xray_tmp warp_extract
+          rm -f xray geoip.dat geosite.dat Xray-linux-64.zip warp-plus warp.log
+          rm -rf xray_tmp
           git config user.name "scanner-bot"
           git config user.email "bot@local"
           git remote set-url origin "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
