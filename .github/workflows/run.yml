@@ -69,22 +69,32 @@ jobs:
           rm -rf xray_tmp Xray-linux-64.zip
           xray version | head -n 2
 
-      # 🥷 تثبيت WARP-Plus بطريقة ديناميكية لضمان النجاح 100%
+      # 🥷 تثبيت WARP-Plus بطريقة آمنة (تجاهل ملفات التشفير وفك الضغط إذا لزم الأمر)
       - name: Setup WARP-Plus (Standalone SOCKS5 Proxy)
         run: |
-          # جلب رابط أحدث إصدار تلقائياً
-          LATEST_URL=$(curl -s https://api.github.com/repos/bepass-org/warp-plus/releases/latest | grep "browser_download_url.*linux-amd64" | cut -d '"' -f 4)
+          # جلب رابط التحميل الأول فقط وتجاهل أي ملفات .dgst
+          URL=$(curl -s https://api.github.com/repos/bepass-org/warp-plus/releases/latest | grep "browser_download_url.*linux-amd64" | grep -v "dgst" | cut -d '"' -f 4 | head -n 1)
           
-          if [ -z "$LATEST_URL" ]; then
-            echo "Could not find latest release via API, falling back to v1.2.9"
-            LATEST_URL="https://github.com/bepass-org/warp-plus/releases/download/v1.2.9/warp-plus-linux-amd64"
+          if [ -z "$URL" ]; then
+            echo "Could not find API, using fallback."
+            URL="https://github.com/bepass-org/warp-plus/releases/download/v1.2.9/warp-plus-linux-amd64"
           fi
           
-          echo "Downloading from: $LATEST_URL"
-          curl -fL -o warp-plus "$LATEST_URL"
+          echo "Downloading from: $URL"
+          curl -sL -o warp-plus.bin "$URL"
+          
+          # إذا كان الملف مضغوطاً، قم بفك ضغطه
+          if [[ "$URL" == *.zip ]]; then
+              unzip -o warp-plus.bin -d warp_extract
+              mv warp_extract/warp-plus* ./warp-plus 2>/dev/null || true
+              rm -rf warp_extract warp-plus.bin
+          else
+              mv warp-plus.bin warp-plus
+          fi
+          
           chmod +x warp-plus
           
-          # تشغيل WARP-Plus في الخلفية
+          # تشغيل WARP-Plus في الخلفية على المنفذ 40000
           nohup ./warp-plus -b 127.0.0.1:40000 > warp.log 2>&1 &
           sleep 5
           
@@ -92,7 +102,7 @@ jobs:
           if curl -x socks5://127.0.0.1:40000 -s https://cloudflare.com/cdn-cgi/trace | grep -q warp=on; then
              echo "✅ WARP-Plus is running successfully!"
           else
-             echo "❌ WARP-Plus failed to connect. Logs:"
+             echo "❌ WARP-Plus failed to connect. Printing logs:"
              cat warp.log
           fi
 
@@ -120,8 +130,8 @@ jobs:
         env:
           PUSH_TOKEN: ${{ secrets.GH_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
-          rm -f xray geoip.dat geosite.dat Xray-linux-64.zip warp-plus warp.log
-          rm -rf xray_tmp
+          rm -f xray geoip.dat geosite.dat Xray-linux-64.zip warp-plus warp.log warp-plus.bin
+          rm -rf xray_tmp warp_extract
           git config user.name "scanner-bot"
           git config user.email "bot@local"
           git remote set-url origin "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
