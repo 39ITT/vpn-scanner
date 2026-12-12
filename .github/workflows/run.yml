@@ -69,13 +69,12 @@ jobs:
           rm -rf xray_tmp Xray-linux-64.zip
           xray version | head -n 2
 
-      # 🥷 تثبيت WARP-Plus مع حلقة انتظار ذكية (Retry Loop)
+      # 🥷 تثبيت WARP-Plus باستخدام خوادم جوجل (لأن خوادم كلاودفلير تحظر جيت هوب)
       - name: Setup WARP-Plus (Standalone SOCKS5 Proxy)
         run: |
           URL=$(curl -s https://api.github.com/repos/bepass-org/warp-plus/releases/latest | grep "browser_download_url.*linux-amd64" | grep -v "dgst" | cut -d '"' -f 4 | head -n 1)
           
           if [ -z "$URL" ]; then
-            echo "Could not find API, using fallback."
             URL="https://github.com/bepass-org/warp-plus/releases/download/v1.2.9/warp-plus-linux-amd64"
           fi
           
@@ -92,11 +91,10 @@ jobs:
           
           chmod +x warp-plus
           
-          # تشغيل WARP-Plus في الخلفية
-          nohup ./warp-plus -b 127.0.0.1:40000 > warp.log 2>&1 &
+          # 🚨 التعديل هنا: استخدام --gool (خوادم جوجل) و -4 (IPv4)
+          nohup ./warp-plus -b 127.0.0.1:40000 --gool -4 > warp.log 2>&1 &
           
           echo "Waiting for WARP-Plus to initialize (up to 30s)..."
-          # حلقة انتظار للتأكد من أن WARP جاهز للاتصال
           for i in {1..15}; do
             if curl -x socks5://127.0.0.1:40000 -s https://cloudflare.com/cdn-cgi/trace | grep -q warp=on; then
                echo "✅ WARP-Plus is running successfully!"
