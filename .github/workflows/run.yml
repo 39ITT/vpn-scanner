@@ -69,20 +69,19 @@ jobs:
           rm -rf xray_tmp Xray-linux-64.zip
           xray version | head -n 2
 
-      # 🥷 خطوة تثبيت وتشغيل Cloudflare WARP
-      - name: Setup Cloudflare WARP (Trick to bypass CF WAF)
+      # 🥷 الطريقة الملتوية الجديدة: استخدام warp-plus بدلاً من warp-cli
+      - name: Setup WARP-Plus (Standalone SOCKS5 Proxy)
         run: |
-          curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg | sudo gpg --yes --dearmor --output /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
-          echo "deb [signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://pkg.cloudflareclient.com/ focal main" | sudo tee /etc/apt/sources.list.d/cloudflare-client.list
-          sudo apt-get update && sudo apt-get install cloudflare-warp -y
+          wget -q https://github.com/bepass-org/warp-plus/releases/latest/download/warp-plus-linux-amd64
+          chmod +x warp-plus-linux-amd64
+          mv warp-plus-linux-amd64 warp-plus
           
-          warp-cli --accept-tos registration new || true
-          warp-cli --accept-tos mode proxy || true
-          warp-cli --accept-tos proxy port 40000 || true
-          warp-cli --accept-tos connect || true
+          # تشغيل WARP-Plus في الخلفية على المنفذ 40000
+          nohup ./warp-plus -b 127.0.0.1:40000 > warp.log 2>&1 &
           sleep 5
-          echo "Checking WARP status:"
-          curl -x socks5://127.0.0.1:40000 -s https://cloudflare.com/cdn-cgi/trace | grep warp || echo "WARP failed to connect, continuing without it."
+          
+          echo "Checking WARP-Plus status:"
+          curl -x socks5://127.0.0.1:40000 -s https://cloudflare.com/cdn-cgi/trace | grep warp || echo "WARP-Plus failed to connect, continuing without it."
 
       - name: Run Scanner
         env:
@@ -108,7 +107,7 @@ jobs:
         env:
           PUSH_TOKEN: ${{ secrets.GH_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
-          rm -f xray geoip.dat geosite.dat Xray-linux-64.zip
+          rm -f xray geoip.dat geosite.dat Xray-linux-64.zip warp-plus warp.log
           rm -rf xray_tmp
           git config user.name "scanner-bot"
           git config user.email "bot@local"
