@@ -1,4 +1,4 @@
-# scanner.py — Oodi Scanner v4.0 (HTTP/1.1 Spoofing + Fragment + Pages.dev Hunter)
+# scanner.py — Oodi Scanner v4.1 (Safe TLS Fragment + HTTP/2 Spoofing + Pages.dev Hunter)
 import os, re, json, time, random, base64, socket, ipaddress, asyncio, subprocess, urllib.parse, html, sys, traceback, aiohttp
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -65,7 +65,7 @@ SPEED_TEST_URLS = [
     "https://cachefly.cachefly.net/10mb.test",
 ]
 
-# 🥷 1. تغيير الطعم: روابط جوجل وفايرفوكس (لا تحظر جيت هوب)
+# 🥷 1. روابط فحص آمنة (جوجل وفايرفوكس)
 PING_CHECK_URLS = (
     "http://www.gstatic.com/generate_204",
     "http://detectportal.firefox.com/success.txt",
@@ -843,7 +843,7 @@ def build_stream_settings(net, security, host_hdr, sni, path, service_name="", f
     return stream
 
 
-# 🥷 دالة بناء إعدادات الاتصال (مع حقن تقطيع TLS + التمويه)
+# 🥷 دالة بناء إعدادات الاتصال (مع حقن تقطيع TLS آمن)
 def parse_vless_to_outbounds(link):
     try:
         link = normalize_link_scheme(link); parsed = urllib.parse.urlparse(link)
@@ -858,7 +858,6 @@ def parse_vless_to_outbounds(link):
         flow = urllib.parse.unquote(q.get("flow", [""])[0]).strip()
         alpn_raw = q.get("alpn", [""])[0]; alpn = [a.strip() for a in urllib.parse.unquote(alpn_raw).split(",") if a.strip()] if alpn_raw else None
         
-        # 🥷 إجبار بصمة كروم
         if fp not in ("chrome", "firefox", "safari"): fp = "chrome"
         stream = build_stream_settings(net, sec, host_hdr, sni, path, service_name, fp, alpn, allow_insecure, mode, pcs)
         if not stream: return None
@@ -867,29 +866,20 @@ def parse_vless_to_outbounds(link):
         outbound = {"tag": "proxy", "protocol": "vless", "settings": {"vnext": [{"address": parsed.hostname, "port": int(parsed.port or 443), "users": [user]}]}, "streamSettings": stream}
         extra_outbounds = []
         
-        # 🥷 تقطيع TLS الإجباري لكسر حظر كلاودفلير
+        # 🥷 تقطيع آمن (بدون كسر الاتصال)
         if "sockopt" not in outbound["streamSettings"]: outbound["streamSettings"]["sockopt"] = {}
         outbound["streamSettings"]["sockopt"]["dialerProxy"] = "frag-out"
         extra_outbounds.append({
             "tag": "frag-out", 
             "protocol": "freedom", 
-            "settings": {"fragment": {"packets": "tlshello", "length": "1-3", "interval": "5-10"}}
+            "settings": {"fragment": {"packets": "tlshello", "length": "50-100", "interval": "10-20"}}
         })
-
-        # دعم WARP إذا كان مفعلاً
-        if USE_WARP:
-            outbound["streamSettings"]["sockopt"]["dialerProxy"] = "warp"
-            extra_outbounds.append({
-                "tag": "warp",
-                "protocol": "socks",
-                "settings": {"servers": [{"address": "127.0.0.1", "port": 40000}]}
-            })
 
         return [outbound] + extra_outbounds
     except Exception: return None
 
 
-# 🥷 2. التمويه: HTTP/1.1 + Headers حقيقية + تقطيع
+# 🥷 دالة الفحص (مع التمويه الآمن)
 async def test_ping_only(link, local_port, semaphore):
     async with semaphore:
         outbounds = parse_vless_to_outbounds(link)
@@ -907,14 +897,12 @@ async def test_ping_only(link, local_port, semaphore):
             for test_url in PING_CHECK_URLS:
                 start = time.perf_counter()
                 try:
-                    # 🥷 استخدام --http1.1 و User-Agent حقيقي
+                    # 🥷 إزالة --http1.1 لتجنب كسر السيرفرات
                     curl = await asyncio.create_subprocess_exec(
-                        "curl", "-s", "-k", "--http1.1", "-o", "/dev/null", "-w", "%{http_code}",
+                        "curl", "-s", "-k", "-o", "/dev/null", "-w", "%{http_code}",
                         "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
                         "-H", "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
                         "-H", "Accept-Language: en-US,en;q=0.5",
-                        "-H", "Connection: keep-alive",
-                        "-H", "Upgrade-Insecure-Requests: 1",
                         "--socks5-hostname", f"127.0.0.1:{local_port}", "--max-time", "7", test_url,
                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
                     stdout, _ = await curl.communicate()
@@ -972,7 +960,7 @@ async def sustained_test(link, local_port, semaphore, samples_n=8, chunk_mb=6):
             if proc.returncode is not None: return None
             try:
                 curl_ping = await asyncio.create_subprocess_exec(
-                    "curl", "-s", "-k", "--http1.1", "-A", UA, "-o", "/dev/null", "-w", "%{time_total}",
+                    "curl", "-s", "-k", "-A", UA, "-o", "/dev/null", "-w", "%{time_total}",
                     "--socks5-hostname", f"127.0.0.1:{local_port}", "--max-time", "4", "http://cp.cloudflare.com/generate_204",
                     stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
                 out_ping, _ = await curl_ping.communicate()
@@ -985,7 +973,7 @@ async def sustained_test(link, local_port, semaphore, samples_n=8, chunk_mb=6):
             for idx in range(samples_n):
                 url = SPEED_TEST_URLS[(local_port + idx) % len(SPEED_TEST_URLS)]
                 curl = await asyncio.create_subprocess_exec(
-                    "curl", "-s", "-L", "-k", "--http1.1", "-A", UA,
+                    "curl", "-s", "-L", "-k", "-A", UA,
                     "-H", f"Range: bytes=0-{expected - 1}",
                     "-o", "/dev/null", "-w", "%{http_code}:%{size_download}:%{speed_download}",
                     "--socks5-hostname", f"127.0.0.1:{local_port}", "--max-time", "10", url,
@@ -1158,7 +1146,7 @@ TELEGRAM_SEED = [
     "VPNFreeConfig", "V2rayCollector", "freev2rayconfig", "v2ray_configs", "V2Ray_Configs",
     "FreeV2RayLink", "v2rayProxy", "V2rayNodesFree", "v2raynodes", "v2rayfree", "V2RayNGConfig",
     "V2rayConfigChannel", "FreeProxyConfig", "V2RayNodes", "v2ray_link", "V2RAY_Config",
-    "v2ray_config", "V2Ray_Config", "FreeV2rayConfig", "FreeV2RayConfig", "V2cnf", "duovpn",
+    "v2ray_config", "V2_Config", "FreeV2rayConfig", "FreeV2RayConfig", "V2cnf", "duovpn",
 ]
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0 Safari/537.36"
 CACHE_DIR = "cache"
@@ -1343,7 +1331,6 @@ async def fetch_all_sources(active_sources, sources_state):
                     links.update(r); sources_ok += 1
                     per_source[source_label(u)] = len(r)
 
-        # 🚨 استدعاء دالة صيد pages.dev
         hunted_links = await hunt_pages_dev(session)
         links.update(hunted_links)
 
