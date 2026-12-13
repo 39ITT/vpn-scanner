@@ -22,7 +22,7 @@ DIGEST_HOURS = _env_float("DIGEST_HOURS", 1.5)
 FORCE_NOTIFY = _env_int("FORCE_NOTIFY", 0) == 1
 USE_WARP = os.environ.get("USE_WARP") == "1"
 
-MIN_SPEED_MBPS = 1.5
+MIN_SPEED_MBPS = 0.5
 NO_DEGRADE_RATIO = 0.5
 PUBLISHABLE = ("stable", "unlimited", "candidate", "recovering")
 
@@ -42,7 +42,7 @@ SUB_DIR = "sub"
 CUSTOM_REMARK = "Oodi"
 
 STICKY_BONUS = 1.15
-MAX_GH_PING_MS = _env_int("MAX_GH_PING_MS", 1500)
+MAX_GH_PING_MS = _env_int("MAX_GH_PING_MS", 3000)
 CF_PREFILTER_SECONDS = _env_int("CF_PREFILTER_SECONDS", 120)
 STATS_KEEP_RUNS = 300
 SOURCES_DISCOVERY_INTERVAL = _env_int("SOURCES_DISCOVERY_INTERVAL", 6)
@@ -50,7 +50,7 @@ SOURCES_DEAD_REVIVE_DAYS = _env_int("SOURCES_DEAD_REVIVE_DAYS", 14)
 SOURCES_DEAD_FAIL_STREAK = _env_int("SOURCES_DEAD_FAIL_STREAK", 5)
 SOURCES_MAX_ACTIVE = _env_int("SOURCES_MAX_ACTIVE", 60)
 
-FINAL_PING_SLOW_MS = _env_int("FINAL_PING_SLOW_MS", 1500)
+FINAL_PING_SLOW_MS = _env_int("FINAL_PING_SLOW_MS", 3000)
 
 MAX_PER_BACKEND = _env_int("MAX_PER_BACKEND", 5)
 MAX_PER_UUID = _env_int("MAX_PER_UUID", 5)
@@ -59,10 +59,8 @@ STALE_LINK_HOURS = _env_int("STALE_LINK_HOURS", 36)
 LINK_HEALTH_KEEP_DAYS = _env_int("LINK_HEALTH_KEEP_DAYS", 7)
 
 SPEED_TEST_URLS = [
+    "https://speed.cloudflare.com/__down?bytes=10000000",
     "https://ash-speed.hetzner.com/100MB.bin",
-    "https://fsn1-speed.hetzner.com/100MB.bin",
-    "https://proof.ovh.net/files/10Mb.dat",
-    "https://cachefly.cachefly.net/10mb.test",
 ]
 
 # 🥷 1. روابط فحص آمنة (جوجل وفايرفوكس)
