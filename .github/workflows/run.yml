@@ -1,4 +1,4 @@
-run: python scanner.py --selftest
+name: V2Ray Scanner
 
 on:
   schedule:
@@ -90,3 +90,4 @@ jobs:
           fi
           git commit -m "Update scanner state [skip ci]"
           git push origin HEAD:main || git push --force-with-lease origin HEAD:main
+وهذا
