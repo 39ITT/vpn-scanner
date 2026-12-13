@@ -1,4 +1,4 @@
-name: V2Ray Scanner
+run: python scanner.py --selftest
 
 on:
   schedule:
