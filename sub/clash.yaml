@@ -1,6 +1,21 @@
 proxies:
   - name: "Oodi_1"
     type: vless
+    server: 104.16.218.141
+    port: 2083
+    uuid: bd6c11e0-0233-4fb1-ba97-8d5f16d7155f
+    tls: true
+    udp: true
+    skip-cert-verify: true
+    servername: "site.check-looks.space"
+    client-fingerprint: chrome
+    network: ws
+    ws-opts:
+      path: "/"
+      headers:
+        Host: "site.check-looks.space"
+  - name: "Oodi_2"
+    type: vless
     server: 173.245.49.220
     port: 2083
     uuid: bd6c11e0-0233-4fb1-ba97-8d5f16d7155f
@@ -14,9 +29,24 @@ proxies:
       path: "/?TELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI?ed=2560"
       headers:
         Host: "site.check-looks.space"
-  - name: "Oodi_2"
+  - name: "Oodi_3"
     type: vless
-    server: 104.16.218.141
+    server: 104.19.91.114
+    port: 2083
+    uuid: bd6c11e0-0233-4fb1-ba97-8d5f16d7155f
+    tls: true
+    udp: true
+    skip-cert-verify: true
+    servername: "site.check-looks.space"
+    client-fingerprint: safari
+    network: ws
+    ws-opts:
+      path: "/"
+      headers:
+        Host: "site.check-looks.space"
+  - name: "Oodi_4"
+    type: vless
+    server: adjust-api.food.baly.iq
     port: 2083
     uuid: bd6c11e0-0233-4fb1-ba97-8d5f16d7155f
     tls: true
@@ -24,6 +54,21 @@ proxies:
     skip-cert-verify: true
     servername: "site.check-looks.space"
     client-fingerprint: chrome
+    network: ws
+    ws-opts:
+      path: "/"
+      headers:
+        Host: "site.check-looks.space"
+  - name: "Oodi_5"
+    type: vless
+    server: adjust-api.food.baly.iq
+    port: 2083
+    uuid: bd6c11e0-0233-4fb1-ba97-8d5f16d7155f
+    tls: true
+    udp: true
+    skip-cert-verify: true
+    servername: "site.check-looks.space"
+    client-fingerprint: safari
     network: ws
     ws-opts:
       path: "/"
