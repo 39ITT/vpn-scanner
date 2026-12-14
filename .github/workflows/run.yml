@@ -90,4 +90,3 @@ jobs:
           fi
           git commit -m "Update scanner state [skip ci]"
           git push origin HEAD:main || git push --force-with-lease origin HEAD:main
-وهذا
