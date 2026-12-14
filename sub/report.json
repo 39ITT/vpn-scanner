@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-13T21:17:13Z",
-  "run_number": 71,
+  "generated_at": "2026-12-14T17:18:42Z",
+  "run_number": 72,
   "domains": {
     "twitter.com": {
       "first_seen": "2026-12-05T17:47:09Z",
@@ -519,8 +519,8 @@
     },
     "site.check-looks.space": {
       "first_seen": "2026-12-05T21:47:42Z",
-      "last_ok": "2026-12-13T21:15:08Z",
-      "success_streak": 7,
+      "last_ok": "2026-12-14T17:17:05Z",
+      "success_streak": 8,
       "fail_streak": 0,
       "cut_slow_streak": 0,
       "ports_ok": [],
@@ -556,14 +556,12 @@
         {
           "date": "2026-12-13",
           "val": 5.0
+        },
+        {
+          "date": "2026-12-14",
+          "val": 5.0
         }
-      ],
-      "deprecation_alert": {
-        "date": "2026-12-13T21:15:08Z",
-        "from_mbps": 23.81,
-        "to_mbps": 5.0,
-        "delta_pct": 79.0
-      }
+      ]
     },
     "cloudzy.tvbs747.eu.cc": {
       "first_seen": "2026-12-05T21:47:42Z",
@@ -2186,49 +2184,13 @@
   },
   "top_links": [
     {
-      "link": "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.16.218.141:2083?Telegram=%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad&encryption=none&security=tls&sni=site.check-looks.space&fp=chrome&type=ws&host=site.check-looks.space&path=%2F",
-      "domain": "site.check-looks.space",
-      "verdict": "stable",
-      "peak_mbps": 5.0,
-      "tail_mbps": 5.0,
-      "ping": 2886,
-      "ping_measured": 2886,
-      "cap_mb": null,
-      "timeouts": 0,
-      "charging_axis": "sni_host"
-    },
-    {
       "link": "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@173.245.49.220:2083?path=%2F%3FTELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI%3Fed%3D2560&security=tls&encryption=none&insecure=0&host=site.check-looks.space&type=ws&sni=site.check-looks.space&fp=chrome",
       "domain": "site.check-looks.space",
       "verdict": "stable",
       "peak_mbps": 5.0,
       "tail_mbps": 5.0,
-      "ping": 3149,
-      "ping_measured": 3149,
-      "cap_mb": null,
-      "timeouts": 0,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.19.91.114:2083?fp=safari&host=site.check-looks.space&path=%2F&security=tls&sni=site.check-looks.space&type=ws&encryption=none",
-      "domain": "site.check-looks.space",
-      "verdict": "stable",
-      "peak_mbps": 5.0,
-      "tail_mbps": 5.0,
-      "ping": 2502,
-      "ping_measured": 2502,
-      "cap_mb": null,
-      "timeouts": 0,
-      "charging_axis": "sni_host"
-    },
-    {
-      "link": "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@adjust-api.food.baly.iq:2083?encryption=none&security=tls&sni=site.check-looks.space&type=ws&path=%2F&host=site.check-looks.space&fp=chrome",
-      "domain": "site.check-looks.space",
-      "verdict": "stable",
-      "peak_mbps": 5.0,
-      "tail_mbps": 5.0,
-      "ping": 2575,
-      "ping_measured": 2575,
+      "ping": 3384,
+      "ping_measured": 3384,
       "cap_mb": null,
       "timeouts": 0,
       "charging_axis": "sni_host"
@@ -2239,49 +2201,73 @@
       "verdict": "stable",
       "peak_mbps": 5.0,
       "tail_mbps": 5.0,
-      "ping": 2711,
-      "ping_measured": 2711,
+      "ping": 3410,
+      "ping_measured": 3410,
       "cap_mb": null,
       "timeouts": 0,
       "charging_axis": "sni_host"
     },
     {
-      "link": "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.21.78.167:2083?path=%2F%3FTELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI%3Fed%3D2560&security=tls&encryption=none&insecure=0&host=site.check-looks.space&type=ws&sni=site.check-looks.space&fp=chrome",
+      "link": "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.19.91.114:2083?fp=safari&host=site.check-looks.space&path=%2F&security=tls&sni=site.check-looks.space&type=ws&encryption=none",
       "domain": "site.check-looks.space",
       "verdict": "stable",
       "peak_mbps": 5.0,
       "tail_mbps": 5.0,
-      "ping": 2975,
-      "ping_measured": 2975,
+      "ping": 3416,
+      "ping_measured": 3416,
+      "cap_mb": null,
+      "timeouts": 0,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.16.218.141:2083?Telegram=%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad%2C%40GozargahAzad&encryption=none&security=tls&sni=site.check-looks.space&fp=chrome&type=ws&host=site.check-looks.space&path=%2F",
+      "domain": "site.check-looks.space",
+      "verdict": "stable",
+      "peak_mbps": 5.0,
+      "tail_mbps": 5.0,
+      "ping": 3419,
+      "ping_measured": 3419,
+      "cap_mb": null,
+      "timeouts": 0,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@adjust-api.food.baly.iq:2083?encryption=none&security=tls&sni=site.check-looks.space&type=ws&path=%2F&host=site.check-looks.space&fp=chrome",
+      "domain": "site.check-looks.space",
+      "verdict": "stable",
+      "peak_mbps": 5.0,
+      "tail_mbps": 5.0,
+      "ping": 3524,
+      "ping_measured": 3524,
+      "cap_mb": null,
+      "timeouts": 0,
+      "charging_axis": "sni_host"
+    },
+    {
+      "link": "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@104.20.2.180:2083?security=tls&sni=site.check-looks.space&type=ws&headerType=none&host=site.check-looks.space&path=%2F%3FTELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI%3Fed%3D2560&encryption=none&fp=chrome",
+      "domain": "site.check-looks.space",
+      "verdict": "stable",
+      "peak_mbps": 5.0,
+      "tail_mbps": 5.0,
+      "ping": 2699,
+      "ping_measured": 2699,
       "cap_mb": null,
       "timeouts": 0,
       "charging_axis": "sni_host"
     }
   ],
   "stats": {
-    "raw_links": 53565,
-    "candidates": 1202,
-    "xray_pass": 73,
+    "raw_links": 57696,
+    "candidates": 1205,
+    "xray_pass": 48,
     "sustained_pass": 6,
     "best_tail_mbps": 5.0,
     "published": true,
-    "sources_ok": 69,
+    "sources_ok": 68,
     "sources_total": 60
   },
   "gates": {
-    "104.16.218.141": {
-      "tested": 1,
-      "alive": 1,
-      "best_tail": 5.0,
-      "unlimited": 0
-    },
     "173.245.49.220": {
-      "tested": 1,
-      "alive": 1,
-      "best_tail": 5.0,
-      "unlimited": 0
-    },
-    "104.19.91.114": {
       "tested": 1,
       "alive": 1,
       "best_tail": 5.0,
@@ -2293,7 +2279,19 @@
       "best_tail": 5.0,
       "unlimited": 0
     },
-    "104.21.78.167": {
+    "104.19.91.114": {
+      "tested": 1,
+      "alive": 1,
+      "best_tail": 5.0,
+      "unlimited": 0
+    },
+    "104.16.218.141": {
+      "tested": 1,
+      "alive": 1,
+      "best_tail": 5.0,
+      "unlimited": 0
+    },
+    "104.20.2.180": {
       "tested": 1,
       "alive": 1,
       "best_tail": 5.0,
@@ -2301,26 +2299,26 @@
     }
   },
   "sources": {
-    "Leon406/SubCrawler@main/sub/share/vless": 20694,
-    "LalatinaHub/Mineral@master/result/nodes": 10379,
-    "SoliSpirit/v2ray-configs@main/Protocols/vless.txt": 5487,
-    "Surfboardv2ray/TGParse@main/splitted/vless": 5399,
-    "SoliSpirit/v2ray-configs@main/all_configs.txt": 5385,
+    "Leon406/SubCrawler@main/sub/share/vless": 20731,
+    "LalatinaHub/Mineral@master/result/nodes": 10348,
+    "SoliSpirit/v2ray-configs@main/Protocols/vless.txt": 5787,
+    "SoliSpirit/v2ray-configs@main/all_configs.txt": 5694,
+    "Surfboardv2ray/TGParse@main/splitted/vless": 5340,
     "xiaoji235/airport-free@main/v2ray.txt": 4593,
-    "looomix/Node-Configs@main/configs/protocols/Vless.txt": 2676,
-    "0xRadikal/Free-v2ray-Configs@main/light/configs.txt": 752,
+    "looomix/Node-Configs@main/configs/protocols/Vless.txt": 2058,
+    "0xRadikal/Free-v2ray-Configs@main/light/configs.txt": 837,
     "Barabama/FreeNodes@main/nodes/nodev2ray.txt": 679,
     "MohammadBahemmat/V2ray-Collector@main/servers/vless_servers.txt": 663,
-    "MhdiTaheri/V2rayCollector@main/sub/vless": 576,
-    "ALIILAPRO/v2rayNG-Config@main/sub.txt": 368,
+    "MhdiTaheri/V2rayCollector@main/sub/vless": 571,
+    "ALIILAPRO/v2rayNG-Config@main/sub.txt": 405,
+    "SoliSpirit/v2ray-configs@main/Subscriptions/Sub19.txt": 271,
     "V2RayRoot/V2RayConfig@main/Config/vless.txt": 263,
-    "SoliSpirit/v2ray-configs@main/Subscriptions/Sub19.txt": 257,
-    "iboxz/free-v2ray-collector@main/main/vless": 253,
-    "iboxz/free-v2ray-collector@main/main/vless.txt": 253,
-    "ermaozi/get_subscribe@main/subscribe/v2ray.txt": 146,
-    "MatinGhanbari/v2ray-configs@main/subscriptions/v2ray/all_sub.txt": 142,
+    "iboxz/free-v2ray-collector@main/main/vless": 251,
+    "iboxz/free-v2ray-collector@main/main/vless.txt": 251,
+    "MatinGhanbari/v2ray-configs@main/subscriptions/v2ray/all_sub.txt": 166,
+    "ermaozi/get_subscribe@main/subscribe/v2ray.txt": 150,
     "tg:V2rayNodesFree": 139,
-    "MahanKenway/Freedom-V2Ray@main/configs/vless.txt": 129
+    "MahanKenway/Freedom-V2Ray@main/configs/vless.txt": 135
   },
   "sources_state_stats": {
     "static": 35,
@@ -2350,6 +2348,6 @@
     "https://raw.githubusercontent.com/yebekhe/TelegramV2rayCollector/main/sub/normal/vless"
   ],
   "xray_fail_stats": {
-    "http_000": 183
+    "http_000": 208
   }
 }

@@ -516,8 +516,8 @@
   },
   "site.check-looks.space": {
     "first_seen": "2026-12-05T21:47:42Z",
-    "last_ok": "2026-12-13T21:15:08Z",
-    "success_streak": 7,
+    "last_ok": "2026-12-14T17:17:05Z",
+    "success_streak": 8,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -553,14 +553,12 @@
       {
         "date": "2026-12-13",
         "val": 5.0
+      },
+      {
+        "date": "2026-12-14",
+        "val": 5.0
       }
-    ],
-    "deprecation_alert": {
-      "date": "2026-12-13T21:15:08Z",
-      "from_mbps": 23.81,
-      "to_mbps": 5.0,
-      "delta_pct": 79.0
-    }
+    ]
   },
   "cloudzy.tvbs747.eu.cc": {
     "first_seen": "2026-12-05T21:47:42Z",
