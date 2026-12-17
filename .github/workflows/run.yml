@@ -14,48 +14,128 @@ concurrency:
 
 env:
   PYTHONUNBUFFERED: "1"
-  XRAY_VERSION: "v26.11.9"
   MIN_SPEED_MBPS: "1.5"
 
 jobs:
   scan:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
 
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 1 }
+        with:
+          fetch-depth: 1
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
 
-      - name: Install xray
+      - name: Install Python deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install -q aiohttp aiohttp-socks
+
+      # ============ تحميل Xray مع fallback ============
+      - name: Download Xray (dynamic + fallback)
+        shell: bash
         run: |
           set -euo pipefail
-          url="https://github.com/XTLS/Xray-core/releases/download/v${XRAY_VERSION}/Xray-linux-64.zip"
-          curl -fsSL -o /tmp/xray.zip "$url"
-          unzip -q /tmp/xray.zip xray -d /usr/local/bin
-          chmod +x /usr/local/bin/xray
-          xray version
+          mkdir -p /tmp/xray_dl && cd /tmp/xray_dl
 
-      - name: Install deps
-        run: pip install -q --disable-pip-version-check aiohttp aiohttp-socks
+          API="https://api.github.com/repos/XTLS/Xray-core/releases/latest"
+          TAG=$(curl -fsSL "$API" | grep -m1 '"tag_name"' | cut -d '"' -f4 || true)
+          [ -z "${TAG:-}" ] && TAG="v26.11.9"
+          echo "Xray tag: $TAG"
 
-      - name: Scan
+          ASSET="Xray-linux-64.zip"
+          URLS=(
+            "https://github.com/XTLS/Xray-core/releases/download/${TAG}/${ASSET}"
+            "https://ghproxy.net/https://github.com/XTLS/Xray-core/releases/download/${TAG}/${ASSET}"
+            "https://gh-proxy.com/https://github.com/XTLS/Xray-core/releases/download/${TAG}/${ASSET}"
+            "https://github.com/XTLS/Xray-core/releases/latest/download/${ASSET}"
+          )
+
+          OK=0
+          for u in "${URLS[@]}"; do
+            echo "Try: $u"
+            if curl -fL --retry 3 --retry-delay 2 --connect-timeout 15 -o "$ASSET" "$u"; then
+              OK=1; break
+            fi
+          done
+          [ "$OK" -ne 1 ] && { echo "All Xray URLs failed"; exit 1; }
+
+          unzip -o -q "$ASSET" -d xray_tmp
+          xray_bin=$(find xray_tmp -type f -name "xray" | head -n 1)
+          install -m 755 "$xray_bin" /usr/local/bin/xray
+          cp -f "$xray_bin" ./xray
+          find xray_tmp -type f -name "*.dat" -exec cp -f {} /usr/local/bin/ \; -exec cp -f {} ./ \;
+          rm -rf xray_tmp "$ASSET"
+          cd -
+          xray version | head -n 2
+
+      # ============ تشغيل WARP عبر Zero Trust WireGuard ============
+      - name: Setup WireGuard WARP (Zero Trust)
+        if: ${{ secrets.WG_PRIVATE_KEY != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq wireguard-tools iproute2 resolvconf
+
+          sudo mkdir -p /etc/wireguard
+          sudo tee /etc/wireguard/wg0.conf > /dev/null <<EOF
+          [Interface]
+          PrivateKey = ${{ secrets.WG_PRIVATE_KEY }}
+          Address = ${{ secrets.WG_ADDRESS }}
+          DNS = 1.1.1.1
+
+          [Peer]
+          PublicKey = ${{ secrets.WG_PUBLIC_KEY }}
+          AllowedIPs = 0.0.0.0/0, ::/0
+          Endpoint = ${{ secrets.WG_ENDPOINT }}
+          PersistentKeepalive = 25
+          EOF
+          sudo chmod 600 /etc/wireguard/wg0.conf
+
+          echo "=== Bringing up wg0 ==="
+          sudo wg-quick up wg0 || { echo "wg-quick up failed"; sudo journalctl --no-pager -n 20 || true; exit 1; }
+          sleep 3
+
+          echo "=== WARP verify ==="
+          curl -s --max-time 10 https://www.cloudflare.com/cdn-cgi/trace | grep -E "^(warp|ip|colo)=" || true
+
+          echo "=== Direct IP (should differ) ==="
+          curl -s --max-time 10 https://api.ipify.org || true
+          echo ""
+
+      # ============ تشغيل الماسح ============
+      - name: Run Scanner
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-          ADMIN_ID:  ${{ secrets.ADMIN_ID }}
-          GH_TOKEN:  ${{ secrets.GITHUB_TOKEN }}
-        run: python scanner.py --mode scan --state state.json --out out --target 8
+          ADMIN_ID: ${{ secrets.ADMIN_ID }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scanner.py
 
+      # ============ إغلاق WARP قبل git push ============
+      - name: Teardown WARP
+        if: always() && ${{ secrets.WG_PRIVATE_KEY != '' }}
+        shell: bash
+        run: sudo wg-quick down wg0 || true
+
+      # ============ حفظ الحالة والاشتراكات ============
       - name: Commit state + outputs
         if: always()
+        shell: bash
         run: |
+          set -e
           git config user.name "scanner-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add state.json sub/ out/ 2>/dev/null || true
+          for f in front_domains.json cf_pool.json stats.json sources_discovered.json; do
+            [ -f "$f" ] && git add "$f" || true
+          done
+          [ -d sub ] && git add sub/ || true
+          [ -d out ] && git add out/ || true
+          [ -d cache ] && git add cache/ || true
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -m "scan: $(date -u +%FT%TZ) [skip ci]"
-          git push
+          git push || git push --force-with-lease
