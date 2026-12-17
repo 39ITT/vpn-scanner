@@ -1,4 +1,4 @@
-# scanner.py — Oodi Scanner v4.3 (Real-Probe + WARP-Aware + Best Sources)
+# scanner.py — Oodi Scanner v4.4 (v4.3 + Auto-Discovery every 6h)
 import os, re, json, time, random, base64, socket, ipaddress, asyncio, subprocess, urllib.parse, html, sys, traceback, statistics, shutil, aiohttp
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -68,10 +68,39 @@ CUSTOM_REMARK = "Oodi"
 STICKY_BONUS = 1.15
 CF_PREFILTER_SECONDS = _env_int("CF_PREFILTER_SECONDS", 120)
 STATS_KEEP_RUNS = 300
-SOURCES_DISCOVERY_INTERVAL = _env_int("SOURCES_DISCOVERY_INTERVAL", 6)
 SOURCES_DEAD_REVIVE_DAYS = _env_int("SOURCES_DEAD_REVIVE_DAYS", 14)
 SOURCES_DEAD_FAIL_STREAK = _env_int("SOURCES_DEAD_FAIL_STREAK", 5)
 SOURCES_MAX_ACTIVE = _env_int("SOURCES_MAX_ACTIVE", 60)
+
+# ═══════════════════════ ✨ الاكتشاف التلقائي كل 6 ساعات ═══════════════════════
+SOURCES_DISCOVERY_INTERVAL_HOURS = _env_float("SOURCES_DISCOVERY_INTERVAL_HOURS", 6.0)
+CACHE_DIR = "cache"
+REPO_CACHE_PATH = os.path.join(CACHE_DIR, "repo_files.json")
+CHANNEL_CACHE_PATH = os.path.join(CACHE_DIR, "channels.json")
+REPO_CACHE_TTL = 86400
+CHANNEL_CACHE_TTL = 21600
+
+SOURCE_REPOS = [
+    ("SoliSpirit", "v2ray-configs", "main"), ("xiaoji235", "airport-free", "main"),
+    ("MatinGhanbari", "v2ray-configs", "main"), ("MahanKenway", "Freedom-V2Ray", "main"),
+    ("V2RayRoot", "V2RayConfig", "main"), ("roosterkid", "openproxylist", "main"),
+    ("ermaozi", "get_subscribe", "main"), ("Leon406", "SubCrawler", "main"),
+    ("ALIILAPRO", "v2rayNG-Config", "main"), ("Barabama", "FreeNodes", "main"),
+    ("MohammadBahemmat", "V2ray-Collector", "main"), ("looomix", "Node-Configs", "main"),
+    ("barry-far", "V2ray-Configs", "main"), ("Epodonios", "v2ray-configs", "main"),
+    ("mahdibland", "V2RayAggregator", "master"), ("soroushmirzaei", "telegram-configs-collector", "main"),
+    ("mfuu", "v2ray", "master"), ("swileran", "v2ray-config-collector", "main"),
+    ("miladtahanian", "Config-Collector", "main"), ("wuqb2i4f", "xray-config-toolkit", "main"),
+    ("gfpcom", "free-proxy-list", "main"), ("ebrasha", "free-v2ray-public-list", "main"),
+    ("LalatinaHub", "Mineral", "master"), ("Surfboardv2ray", "TGParse", "main"),
+    ("MhdiTaheri", "V2rayCollector", "main"),
+]
+TELEGRAM_SEED = [
+    "VPNFreeConfig", "V2rayCollector", "freev2rayconfig", "v2ray_configs", "V2Ray_Configs",
+    "FreeV2RayLink", "v2rayProxy", "V2rayNodesFree", "v2raynodes", "v2rayfree", "V2RayNGConfig",
+    "V2rayConfigChannel", "FreeProxyConfig", "V2RayNodes", "v2ray_link", "V2RAY_Config",
+    "v2ray_config", "V2_Config", "FreeV2rayConfig", "FreeV2RayConfig", "V2cnf", "duovpn",
+]
 
 BASE_TARGETS = [
     "fastpay.iq", "shafaq.com", "switch.iq", "adjust-api.food.baly.iq",
@@ -84,23 +113,19 @@ OODI_CLEAN_IPS_DEFAULT = [
     ("IP3", "188.114.98.0"), ("IP4", "173.245.59.114"),
 ]
 
-# ═══════════════════════ أفضل المصادر النشطة (من sources_discovered.json) ═══════════════════════
 CONFIG_SOURCES = [
-    # Tier 1: أعلى إنتاجية (>5000 رابط)
     "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/vless",
     "https://raw.githubusercontent.com/LalatinaHub/Mineral/master/result/nodes",
     "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/vless",
     "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Protocols/vless.txt",
     "https://raw.githubusercontent.com/xiaoji235/airport-free/main/v2ray.txt",
     "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/all_configs.txt",
-    # Tier 2: إنتاجية عالية (500-5000)
     "https://raw.githubusercontent.com/looomix/Node-Configs/main/configs/protocols/Vless.txt",
     "https://raw.githubusercontent.com/Barabama/FreeNodes/main/nodes/nodev2ray.txt",
     "https://raw.githubusercontent.com/MohammadBahemmat/V2ray-Collector/main/servers/vless_servers.txt",
     "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/vless",
     "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/light/configs.txt",
     "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main/light/configs.txt",
-    # Tier 3: إنتاجية متوسطة (50-500)
     "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt",
     "https://raw.githubusercontent.com/V2RayRoot/V2RayConfig/main/Config/vless.txt",
     "https://raw.githubusercontent.com/iboxz/free-v2ray-collector/main/main/vless",
@@ -112,7 +137,6 @@ CONFIG_SOURCES = [
     "https://raw.githubusercontent.com/MahanKenway/Freedom-V2Ray/main/configs/vless.txt",
     "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt",
     "https://cdn.jsdelivr.net/gh/splatedk-web/vless-splate-configs-country@main/subscriptions/vless.txt",
-    # Tier 4: إنتاجية منخفضة لكن مؤكدة (10-50)
     "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Subscriptions/Sub1.txt",
     "https://cdn.jsdelivr.net/gh/SoliSpirit/v2ray-configs@main/Subscriptions/Sub1.txt",
     "https://cdn.jsdelivr.net/gh/penij/v2ray@main/PenVPNAll.txt",
@@ -131,7 +155,6 @@ CONFIG_SOURCES = [
     "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main/archive/all_broken_base64.txt",
     "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/archive/all_broken.txt",
     "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main/archive/all_broken.txt",
-    # المرشحان (candidate) — يحتاجان مراقبة
     "https://cdn.jsdelivr.net/gh/SoliSpirit/SolVPN@main/Subscribes/sub3.txt",
     "https://cdn.jsdelivr.net/gh/SoliSpirit/SolVPN@main/Subscribes/sub1.txt",
 ]
@@ -170,7 +193,7 @@ THROWAWAY_TLDS = (
 _ASN_CACHE = {}
 _HOST_IP_CACHE = {}
 
-# ═══════════════════════ Helper functions ═══════════════════════
+# ═══════════════════════ Helpers ═══════════════════════
 def is_throwaway_domain(host):
     h = (host or "").lower().strip().rstrip(".")
     if not h: return False
@@ -256,6 +279,177 @@ def load_json(path, default):
 def save_json(path, data):
     with open(path, "w") as f: json.dump(data, f, indent=2, ensure_ascii=False)
 
+# ═══════════════════════ Cache ═══════════════════════
+def cache_load(path, ttl):
+    try:
+        with open(path) as f: d = json.load(f)
+        if time.time() - d.get("ts", 0) < ttl: return d.get("v")
+    except Exception: pass
+    return None
+
+def cache_save(path, value):
+    try:
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        with open(path, "w") as f: json.dump({"ts": time.time(), "v": value}, f)
+    except Exception: pass
+
+# ═══════════════════════ Discovery helpers ═══════════════════════
+def _pick_repo_file(f, size=0):
+    low = f.lower(); base = low.rsplit("/", 1)[-1]
+    if base.startswith("."): return False
+    if "/archive/" in low or "/test/" in low or low.endswith("/test"): return False
+    if "iraq" in low: return True
+    if size and size > 3_000_000 and "iraq" not in low: return False
+    if base in ("vless", "sub", "v2ray", "all", "config", "all_configs"): return True
+    if base.endswith((".txt", ".json", ".yaml", ".yml")) and any(k in low for k in ("vless", "sub", "config", "all")): return True
+    return False
+
+async def repo_file_urls(session, owner, repo, branch, limit=5):
+    key = f"{owner}/{repo}@{branch}"
+    cached = cache_load(REPO_CACHE_PATH, REPO_CACHE_TTL) or {}
+    files = cached.get(key)
+    if files is None:
+        txt = await fetch_text(session, f"https://data.jsdelivr.com/v1/packages/gh/{owner}/{repo}@{branch}", timeout=20)
+        files = []
+        if txt:
+            try:
+                def walk(node, prefix=""):
+                    for f in node.get("files", []):
+                        p = prefix + f.get("name", "")
+                        if f.get("type") == "directory": walk(f, p + "/")
+                        else: files.append([p, f.get("size", 0) or 0])
+                walk(json.loads(txt))
+            except Exception: pass
+        cached = cache_load(REPO_CACHE_PATH, REPO_CACHE_TTL) or {}
+        cached[key] = files
+        cache_save(REPO_CACHE_PATH, cached)
+    entries = []
+    for f in files:
+        if isinstance(f, (list, tuple)): entries.append((f[0], f[1] if len(f) > 1 else 0))
+        elif isinstance(f, dict): entries.append((f.get("name", ""), f.get("size", 0) or 0))
+        else: entries.append((f, 0))
+    picked = [e for e in entries if _pick_repo_file(e[0], e[1])]
+    picked.sort(key=lambda e: (0 if "iraq" in e[0].lower() else 1, e[1]))
+    urls = []
+    for path, _size in picked[:limit]:
+        enc = urllib.parse.quote(path)
+        urls.append(f"https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}/{enc}")
+        urls.append(f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{enc}")
+    return urls
+
+async def discover_github_sources(session, gh_token, existing_urls, budget_s=30):
+    headers = {"User-Agent": "Mozilla/5.0 (Oodi Scanner)", "Accept": "application/vnd.github+json"}
+    if gh_token: headers["Authorization"] = f"Bearer {gh_token}"
+    queries = [
+        "v2ray-configs in:name sort:updated",
+        "free-v2ray in:name sort:updated",
+        "vless-configs in:name sort:updated",
+        "v2ray config in:description sort:updated",
+    ]
+    existing_set = set(existing_urls)
+    discovered = set()
+    start = time.time()
+    seen_repos = set()
+    for q in queries:
+        if time.time() - start > budget_s: break
+        try:
+            url = f"https://api.github.com/search/repositories?q={urllib.parse.quote(q)}&per_page=8"
+            async with session.get(url, headers=headers, timeout=aiohttp.ClientTimeout(total=10)) as r:
+                if r.status != 200:
+                    print(f"[discovery] {q}: HTTP {r.status}", file=sys.stderr)
+                    continue
+                data = await r.json()
+        except Exception as e:
+            print(f"[discovery] {q}: {type(e).__name__}", file=sys.stderr)
+            continue
+        for repo in (data.get("items") or [])[:6]:
+            if time.time() - start > budget_s: break
+            owner = (repo.get("owner") or {}).get("login")
+            name = repo.get("name")
+            branch = repo.get("default_branch", "main")
+            if not owner or not name: continue
+            repo_key = f"{owner}/{name}"
+            if repo_key in seen_repos: continue
+            seen_repos.add(repo_key)
+            try:
+                urls = await repo_file_urls(session, owner, name, branch, limit=3)
+            except Exception: continue
+            for u in urls:
+                if u not in existing_set: discovered.add(u)
+    return list(discovered)
+
+async def discover_channels(session, base=None, expand=40, min_links=5):
+    base = base or TELEGRAM_SEED
+    cached = cache_load(CHANNEL_CACHE_PATH, CHANNEL_CACHE_TTL)
+    if cached: return cached
+    pages = []
+    async def page(ch):
+        t = await fetch_text(session, "https://t.me/s/" + ch, timeout=15)
+        if not t: return None
+        pages.append((ch, t)); return t
+    await asyncio.gather(*[page(c) for c in base], return_exceptions=True)
+    sibs = set()
+    for ch, t in pages:
+        for m in re.findall(r'(?:https?://)?t\.me/(?![+])(\w{4,32})', html.unescape(t)):
+            if m.lower() != ch.lower() and not m.lower().endswith("bot"): sibs.add(m)
+    sibs = [s for s in sibs if s.lower() not in {b.lower() for b in base}][:expand]
+    async def count(ch):
+        t = await fetch_text(session, "https://t.me/s/" + ch, timeout=15)
+        if not t: return ch, 0
+        return ch, len(re.findall(r"vless://", html.unescape(t)))
+    found = []
+    for ch, n in await asyncio.gather(*[count(c) for c in sibs]):
+        if n >= min_links: found.append(ch)
+    channels = sorted(set(list(base) + found))
+    cache_save(CHANNEL_CACHE_PATH, channels)
+    return channels
+
+def needs_discovery(sources_state, min_hours=6.0):
+    last = sources_state.get("last_discovery")
+    if not last: return True
+    try:
+        dt = datetime.strptime(last, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        age_hours = (datetime.now(timezone.utc) - dt).total_seconds() / 3600
+        return age_hours >= min_hours
+    except Exception:
+        return True
+
+async def run_discovery(sources_state, stats):
+    print(f"[discovery] ═══ Starting discovery cycle ═══")
+    added_sources = 0
+    added_channels = 0
+    t0 = time.time()
+    headers = {"User-Agent": UA}
+    async with aiohttp.ClientSession(headers=headers) as session:
+        try:
+            existing = list(sources_state.get("sources", {}).keys())
+            print(f"[discovery] GitHub search: existing={len(existing)} sources")
+            new_urls = await discover_github_sources(session, GH_TOKEN, existing, budget_s=30)
+            for u in new_urls:
+                if u not in sources_state["sources"]:
+                    update_source_health(sources_state, u, 0)
+                    added_sources += 1
+            print(f"[discovery] GitHub: {len(new_urls)} URLs discovered, {added_sources} added to state")
+        except Exception as e:
+            print(f"[discovery] GitHub error: {type(e).__name__}: {e}", file=sys.stderr)
+        try:
+            existing_channels = set(stats.get("telegram_channels", []))
+            seed = list(TELEGRAM_SEED) + list(existing_channels)
+            print(f"[discovery] Telegram: {len(seed)} seed channels")
+            channels = await discover_channels(session, base=seed, expand=40, min_links=5)
+            new_channels = [c for c in channels if c not in TELEGRAM_SEED]
+            old_count = len(stats.get("telegram_channels", []))
+            stats["telegram_channels"] = new_channels[:30]
+            added_channels = max(0, len(stats["telegram_channels"]) - old_count)
+            print(f"[discovery] Telegram: {len(new_channels)} discovered, {added_channels} new")
+        except Exception as e:
+            print(f"[discovery] Telegram error: {type(e).__name__}: {e}", file=sys.stderr)
+    sources_state["discovery_runs"] = int(sources_state.get("discovery_runs", 0)) + 1
+    sources_state["last_discovery"] = now_iso()
+    elapsed = time.time() - t0
+    print(f"[discovery] ═══ Done in {elapsed:.1f}s | +{added_sources} sources, +{added_channels} channels ═══")
+    return added_sources, added_channels
+
 # ═══════════════════════ Source health ═══════════════════════
 def load_sources_state():
     state = load_json(SOURCES_STATE_PATH, None)
@@ -317,7 +511,7 @@ def pick_active_sources(state):
              "skipped_dead": skipped_dead, "revived": revived, "total": len(result)}
     return result, stats
 
-# ═══════════════════════ CF + ASN filters ═══════════════════════
+# ═══════════════════════ CF + ASN ═══════════════════════
 CF_NETS = [ipaddress.ip_network(n) for n in (
     "104.16.0.0/13", "172.64.0.0/13", "162.158.0.0/15", "188.114.96.0/22",
     "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22",
@@ -429,7 +623,7 @@ async def filter_cf_backends(raw_links, front_domains, session, budget_s=None):
     return kept, {"checked": checked, "kept": len(kept), "hosts": len(cache),
                   "asn_rejected": asn_rejected, "truncated": truncated}
 
-# ═══════════════════════ Xray build (no fragment by default) ═══════════════════════
+# ═══════════════════════ Xray build ═══════════════════════
 def build_stream_settings(net, security, host_hdr, sni, path, service_name="",
                           fp="chrome", alpn=None, allow_insecure=False, mode="auto", pcs=""):
     if net not in ("xhttp", "ws", "grpc", "httpupgrade") or security != "tls": return None
@@ -631,7 +825,7 @@ async def probe_batch(cands, direct_ip, base_port=20000):
             if os.path.exists(cfg_path): os.remove(cfg_path)
     return results
 
-# ═══════════════════════ Front selection + verify ═══════════════════════
+# ═══════════════════════ Front selection ═══════════════════════
 def choose_fronts(front_domains, cf_ips, old_links):
     fronts = []
     for l in old_links:
@@ -777,7 +971,7 @@ def select_publish(results, stats, old_set, target=TARGET_PUBLISH):
     if len({r["host"] for r in picked}) == 1: degraded = "single_host"
     return picked, degraded
 
-# ═══════════════════════ Parsing utilities ═══════════════════════
+# ═══════════════════════ Parsing ═══════════════════════
 def decode_vless_only(text):
     lines = []; stripped = text.strip()
     if "://" not in stripped[:60]:
@@ -831,7 +1025,13 @@ async def fetch_text(session, url, timeout=25, retries=1):
     return None
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0 Safari/537.36"
-CACHE_DIR = "cache"
+
+def source_label(url):
+    m = re.match(r"https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/(.*)$", url)
+    if m: return f"{m.group(1)}/{m.group(2)}@{m.group(3)}/{m.group(4)}"
+    m = re.match(r"https://cdn\.jsdelivr\.net/gh/([^/]+)/([^/]+)@([^/]+)/(.*)$", url)
+    if m: return f"{m.group(1)}/{m.group(2)}@{m.group(3)}/{m.group(4)}"
+    return url.rsplit("/", 1)[-1] or url
 
 # ═══════════════════════ hunt_pages_dev ═══════════════════════
 async def hunt_pages_dev(session, stats, extra_hosts=None):
@@ -896,7 +1096,7 @@ async def hunt_pages_dev(session, stats, extra_hosts=None):
     print(f"[hunter] probed={len(fresh)} found_links={len(links)}")
     return links
 
-# ═══════════════════════ Fetch all sources ═══════════════════════
+# ═══════════════════════ Fetch all sources (uses state channels) ═══════════════════════
 async def fetch_all_sources(active_sources, sources_state, stats=None):
     links = set(); per_source = {}
     ok_sources = set(); tg_ok = 0; extra_ok = 0
@@ -914,6 +1114,7 @@ async def fetch_all_sources(active_sources, sources_state, stats=None):
             found = decode_vless_only(txt)
             return found if found else extract_vless(txt)
         results = await asyncio.gather(*[get_links(u) for u in active_sources], return_exceptions=True)
+        dead_repos = set()
         for url, res in zip(active_sources, results):
             links_count = len(res) if isinstance(res, list) else 0
             update_source_health(sources_state, url, links_count)
@@ -922,14 +1123,20 @@ async def fetch_all_sources(active_sources, sources_state, stats=None):
                 per_source[source_label(url)] = links_count
             else:
                 failed.append(url)
-        # Telegram
-        channels = ["VPNFreeConfig", "V2rayCollector", "freev2rayconfig", "v2ray_configs", "V2Ray_Configs"]
+                m = re.match(r"https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/", url)
+                if m: dead_repos.add((m.group(1), m.group(2)))
+        # Telegram: seed + discovered channels from state
+        channels = list(TELEGRAM_SEED)
+        if stats is not None:
+            extra_channels = stats.get("telegram_channels", [])
+            if extra_channels:
+                channels = list(dict.fromkeys(channels + extra_channels))
         tg = await asyncio.gather(*[fetch_telegram(session, c) for c in channels], return_exceptions=True)
         for c, res in zip(channels, tg):
             if isinstance(res, set) and res:
                 links.update(res); tg_ok += 1
                 per_source["tg:" + c] = len(res)
-        # Mirrors for failed
+        # Mirrors for failed sources
         jobs = []
         for u in failed:
             for m in mirror_urls(u): jobs.append((u, m))
@@ -940,20 +1147,24 @@ async def fetch_all_sources(active_sources, sources_state, stats=None):
                 if isinstance(r, list) and r:
                     links.update(r); ok_sources.add(orig); recovered.add(orig)
                     update_source_health(sources_state, orig, len(r))
-        # hunt pages.dev
+        # Repo files for failed sources
+        if remaining() > 240:
+            repo_urls = []
+            for owner, repo, branch in SOURCE_REPOS:
+                if (owner, repo) not in dead_repos: continue
+                repo_urls += await repo_file_urls(session, owner, repo, branch)
+            if repo_urls:
+                res3 = await asyncio.gather(*[get_links(u) for u in repo_urls], return_exceptions=True)
+                for u, r in zip(repo_urls, res3):
+                    if isinstance(r, list) and r:
+                        links.update(r); extra_ok += 1
+                        per_source[source_label(u)] = len(r)
         if stats is not None:
             hunted = await hunt_pages_dev(session, stats, pages_hosts)
             links.update(hunted)
     sources_ok = min(len(ok_sources), len(active_sources))
     return list(links), sources_ok, per_source, {"failed": failed, "mirror_ok": len(recovered),
                                                   "tg_ok": tg_ok, "extra_ok": extra_ok}
-
-def source_label(url):
-    m = re.match(r"https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/(.*)$", url)
-    if m: return f"{m.group(1)}/{m.group(2)}@{m.group(3)}/{m.group(4)}"
-    m = re.match(r"https://cdn\.jsdelivr\.net/gh/([^/]+)/([^/]+)@([^/]+)/(.*)$", url)
-    if m: return f"{m.group(1)}/{m.group(2)}@{m.group(3)}/{m.group(4)}"
-    return url.rsplit("/", 1)[-1] or url
 
 async def fetch_telegram(session, channel, pages=2):
     links = set(); url = "https://t.me/s/" + channel
@@ -971,7 +1182,7 @@ async def fetch_telegram(session, channel, pages=2):
         url = "https://t.me/s/" + channel + "?before=" + str(min(ids))
     return links
 
-# ═══════════════════════ Telegram notification ═══════════════════════
+# ═══════════════════════ Telegram notify ═══════════════════════
 def split_message(text, limit=3800):
     parts, cur = [], ""
     for line in text.split("\n"):
@@ -1074,7 +1285,24 @@ async def run_scanner():
     stats = load_json(STATS_PATH, {"runs": []})
     stats.setdefault("runs", []); stats.setdefault("counter", 0)
     stats.setdefault("hosts", {}); stats.setdefault("pages", {})
+    stats.setdefault("telegram_channels", [])
     sources_state = load_sources_state()
+
+    # ═══ الاكتشاف التلقائي كل 6 ساعات ═══
+    discovery_added_sources = 0
+    discovery_added_channels = 0
+    discovery_ran = False
+    if needs_discovery(sources_state, SOURCES_DISCOVERY_INTERVAL_HOURS):
+        last_disc = sources_state.get("last_discovery", "never")
+        print(f"[discovery] Trigger: last_discovery={last_disc}, interval={SOURCES_DISCOVERY_INTERVAL_HOURS}h")
+        try:
+            discovery_added_sources, discovery_added_channels = await run_discovery(sources_state, stats)
+            discovery_ran = True
+            save_sources_state(sources_state)
+            save_json(STATS_PATH, stats)
+        except Exception as e:
+            print(f"[discovery] failed: {type(e).__name__}: {e}", file=sys.stderr)
+            traceback.print_exc(file=sys.stderr)
 
     active_sources, src_stats = pick_active_sources(sources_state)
     print(f"[sources] static={src_stats['static']} discovered_active={src_stats['discovered_active']} "
@@ -1148,14 +1376,20 @@ async def run_scanner():
                 "sustained_pass": 0, "wall_seconds": int(time.time() - RUN_START),
                 "best_tail_mbps": 0, "published": False,
                 "published_best_tail_mbps": prev_bar, "notified": True,
-                "failed_sources": len(src_info["failed"])})
+                "failed_sources": len(src_info["failed"]),
+                "discovery_ran": discovery_ran,
+                "discovery_added_sources": discovery_added_sources,
+                "discovery_added_channels": discovery_added_channels})
             stats["runs"] = stats["runs"][-STATS_KEEP_RUNS:]
             save_json(STATS_PATH, stats); save_json(FRONT_DOMAINS_PATH, front_domains)
+            disc_note = ""
+            if discovery_ran:
+                disc_note = f"\n🔍 اكتشاف: +{discovery_added_sources} مصدر | +{discovery_added_channels} قناة"
             await send_telegram_arabic(
                 f"⚠️ <b>لا روابط اجتازت الفحص الحقيقي هالجولة.</b>\n"
                 f"خام: <b>{len(raw_links)}</b> | CF: <b>{cf_stats['kept']}</b> | "
                 f"backends: <b>{len(backends)}</b> | trace+DoH+سرعة: <b>{len(results)}</b> | مقبول: <b>0</b>\n"
-                f"🛡️ الاشتراك السابق محفوظ.")
+                f"🛡️ الاشتراك السابق محفوظ.{disc_note}")
             return
 
         entries = []
@@ -1185,7 +1419,10 @@ async def run_scanner():
             "best_tail_mbps": round(best_speed, 2), "published": True,
             "published_best_tail_mbps": round(best_speed, 2), "notified": True,
             "failed_sources": len(src_info["failed"]), "cf_checked": cf_stats["checked"],
-            "cf_kept": cf_stats["kept"], "cf_asn_rejected": cf_stats.get("asn_rejected", 0)})
+            "cf_kept": cf_stats["kept"], "cf_asn_rejected": cf_stats.get("asn_rejected", 0),
+            "discovery_ran": discovery_ran,
+            "discovery_added_sources": discovery_added_sources,
+            "discovery_added_channels": discovery_added_channels})
         stats["runs"] = stats["runs"][-STATS_KEEP_RUNS:]
         save_json(STATS_PATH, stats)
         save_json(FRONT_DOMAINS_PATH, front_domains)
@@ -1194,6 +1431,8 @@ async def run_scanner():
         if best_speed < 10.0:
             lines.append(f"⚠️ <b>تنبيه:</b> أفضل سيرفر حالياً سرعته {best_speed}Mbps فقط.\n")
         if degraded: lines.append(f"⚠️ <b>وضع منقوص:</b> {degraded}\n")
+        if discovery_ran:
+            lines.append(f"🔍 <b>اكتشاف تلقائي:</b> +{discovery_added_sources} مصدر | +{discovery_added_channels} قناة\n")
         lines.append(f"✅ <b>أسرع {len(entries)} روابط (فحص حقيقي — {SCAN_MODE}):</b>")
         lines.append(f"📊 نجح <b>{sources_ok}</b> من <b>{len(active_sources)}</b> مصدر | "
                      f"خام: <b>{len(raw_links)}</b> | CF: <b>{cf_stats['kept']}</b> | "
