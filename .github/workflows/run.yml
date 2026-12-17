@@ -40,15 +40,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install -q aiohttp aiohttp-socks
 
-      # ============ 3. تحميل Xray (ديناميكي + بدائل) ============
+      # ============ 3. تحميل Xray (مُصحح — يستخدم WORKDIR مطلق) ============
       - name: Download Xray (dynamic + fallback)
         shell: bash
         run: |
           set -euo pipefail
+          WORKDIR="${{ github.workspace }}"
           mkdir -p /tmp/xray_dl
           cd /tmp/xray_dl
 
-          # جلب أحدث إصدار من GitHub API مع قيمة احتياطية
           API="https://api.github.com/repos/XTLS/Xray-core/releases/latest"
           TAG=$(curl -fsSL "$API" | grep -m1 '"tag_name"' | cut -d '"' -f4 || true)
           if [ -z "${TAG:-}" ]; then
@@ -87,18 +87,22 @@ jobs:
           xray_bin=$(find xray_tmp -type f -name "xray" | head -n 1)
           if [ -z "$xray_bin" ]; then
             echo "❌ xray binary not found in zip"
-            ls -la xray_tmp
+            find xray_tmp -maxdepth 2 -type f
             exit 1
           fi
 
-          install -m 755 "$xray_bin" /usr/local/bin/xray
-          cp -f "$xray_bin" ./xray
-          find xray_tmp -type f -name "*.dat" -exec cp -f {} /usr/local/bin/ \; -exec cp -f {} ./ \; || true
+          echo "🔍 Found xray binary at: $xray_bin"
+          install -m 755 "$xray_bin" "$WORKDIR/xray"
+          install -m 755 "$xray_bin" /usr/local/bin/xray || true
+
+          find xray_tmp -type f -name "*.dat" -exec cp -f {} "$WORKDIR/" \; || true
 
           rm -rf xray_tmp "$ASSET"
-          cd -
-          chmod +x ./xray
-          ./xray version | head -n 2
+          cd "$WORKDIR"
+
+          echo "=== Verify Xray ==="
+          ls -la "$WORKDIR/xray"
+          "$WORKDIR/xray" version | head -n 2
 
       # ============ 4. تشغيل WARP (Zero Trust WireGuard) ============
       - name: Setup WireGuard WARP (Zero Trust)
@@ -164,7 +168,6 @@ jobs:
         run: |
           echo "🚀 Starting scanner..."
           python scanner.py
-        # لا نستخدم `if: always()` هنا، لأننا نريد أن يفشل الـ job إذا فشل الماسح فعلاً
 
       # ============ 6. إغلاق WARP ============
       - name: Teardown WARP
@@ -187,10 +190,8 @@ jobs:
           git config user.name "scanner-bot"
           git config user.email "bot@users.noreply.github.com"
 
-          # إزالة الملفات الثنائية قبل الـ commit
-          rm -f xray geoip.dat geosite.dat xray_tmp/* 2>/dev/null || true
+          rm -f xray geoip.dat geosite.dat 2>/dev/null || true
 
-          # إضافة الملفات المهمة
           for f in front_domains.json cf_pool.json stats.json sources_discovered.json; do
             [ -f "$f" ] && git add "$f" || true
           done
@@ -205,6 +206,5 @@ jobs:
 
           git commit -m "scan: $(date -u +%FT%TZ) [skip ci]"
 
-          # إعداد remote مع التوكن
           git remote set-url origin "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git push origin HEAD:main || git push --force-with-lease origin HEAD:main
