@@ -2487,5 +2487,86 @@
     "best_peak_mbps": 5.81,
     "best_tail_mbps": 5.81,
     "verdict": "candidate"
+  },
+  "c3.j-8.de5.net": {
+    "first_seen": "2026-12-18T12:11:39Z",
+    "last_ok": "2026-12-18T12:11:39Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "best_peak_mbps": 1.24,
+    "best_tail_mbps": 1.24,
+    "verdict": "unknown"
+  },
+  "b6.j-7.de5.net": {
+    "first_seen": "2026-12-18T12:11:39Z",
+    "last_ok": "2026-12-18T12:11:39Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "best_peak_mbps": 2.92,
+    "best_tail_mbps": 2.92,
+    "verdict": "candidate"
+  },
+  "b9.j-7.de5.net": {
+    "first_seen": "2026-12-18T12:11:39Z",
+    "last_ok": "2026-12-18T12:11:39Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "best_peak_mbps": 1.02,
+    "best_tail_mbps": 1.02,
+    "verdict": "unknown"
+  },
+  "b5.j-7.de5.net": {
+    "first_seen": "2026-12-18T12:11:39Z",
+    "last_ok": "2026-12-18T12:11:39Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "best_peak_mbps": 1.02,
+    "best_tail_mbps": 1.02,
+    "verdict": "unknown"
+  },
+  "b3.j-7.de5.net": {
+    "first_seen": "2026-12-18T12:11:39Z",
+    "last_ok": "2026-12-18T12:11:39Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "best_peak_mbps": 1.45,
+    "best_tail_mbps": 1.45,
+    "verdict": "unknown"
+  },
+  "ws.holograms.media": {
+    "first_seen": "2026-12-18T12:11:39Z",
+    "last_ok": "2026-12-18T12:11:39Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "best_peak_mbps": 0.88,
+    "best_tail_mbps": 0.88,
+    "verdict": "unknown"
+  },
+  "c8.j-8.de5.net": {
+    "first_seen": "2026-12-18T12:11:39Z",
+    "last_ok": "2026-12-18T12:11:39Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "best_peak_mbps": 0.96,
+    "best_tail_mbps": 0.96,
+    "verdict": "unknown"
+  },
+  "c7.j-8.de5.net": {
+    "first_seen": "2026-12-18T12:11:39Z",
+    "last_ok": "2026-12-18T12:11:39Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "best_peak_mbps": 1.41,
+    "best_tail_mbps": 1.41,
+    "verdict": "unknown"
+  },
+  "c1.j-8.de5.net": {
+    "first_seen": "2026-12-18T12:11:39Z",
+    "last_ok": "2026-12-18T12:11:39Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "best_peak_mbps": 1.23,
+    "best_tail_mbps": 1.23,
+    "verdict": "unknown"
   }
 }
