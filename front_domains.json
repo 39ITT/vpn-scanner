@@ -808,8 +808,8 @@
   },
   "sync.2ml.bid": {
     "first_seen": "2026-12-06T05:05:03Z",
-    "last_ok": "2026-12-18T21:48:13Z",
-    "success_streak": 3,
+    "last_ok": "2026-12-19T11:42:48Z",
+    "success_streak": 4,
     "fail_streak": 0,
     "cut_slow_streak": 1,
     "ports_ok": [],
@@ -2184,12 +2184,12 @@
   },
   "cf.meiqiu816.top": {
     "first_seen": "2026-12-17T20:39:59Z",
-    "last_ok": "2026-12-19T04:09:43Z",
-    "success_streak": 0,
-    "fail_streak": 1,
+    "last_ok": "2026-12-19T11:42:48Z",
+    "success_streak": 1,
+    "fail_streak": 0,
     "best_peak_mbps": 13.37,
     "best_tail_mbps": 13.37,
-    "verdict": "stable"
+    "verdict": "candidate"
   },
   "d5.j-9.de5.net": {
     "first_seen": "2026-12-17T20:39:59Z",
@@ -2535,12 +2535,12 @@
   },
   "ws.holograms.media": {
     "first_seen": "2026-12-18T12:11:39Z",
-    "last_ok": "2026-12-19T04:09:43Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-19T11:42:48Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "best_peak_mbps": 3.74,
     "best_tail_mbps": 3.74,
-    "verdict": "candidate"
+    "verdict": "stable"
   },
   "c8.j-8.de5.net": {
     "first_seen": "2026-12-18T12:11:39Z",
@@ -2571,12 +2571,12 @@
   },
   "abibas.nl.eu.org": {
     "first_seen": "2026-12-18T21:48:13Z",
-    "last_ok": "2026-12-19T04:09:43Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-19T11:42:48Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "best_peak_mbps": 4.89,
     "best_tail_mbps": 4.89,
-    "verdict": "candidate"
+    "verdict": "stable"
   },
   "c4.j-8.de5.net": {
     "first_seen": "2026-12-18T21:48:13Z",
