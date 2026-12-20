@@ -808,8 +808,8 @@
   },
   "sync.2ml.bid": {
     "first_seen": "2026-12-06T05:05:03Z",
-    "last_ok": "2026-12-20T17:03:19Z",
-    "success_streak": 7,
+    "last_ok": "2026-12-20T21:18:57Z",
+    "success_streak": 8,
     "fail_streak": 0,
     "cut_slow_streak": 1,
     "ports_ok": [],
@@ -2184,8 +2184,8 @@
   },
   "cf.meiqiu816.top": {
     "first_seen": "2026-12-17T20:39:59Z",
-    "last_ok": "2026-12-20T17:03:19Z",
-    "success_streak": 6,
+    "last_ok": "2026-12-20T21:18:57Z",
+    "success_streak": 7,
     "fail_streak": 0,
     "best_peak_mbps": 15.01,
     "best_tail_mbps": 15.01,
@@ -2229,11 +2229,11 @@
   },
   "orc.a56.me": {
     "first_seen": "2026-12-17T21:58:58Z",
-    "last_ok": "2026-12-17T21:58:58Z",
+    "last_ok": "2026-12-20T21:18:57Z",
     "success_streak": 0,
-    "fail_streak": 1,
-    "best_peak_mbps": 0.57,
-    "best_tail_mbps": 0.57,
+    "fail_streak": 2,
+    "best_peak_mbps": 0.68,
+    "best_tail_mbps": 0.68,
     "verdict": "unknown"
   },
   "cp48btugnxqvhx0yn.d3kvlcx9b2.workers.dev": {
@@ -2445,9 +2445,9 @@
   },
   "f7.w-2.de5.net": {
     "first_seen": "2026-12-18T04:13:01Z",
-    "last_ok": "2026-12-20T03:57:51Z",
-    "success_streak": 1,
-    "fail_streak": 0,
+    "last_ok": "2026-12-20T21:18:57Z",
+    "success_streak": 0,
+    "fail_streak": 1,
     "best_peak_mbps": 2.12,
     "best_tail_mbps": 2.12,
     "verdict": "candidate"
@@ -2535,9 +2535,9 @@
   },
   "ws.holograms.media": {
     "first_seen": "2026-12-18T12:11:39Z",
-    "last_ok": "2026-12-20T03:57:51Z",
-    "success_streak": 2,
-    "fail_streak": 0,
+    "last_ok": "2026-12-20T21:18:57Z",
+    "success_streak": 0,
+    "fail_streak": 1,
     "best_peak_mbps": 3.74,
     "best_tail_mbps": 3.74,
     "verdict": "candidate"
@@ -2868,12 +2868,12 @@
   },
   "hk5-cdn.xyn.lgbt": {
     "first_seen": "2026-12-20T11:52:11Z",
-    "last_ok": "2026-12-20T17:03:19Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-20T21:18:57Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "best_peak_mbps": 3.38,
     "best_tail_mbps": 3.38,
-    "verdict": "candidate"
+    "verdict": "stable"
   },
   "usa.fortunate.de5.net": {
     "first_seen": "2026-12-20T17:03:19Z",
@@ -2883,5 +2883,14 @@
     "best_peak_mbps": 13.93,
     "best_tail_mbps": 13.93,
     "verdict": "candidate"
+  },
+  "h1.w-5.de5.net": {
+    "first_seen": "2026-12-20T21:18:57Z",
+    "last_ok": "2026-12-20T21:18:57Z",
+    "success_streak": 0,
+    "fail_streak": 1,
+    "best_peak_mbps": 0.52,
+    "best_tail_mbps": 0.52,
+    "verdict": "unknown"
   }
 }
