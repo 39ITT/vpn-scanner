@@ -2184,12 +2184,12 @@
   },
   "cf.meiqiu816.top": {
     "first_seen": "2026-12-17T20:39:59Z",
-    "last_ok": "2026-12-21T14:30:50Z",
-    "success_streak": 0,
-    "fail_streak": 1,
+    "last_ok": "2026-12-22T13:41:20Z",
+    "success_streak": 1,
+    "fail_streak": 0,
     "best_peak_mbps": 15.01,
     "best_tail_mbps": 15.01,
-    "verdict": "stable"
+    "verdict": "candidate"
   },
   "d5.j-9.de5.net": {
     "first_seen": "2026-12-17T20:39:59Z",
@@ -2877,12 +2877,12 @@
   },
   "usa.fortunate.de5.net": {
     "first_seen": "2026-12-20T17:03:19Z",
-    "last_ok": "2026-12-21T04:17:47Z",
-    "success_streak": 2,
+    "last_ok": "2026-12-22T13:41:20Z",
+    "success_streak": 3,
     "fail_streak": 0,
     "best_peak_mbps": 16.86,
     "best_tail_mbps": 16.86,
-    "verdict": "candidate"
+    "verdict": "stable"
   },
   "h1.w-5.de5.net": {
     "first_seen": "2026-12-20T21:18:57Z",
@@ -2919,5 +2919,14 @@
     "best_peak_mbps": 0.85,
     "best_tail_mbps": 0.85,
     "verdict": "unknown"
+  },
+  "umz3pte9u7ns.pages.dev": {
+    "first_seen": "2026-12-22T13:41:20Z",
+    "last_ok": "2026-12-22T13:41:20Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "best_peak_mbps": 2.39,
+    "best_tail_mbps": 2.39,
+    "verdict": "candidate"
   }
 }
