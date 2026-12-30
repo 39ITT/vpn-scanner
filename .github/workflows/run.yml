@@ -20,6 +20,11 @@ env:
   SOURCES_DEAD_REVIVE_DAYS: "14"
   SOURCES_DEAD_FAIL_STREAK: "5"
   WALL_BUDGET: "720"
+  # Pinned on purpose: downloading "latest" let Xray 26.12.22 (2026-12-22)
+  # remove settings.vnext under the scanner and every round scored 0 for
+  # eight days. Upgrade deliberately, after testing the new config format.
+  XRAY_TAG: "v26.12.22"
+  XRAY_SHA256: "70d9c5eaee8950b117c1a00ee118ae1e65d3bfd4217c7447a4b37b0cb9d7d34e"
 
 jobs:
   scan:
@@ -43,7 +48,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -q aiohttp aiohttp-socks
 
-      - name: Download Xray (dynamic + fallback)
+      - name: Download Xray (pinned + checksum)
         shell: bash
         run: |
           set -euo pipefail
@@ -51,13 +56,8 @@ jobs:
           mkdir -p /tmp/xray_dl
           cd /tmp/xray_dl
 
-          API="https://api.github.com/repos/XTLS/Xray-core/releases/latest"
-          TAG=$(curl -fsSL "$API" | grep -m1 '"tag_name"' | cut -d '"' -f4 || true)
-          if [ -z "${TAG:-}" ]; then
-            TAG="v26.11.9"
-            echo "API failed, using fallback tag: $TAG"
-          fi
-          echo "Xray tag: $TAG"
+          TAG="${XRAY_TAG}"
+          echo "Xray tag (pinned): $TAG"
 
           ASSET="Xray-linux-64.zip"
           URLS=(
@@ -65,7 +65,6 @@ jobs:
             "https://ghproxy.net/https://github.com/XTLS/Xray-core/releases/download/${TAG}/${ASSET}"
             "https://gh-proxy.com/https://github.com/XTLS/Xray-core/releases/download/${TAG}/${ASSET}"
             "https://ghfast.top/https://github.com/XTLS/Xray-core/releases/download/${TAG}/${ASSET}"
-            "https://github.com/XTLS/Xray-core/releases/latest/download/${ASSET}"
           )
 
           OK=0
@@ -84,6 +83,7 @@ jobs:
           fi
 
           ls -lh "$ASSET"
+          echo "${XRAY_SHA256}  ${ASSET}" | sha256sum -c -
           unzip -o -q "$ASSET" -d xray_tmp
 
           xray_bin=$(find xray_tmp -type f -name "xray" | head -n 1)
