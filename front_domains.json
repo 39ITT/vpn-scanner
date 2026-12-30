@@ -808,8 +808,8 @@
   },
   "sync.2ml.bid": {
     "first_seen": "2026-12-06T05:05:03Z",
-    "last_ok": "2026-12-30T19:11:46Z",
-    "success_streak": 10,
+    "last_ok": "2026-12-30T19:50:24Z",
+    "success_streak": 11,
     "fail_streak": 0,
     "cut_slow_streak": 1,
     "ports_ok": [],
