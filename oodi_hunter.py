@@ -23,6 +23,9 @@
 # إثبات عدم الاحتساب يكون بمراقبة عدّاد الاستهلاك في تطبيق Oodi قبل/بعد
 # تحميل فعلي عبر التوافق الناجح.
 
+import sys as _sys
+print("oodi_hunter: بدء التشغيل...", flush=True)
+
 import argparse
 import concurrent.futures
 import ipaddress
@@ -33,6 +36,8 @@ import statistics
 import sys
 import time
 import urllib.request
+import functools
+print = functools.partial(print, flush=True)
 
 # الأيبيات الذهبية (نظيفة على شبكة زين العراق)
 CF_IPS = [
@@ -280,5 +285,16 @@ def main():
     return 0 if good else 1
 
 
-if __name__ == "__main__":
-    sys.exit(main())
+try:
+    _code = main()
+except Exception:
+    import traceback
+    traceback.print_exc()
+    _code = 1
+print("\n[انتهى الفحص]")
+try:
+    if sys.stdin.isatty():
+        input("اضغط Enter للإغلاق...")
+except Exception:
+    pass
+sys.exit(_code)
