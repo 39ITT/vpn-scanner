@@ -808,8 +808,8 @@
   },
   "sync.2ml.bid": {
     "first_seen": "2026-12-06T05:05:03Z",
-    "last_ok": "2026-12-30T19:50:24Z",
-    "success_streak": 11,
+    "last_ok": "2026-12-30T23:23:32Z",
+    "success_streak": 12,
     "fail_streak": 0,
     "cut_slow_streak": 1,
     "ports_ok": [],
@@ -2571,8 +2571,8 @@
   },
   "abibas.nl.eu.org": {
     "first_seen": "2026-12-18T21:48:13Z",
-    "last_ok": "2026-12-21T14:30:50Z",
-    "success_streak": 9,
+    "last_ok": "2026-12-30T23:23:32Z",
+    "success_streak": 10,
     "fail_streak": 0,
     "best_peak_mbps": 4.89,
     "best_tail_mbps": 4.89,
