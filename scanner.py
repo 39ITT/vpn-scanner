@@ -106,15 +106,21 @@ TELEGRAM_SEED = [
     "v2ray_config", "V2_Config", "FreeV2rayConfig", "FreeV2RayConfig", "V2cnf", "duovpn",
 ]
 
+# تطبيقات باقة Oodi — زين العراق (القائمة الصحيحة من صاحب المستودع، 2026-12-30)
+# ملاحظة: هذه القائمة مرجعية حالياً؛ الفحص الفعلي للتوافقات في oodi_hunter.py
 BASE_TARGETS = [
-    "fastpay.iq", "shafaq.com", "switch.iq", "adjust-api.food.baly.iq",
-    "parliament.iq", "baly.iq", "zaincash.iq", "earthlink.iq",
-    "twitter.com", "anghami.com",
+    "baly.iq", "telegram.org", "instagram.com", "whatsapp.net",
+    "tiktok.com", "youtube.com", "shahid.mbc.net", "osn.com",
+    "twitter.com", "snapchat.com", "viber.com", "busuu.com",
+    "facebook.com", "pubgmobile.com", "ea.com", "spotify.com",
+    "edx.org", "anghami.com", "weyyak.com",
 ]
 
+# الأيبيات الذهبية النظيفة على شبكة زين العراق
 OODI_CLEAN_IPS_DEFAULT = [
     ("IP1", "104.16.0.1"), ("IP2", "108.162.192.1"),
-    ("IP3", "188.114.98.0"), ("IP4", "173.245.59.114"),
+    ("IP3", "188.114.99.86"), ("IP4", "173.245.59.114"),
+    ("IP5", "104.21.91.49"), ("IP6", "188.114.98.0"),
 ]
 
 CONFIG_SOURCES = [
