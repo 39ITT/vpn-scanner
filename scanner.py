@@ -24,8 +24,8 @@ GOOD_SPEED_MBPS = _env_float("GOOD_SPEED_MBPS", 4.0)
 SCREEN_BYTES = _env_int("SCREEN_BYTES", 262144)
 VERIFY_BYTES = _env_int("VERIFY_BYTES", 786432)
 SPEED_ROUNDS = _env_int("SPEED_ROUNDS", 3)
-PROBE_BATCH_SIZE = _env_int("PROBE_BATCH_SIZE", 48)
-PROBE_CONC_P1 = _env_int("PROBE_CONC_P1", 36)
+PROBE_BATCH_SIZE = _env_int("PROBE_BATCH_SIZE", 96)
+PROBE_CONC_P1 = _env_int("PROBE_CONC_P1", 64)
 PROBE_CONC_P2 = _env_int("PROBE_CONC_P2", 8)
 FRONT_ATTEMPTS = _env_int("FRONT_ATTEMPTS", 2)
 ENABLE_FRAGMENT = _env_int("ENABLE_FRAGMENT", 0) == 1
@@ -49,7 +49,7 @@ PAGES_MAX_PROBE = _env_int("PAGES_MAX_PROBE", 40)
 PAGES_KEEP_HOURS = _env_int("PAGES_KEEP_HOURS", 96)
 
 PUBLISHABLE = ("stable", "unlimited", "candidate", "recovering")
-WALL_BUDGET = _env_int("WALL_BUDGET", 720)
+WALL_BUDGET = max(_env_int("WALL_BUDGET", 720), 1500)  # floor: 720 starved front #2
 RUN_START = time.time()
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
 
@@ -71,7 +71,7 @@ SUB_DIR = "sub"
 CUSTOM_REMARK = "Oodi"
 
 STICKY_BONUS = 1.15
-CF_PREFILTER_SECONDS = _env_int("CF_PREFILTER_SECONDS", 120)
+CF_PREFILTER_SECONDS = _env_int("CF_PREFILTER_SECONDS", 90)
 STATS_KEEP_RUNS = 300
 SOURCES_DEAD_REVIVE_DAYS = _env_int("SOURCES_DEAD_REVIVE_DAYS", 14)
 SOURCES_DEAD_FAIL_STREAK = _env_int("SOURCES_DEAD_FAIL_STREAK", 5)
@@ -591,7 +591,20 @@ def dedupe_backends(cf_links, front_domains, old_set):
     for bid, ls in groups.items():
         ls.sort(key=rank)
         out.append({"link": ls[0], "backend_id": bid, "host": bid[0]})
-    return out
+    def host_rank(b):
+        st = front_domains.get(b["host"], {})
+        return (0 if b["link"].split("#")[0] in old_set else 1,
+                VERDICT_PRIOR.get(st.get("verdict", "unknown"), 2),
+                -float(st.get("best_tail_mbps", 0) or 0))
+    out.sort(key=host_rank)
+    by_host = {}
+    for b in out: by_host.setdefault(b["host"], []).append(b)
+    hosts = sorted(by_host, key=lambda h: host_rank(by_host[h][0]))
+    interleaved = []
+    while len(interleaved) < len(out):
+        for h in hosts:
+            if by_host[h]: interleaved.append(by_host[h].pop(0))
+    return interleaved
 
 VERDICT_PRIOR = {"unlimited": 0, "stable": 0, "candidate": 1, "recovering": 1,
                  "unknown": 2, "cut_slow": 3, "cut_early": 4, "dead": 5}
@@ -739,7 +752,7 @@ async def get_direct_ip():
 
 async def _probe_trace(port):
     t0 = time.perf_counter()
-    body, rc = await _curl_socks(port, CF_TRACE_URL, max_time=6)
+    body, rc = await _curl_socks(port, CF_TRACE_URL, max_time=4)
     ttfb = int((time.perf_counter() - t0) * 1000)
     if rc != 0 or not body: return None
     if "h=speed.cloudflare.com" not in body or "colo=" not in body: return None
@@ -870,20 +883,26 @@ async def verify_backends(backends, fronts, direct_ip):
     PROBE_DIAGNOSTICS.clear()
     results = []
     pending = list(backends)
-    for front in fronts[:FRONT_ATTEMPTS]:
+    fronts = fronts[:FRONT_ATTEMPTS]
+    block = 480
+    for start in range(0, len(backends), block):
+        chunk_ids = {tuple(b["backend_id"]) for b in backends[start:start + block]}
+        for front in fronts:
+            todo = [b for b in pending if tuple(b["backend_id"]) in chunk_ids]
+            if not todo or remaining() < 120: break
+            cands = []
+            for b in todo:
+                link = build_front_candidate(b["link"], front)
+                if not link: continue
+                cands.append({"link": link, "backend_id": b["backend_id"], "host": b["host"]})
+            if not cands: continue
+            res = await probe_batch(cands, direct_ip, base_port=20000)
+            for r in res: r["front"] = front
+            results += res
+            done = {tuple(r["backend_id"]) for r in results if r.get("backend_id")}
+            pending = [b for b in pending if tuple(b["backend_id"]) not in done]
+            print(f"[verify] front={front} block={start // block} tested={len(cands)} passed={len(res)} pending={len(pending)}")
         if not pending or remaining() < 120: break
-        cands = []
-        for b in pending:
-            link = build_front_candidate(b["link"], front)
-            if not link: continue
-            cands.append({"link": link, "backend_id": b["backend_id"], "host": b["host"]})
-        if not cands: continue
-        res = await probe_batch(cands, direct_ip, base_port=20000)
-        for r in res: r["front"] = front
-        results += res
-        done = {tuple(r["backend_id"]) for r in results if r.get("backend_id")}
-        pending = [b for b in pending if tuple(b["backend_id"]) not in done]
-        print(f"[verify] front={front} tested={len(cands)} passed={len(res)} pending={len(pending)}")
     return results
 
 def build_front_candidate(link, front_address, charging_axis=None):
