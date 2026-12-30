@@ -1,4 +1,4 @@
-# scanner.py — Oodi Scanner v4.4 (v4.3 + Auto-Discovery every 6h)
+# scanner.py — Oodi Scanner v4.5 (Xray 26.12.22 flat outbound + probe diagnostics)
 import os, re, json, time, random, base64, socket, ipaddress, asyncio, subprocess, urllib.parse, html, sys, traceback, statistics, shutil, aiohttp
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -54,6 +54,14 @@ RUN_START = time.time()
 CF_TLS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
 
 XRAY_BIN = os.environ.get("XRAY_BIN") or ("./xray" if os.path.exists("./xray") else "xray")
+
+# Per-run probe diagnostics. A zero-result round must say *where* every
+# candidate died (Xray would not start / trace / DoH / download), otherwise
+# an infrastructure break looks exactly like "all links are dead" — which
+# is how the Xray 26.12.22 vnext removal hid for eight days.
+PROBE_DIAGNOSTICS = {}
+def _diag(key, n=1):
+    PROBE_DIAGNOSTICS[key] = PROBE_DIAGNOSTICS.get(key, 0) + n
 
 FRONT_DOMAINS_PATH = "front_domains.json"
 CF_POOL_PATH = "cf_pool.json"
@@ -658,11 +666,14 @@ def link_outbound(link, tag="proxy"):
         if fp not in ("chrome", "firefox", "safari"): fp = "chrome"
         stream = build_stream_settings(net, sec, host_hdr, sni, path, service_name, fp, alpn, False, mode, pcs)
         if not stream: return None
-        user = {"id": parsed.username, "encryption": "none"}
-        if flow: user["flow"] = flow
+        # Xray >= 26.12.22 removed settings.vnext; flat settings is also
+        # accepted by 26.11.9, so emit the new form unconditionally.
+        settings = {"address": parsed.hostname, "port": int(parsed.port or 443),
+                    "id": parsed.username, "encryption": "none"}
+        if flow: settings["flow"] = flow
         if ENABLE_FRAGMENT: stream["sockopt"] = {"dialerProxy": "frag-out"}
         return {"tag": tag, "protocol": "vless",
-                "settings": {"vnext": [{"address": parsed.hostname, "port": int(parsed.port or 443), "users": [user]}]},
+                "settings": settings,
                 "streamSettings": stream}
     except Exception: return None
 
@@ -732,27 +743,37 @@ async def _probe_trace(port):
     return m.group(1), ttfb, warp_on
 
 async def _probe_speed(port, direct_ip, exit_ip, warp_on=False):
-    if not exit_ip: return None
-    if not warp_on and exit_ip == direct_ip: return None
+    if not exit_ip:
+        _diag("speed_no_exit_ip"); return None
+    if not warp_on and exit_ip == direct_ip:
+        _diag("speed_exit_equals_direct"); return None
     body, rc = await _curl_socks(port, CF_DOH_URL, max_time=7, headers=["accept: application/dns-json"])
-    if rc != 0: return None
+    if rc != 0:
+        _diag("doh_curl_fail"); return None
     try: j = json.loads(body)
-    except Exception: return None
-    if j.get("Status") != 0 or not j.get("Answer"): return None
+    except Exception:
+        _diag("doh_bad_response"); return None
+    if j.get("Status") != 0 or not j.get("Answer"):
+        _diag("doh_bad_response"); return None
+    _diag("doh_pass")
     samples = []
     plan = [SCREEN_BYTES] + [VERIFY_BYTES] * max(0, SPEED_ROUNDS - 1)
     for n in plan:
         out, rc = await _curl_socks(port, CF_DOWN_URL.format(n=n), max_time=10,
                                     write_out="%{http_code}:%{size_download}:%{speed_download}", follow=True)
         parts = out.strip().split(":")
-        if len(parts) != 3 or parts[0] not in ("200", "206"): break
+        if len(parts) != 3 or parts[0] not in ("200", "206"):
+            _diag("down_http_" + (parts[0] if parts and parts[0].isdigit() else "curl_fail")); break
         try:
             got = float(parts[1]); spd = float(parts[2]) * 8 / 1_000_000
         except ValueError: break
-        if got < n * 0.8: break
+        if got < n * 0.8:
+            _diag("down_short"); break
         samples.append(round(spd, 2))
         await asyncio.sleep(0.25)
-    if len(samples) < max(2, len(plan) - 1): return None
+    if len(samples) < max(2, len(plan) - 1):
+        _diag("speed_samples_low"); return None
+    _diag("speed_pass")
     a, b, c = samples[0], samples[1], samples[-1]
     shaped = (a > 3 * max(b, 0.01)) and (c < 0.5 * max(b, 0.01))
     med = statistics.median(samples[1:])
@@ -774,17 +795,26 @@ async def probe_batch(cands, direct_ip, base_port=20000):
         cfg, valid = build_batch_config(chunk, base_port)
         if not valid: continue
         cfg_path = f"/tmp/xray_batch_{base_port}_{start}.json"
+        err_path = cfg_path + ".err"
         with open(cfg_path, "w") as f: json.dump(cfg, f)
+        _diag("batches"); _diag("candidates_tested", len(valid))
+        err_file = open(err_path, "wb")
         proc = await asyncio.create_subprocess_exec(XRAY_BIN, "run", "-config", cfg_path,
-                                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                                     stdout=subprocess.DEVNULL, stderr=err_file)
         try:
             if not await _wait_ports([p for p, _ in valid]):
-                print(f"[probe] xray ports failed (batch {start})", file=sys.stderr)
+                _diag("xray_start_failures")
+                err_file.flush()
+                try:
+                    tail = open(err_path, encoding="utf-8", errors="ignore").read()[-500:].strip()
+                except Exception: tail = ""
+                print(f"[probe] xray ports failed (batch {start}) rc={proc.returncode}: {tail}", file=sys.stderr)
                 continue
             sem1 = asyncio.Semaphore(PROBE_CONC_P1)
             async def p1(port, c):
                 async with sem1:
                     tr = await _probe_trace(port)
+                    _diag("trace_pass" if tr else "trace_fail")
                     return (port, c, tr) if tr else None
             alive = [x for x in await asyncio.gather(*[p1(p, c) for p, c in valid]) if x]
             sem2 = asyncio.Semaphore(PROBE_CONC_P2)
@@ -810,7 +840,9 @@ async def probe_batch(cands, direct_ip, base_port=20000):
             except Exception:
                 try: proc.kill()
                 except Exception: pass
+            err_file.close()
             if os.path.exists(cfg_path): os.remove(cfg_path)
+            if os.path.exists(err_path): os.remove(err_path)
     return results
 
 def choose_fronts(front_domains, cf_ips, old_links):
@@ -829,6 +861,7 @@ def choose_fronts(front_domains, cf_ips, old_links):
     return out[:max(FRONT_ATTEMPTS + 2, 4)]
 
 async def verify_backends(backends, fronts, direct_ip):
+    PROBE_DIAGNOSTICS.clear()
     results = []
     pending = list(backends)
     for front in fronts[:FRONT_ATTEMPTS]:
@@ -1332,16 +1365,27 @@ async def run_scanner():
                 "best_tail_mbps": 0, "published": False,
                 "published_best_tail_mbps": prev_bar, "notified": True,
                 "failed_sources": len(src_info["failed"]),
+                "probe_diagnostics": dict(PROBE_DIAGNOSTICS),
                 "discovery_ran": discovery_ran,
                 "discovery_added_sources": discovery_added_sources,
                 "discovery_added_channels": discovery_added_channels})
             stats["runs"] = stats["runs"][-STATS_KEEP_RUNS:]
             save_json(STATS_PATH, stats); save_json(FRONT_DOMAINS_PATH, front_domains)
             disc_note = f"\n🔍 اكتشاف: +{discovery_added_sources} مصدر | +{discovery_added_channels} قناة" if discovery_ran else ""
+            d = PROBE_DIAGNOSTICS
+            down_fails = ", ".join(f"{k}={v}" for k, v in sorted(d.items()) if k.startswith("down_"))
+            diag_note = (f"\n🔬 تشخيص: Xray فشل بدء <b>{d.get('xray_start_failures', 0)}/{d.get('batches', 0)}</b> دفعة | "
+                         f"trace نجح <b>{d.get('trace_pass', 0)}</b> وفشل <b>{d.get('trace_fail', 0)}</b> | "
+                         f"DoH نجح <b>{d.get('doh_pass', 0)}</b> | سرعة نجح <b>{d.get('speed_pass', 0)}</b>"
+                         + (f" | تنزيل: {down_fails}" if down_fails else ""))
+            headline = ("❌ <b>Xray ما اشتغل أصلاً هالجولة — عطل بنية تحتية، مو موت روابط.</b>"
+                        if d.get("xray_start_failures") and not d.get("trace_pass")
+                        else "⚠️ <b>لا روابط اجتازت الفحص الحقيقي هالجولة.</b>")
             await send_telegram_arabic(
-                f"⚠️ <b>لا روابط اجتازت الفحص الحقيقي هالجولة.</b>\n"
+                f"{headline}\n"
                 f"خام: <b>{len(raw_links)}</b> | CF: <b>{cf_stats['kept']}</b> | "
-                f"backends: <b>{len(backends)}</b> | trace+DoH+سرعة: <b>{len(results)}</b> | مقبول: <b>0</b>\n"
+                f"backends: <b>{len(backends)}</b> | trace+DoH+سرعة: <b>{len(results)}</b> | مقبول: <b>0</b>"
+                f"{diag_note}\n"
                 f"🛡️ الاشتراك السابق محفوظ.{disc_note}")
             return
 
@@ -1371,7 +1415,8 @@ async def run_scanner():
             "sustained_pass": len(entries), "wall_seconds": int(time.time() - RUN_START),
             "best_tail_mbps": round(best_speed, 2), "published": True,
             "published_best_tail_mbps": round(best_speed, 2), "notified": True,
-            "failed_sources": len(src_info["failed"]), "cf_checked": cf_stats["checked"],
+            "failed_sources": len(src_info["failed"]), "probe_diagnostics": dict(PROBE_DIAGNOSTICS),
+            "cf_checked": cf_stats["checked"],
             "cf_kept": cf_stats["kept"], "cf_asn_rejected": cf_stats.get("asn_rejected", 0),
             "discovery_ran": discovery_ran,
             "discovery_added_sources": discovery_added_sources,
