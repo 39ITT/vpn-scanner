@@ -109,13 +109,11 @@ TELEGRAM_SEED = [
 # تطبيقات باقة Oodi — زين العراق (القائمة الصحيحة من صاحب المستودع، 2026-12-30)
 # ملاحظة: هذه القائمة مرجعية حالياً؛ الفحص الفعلي للتوافقات في oodi_hunter.py
 BASE_TARGETS = [
-    "baly.iq", "telegram.org", "instagram.com", "whatsapp.net",
-    "tiktok.com", "youtube.com", "shahid.mbc.net", "osn.com",
-    "twitter.com", "snapchat.com", "viber.com", "busuu.com",
-    "facebook.com", "pubgmobile.com", "ea.com", "spotify.com",
-    "edx.org", "anghami.com", "weyyak.com",
+    "baly.iq",                    # ✅ CF + HTTP 200 (فحص مؤكد)
+    "adjust-api.food.baly.iq",    # 🆕 subdomain من baly.iq (متوقع CF)
+    "twitter.com",                # ✅ CF + HTTP 301 (فحص مؤكد)
+    "anghami.com",                # ✅ CF + HTTP 301 (فحص مؤكد)
 ]
-
 # الأيبيات الذهبية النظيفة على شبكة زين العراق
 OODI_CLEAN_IPS_DEFAULT = [
     ("IP1", "104.16.0.1"),      # 3 SNIs: Baly + Anghami + Twitter
