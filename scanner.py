@@ -27,7 +27,7 @@ SPEED_ROUNDS = _env_int("SPEED_ROUNDS", 3)
 PROBE_BATCH_SIZE = _env_int("PROBE_BATCH_SIZE", 96)
 PROBE_CONC_P1 = _env_int("PROBE_CONC_P1", 64)
 PROBE_CONC_P2 = _env_int("PROBE_CONC_P2", 8)
-FRONT_ATTEMPTS = _env_int("FRONT_ATTEMPTS", 2)
+FRONT_ATTEMPTS = _env_int("FRONT_ATTEMPTS", 4)
 ENABLE_FRAGMENT = _env_int("ENABLE_FRAGMENT", 0) == 1
 PUBLISH_FRAGMENT = _env_int("PUBLISH_FRAGMENT", 0) == 1
 ALLOW_DEGRADED_PUBLISH = _env_int("ALLOW_DEGRADED_PUBLISH", 0) == 1
@@ -865,20 +865,37 @@ async def probe_batch(cands, direct_ip, base_port=20000):
             if os.path.exists(err_path): os.remove(err_path)
     return results
 
+def _front_age_days(st):
+    ts = st.get("last_ok") or ""
+    try:
+        dt = datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        return max(0.0, (datetime.now(timezone.utc) - dt).total_seconds() / 86400)
+    except Exception:
+        return 999.0
+
 def choose_fronts(front_domains, cf_ips, old_links):
+    # Multi-front hunting (pre-v4.3 behaviour): several gateways rotate per
+    # round instead of two fronts frozen on early-December history.
+    # Ranking decays with age: a domain whose last success is >14 days old
+    # drops behind recently-live hosts regardless of historical speed.
     fronts = []
     for l in old_links:
         f = front_host(l)
         if f: fronts.append(f)
     ranked = sorted(front_domains.items(),
-                    key=lambda kv: (VERDICT_PRIOR.get(kv[1].get("verdict", "unknown"), 2),
+                    key=lambda kv: (VERDICT_PRIOR.get(kv[1].get("verdict", "unknown"), 2)
+                                    + (2 if _front_age_days(kv[1]) > 14 else 0),
                                     -float(kv[1].get("best_tail_mbps", 0) or 0)))
-    fronts += [d for d, _ in ranked[:8]]
-    fronts += list(cf_ips or [])
+    domains = [d for d, _ in ranked[:8]]
+    ips = list(cf_ips or [])
+    # Interleave domains and fast CF IPs so IPs always reach a front slot.
+    for i in range(max(len(domains), len(ips))):
+        if i < len(domains): fronts.append(domains[i])
+        if i < len(ips): fronts.append(ips[i])
     out = []
     for f in fronts:
         if f and f not in out: out.append(f)
-    return out[:max(FRONT_ATTEMPTS + 2, 4)]
+    return out[:max(FRONT_ATTEMPTS + 4, 8)]
 
 async def verify_backends(backends, fronts, direct_ip):
     PROBE_DIAGNOSTICS.clear()
