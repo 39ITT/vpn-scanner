@@ -31,7 +31,7 @@ FRONT_ATTEMPTS = _env_int("FRONT_ATTEMPTS", 4)
 ENABLE_FRAGMENT = _env_int("ENABLE_FRAGMENT", 0) == 1
 PUBLISH_FRAGMENT = _env_int("PUBLISH_FRAGMENT", 0) == 1
 ALLOW_DEGRADED_PUBLISH = _env_int("ALLOW_DEGRADED_PUBLISH", 0) == 1
-TARGET_PUBLISH = _env_int("TARGET_PUBLISH", 8)
+TARGET_PUBLISH = _env_int("TARGET_PUBLISH", 5)
 
 CF_TRACE_URL = "https://speed.cloudflare.com/cdn-cgi/trace"
 CF_DOH_URL = "https://cloudflare-dns.com/dns-query?name=example.com&type=A"
@@ -874,34 +874,15 @@ def _front_age_days(st):
         return 999.0
 
 def choose_fronts(front_domains, cf_ips, old_links):
-    # Multi-front hunting (pre-v4.3 behaviour): several gateways rotate per
-    # round instead of two fronts frozen on early-December history.
-    # Ranking decays with age: a domain whose last success is >14 days old
-    # drops behind recently-live hosts regardless of historical speed.
-    fronts = []
-    for l in old_links:
-        f = front_host(l)
-        if f: fronts.append(f)
-    ranked = sorted(front_domains.items(),
-                    key=lambda kv: (VERDICT_PRIOR.get(kv[1].get("verdict", "unknown"), 2)
-                                    + (2 if _front_age_days(kv[1]) > 14 else 0),
-                                    -float(kv[1].get("best_tail_mbps", 0) or 0)))
-    domains = [d for d, _ in ranked[:8]]
-    ips = list(cf_ips or [])
-    # Interleave domains and fast CF IPs so IPs always reach a front slot.
-    for i in range(max(len(domains), len(ips))):
-        if i < len(domains): fronts.append(domains[i])
-        if i < len(ips): fronts.append(ips[i])
-    out = []
-    for f in fronts:
-        if f and f not in out: out.append(f)
-    return out[:max(FRONT_ATTEMPTS + 4, 8)]
+    # His spec: only the chosen clean IPs are used as the address.
+    # No front domains, no random CF IPs, no previous-link front.
+    return [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]
 
 async def verify_backends(backends, fronts, direct_ip):
     PROBE_DIAGNOSTICS.clear()
     results = []
     pending = list(backends)
-    fronts = fronts[:FRONT_ATTEMPTS]
+    fronts = fronts[:len(OODI_CLEAN_IPS_DEFAULT)]
     block = 480
     for start in range(0, len(backends), block):
         chunk_ids = {tuple(b["backend_id"]) for b in backends[start:start + block]}
@@ -920,7 +901,7 @@ async def verify_backends(backends, fronts, direct_ip):
             done = {tuple(r["backend_id"]) for r in results if r.get("backend_id")}
             pending = [b for b in pending if tuple(b["backend_id"]) not in done]
             print(f"[verify] front={front} block={start // block} tested={len(cands)} passed={len(res)} pending={len(pending)}")
-        if not pending or remaining() < 120: break
+        if not pending or remaining() < 120 or len(results) >= 15: break
     return results
 
 def build_front_candidate(link, front_address, charging_axis=None):
@@ -1368,7 +1349,7 @@ async def run_scanner():
         cf_ips = await pick_fast_cf_ips(count=12, sample=80)
         fronts = choose_fronts(front_domains, cf_ips, old_links)
         live_fronts = [f for f in fronts if await tcp_reachable(f, 443, 2)]
-        fronts = live_fronts[:FRONT_ATTEMPTS] or cf_ips[:1]
+        fronts = live_fronts or [ip for _, ip in OODI_CLEAN_IPS_DEFAULT]
 
         direct_ip = await get_direct_ip()
         print(f"[scan] direct_ip={direct_ip} fronts={fronts}")
