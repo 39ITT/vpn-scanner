@@ -1,2 +1,2 @@
-vless://8344360f-0349-4784-a19f-33fd92e89389@188.114.99.86:443?security=tls&encryption=none&insecure=0&fp=chrome&type=grpc&serviceName=v3-direct&sni=sync.2ml.bid&host=sync.2ml.bid&path=%2F&alpn=h2#3mps/664ms
-vless://cbf3b4be-b3a8-4f70-bd28-988e72f7d46d@188.114.99.86:8443?security=tls&type=ws&path=%2Fd8f3k2m9&host=x9f2.guiming.net&packetEncoding=xudp&sni=x9f2.guiming.net&fp=chrome&encryption=none#3mps/2847ms
+vless://cbf3b4be-b3a8-4f70-bd28-988e72f7d46d@104.16.0.1:8443?path=%2Fd8f3k2m9&security=tls&encryption=none&insecure=0&host=x9f2.guiming.net&fp=chrome&type=ws&sni=x9f2.guiming.net#15mps/388ms
+vless://cf9b375b-0eff-4762-b312-1ed73c051940@104.16.0.1:2083?security=tls&sni=cf.meiqiu816.top&fp=chrome&type=ws&path=%2Fcfws&packetEncoding=xudp&encryption=none&host=cf.meiqiu816.top#5mps/703ms

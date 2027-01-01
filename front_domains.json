@@ -808,9 +808,9 @@
   },
   "sync.2ml.bid": {
     "first_seen": "2026-12-06T05:05:03Z",
-    "last_ok": "2027-01-01T14:44:19Z",
-    "success_streak": 18,
-    "fail_streak": 0,
+    "last_ok": "2027-01-01T23:29:28Z",
+    "success_streak": 0,
+    "fail_streak": 1,
     "cut_slow_streak": 1,
     "ports_ok": [],
     "best_peak_mbps": 102.88,
@@ -2184,9 +2184,9 @@
   },
   "cf.meiqiu816.top": {
     "first_seen": "2026-12-17T20:39:59Z",
-    "last_ok": "2026-12-31T14:02:04Z",
-    "success_streak": 0,
-    "fail_streak": 1,
+    "last_ok": "2027-01-01T23:29:28Z",
+    "success_streak": 1,
+    "fail_streak": 0,
     "best_peak_mbps": 15.01,
     "best_tail_mbps": 15.01,
     "verdict": "candidate"
@@ -2967,11 +2967,11 @@
   },
   "x9f2.guiming.net": {
     "first_seen": "2027-01-01T13:38:47Z",
-    "last_ok": "2027-01-01T14:44:19Z",
-    "success_streak": 2,
+    "last_ok": "2027-01-01T23:29:28Z",
+    "success_streak": 3,
     "fail_streak": 0,
-    "best_peak_mbps": 10.18,
-    "best_tail_mbps": 10.18,
-    "verdict": "candidate"
+    "best_peak_mbps": 14.77,
+    "best_tail_mbps": 14.77,
+    "verdict": "stable"
   }
 }
