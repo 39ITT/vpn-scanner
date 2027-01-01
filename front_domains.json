@@ -808,8 +808,8 @@
   },
   "sync.2ml.bid": {
     "first_seen": "2026-12-06T05:05:03Z",
-    "last_ok": "2027-01-01T09:50:02Z",
-    "success_streak": 16,
+    "last_ok": "2027-01-01T13:38:47Z",
+    "success_streak": 17,
     "fail_streak": 0,
     "cut_slow_streak": 1,
     "ports_ok": [],
@@ -2963,6 +2963,15 @@
     "fail_streak": 0,
     "best_peak_mbps": 4.45,
     "best_tail_mbps": 4.45,
+    "verdict": "candidate"
+  },
+  "x9f2.guiming.net": {
+    "first_seen": "2027-01-01T13:38:47Z",
+    "last_ok": "2027-01-01T13:38:47Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "best_peak_mbps": 10.18,
+    "best_tail_mbps": 10.18,
     "verdict": "candidate"
   }
 }
