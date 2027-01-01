@@ -118,9 +118,12 @@ BASE_TARGETS = [
 
 # الأيبيات الذهبية النظيفة على شبكة زين العراق
 OODI_CLEAN_IPS_DEFAULT = [
-    ("IP1", "104.16.0.1"), ("IP2", "108.162.192.1"),
-    ("IP3", "188.114.99.86"), ("IP4", "173.245.59.114"),
-    ("IP5", "104.21.91.49"), ("IP6", "188.114.98.0"),
+    ("IP1", "104.16.0.1"),      # 3 SNIs: Baly + Anghami + Twitter
+    ("IP2", "188.114.99.86"),   # 3 SNIs: Baly + Anghami + Twitter
+    ("IP3", "188.114.98.0"),    # 3 SNIs: Baly + Anghami + Twitter
+    ("IP4", "104.21.91.49"),    # 3 SNIs: Baly + Anghami + Twitter
+    ("IP5", "173.245.59.114"),  # Twitter فقط — الأسرع (78.5ms)
+    ("IP6", "108.162.192.1"),   # Twitter فقط — 79.3ms
 ]
 
 CONFIG_SOURCES = [
