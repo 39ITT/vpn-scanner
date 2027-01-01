@@ -5160,9 +5160,42 @@
       "discovery_ran": true,
       "discovery_added_sources": 0,
       "discovery_added_channels": 0
+    },
+    {
+      "ts": "2027-01-01T05:35:48Z",
+      "sources_ok": 58,
+      "sources_total": 60,
+      "raw_links": 71404,
+      "candidates": 2261,
+      "xray_pass": 16,
+      "sustained_pass": 4,
+      "wall_seconds": 258,
+      "best_tail_mbps": 28.56,
+      "published": true,
+      "published_best_tail_mbps": 28.56,
+      "notified": true,
+      "failed_sources": 2,
+      "probe_diagnostics": {
+        "batches": 15,
+        "candidates_tested": 1232,
+        "trace_fail": 1139,
+        "trace_pass": 22,
+        "doh_pass": 22,
+        "speed_pass": 16,
+        "down_short": 5,
+        "speed_samples_low": 6,
+        "down_http_000": 2,
+        "xray_start_failures": 1
+      },
+      "cf_checked": 23000,
+      "cf_kept": 6942,
+      "cf_asn_rejected": 0,
+      "discovery_ran": true,
+      "discovery_added_sources": 0,
+      "discovery_added_channels": 0
     }
   ],
-  "counter": 118,
+  "counter": 119,
   "link_health": {
     "vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@twitter.com:2083?path=%2F%3FTelegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET&security=tls&encryption=none&host=site.check-looks.space&fp=ios&type=ws&sni=site.check-looks.space": {
       "last_ok": "2026-12-11T18:54:23Z"
@@ -8269,13 +8302,13 @@
   },
   "hosts": {
     "sync.2ml.bid": {
-      "ewma": 4.44,
+      "ewma": 5.41,
       "low": 0,
-      "runs": 14,
+      "runs": 15,
       "blocked_until": 0,
       "first_seen": "2026-12-17T20:39:59Z",
-      "last_ok": "2026-12-31T14:02:04Z",
-      "last_seen": 1798725724.6865306
+      "last_ok": "2027-01-01T05:35:48Z",
+      "last_seen": 1798781748.4566088
     },
     "cf.meiqiu816.top": {
       "ewma": 2.95,
@@ -8332,13 +8365,13 @@
       "last_seen": 1798694117.1004875
     },
     "dzzxiyeku44s.mahdihonarvar5.workers.dev": {
-      "ewma": 5.05,
+      "ewma": 4.73,
       "low": 0,
-      "runs": 5,
+      "runs": 6,
       "blocked_until": 0,
       "first_seen": "2026-12-18T04:13:01Z",
-      "last_ok": "2026-12-31T05:15:17Z",
-      "last_seen": 1798694117.1004875
+      "last_ok": "2027-01-01T05:35:48Z",
+      "last_seen": 1798781748.4566088
     },
     "bbz1x6eau6gs.88bahpu62r.workers.dev": {
       "ewma": 3.29,
@@ -8359,13 +8392,13 @@
       "last_seen": 1797826667.8494263
     },
     "flow-vault-hiizyn.pages.dev": {
-      "ewma": 13.99,
+      "ewma": 20.14,
       "low": 0,
-      "runs": 5,
+      "runs": 6,
       "blocked_until": 0,
       "first_seen": "2026-12-18T04:13:01Z",
-      "last_ok": "2026-12-31T05:15:17Z",
-      "last_seen": 1798694117.1004875
+      "last_ok": "2027-01-01T05:35:48Z",
+      "last_seen": 1798781748.4566088
     },
     "ezaccess-project-f62c30.pages.dev": {
       "ewma": 8.61,
@@ -8395,22 +8428,22 @@
       "last_seen": 1797826667.8494263
     },
     "auth-api-fbb93f-gw.dev-team-63276e.workers.dev": {
-      "ewma": 5.38,
+      "ewma": 5.87,
       "low": 0,
-      "runs": 5,
+      "runs": 6,
       "blocked_until": 0,
       "first_seen": "2026-12-18T04:13:01Z",
-      "last_ok": "2026-12-31T05:15:17Z",
-      "last_seen": 1798694117.1004875
+      "last_ok": "2027-01-01T05:35:48Z",
+      "last_seen": 1798781748.4566088
     },
     "cf-smart-354.pnihastam7021.workers.dev": {
-      "ewma": 10.08,
+      "ewma": 8.81,
       "low": 0,
-      "runs": 5,
+      "runs": 6,
       "blocked_until": 0,
       "first_seen": "2026-12-18T04:13:01Z",
-      "last_ok": "2026-12-31T05:15:17Z",
-      "last_seen": 1798694117.1004875
+      "last_ok": "2027-01-01T05:35:48Z",
+      "last_seen": 1798781748.4566088
     },
     "stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev": {
       "ewma": 6.65,
@@ -8791,13 +8824,13 @@
       "last_seen": 1798694117.1004875
     },
     "senflarelink-node-c43.pages.dev": {
-      "ewma": 30.54,
+      "ewma": 29.35,
       "low": 0,
-      "runs": 3,
+      "runs": 4,
       "blocked_until": 0,
       "first_seen": "2026-12-19T04:09:43Z",
-      "last_ok": "2026-12-31T05:15:17Z",
-      "last_seen": 1798694117.1004875
+      "last_ok": "2027-01-01T05:35:48Z",
+      "last_seen": 1798781748.4566088
     },
     "rayan-007.nastaran.dpdns.org": {
       "ewma": 24.48,
@@ -8899,31 +8932,31 @@
       "last_seen": 1797739071.658905
     },
     "parsa-panel-u48we.wotic15356.workers.dev": {
-      "ewma": 4.41,
+      "ewma": 5.33,
       "low": 0,
-      "runs": 1,
+      "runs": 2,
       "blocked_until": 0,
       "first_seen": "2026-12-20T03:57:51Z",
-      "last_ok": "2026-12-20T03:57:51Z",
-      "last_seen": 1797739071.658905
+      "last_ok": "2027-01-01T05:35:48Z",
+      "last_seen": 1798781748.4566088
     },
     "cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev": {
-      "ewma": 5.07,
+      "ewma": 5.73,
       "low": 0,
-      "runs": 3,
+      "runs": 4,
       "blocked_until": 0,
       "first_seen": "2026-12-20T03:57:51Z",
-      "last_ok": "2026-12-31T05:15:17Z",
-      "last_seen": 1798694117.1004875
+      "last_ok": "2027-01-01T05:35:48Z",
+      "last_seen": 1798781748.4566088
     },
     "cfapex-tvbs747.pages.dev": {
-      "ewma": 13.77,
+      "ewma": 11.37,
       "low": 0,
-      "runs": 1,
+      "runs": 2,
       "blocked_until": 0,
       "first_seen": "2026-12-20T03:57:51Z",
-      "last_ok": "2026-12-20T03:57:51Z",
-      "last_seen": 1797739071.658905
+      "last_ok": "2027-01-01T05:35:48Z",
+      "last_seen": 1798781748.4566088
     },
     "f9.w-2.de5.net": {
       "ewma": 1.37,
@@ -8935,13 +8968,13 @@
       "last_seen": 1797863450.3681984
     },
     "j8zyajexutxs.gdzliieyu01s.workers.dev": {
-      "ewma": 3.52,
+      "ewma": 3.95,
       "low": 0,
-      "runs": 3,
+      "runs": 4,
       "blocked_until": 0,
       "first_seen": "2026-12-20T03:57:51Z",
-      "last_ok": "2026-12-31T05:15:17Z",
-      "last_seen": 1798694117.1004875
+      "last_ok": "2027-01-01T05:35:48Z",
+      "last_seen": 1798781748.4566088
     },
     "fhdngpnmch.0a6ew6e40i.workers.dev": {
       "ewma": 5.36,
@@ -9061,13 +9094,40 @@
       "last_seen": 1797946880.902094
     },
     "fu.baiproxy.us.ci": {
-      "ewma": 20.44,
+      "ewma": 22.45,
+      "low": 0,
+      "runs": 2,
+      "blocked_until": 0,
+      "first_seen": "2026-12-31T05:15:17Z",
+      "last_ok": "2027-01-01T05:35:48Z",
+      "last_seen": 1798781748.4566088
+    },
+    "1.proxy2.us.ci": {
+      "ewma": 24.9,
       "low": 0,
       "runs": 1,
       "blocked_until": 0,
-      "first_seen": "2026-12-31T05:15:17Z",
-      "last_ok": "2026-12-31T05:15:17Z",
-      "last_seen": 1798694117.1004875
+      "first_seen": "2027-01-01T05:35:48Z",
+      "last_ok": "2027-01-01T05:35:48Z",
+      "last_seen": 1798781748.4566088
+    },
+    "turbo-sky-260.boomshakalalalallalalalalala.workers.dev": {
+      "ewma": 4.24,
+      "low": 0,
+      "runs": 1,
+      "blocked_until": 0,
+      "first_seen": "2027-01-01T05:35:48Z",
+      "last_ok": "2027-01-01T05:35:48Z",
+      "last_seen": 1798781748.4566088
+    },
+    "hktk.210z.dev": {
+      "ewma": 4.45,
+      "low": 0,
+      "runs": 1,
+      "blocked_until": 0,
+      "first_seen": "2027-01-01T05:35:48Z",
+      "last_ok": "2027-01-01T05:35:48Z",
+      "last_seen": 1798781748.4566088
     }
   },
   "pages": {
@@ -9121,9 +9181,9 @@
     },
     "bpb-worker-panel-1mi.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1797539370.2969742,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 1
+      "fails": 2
     },
     "2ftrojanfree-76s.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -9193,9 +9253,9 @@
     },
     "besttivpn.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798433815.300337,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 2
+      "fails": 3
     },
     "hyuithohkk2rw2banp075ln4bx8p8xs9.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -9301,9 +9361,9 @@
     },
     "ax78345v2ray.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798031438.6654377,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 1
+      "fails": 2
     },
     "1-79u.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -9487,9 +9547,9 @@
     },
     "mahdiserver-b97.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798260259.8229663,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 2
+      "fails": 3
     },
     "dfnjviodvhihv.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -9499,9 +9559,9 @@
     },
     "groupyounes.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798672695.9085724,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 4
+      "fails": 5
     },
     "9t94roac1ew8n93sdrq.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -9523,9 +9583,9 @@
     },
     "kkkk-83j.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798725447.026599,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 2
+      "fails": 3
     },
     "2fcassiusvpn.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -9577,9 +9637,9 @@
     },
     "curly-train.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798758743.4764023,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 2
+      "fails": 3
     },
     "mc2-1rw.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -9655,9 +9715,9 @@
     },
     "w325.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798433815.300337,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 5
+      "fails": 6
     },
     "azadnet3-9do.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -9667,9 +9727,9 @@
     },
     "miracleshop.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798657321.2209466,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 2
+      "fails": 3
     },
     "senflarelink-node-71i.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -9733,15 +9793,15 @@
     },
     "senflarelink-node-8cgpqq.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1797544159.6029713,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 1
+      "fails": 2
     },
     "mindroom-5cz.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798433815.300337,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 4
+      "fails": 5
     },
     "mtshop.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -9913,9 +9973,9 @@
     },
     "uvpn-org.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798758743.4764023,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 4
+      "fails": 5
     },
     "bpb-worker-panel-e3c.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -9949,9 +10009,9 @@
     },
     "joinmahdiserver-62e.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798672695.9085724,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 3
+      "fails": 4
     },
     "morteza865.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -9961,9 +10021,9 @@
     },
     "mkhalili.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1797566683.9678028,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 1
+      "fails": 3
     },
     "apkd964o1oghltghht0l0of.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -10039,9 +10099,9 @@
     },
     "configmr.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798433815.300337,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 5
+      "fails": 6
     },
     "v1-24z.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -10075,9 +10135,9 @@
     },
     "mahdiserver-6pb.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798237912.3721108,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 2
+      "fails": 3
     },
     "baomei.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -10267,9 +10327,9 @@
     },
     "mohammadhoseini4532.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798607071.598065,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 1
+      "fails": 2
     },
     "jobinja.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -10321,9 +10381,9 @@
     },
     "jklkl-cx6.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798433815.300337,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 1
+      "fails": 2
     },
     "joinmahdiserver-c1c.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -10357,9 +10417,9 @@
     },
     "tbs-80p.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798260259.8229663,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 3
+      "fails": 4
     },
     "ircp-617.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -10477,9 +10537,9 @@
     },
     "pardazeshvpn-tg104.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798693746.531157,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 4
+      "fails": 5
     },
     "xn----pmcnaac0dkn0rb71nda.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -10609,9 +10669,9 @@
     },
     "2ffreedom-1rj.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1797713726.5942903,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 2
+      "fails": 3
     },
     "bpb-panel-en-1o0.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -10693,9 +10753,9 @@
     },
     "6q7ur2wcmgu9hymh-xzqg140tdp86.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798638242.6139982,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 2
+      "fails": 3
     },
     "vless8-ekh.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -10705,9 +10765,9 @@
     },
     "zxcvz.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 0,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 0
+      "fails": 1
     },
     "hrtfwe.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -10789,9 +10849,9 @@
     },
     "elena-v.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798507883.2446976,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 3
+      "fails": 4
     },
     "senflarelink-node-muy1en.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -10807,9 +10867,9 @@
     },
     "vpn-aryoo.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798672695.9085724,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 2
+      "fails": 3
     },
     "2fbbc-4du.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -10867,9 +10927,9 @@
     },
     "vless10-9sc.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798433815.300337,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 1
+      "fails": 2
     },
     "eliv2ry.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -11107,9 +11167,9 @@
     },
     "purlitefastest.pages.dev": {
       "first_seen": 1797539370.2969742,
-      "last_probe": 1798725447.026599,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 3
+      "fails": 4
     },
     "v2ngfast-jcr.pages.dev": {
       "first_seen": 1797539370.2969742,
@@ -11431,9 +11491,9 @@
     },
     "gz6pkib1.pages.dev": {
       "first_seen": 1797680007.0638065,
-      "last_probe": 1798758743.4764023,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 4
+      "fails": 5
     },
     "v2-eh2.pages.dev": {
       "first_seen": 1797680007.0638065,
@@ -14065,9 +14125,9 @@
     },
     "baipiao-ddz.pages.dev": {
       "first_seen": 1798507883.2446976,
-      "last_probe": 1798758743.4764023,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 10
+      "fails": 11
     },
     "breezy-dawn-d413.pages.dev": {
       "first_seen": 1798555093.9193907,
@@ -14125,9 +14185,9 @@
     },
     "firefly-free-nodes.pages.dev": {
       "first_seen": 1798725447.026599,
-      "last_probe": 1798758743.4764023,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 2
+      "fails": 3
     },
     "10080-64e.pages.dev": {
       "first_seen": 1798725447.026599,
@@ -14137,15 +14197,57 @@
     },
     "firefly-free-nodes-91k.pages.dev": {
       "first_seen": 1798725447.026599,
-      "last_probe": 1798758743.4764023,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 2
+      "fails": 3
     },
     "firefly04.pages.dev": {
       "first_seen": 1798725447.026599,
-      "last_probe": 1798758743.4764023,
+      "last_probe": 1798781509.7778947,
       "ok": 0,
-      "fails": 2
+      "fails": 3
+    },
+    "senflarelink-node-1lhe7t.pages.dev": {
+      "first_seen": 1798781509.7778947,
+      "last_probe": 1798781509.7778947,
+      "ok": 0,
+      "fails": 1
+    },
+    "senflarelink-node-czskh7.pages.dev": {
+      "first_seen": 1798781509.7778947,
+      "last_probe": 1798781509.7778947,
+      "ok": 0,
+      "fails": 1
+    },
+    "mypa26.pages.dev": {
+      "first_seen": 1798781509.7778947,
+      "last_probe": 1798781509.7778947,
+      "ok": 0,
+      "fails": 1
+    },
+    "senflarelink-node-6w75nm.pages.dev": {
+      "first_seen": 1798781509.7778947,
+      "last_probe": 1798781509.7778947,
+      "ok": 0,
+      "fails": 1
+    },
+    "jlq1991.pages.dev": {
+      "first_seen": 1798781509.7778947,
+      "last_probe": 1798781509.7778947,
+      "ok": 0,
+      "fails": 1
+    },
+    "magic-c1j.pages.dev": {
+      "first_seen": 1798781509.7778947,
+      "last_probe": 1798781509.7778947,
+      "ok": 0,
+      "fails": 1
+    },
+    "senflarelink-node-c3wpmx.pages.dev": {
+      "first_seen": 1798781509.7778947,
+      "last_probe": 1798781509.7778947,
+      "ok": 0,
+      "fails": 1
     }
   },
   "telegram_channels": [

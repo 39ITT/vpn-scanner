@@ -808,8 +808,8 @@
   },
   "sync.2ml.bid": {
     "first_seen": "2026-12-06T05:05:03Z",
-    "last_ok": "2026-12-31T14:02:04Z",
-    "success_streak": 14,
+    "last_ok": "2027-01-01T05:35:48Z",
+    "success_streak": 15,
     "fail_streak": 0,
     "cut_slow_streak": 1,
     "ports_ok": [],
@@ -1440,8 +1440,8 @@
   },
   "dzzxiyeku44s.mahdihonarvar5.workers.dev": {
     "first_seen": "2026-12-07T03:08:17Z",
-    "last_ok": "2026-12-31T05:15:17Z",
-    "success_streak": 8,
+    "last_ok": "2027-01-01T05:35:48Z",
+    "success_streak": 9,
     "fail_streak": 0,
     "cut_slow_streak": 0,
     "ports_ok": [],
@@ -2247,11 +2247,11 @@
   },
   "flow-vault-hiizyn.pages.dev": {
     "first_seen": "2026-12-18T04:13:01Z",
-    "last_ok": "2026-12-31T05:15:17Z",
-    "success_streak": 5,
+    "last_ok": "2027-01-01T05:35:48Z",
+    "success_streak": 6,
     "fail_streak": 0,
-    "best_peak_mbps": 22.05,
-    "best_tail_mbps": 22.05,
+    "best_peak_mbps": 24.24,
+    "best_tail_mbps": 24.24,
     "verdict": "stable"
   },
   "ezaccess-project-f62c30.pages.dev": {
@@ -2283,8 +2283,8 @@
   },
   "auth-api-fbb93f-gw.dev-team-63276e.workers.dev": {
     "first_seen": "2026-12-18T04:13:01Z",
-    "last_ok": "2026-12-31T05:15:17Z",
-    "success_streak": 5,
+    "last_ok": "2027-01-01T05:35:48Z",
+    "success_streak": 6,
     "fail_streak": 0,
     "best_peak_mbps": 6.45,
     "best_tail_mbps": 6.45,
@@ -2292,8 +2292,8 @@
   },
   "cf-smart-354.pnihastam7021.workers.dev": {
     "first_seen": "2026-12-18T04:13:01Z",
-    "last_ok": "2026-12-31T05:15:17Z",
-    "success_streak": 5,
+    "last_ok": "2027-01-01T05:35:48Z",
+    "success_streak": 6,
     "fail_streak": 0,
     "best_peak_mbps": 12.96,
     "best_tail_mbps": 12.96,
@@ -2670,8 +2670,8 @@
   },
   "senflarelink-node-c43.pages.dev": {
     "first_seen": "2026-12-19T04:09:43Z",
-    "last_ok": "2026-12-31T05:15:17Z",
-    "success_streak": 3,
+    "last_ok": "2027-01-01T05:35:48Z",
+    "success_streak": 4,
     "fail_streak": 0,
     "best_peak_mbps": 34.49,
     "best_tail_mbps": 34.49,
@@ -2769,17 +2769,17 @@
   },
   "parsa-panel-u48we.wotic15356.workers.dev": {
     "first_seen": "2026-12-20T03:57:51Z",
-    "last_ok": "2026-12-20T03:57:51Z",
-    "success_streak": 1,
+    "last_ok": "2027-01-01T05:35:48Z",
+    "success_streak": 2,
     "fail_streak": 0,
-    "best_peak_mbps": 4.41,
-    "best_tail_mbps": 4.41,
+    "best_peak_mbps": 5.94,
+    "best_tail_mbps": 5.94,
     "verdict": "candidate"
   },
   "cdn-edge-2fba99-gw.eng-ops-7084b7.workers.dev": {
     "first_seen": "2026-12-20T03:57:51Z",
-    "last_ok": "2026-12-31T05:15:17Z",
-    "success_streak": 3,
+    "last_ok": "2027-01-01T05:35:48Z",
+    "success_streak": 4,
     "fail_streak": 0,
     "best_peak_mbps": 6.22,
     "best_tail_mbps": 6.22,
@@ -2787,8 +2787,8 @@
   },
   "cfapex-tvbs747.pages.dev": {
     "first_seen": "2026-12-20T03:57:51Z",
-    "last_ok": "2026-12-20T03:57:51Z",
-    "success_streak": 1,
+    "last_ok": "2027-01-01T05:35:48Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "best_peak_mbps": 13.77,
     "best_tail_mbps": 13.77,
@@ -2805,11 +2805,11 @@
   },
   "j8zyajexutxs.gdzliieyu01s.workers.dev": {
     "first_seen": "2026-12-20T03:57:51Z",
-    "last_ok": "2026-12-31T05:15:17Z",
-    "success_streak": 3,
+    "last_ok": "2027-01-01T05:35:48Z",
+    "success_streak": 4,
     "fail_streak": 0,
-    "best_peak_mbps": 3.79,
-    "best_tail_mbps": 3.79,
+    "best_peak_mbps": 4.23,
+    "best_tail_mbps": 4.23,
     "verdict": "stable"
   },
   "fhdngpnmch.0a6ew6e40i.workers.dev": {
@@ -2931,11 +2931,38 @@
   },
   "fu.baiproxy.us.ci": {
     "first_seen": "2026-12-31T05:15:17Z",
-    "last_ok": "2026-12-31T05:15:17Z",
+    "last_ok": "2027-01-01T05:35:48Z",
+    "success_streak": 2,
+    "fail_streak": 0,
+    "best_peak_mbps": 23.79,
+    "best_tail_mbps": 23.79,
+    "verdict": "candidate"
+  },
+  "1.proxy2.us.ci": {
+    "first_seen": "2027-01-01T05:35:48Z",
+    "last_ok": "2027-01-01T05:35:48Z",
     "success_streak": 1,
     "fail_streak": 0,
-    "best_peak_mbps": 20.44,
-    "best_tail_mbps": 20.44,
+    "best_peak_mbps": 24.9,
+    "best_tail_mbps": 24.9,
+    "verdict": "candidate"
+  },
+  "turbo-sky-260.boomshakalalalallalalalalala.workers.dev": {
+    "first_seen": "2027-01-01T05:35:48Z",
+    "last_ok": "2027-01-01T05:35:48Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "best_peak_mbps": 4.24,
+    "best_tail_mbps": 4.24,
+    "verdict": "candidate"
+  },
+  "hktk.210z.dev": {
+    "first_seen": "2027-01-01T05:35:48Z",
+    "last_ok": "2027-01-01T05:35:48Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "best_peak_mbps": 4.45,
+    "best_tail_mbps": 4.45,
     "verdict": "candidate"
   }
 }
