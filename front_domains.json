@@ -808,14 +808,14 @@
   },
   "sync.2ml.bid": {
     "first_seen": "2026-12-06T05:05:03Z",
-    "last_ok": "2027-01-01T23:29:28Z",
-    "success_streak": 0,
-    "fail_streak": 1,
+    "last_ok": "2027-01-02T05:10:13Z",
+    "success_streak": 1,
+    "fail_streak": 0,
     "cut_slow_streak": 1,
     "ports_ok": [],
     "best_peak_mbps": 102.88,
     "best_tail_mbps": 49.18,
-    "verdict": "stable",
+    "verdict": "candidate",
     "charging_axis": "sni",
     "tail_history": [
       {
@@ -2229,9 +2229,9 @@
   },
   "orc.a56.me": {
     "first_seen": "2026-12-17T21:58:58Z",
-    "last_ok": "2026-12-31T05:15:17Z",
+    "last_ok": "2027-01-02T05:10:13Z",
     "success_streak": 0,
-    "fail_streak": 3,
+    "fail_streak": 4,
     "best_peak_mbps": 0.68,
     "best_tail_mbps": 0.68,
     "verdict": "unknown"
@@ -2283,8 +2283,8 @@
   },
   "auth-api-fbb93f-gw.dev-team-63276e.workers.dev": {
     "first_seen": "2026-12-18T04:13:01Z",
-    "last_ok": "2027-01-01T05:35:48Z",
-    "success_streak": 6,
+    "last_ok": "2027-01-02T05:10:13Z",
+    "success_streak": 7,
     "fail_streak": 0,
     "best_peak_mbps": 6.45,
     "best_tail_mbps": 6.45,
@@ -2355,8 +2355,8 @@
   },
   "cloud-sync-3d1512-gw.maziarkish.workers.dev": {
     "first_seen": "2026-12-18T04:13:01Z",
-    "last_ok": "2026-12-31T05:15:17Z",
-    "success_streak": 5,
+    "last_ok": "2027-01-02T05:10:13Z",
+    "success_streak": 6,
     "fail_streak": 0,
     "best_peak_mbps": 6.08,
     "best_tail_mbps": 6.08,
@@ -2661,17 +2661,17 @@
   },
   "web-flow-263808-gw.poryya22o.workers.dev": {
     "first_seen": "2026-12-19T04:09:43Z",
-    "last_ok": "2026-12-31T05:15:17Z",
-    "success_streak": 4,
+    "last_ok": "2027-01-02T05:10:13Z",
+    "success_streak": 5,
     "fail_streak": 0,
-    "best_peak_mbps": 6.12,
-    "best_tail_mbps": 6.12,
+    "best_peak_mbps": 6.15,
+    "best_tail_mbps": 6.15,
     "verdict": "stable"
   },
   "senflarelink-node-c43.pages.dev": {
     "first_seen": "2026-12-19T04:09:43Z",
-    "last_ok": "2027-01-01T05:35:48Z",
-    "success_streak": 4,
+    "last_ok": "2027-01-02T05:10:13Z",
+    "success_streak": 5,
     "fail_streak": 0,
     "best_peak_mbps": 34.49,
     "best_tail_mbps": 34.49,
@@ -2958,8 +2958,8 @@
   },
   "hktk.210z.dev": {
     "first_seen": "2027-01-01T05:35:48Z",
-    "last_ok": "2027-01-01T05:35:48Z",
-    "success_streak": 1,
+    "last_ok": "2027-01-02T05:10:13Z",
+    "success_streak": 2,
     "fail_streak": 0,
     "best_peak_mbps": 4.45,
     "best_tail_mbps": 4.45,
@@ -2973,5 +2973,14 @@
     "best_peak_mbps": 14.77,
     "best_tail_mbps": 14.77,
     "verdict": "stable"
+  },
+  "cf.mksvpn.qzz.io": {
+    "first_seen": "2027-01-02T05:10:13Z",
+    "last_ok": "2027-01-02T05:10:13Z",
+    "success_streak": 1,
+    "fail_streak": 0,
+    "best_peak_mbps": 2.65,
+    "best_tail_mbps": 2.65,
+    "verdict": "candidate"
   }
 }
